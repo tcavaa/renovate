@@ -117,6 +117,8 @@ describe('what the person is told when the AI designer did not design the flat',
   it('says why a start was refused: the design’s AI runs used up, too many asked in a short while, the design changed, or a failure', () => {
     expect(startRefusal(429, 'AI_LIMIT')).toBe('limit');
     expect(startRefusal(429, 'AI_PAUSED')).toBe('paused');
+    expect(startRefusal(429, 'AI_DAILY_LIMIT')).toBe('daily');
+    expect(startRefusal(429, 'AI_BUSY')).toBe('busy');
     // The start route's own rate limit.
     expect(startRefusal(429, 'Too many requests — please try again later')).toBe('paused');
     expect(startRefusal(409, 'PROJECT_CHANGED')).toBe('changed');

@@ -3461,6 +3461,8 @@ export const en: Dictionary = {
     genAiFallback: 'The AI designer could not design this flat, so it was laid out automatically — with real products all the same.',
     genAiFallbackLimit: 'This flat has had its {n} AI designs. You can still change everything by hand in the studio.',
     genAiFallbackPaused: 'The AI designer was asked many times in a short while — try it again in an hour.',
+    genAiFallbackDaily: 'You have used today’s AI designs — try again tomorrow. You can still change everything by hand in the studio.',
+    genAiFallbackBusy: 'The AI designer is very busy today — try it again tomorrow.',
     genAiFallbackChanged: 'The design was changed elsewhere while the AI designer worked.',
     genAiFallbackFailed: 'Something went wrong on the AI designer’s side.',
     genAiFallbackOpen: 'Open the studio',

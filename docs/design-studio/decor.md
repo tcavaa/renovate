@@ -39,7 +39,7 @@ proposal goes through) · [3d-engine.md](3d-engine.md) · [studio.md](studio.md)
 | `lib/api/designJobRows.ts` | the job's queries, one each (`withJobLock`, `claimJob`, `writeDesignForJob` …) — mocked in memory by the tests |
 | `lib/api/designWrite.ts` | a design write's columns (`designWriteColumns`: repriced, its budget worked out) and the plan's locks (`refusedDesignChange`) — the save route's and the job's |
 | `lib/design/aiDesignClient.ts` | the browser's side: `generationStatus` (null on any failure), `startAiGeneration` (`{ job }`, or `{ refused }` with why) |
-| `app/api/design/ai-generate/route.ts` | `GET` → `{ enabled }`, with `?projectId=` also `{ job, designGenerated, planRefused }`; `POST` starts a job → 202 `{ job }`, or 503/429 (`AI_LIMIT`, `AI_PAUSED`, the rate limit)/409 with `fallback: 'engine'` (402 on the plan's locks) |
+| `app/api/design/ai-generate/route.ts` | `GET` → `{ enabled }`, with `?projectId=` also `{ job, designGenerated, planRefused }`; `POST` starts a job → 202 `{ job }`, or 503/429 (`AI_LIMIT`, `AI_PAUSED`, `AI_DAILY_LIMIT`, `AI_BUSY`, the rate limit)/409 with `fallback: 'engine'` (402 on the plan's locks) |
 | `app/api/design/ai-review/route.ts` | the job's second invocation: `POST` from the server itself, signed (`x-design-job`, `x-design-job-token`) → 202, the check run after the answer; 403 otherwise |
 | `components/design/GenerationOverlay.tsx` | the overlay, paced by the job's stage |
 | `lib/db/migrations/0009_design_jobs.sql` | the `design_jobs` table |
@@ -474,7 +474,7 @@ the project opens furnished afterwards.
    here, or on the server after the designer failed — the overlay ends on "the AI designer could
    not design this flat, so the engine laid it out" and why (`startRefusal` for a start refused,
    `aiFallback` for a job: the design's AI runs used up — and that it can be changed by hand in the
-   studio or a new project started; too many asked in a short while; the design changed while it
+   studio or a new project started; too many asked in a short while; the day's used up, the account's or everyone's; the design changed while it
    worked; a failure), and the studio opens on the person's press. **A plan that does not include
    the designer is no failure** (`plan` — the owner's decision 10a: a start refused by the plan's
    locks, 402 `PLAN_REQUIRED`, or a job whose write they refused): the overlay says "Your apartment
@@ -509,7 +509,13 @@ the project opens furnished afterwards.
    `AI_LIMIT`) — then **the safety stop**: the jobs that asked the designer at all (`calledDesigner`:
    all but those that ended before the call) within the last hour, at most as many as the start's
    own rate rule allows an address (`RATE_RULES.aiGenerate`, 8 an hour — here per design; 429
-   `AI_PAUSED`), and writes the job (`designing`, a seed, its `aiCount` — the run it would be).
+   `AI_PAUSED`) — then **the daily caps**: both counts above go when the project is deleted, so every
+   start is also a `plan_usage` row (kind `generation`, written with the job and kept when the
+   project goes), and an account may start `AI_DAILY_LIMIT_USER` (20) in any 24 hours (429
+   `AI_DAILY_LIMIT`; staff are not held by it) and everyone together `AI_DAILY_LIMIT_TOTAL` (300; 429
+   `AI_BUSY`, logged as an error), counted under one lock for all starts. A start whose designer then
+   failed counts too: it may have been paid for. Then it writes the job (`designing`, a seed, its
+   `aiCount` — the run it would be).
    It answers 202 at once; everything after runs in `after()` (`afterResponse`).
 3. **The design stage** (`runDesignStage`, after the start's answer, in its function's 300 s):
    **the flat is laid out by the engine first** (`layOutFlat` in `generateScene.ts`, from the job's

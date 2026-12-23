@@ -123,6 +123,9 @@ allowance back:
   credit (`claimPaidCredit`, then `recordPaidRender`); none: 402 `PAYMENT_REQUIRED`. Both are
   given back if the render is not queued after all.
 
+The table also counts **AI generations** (`kind` `generation`), which no plan sells: they are held to
+a daily cap per account and in all ([design-studio/decor.md](design-studio/decor.md#the-ai-designer)).
+
 ## Where it is enforced
 
 | Server (`requirePlanFeature` / `featureAccess`, 402 `PLAN_REQUIRED` + `X-Plan-Required: <plan>`) | Browser only |

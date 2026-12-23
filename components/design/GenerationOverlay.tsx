@@ -42,14 +42,14 @@ export function GenerationOverlay({ open, onDone, onUpgrade, ai = false, stage =
     doneRef.current = onDone;
     fallbackRef.current = fallback;
   });
-  const why =
-    fallback === 'limit'
-      ? t.decor.genAiFallbackLimit.replace('{n}', String(MAX_AI_GENERATIONS))
-      : fallback === 'paused'
-        ? t.decor.genAiFallbackPaused
-        : fallback === 'changed'
-          ? t.decor.genAiFallbackChanged
-          : t.decor.genAiFallbackFailed;
+  const reasons: Partial<Record<AiFallback, string>> = {
+    limit: t.decor.genAiFallbackLimit.replace('{n}', String(MAX_AI_GENERATIONS)),
+    paused: t.decor.genAiFallbackPaused,
+    daily: t.decor.genAiFallbackDaily,
+    busy: t.decor.genAiFallbackBusy,
+    changed: t.decor.genAiFallbackChanged,
+  };
+  const why = (fallback && reasons[fallback]) ?? t.decor.genAiFallbackFailed;
 
   useEffect(() => {
     if (!open) {
