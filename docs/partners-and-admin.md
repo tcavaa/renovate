@@ -70,8 +70,8 @@ workers waiting for approval.
 
 `/register` carries two more doors under the ordinary form: `/register/store` and
 `/register/worker`. `POST /api/auth/register-partner` creates the `stores` / `workers` row
-**first** — `approvalStatus: 'pending'`, `isActive: false` — then the account with the
-matching role and `storeId` / `workerId`, and sends the verification mail;
+— `approvalStatus: 'pending'`, `isActive: false` — and the account with the matching role and
+`storeId` / `workerId` in one transaction (both or neither), and sends the verification mail;
 `PartnerRegisterForm` then signs the person in (`signIn('credentials')`) and opens `/partner`.
 They land in the partner portal with a "waiting for verification" banner (`loadPartnerContext` carries
 `approvalStatus`) and can already fill in products or their card.

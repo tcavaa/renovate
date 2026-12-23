@@ -2,6 +2,7 @@ import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
+import { uniqueViolation } from '@/lib/db/errors';
 import { users } from '@/lib/db/schema';
 import { RATE_RULES, rateLimited } from '@/lib/api/rateLimit';
 import { API_ERRORS, fail, handle, ok } from '@/lib/api/route';
@@ -33,7 +34,14 @@ export const POST = handle('POST /api/auth/register', 'Registration failed', asy
   if (existing.length > 0) return fail(API_ERRORS.EMAIL_EXISTS, 409);
 
   const passwordHash = await bcrypt.hash(password, 10);
-  const [{ id }] = await db.insert(users).values({ name, email, passwordHash, role: 'user' }).returning({ id: users.id });
+  let id: number;
+  try {
+    [{ id }] = await db.insert(users).values({ name, email, passwordHash, role: 'user' }).returning({ id: users.id });
+  } catch (e) {
+    // The same address twice at the same moment: both passed the check above.
+    if (uniqueViolation(e) == null) throw e;
+    return fail(API_ERRORS.EMAIL_EXISTS, 409);
+  }
 
   // The account works before the address is verified; the mail is a nicety that must not
   // turn a mail-server hiccup into a failed registration.

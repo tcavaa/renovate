@@ -100,7 +100,9 @@ Related: [partners-and-admin.md](partners-and-admin.md) (the admin panel and par
   instance sees the same count and a restart forgets nothing; if that table cannot be reached the
   attempt goes on to the password check (and a warning is logged).
 - **Verification and reset** use single-use, SHA-256-hashed tokens in `auth_tokens`
-  (`lib/auth/tokens.ts`); issuing a new one retires the older unused ones. Verification is
+  (`lib/auth/tokens.ts`); issuing a new one retires the older unused ones. A link is spent by one
+  conditional write (`consumeToken`), so of two uses at the same moment one gets it, and a reset
+  spends it in the transaction that sets the password. Verification is
   encouraged, not required: an unverified account still works. Google and Facebook accounts
   are created verified; admin may create an account verified. With `MAIL_DRIVER=log` the links
   are written to the app log ([operations.md](operations.md)).
