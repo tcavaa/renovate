@@ -96,6 +96,8 @@ export const API_ERRORS = {
   PLAN_PROJECT_LIMIT: 'PLAN_PROJECT_LIMIT',
   /** A lower plan while a higher one is paid for. */
   PLAN_LOWER: 'PLAN_LOWER',
+  /** The plan changed between the quote and the purchase (another tab bought it): nothing was bought, look again. */
+  PLAN_CHANGED: 'PLAN_CHANGED',
   /** A floor plan over its limit. */
   PLAN_TOO_LARGE: 'PLAN_TOO_LARGE',
   /** Not an image the app takes (PNG, JPEG, WebP, and GIF where a GIF may be). */

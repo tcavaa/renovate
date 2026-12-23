@@ -20,6 +20,7 @@ import {
   isPaidPlan,
   planPaidUntil,
   planPurchase,
+  settlePurchase,
   projectAllowance,
   projectsLeft,
   requiredPlan,
@@ -62,7 +63,7 @@ export interface SubscriptionView {
 
 /** What one purchase would be now (`planPurchase`), for the pricing page and the upgrade dialogue. */
 export type OfferView =
-  | { ok: true; kind: 'new' | 'renew' | 'upgrade'; price: number; credit: number; amount: number; startsAt: string; endsAt: string }
+  | { ok: true; kind: 'new' | 'renew' | 'upgrade'; price: number; credit: number; surplus: number; amount: number; startsAt: string; endsAt: string }
   | { ok: false; reason: 'lower'; until: string };
 
 export interface PlanState {
@@ -198,7 +199,7 @@ export async function planState(account: PlanAccount, now = new Date()): Promise
     for (const period of BILLING_PERIODS) {
       const p = planPurchase(spans, plan, period, prices, now);
       offers[plan][period] = p.ok
-        ? { ok: true, kind: p.kind, price: p.price, credit: p.credit, amount: p.amount, startsAt: p.startsAt.toISOString(), endsAt: p.endsAt.toISOString() }
+        ? { ok: true, kind: p.kind, price: p.price, credit: p.credit, surplus: p.surplus, amount: p.amount, startsAt: p.startsAt.toISOString(), endsAt: p.endsAt.toISOString() }
         : { ok: false, reason: p.reason, until: p.until.toISOString() };
     }
   }
@@ -300,11 +301,20 @@ export async function releaseUsage(usageId: number): Promise<void> {
 // Payments and grants
 // ---------------------------------------------------------------------------
 
+/** The rows an upgrade replaces, cut short at once; one bought ahead and not started yet is left with no time at all. */
+async function cutShort(tx: Tx, ids: number[], now: Date): Promise<void> {
+  if (ids.length === 0) return;
+  await tx.update(subscriptions).set({ endsAt: now }).where(and(inArray(subscriptions.id, ids), lt(subscriptions.startsAt, now)));
+  await tx.update(subscriptions).set({ endsAt: sql`${subscriptions.startsAt}` }).where(and(inArray(subscriptions.id, ids), gte(subscriptions.startsAt, now)));
+}
+
 /**
- * An approved subscription payment, inside its approval's transaction: the plan is bought by
- * the rules of `planPurchase` as they stand now (a renewal after what is paid for, an upgrade
- * at once — the lower plan cut short). A lower plan than the one in force, which the start
- * refuses and only a race could bring here, is queued after the higher one and logged.
+ * An approved subscription payment, inside its approval's transaction: what it buys is decided
+ * under the person's lock by the subscriptions as they stand now (`settlePurchase`) — a renewal
+ * after what is paid for, an upgrade at once with the lower plan cut short. An upgrade's credit is
+ * spent here, once: a second payment quoted on the same credit finds the lower plan gone and buys
+ * the time its own money pays for. A lower plan than the one in force, which the start refuses and
+ * only a race could bring here, is queued after the higher one and logged.
  */
 export async function activateSubscription(tx: Tx, payment: Payment, now = new Date()): Promise<void> {
   if (!payment.userId || !isPaidPlan(payment.plan) || !payment.billingPeriod) {
@@ -312,25 +322,14 @@ export async function activateSubscription(tx: Tx, payment: Payment, now = new D
     throw new Error('subscription payment without its plan');
   }
   await lockAccount(tx, payment.userId);
-  const rows = await liveSubscriptions(payment.userId, now, tx);
-  const spans = rows.map(spanOf);
-  // The prices do not matter here — what was quoted is what was paid (`payment.amount`).
-  const p = planPurchase(spans, payment.plan, payment.billingPeriod, { premium: { month: 0, year: 0 }, professional: { month: 0, year: 0 } }, now);
-  let startsAt: Date;
-  if (p.ok) {
-    startsAt = p.startsAt;
-    if (p.supersedes.length > 0) {
-      // Cut short at once; one bought ahead and not started yet is left with no time at all.
-      await tx.update(subscriptions).set({ endsAt: now }).where(and(inArray(subscriptions.id, p.supersedes), lt(subscriptions.startsAt, now)));
-      await tx.update(subscriptions).set({ endsAt: sql`${subscriptions.startsAt}` }).where(and(inArray(subscriptions.id, p.supersedes), gte(subscriptions.startsAt, now)));
-    }
-  } else {
-    log.error('a lower plan paid for while a higher one runs — queued after it', { orderId: payment.orderId, until: p.until });
-    startsAt = p.until;
-  }
-  const endsAt = addMonths(startsAt, payment.billingPeriod === 'year' ? 12 : 1);
+  const spans = (await liveSubscriptions(payment.userId, now, tx)).map(spanOf);
+  const paid = { plan: payment.plan, period: payment.billingPeriod, amount: Number(payment.amount), credit: payment.planCredit == null ? null : Number(payment.planCredit), quotedAt: payment.createdAt };
+  const { kind, startsAt, endsAt, supersedes, share } = settlePurchase(spans, paid, now);
+  if (kind === 'queued') log.error('a lower plan paid for while a higher one runs — queued after it', { orderId: payment.orderId, from: startsAt });
+  if (share < 1) log.warn("an upgrade's credit is gone (another payment spent it, or the lower plan ran out) — this one buys the time its money pays for", { orderId: payment.orderId, credit: paid.credit, share });
+  await cutShort(tx, supersedes, now);
   await tx.insert(subscriptions).values({ userId: payment.userId, plan: payment.plan, period: payment.billingPeriod, startsAt, endsAt, amount: payment.amount, paymentId: payment.id });
-  log.info('subscription bought', { userId: payment.userId, plan: payment.plan, period: payment.billingPeriod, startsAt, endsAt, orderId: payment.orderId });
+  log.info('subscription bought', { userId: payment.userId, plan: payment.plan, period: payment.billingPeriod, kind, share, startsAt, endsAt, orderId: payment.orderId });
 }
 
 /** A reversed subscription payment: what it bought is taken back (a plan it cut short stays cut). */
@@ -339,20 +338,21 @@ export async function revokeSubscription(tx: Tx, payment: Payment): Promise<void
 }
 
 /**
- * A purchase whose price the unused part of a lower plan covers whole: no card, the plan is
- * bought at once (a subscription with no payment and the price 0).
+ * A purchase with nothing to charge — a price the unused part of a lower plan covers whole (what
+ * is left past it is more time), or a plan admin made free: no card, the plan is bought at once (a
+ * subscription with no payment and the price 0). Decided again under the person's lock: false, and
+ * nothing bought, when it costs something by then — the lower plan's credit spent a moment ago by a
+ * second click or another tab.
  */
-export async function activateFreeUpgrade(userId: number, plan: PaidPlanId, period: BillingPeriod, now = new Date()): Promise<void> {
-  await db.transaction(async (tx) => {
+export async function activateFreeUpgrade(userId: number, plan: PaidPlanId, period: BillingPeriod, prices: PlanPrices, now = new Date()): Promise<boolean> {
+  return db.transaction(async (tx) => {
     await lockAccount(tx, userId);
     const spans = (await liveSubscriptions(userId, now, tx)).map(spanOf);
-    const p = planPurchase(spans, plan, period, { premium: { month: 0, year: 0 }, professional: { month: 0, year: 0 } }, now);
-    if (!p.ok) return;
-    if (p.supersedes.length > 0) {
-      await tx.update(subscriptions).set({ endsAt: now }).where(and(inArray(subscriptions.id, p.supersedes), lt(subscriptions.startsAt, now)));
-      await tx.update(subscriptions).set({ endsAt: sql`${subscriptions.startsAt}` }).where(and(inArray(subscriptions.id, p.supersedes), gte(subscriptions.startsAt, now)));
-    }
+    const p = planPurchase(spans, plan, period, prices, now);
+    if (!p.ok || p.amount > 0) return false;
+    await cutShort(tx, p.supersedes, now);
     await tx.insert(subscriptions).values({ userId, plan, period, startsAt: p.startsAt, endsAt: p.endsAt, amount: '0' });
+    return true;
   });
 }
 

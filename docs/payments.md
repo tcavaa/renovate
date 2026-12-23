@@ -31,7 +31,7 @@ Source of the protocol: Flitt's documentation (docs.flitt.com; bundled in Flitt'
 | `lib/payments/service.ts` | the `payments` rows: `startCardPayment`, `settleCardPayment` (once-only approval, facts, `fulfil`), `refreshCardPayment`, `settleRecentPayments`, `recordFlittEvent`; the own item's credit (`ownItemCredit`, `claimOwnItemCredit`, `releaseOwnItemCredit`, `spendOwnItemCredit`); `CardPaymentView` |
 | `lib/finance/payments.ts` | a half's quote (`paymentQuote`), `recordHalfPayment` (the `project_payments` row an approved half writes), `halfPayment`, `paymentsOf`, `projectFees` |
 | `lib/finance/money.ts` | `withBankFee(amount, pct)` → `{ amount, bankFeePct, bankFee, total }`, `toTetri` |
-| `app/api/payments/flitt/route.ts` | `POST` — start a payment: `{ purpose: 'subscription', plan, period }`, `{ purpose: 'own_item' }` or `{ purpose: 'render' }` → the token, the charge (a subscription's `offer` too: new / renew / upgrade, the price and the credit); or `{ free }` / `{ credit }` when there is nothing to pay; `PLAN_LOWER` (409) for a lower plan than the one in force, `PLAN_REQUIRED` (402) for an own item or a render below Professional |
+| `app/api/payments/flitt/route.ts` | `POST` — start a payment: `{ purpose: 'subscription', plan, period }`, `{ purpose: 'own_item' }` or `{ purpose: 'render' }` → the token, the charge (a subscription's `offer` too: new / renew / upgrade, the price and the credit); or `{ free }` / `{ credit }` when there is nothing to pay; `PLAN_LOWER` (409) for a lower plan than the one in force, `PLAN_CHANGED` (409) for a covered upgrade another tab bought meanwhile, `PLAN_REQUIRED` (402) for an own item or a render below Professional |
 | `app/api/payments/flitt/[orderId]/route.ts` | `GET` — the payment as Flitt has it now (asked when unsettled); the payer or admin |
 | `app/api/payments/flitt/callback/route.ts` | `POST` — Flitt's server-to-server result; no session, the signature is the proof |
 | `app/api/payments/own-item/route.ts` | `GET` — what adding an own item costs this person now, whether they hold a paid credit, and whether their plan has own items (`allowed`) |
@@ -98,11 +98,14 @@ to tell us, as on a developer's machine — is found approved and the dialogue s
 paid" instead of opening a new form. (The window was two hours: a person who came back the next
 day was charged again.) Flitt answers "expired" for the rest, which settles them. A half paid
 twice anyway (two tabs, two cards) keeps the first `project_payments` row; the second payment
-is logged for a refund.
+is logged for a refund. **A plan paid for twice** needs none: each payment buys time for the money
+it took, an upgrade's credit counting for the first to settle only
+([subscriptions.md](subscriptions.md#buying-a-plan-prepaid-no-auto-renew)).
 
 **Nothing to charge**: an own item or a render admin made free (price 0) answers `{ free: true }`
 with no order at Flitt; so does an upgrade whose price the lower plan's unused part covers whole
-— bought there and then (`activateFreeUpgrade`). A credit already paid for answers `{ credit: true }`.
+— bought there and then (`activateFreeUpgrade`), once: a second click answers `PLAN_CHANGED` (409).
+A credit already paid for answers `{ credit: true }`.
 
 **The callback** (`server_callback_url`, `NEXT_PUBLIC_APP_URL/api/payments/flitt/callback`)
 is sent only when the app's URL is reachable — never for localhost, `*.localhost`, `*.test`.

@@ -230,11 +230,14 @@ export type PlanPurchase =
       /** Renewing the plan in force (it starts when that one ends), or a new or higher one (at once). */
       kind: 'new' | 'renew' | 'upgrade';
       startsAt: Date;
+      /** The period's end — later when the credit is worth more than the price (`surplus`). */
       endsAt: Date;
       /** The plan's price. */
       price: number;
-      /** The unused part of a lower plan, taken off the price of an upgrade. */
+      /** The unused part of a lower plan, taken off the price of an upgrade: never more than the price. */
       credit: number;
+      /** What is left of the unused part past the price, GEL: it buys more time of the new plan. */
+      surplus: number;
       /** What is charged before the bank's commission: price − credit, never below 0. */
       amount: number;
       /** The lower plan's subscriptions an upgrade cuts short at `startsAt`. */
@@ -260,29 +263,89 @@ export function unusedCredit(rows: readonly SubscriptionSpan[], now: Date): numb
   return round2(credit);
 }
 
+/** `share` of a period from `start`: the period itself at 1, so a whole month or year is a calendar one. */
+function stretchedEnd(start: Date, period: BillingPeriod, share: number): Date {
+  const end = periodEnd(start, period);
+  return share === 1 ? end : new Date(start.getTime() + Math.round((end.getTime() - start.getTime()) * share));
+}
+
+/**
+ * Where a purchase of `plan` starts: at once with nothing in force (`new`) or over a lower plan
+ * (`upgrade`, `lower` the rows it replaces); after what is paid for of the same plan (`renew`); and
+ * a plan lower than the one in force (`lower`) only when that one ends.
+ */
+function placePurchase(rows: readonly SubscriptionSpan[], plan: PaidPlanId, now: Date): { kind: 'new' | 'renew' | 'upgrade' | 'lower'; startsAt: Date; lower: SubscriptionSpan[] } {
+  const active = activeSubscription(rows, now);
+  if (!active) return { kind: 'new', startsAt: now, lower: [] };
+  if (active.plan === plan) return { kind: 'renew', startsAt: planPaidUntil(rows, plan, now) ?? active.endsAt, lower: [] };
+  if (RANK[active.plan] > RANK[plan]) return { kind: 'lower', startsAt: planPaidUntil(rows, active.plan, now) ?? active.endsAt, lower: [] };
+  // An upgrade: every lower subscription still to run is replaced by this one.
+  return { kind: 'upgrade', startsAt: now, lower: rows.filter((r) => RANK[r.plan] < RANK[plan] && r.endsAt.getTime() > now.getTime()) };
+}
+
 /**
  * The rules of a purchase: the same plan renews (from the end of what is paid for already); a
- * higher plan starts at once, with what is left of the lower one taken off its price; a lower
- * plan while a higher one runs is refused — it would start only when the higher one ends, and
- * nobody buys that on purpose.
+ * higher plan starts at once, with what is left of the lower one taken off its price — and what
+ * the lower one is worth past the price added as time, at the price's own rate, so nothing paid
+ * for is lost; a lower plan while a higher one runs is refused — it would start only when the
+ * higher one ends, and nobody buys that on purpose. A plan admin made free has no rate to turn
+ * value into time at: the lower one is left running under it.
  */
 export function planPurchase(rows: readonly SubscriptionSpan[], plan: PaidPlanId, period: BillingPeriod, prices: PlanPrices, now: Date): PlanPurchase {
   const price = round2(prices[plan][period]);
-  const active = activeSubscription(rows, now);
-  if (!active) {
-    return { ok: true, kind: 'new', startsAt: now, endsAt: periodEnd(now, period), price, credit: 0, amount: price, supersedes: [] };
+  const { kind, startsAt, lower } = placePurchase(rows, plan, now);
+  if (kind === 'lower') return { ok: false, reason: 'lower', until: startsAt };
+  if (kind !== 'upgrade' || price <= 0) {
+    return { ok: true, kind, startsAt, endsAt: periodEnd(startsAt, period), price, credit: 0, surplus: 0, amount: price, supersedes: [] };
   }
-  if (RANK[active.plan] > RANK[plan]) {
-    return { ok: false, reason: 'lower', until: planPaidUntil(rows, active.plan, now) ?? active.endsAt };
-  }
-  if (active.plan === plan) {
-    const from = planPaidUntil(rows, plan, now) ?? active.endsAt;
-    return { ok: true, kind: 'renew', startsAt: from, endsAt: periodEnd(from, period), price, credit: 0, amount: price, supersedes: [] };
-  }
-  // An upgrade: every lower subscription still to run is replaced by this one.
-  const lower = rows.filter((r) => RANK[r.plan] < RANK[plan] && r.endsAt.getTime() > now.getTime());
-  const credit = Math.min(price, unusedCredit(lower, now));
-  return { ok: true, kind: 'upgrade', startsAt: now, endsAt: periodEnd(now, period), price, credit, amount: round2(price - credit), supersedes: lower.map((r) => r.id) };
+  const unused = unusedCredit(lower, now);
+  const credit = Math.min(price, unused);
+  const surplus = round2(unused - credit);
+  return { ok: true, kind, startsAt, endsAt: stretchedEnd(startsAt, period, surplus > 0 ? unused / price : 1), price, credit, surplus, amount: round2(price - credit), supersedes: lower.map((r) => r.id) };
+}
+
+/** A subscription's payment as it was quoted (`payments`). */
+export interface PaidPurchase {
+  plan: PaidPlanId;
+  period: BillingPeriod;
+  /** Charged for the plan, before the bank's commission. */
+  amount: number;
+  /** The credit taken off the price when it was quoted; null when it was not kept (a payment started before it was). */
+  credit: number | null;
+  quotedAt: Date;
+}
+
+/** What a settled payment buys. */
+export interface SettledPurchase {
+  /** `queued`: a lower plan paid for while a higher one runs — it starts after it. */
+  kind: 'new' | 'renew' | 'upgrade' | 'queued';
+  startsAt: Date;
+  endsAt: Date;
+  supersedes: number[];
+  /** How much of the period the payment buys: 1 as quoted; less when its credit was spent by another payment; more when there is more credit now. */
+  share: number;
+}
+
+/**
+ * What an approved payment buys, by the subscriptions as they are when it settles (read under the
+ * person's lock — `activateSubscription`). A credit is spent once: two payments quoted on the same
+ * lower plan both had its unused part taken off, and only the first to settle still finds it. So
+ * the period is given for the value actually paid — the money, and the credit still there, over
+ * the price quoted (`amount + credit`): whole as a rule, and for the second payment the share its
+ * own money pays for, after what the first bought. The money always buys what it is worth; nothing
+ * is given twice and nothing is kept for nothing.
+ *
+ * The credit still there is counted as of the quote, so the minutes at the bank (or a day until a
+ * lost answer is found) cost the person nothing.
+ */
+export function settlePurchase(rows: readonly SubscriptionSpan[], paid: PaidPurchase, now: Date): SettledPurchase {
+  const { kind, startsAt: from, lower } = placePurchase(rows, paid.plan, now);
+  const price = round2(paid.amount + (paid.credit ?? 0));
+  const credit = kind === 'upgrade' ? unusedCredit(lower, paid.quotedAt.getTime() < now.getTime() ? paid.quotedAt : now) : 0;
+  const share = paid.credit == null || price <= 0 ? 1 : round2(paid.amount + credit) / price;
+  // A lower plan waits for the higher one, and for what of it waits already.
+  const startsAt = kind === 'lower' ? new Date(Math.max(from.getTime(), ...rows.filter((r) => r.plan === paid.plan).map((r) => r.endsAt.getTime()))) : from;
+  return { kind: kind === 'lower' ? 'queued' : kind, startsAt, endsAt: stretchedEnd(startsAt, paid.period, share), supersedes: lower.map((r) => r.id), share };
 }
 
 // ---------------------------------------------------------------------------

@@ -115,6 +115,7 @@ export function PlanCards({
               )}
               {isCurrent && state?.subscription && <p className={cn('mt-2 text-center text-xs font-medium', popular ? 'text-lime' : 'text-success')}>{fill(p.activeUntil, { date: formatDateTime(state.subscription.paidUntil, false) })}</p>}
               {offer?.ok && offer.kind === 'upgrade' && offer.credit > 0 && <p className={cn('mt-2 text-center text-xs', muted)}>{fill(p.upgradeCreditNote, { credit: formatGEL(offer.credit, true), amount: formatGEL(offer.amount, true) })}</p>}
+              {offer?.ok && offer.surplus > 0 && <p className={cn('mt-1 text-center text-xs', muted)}>{fill(p.upgradeSurplusNote, { surplus: formatGEL(offer.surplus, true), date: formatDateTime(offer.endsAt, false) })}</p>}
             </div>
 
             <div className={cn('border-t', popular ? 'border-white/15' : 'border-line', compact ? 'mt-4 pt-4' : 'mt-6 pt-6')}>
