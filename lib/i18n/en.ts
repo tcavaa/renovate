@@ -1702,6 +1702,7 @@ export const en: Dictionary = {
     PLAN_CHANGED: 'Your plan has just changed — reload the page and try again',
     STORE_NAME_EXISTS: 'A store with this name already exists',
     PROJECT_HAS_ORDERS: 'An ordered project cannot be deleted',
+    PROJECT_IN_WORK: 'This project cannot be deleted while a brigade, a worker or a shop is working on it. Wait until the order is done, or have it cancelled first.',
     UNAUTHORIZED: 'You need to be signed in as an admin to do that',
     INVALID_ID: 'Invalid identifier',
     NOT_FOUND: 'Record not found',

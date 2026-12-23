@@ -439,7 +439,9 @@ it is closed or another product goes; the calculator's does not yet
 - `PATCH /api/projects/[id]` renames (`renameProjectSchema`).
 - `DELETE /api/projects/[id]` (the owner, or admin) removes the row and its renders' files (from
   storage — [uploads.md](uploads.md)). An
-  ordered project is refused (`PROJECT_HAS_ORDERS`) unless admin deletes it.
+  ordered project is refused (`PROJECT_HAS_ORDERS`), and so is one with an order or a booking that
+  is neither done nor cancelled (`PROJECT_IN_WORK` — a brigade booked from the project does not
+  change its status); the row is locked while its orders are read. Admin may delete either.
   `DeleteProjectButton` also forgets the browser's caches of it.
 - The profile, the project page (`ProjectDetail`) and the hubs open a project with plain links
   to its entry. `OpenIn3dButton` and `CalculateCostsButton` are links now, not store operations.

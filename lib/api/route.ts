@@ -59,6 +59,8 @@ export const API_ERRORS = {
   MODEL_UNSUPPORTED_COMPRESSION: 'MODEL_UNSUPPORTED_COMPRESSION',
   STORE_NAME_EXISTS: 'STORE_NAME_EXISTS',
   PROJECT_HAS_ORDERS: 'PROJECT_HAS_ORDERS',
+  /** A shop, a worker or a brigade has an order or a booking of this project that is neither done nor cancelled. */
+  PROJECT_IN_WORK: 'PROJECT_IN_WORK',
   OWN_MODEL_KIND: 'OWN_MODEL_KIND',
   IMAGE_TOO_LARGE: 'IMAGE_TOO_LARGE',
   /** A store / worker / team account needs the store, worker or brigade it speaks for. */
