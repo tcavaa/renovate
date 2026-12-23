@@ -1,3 +1,4 @@
+import { readJson } from '@/lib/api/body';
 import { fail, handle, ok, requireStaff } from '@/lib/api/route';
 import { db } from '@/lib/db';
 import { teamMembers, teams } from '@/lib/db/schema';
@@ -16,7 +17,7 @@ export const dynamic = 'force-dynamic';
 export const POST = handle('POST /api/teams', 'Failed to create team', async (req) => {
   const staff = await requireStaff('teams');
   if (staff.response) return staff.response;
-  const parsed = teamSchema.safeParse(await req.json());
+  const parsed = teamSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
   const { memberIds, leadWorkerId, ...fields } = parsed.data;
   const id = await db.transaction(async (tx) => {

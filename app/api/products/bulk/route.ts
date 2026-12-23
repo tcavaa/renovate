@@ -2,6 +2,7 @@ import { inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { products } from '@/lib/db/schema';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, requireCatalogEditor } from '@/lib/api/route';
 import { invalidateDesignCatalog } from '@/lib/api/designCatalog';
 import { canDeleteProduct, canEditProduct } from '@/lib/api/productAccess';
@@ -28,7 +29,7 @@ const bulkSchema = z.object({
 export const POST = handle('POST /api/products/bulk', 'Bulk change failed', async (req) => {
   const editor = await requireCatalogEditor();
   if (editor.response) return editor.response;
-  const parsed = bulkSchema.safeParse(await req.json());
+  const parsed = bulkSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
   const { ids, action } = parsed.data;
   // Deleting is admin's and a store's own; the catalogue agent shows and hides, and deletes nothing.

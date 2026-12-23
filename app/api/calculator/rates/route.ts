@@ -3,6 +3,7 @@ import { asc } from '@/lib/db/order';
 import { db } from '@/lib/db';
 import { rates } from '@/lib/db/schema';
 import { rateSchema, toRateRow } from '@/lib/validations/rate.schema';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, requireAdmin } from '@/lib/api/route';
 
 export const runtime = 'nodejs';
@@ -21,7 +22,7 @@ export const POST = handle('POST /api/calculator/rates', 'Failed to create rate'
   const admin = await requireAdmin();
   if (admin.response) return admin.response;
 
-  const parsed = rateSchema.safeParse(await req.json());
+  const parsed = rateSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
 
   const existing = await db.select({ id: rates.id }).from(rates).where(eq(rates.key, parsed.data.key)).limit(1);

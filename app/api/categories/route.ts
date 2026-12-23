@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { categories } from '@/lib/db/schema';
 import { categorySchema } from '@/lib/validations/category.schema';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, requireStaff } from '@/lib/api/route';
 import { invalidateDesignCatalog } from '@/lib/api/designCatalog';
 import { childrenOf, flattenTree, moveError, pathOf } from '@/lib/catalog/tree';
@@ -34,7 +35,7 @@ export const POST = handle('POST /api/categories', 'Failed to create category', 
   const admin = await requireStaff('categories');
   if (admin.response) return admin.response;
 
-  const parsed = categorySchema.safeParse(await req.json());
+  const parsed = categorySchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
   const { shelfRoomIds, parentId = null, ...fields } = parsed.data;
 

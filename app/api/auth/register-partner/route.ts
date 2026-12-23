@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { uniqueViolation } from '@/lib/db/errors';
 import { stores, users, workers } from '@/lib/db/schema';
 import { RATE_RULES, rateLimited } from '@/lib/api/rateLimit';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok } from '@/lib/api/route';
 import { registerPartnerSchema } from '@/lib/validations/partner.schema';
 import { sendVerificationMail } from '@/lib/auth/tokens';
@@ -27,7 +28,7 @@ export const POST = handle('POST /api/auth/register-partner', 'Registration fail
   const limited = await rateLimited(req, RATE_RULES.register);
   if (limited) return limited;
 
-  const parsed = registerPartnerSchema.safeParse(await req.json());
+  const parsed = registerPartnerSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
   const input = parsed.data;
   const email = input.email.toLowerCase();

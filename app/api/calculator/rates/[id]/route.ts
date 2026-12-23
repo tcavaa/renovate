@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { rates } from '@/lib/db/schema';
 import { rateUpdateSchema } from '@/lib/validations/rate.schema';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, parseId, requireAdmin } from '@/lib/api/route';
 
 export const runtime = 'nodejs';
@@ -13,7 +14,7 @@ export const PUT = handle('PUT /api/calculator/rates/[id]', 'Failed to update ra
   const { id, response } = parseId(params.id);
   if (response) return response;
 
-  const parsed = rateUpdateSchema.safeParse(await req.json());
+  const parsed = rateUpdateSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
 
   const d = parsed.data;

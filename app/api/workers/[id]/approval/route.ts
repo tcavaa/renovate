@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { workers } from '@/lib/db/schema';
 import { approvalDecisionSchema } from '@/lib/validations/partner.schema';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, parseId, requireAdmin } from '@/lib/api/route';
 
 export const runtime = 'nodejs';
@@ -16,7 +17,7 @@ export const POST = handle('POST /api/workers/[id]/approval', 'Failed to update 
   if (admin.response) return admin.response;
   const { id, response } = parseId(params.id);
   if (response) return response;
-  const parsed = approvalDecisionSchema.safeParse(await req.json());
+  const parsed = approvalDecisionSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
 
   const rows = await db.select({ id: workers.id }).from(workers).where(eq(workers.id, id)).limit(1);

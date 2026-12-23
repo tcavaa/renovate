@@ -266,8 +266,9 @@ All shared route vocabulary is in `lib/api/route.ts`:
   points). The revenue CSV's cells go through `csvCell` (a text a spreadsheet would read as a
   formula is shown as text).
 - JSON bodies are `safeParse`d with the Zod schema from `lib/validations/` →
-  `fail(parsed.error.message, 400)`. A body that can be large (the two saves) is read with
-  `readJson` (`lib/api/body.ts`), which inflates a gzipped one ([operations.md](operations.md#request-and-response-size)).
+  `fail(parsed.error.message, 400)`. The body is read with `readJson` (`lib/api/body.ts`), never a
+  bare `req.json()`: one that is not JSON comes back null and is refused as 400, and a gzipped one
+  (the two saves can be large) is inflated ([operations.md](operations.md#request-and-response-size)).
   **No route takes a file**: the browser sends it to storage and the route claims the upload by
   its id (`claimUpload`), then validates the bytes (`lib/uploads/sniff.ts`, `glb.ts`) —
   [uploads.md](uploads.md).

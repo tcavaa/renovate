@@ -5,6 +5,7 @@ import { db } from '@/lib/db';
 import { uniqueViolation } from '@/lib/db/errors';
 import { users } from '@/lib/db/schema';
 import { RATE_RULES, rateLimited } from '@/lib/api/rateLimit';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok } from '@/lib/api/route';
 import { sendVerificationMail } from '@/lib/auth/tokens';
 import { getT } from '@/lib/i18n/server';
@@ -24,7 +25,7 @@ export const POST = handle('POST /api/auth/register', 'Registration failed', asy
   const limited = await rateLimited(req, RATE_RULES.register);
   if (limited) return limited;
 
-  const parsed = registerSchema.safeParse(await req.json());
+  const parsed = registerSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
 
   const { name, password } = parsed.data;

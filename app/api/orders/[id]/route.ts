@@ -1,4 +1,5 @@
 import { auth } from '@/auth';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, parseId, requirePartner } from '@/lib/api/route';
 import { actorOf, applyOrderEdit, loadOrderView, partnerOwnsOrder, redactForPartner } from '@/lib/finance/orders';
 import { partnerMayMove } from '@/lib/finance/orderFlow';
@@ -47,7 +48,7 @@ export const PUT = handle('PUT /api/orders/[id]', 'Failed to update order', asyn
   const partner = await requirePartner();
   if (partner.response) return partner.response;
 
-  const parsed = orderEditSchema.safeParse(await req.json());
+  const parsed = orderEditSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
   const input = parsed.data;
   const status = input.status as OrderStatus | undefined;

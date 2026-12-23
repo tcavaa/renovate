@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { users } from '@/lib/db/schema';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, requireAdmin } from '@/lib/api/route';
 import { linksForRole } from '@/lib/auth/accounts';
 import { partnerLinkExists } from '@/lib/admin/accounts';
@@ -21,7 +22,7 @@ export const POST = handle('POST /api/users', 'Failed to create the account', as
   const admin = await requireAdmin();
   if (admin.response) return admin.response;
 
-  const parsed = userCreateSchema.safeParse(await req.json());
+  const parsed = userCreateSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
   const input = parsed.data;
   const role = input.role as UserRole;

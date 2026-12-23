@@ -3,6 +3,7 @@ import { desc, asc } from '@/lib/db/order';
 import { db } from '@/lib/db';
 import { products, stores } from '@/lib/db/schema';
 import { productSchema } from '@/lib/validations/product.schema';
+import { readJson } from '@/lib/api/body';
 import { fail, handle, ok, requireCatalogEditor } from '@/lib/api/route';
 import { invalidateDesignCatalog } from '@/lib/api/designCatalog';
 import { publicProductCondition } from '@/lib/api/productAccess';
@@ -59,7 +60,7 @@ export const POST = handle('POST /api/products', 'Failed to create product', asy
   const editor = await requireCatalogEditor();
   if (editor.response) return editor.response;
 
-  const parsed = productSchema.safeParse(await req.json());
+  const parsed = productSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
 
   // A store writes into its own shelf and cannot promote itself to "featured".

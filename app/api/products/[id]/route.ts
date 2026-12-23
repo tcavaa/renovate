@@ -3,6 +3,7 @@ import { auth } from '@/auth';
 import { db } from '@/lib/db';
 import { products, stores } from '@/lib/db/schema';
 import { productSchema } from '@/lib/validations/product.schema';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, parseId, requireCatalogEditor } from '@/lib/api/route';
 import { invalidateDesignCatalog } from '@/lib/api/designCatalog';
 import { canDeleteProduct, canEditProduct, canReadProduct, isPublicProduct, productViewer, visibilityOf } from '@/lib/api/productAccess';
@@ -62,7 +63,7 @@ export const PUT = handle('PUT /api/products/[id]', 'Failed to update product', 
   const owned = await editable(id, editor.session.user);
   if (owned.response) return owned.response;
 
-  const parsed = productSchema.partial().safeParse(await req.json());
+  const parsed = productSchema.partial().safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
 
   const data = parsed.data;

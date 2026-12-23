@@ -4,6 +4,7 @@ import { eq, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { users } from '@/lib/db/schema';
 import { RATE_RULES, rateLimited } from '@/lib/api/rateLimit';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok } from '@/lib/api/route';
 import { consumeToken } from '@/lib/auth/tokens';
 import { clearFailures } from '@/lib/auth/lockout';
@@ -23,7 +24,7 @@ export const POST = handle('POST /api/auth/reset', 'Failed to reset password', a
   const limited = await rateLimited(req, RATE_RULES.login);
   if (limited) return limited;
 
-  const parsed = schema.safeParse(await req.json());
+  const parsed = schema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
 
   // The link is spent with the password it sets: a write that fails leaves it good for another try.

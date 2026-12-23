@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { auth } from '@/auth';
 import { db } from '@/lib/db';
 import { teamMembers, teams } from '@/lib/db/schema';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, parseId, requireStaff } from '@/lib/api/route';
 import { teamRow, teamSchema, teamSelfSchema } from '@/lib/validations/team.schema';
 import { droppedUrls, removeUnusedUploads } from '@/lib/storage/cleanup';
@@ -24,7 +25,7 @@ export const PUT = handle('PUT /api/teams/[id]', 'Failed to update team', async 
 
   if (self) {
     if (!existing) return fail(API_ERRORS.NOT_FOUND, 404);
-    const own = teamSelfSchema.safeParse(await req.json());
+    const own = teamSelfSchema.safeParse(await readJson(req));
     if (!own.success) return fail(own.error.message, 400);
     await db.update(teams).set({ ...own.data, logoUrl: own.data.logoUrl || null }).where(eq(teams.id, id));
     await removeUnusedUploads(droppedUrls({ logoUrl: existing.logoUrl }, { logoUrl: own.data.logoUrl }));
@@ -33,7 +34,7 @@ export const PUT = handle('PUT /api/teams/[id]', 'Failed to update team', async 
 
   const staff = await requireStaff('teams');
   if (staff.response) return staff.response;
-  const parsed = teamSchema.safeParse(await req.json());
+  const parsed = teamSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
   const { memberIds, leadWorkerId, ...fields } = parsed.data;
   if (!existing) return fail(API_ERRORS.NOT_FOUND, 404);

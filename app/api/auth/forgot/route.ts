@@ -3,6 +3,7 @@ import { and, eq, isNotNull } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { users } from '@/lib/db/schema';
 import { RATE_RULES, rateLimited } from '@/lib/api/rateLimit';
+import { readJson } from '@/lib/api/body';
 import { fail, handle, ok } from '@/lib/api/route';
 import { sendPasswordResetMail } from '@/lib/auth/tokens';
 import { getT } from '@/lib/i18n/server';
@@ -22,7 +23,7 @@ export const POST = handle('POST /api/auth/forgot', 'Failed to start password re
   const limited = await rateLimited(req, RATE_RULES.authMail);
   if (limited) return limited;
 
-  const parsed = schema.safeParse(await req.json());
+  const parsed = schema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
 
   const email = parsed.data.email.toLowerCase();
