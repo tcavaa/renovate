@@ -7,11 +7,13 @@
  */
 
 import { LIES_FLAT } from './kinds';
-import { footprintOf, pieceWall, type Footprint } from './manipulate';
+import { footprintInRoom, footprintOf, footprintsOverlap, pieceWall, type Footprint } from './manipulate';
 import { isOpenEdge, isPassage, pointInPolygon, pointOnEdge, polygonBounds, roomEdges, type PlanEdge } from './planGeometry';
-import { SOFA_TV_M, isFrontDoor } from './rules';
+import { BATH_PASSAGE_MIN_M, DOOR_FLOOR_LAST_RESORT, SOFA_TV_M, doorLeastFloor, footprintQuad, isFrontDoor, quadsOverlap } from './rules';
+import { QUAD_TOUCH_M, doorFloor } from './pieceGeometry';
+import { floorTaken } from './shower';
 import { blockedDoorSwings } from './ruleChecks';
-import type { PlacedItem, PlanRoom, Vec2 } from './types';
+import type { Opening, PlacedItem, PlanRoom, Vec2 } from './types';
 
 /** The way a person walks through, metres: a floor cell is free with this much clear either side of its middle. */
 const WAY_HALF_M = 0.3;
@@ -25,6 +27,16 @@ export const toBox = (p: Vec2, b: Footprint) => Math.hypot(Math.max(b.minX - p.x
 /** The floor between two boxes (0 where they touch or overlap). */
 export const boxGap = (a: Footprint, b: Footprint) => Math.hypot(Math.max(0, a.minX - b.maxX, b.minX - a.maxX), Math.max(0, a.minZ - b.maxZ, b.minZ - a.maxZ));
 
+/** The floor of a room a person walks from its doorways: which cells are walked to, and what is asked of them. */
+interface WalkedFloor {
+  /** No free cell inside any of the doorways started from. */
+  shut: boolean;
+  /** Whether a walked cell lies within `within` of a box. */
+  near: (b: Footprint, within: number) => boolean;
+  /** Whether a walked cell lies just inside a doorway. */
+  inside: (door: Opening) => boolean;
+}
+
 /**
  * The zones of a room a person cannot walk to from its door: a floor of 10 cm cells, a cell free
  * where a way `WAY_HALF_M` either side of it is clear of every piece standing on the floor (a rug,
@@ -33,6 +45,22 @@ export const boxGap = (a: Footprint, b: Footprint) => Math.hypot(Math.max(0, a.m
  * cell lies within `REACH_M` of its piece. `zones`: the slots that are zones — each counted once.
  */
 export function zonesReached(room: Pick<PlanRoom, 'polygon' | 'openings' | 'type' | 'open'>, items: readonly PlacedItem[], zones: readonly string[]): { reached: string[]; unreached: string[] } {
+  const front = room.openings.filter((o) => isFrontDoor(room, o));
+  const floor = walkedFloor(room, items, front.length > 0 ? front : room.openings.filter((o) => isPassage(o) && !o.reachesIn));
+  // A room drawn with no doorway cannot be walked into: nothing is judged unreachable in it.
+  if (floor.shut) return { reached: zones.filter((slot) => items.some((i) => i.slot === slot)), unreached: [] };
+  const reached: string[] = [];
+  const unreached: string[] = [];
+  for (const slot of zones) {
+    const piece = items.find((i) => i.slot === slot);
+    if (!piece) continue;
+    (floor.near(box(piece), REACH_M) ? reached : unreached).push(slot);
+  }
+  return { reached, unreached };
+}
+
+/** The floor of a room walked from `doors`, as `zonesReached` describes it. */
+function walkedFloor(room: Pick<PlanRoom, 'polygon' | 'openings' | 'type' | 'open'>, items: readonly PlacedItem[], doors: readonly Opening[]): WalkedFloor {
   const bounds = polygonBounds(room.polygon);
   const step = 0.1;
   const nx = Math.max(1, Math.ceil(bounds.width / step));
@@ -56,14 +84,13 @@ export function zonesReached(room: Pick<PlanRoom, 'polygon' | 'openings' | 'type
       if (!nearWall) free[i * nz + k] = 1;
     }
   }
-  const front = room.openings.filter((o) => isFrontDoor(room, o));
-  const doors = front.length > 0 ? front : room.openings.filter((o) => isPassage(o) && !o.reachesIn);
   const queue: number[] = [];
   const seen = new Uint8Array(nx * nz);
-  for (const door of doors) {
+  // The free cells just inside a doorway: its width, up to 60 cm in.
+  const inside = (door: Opening): number[] => {
     const edge = edges.find((e) => e.index === door.wallIndex);
-    if (!edge) continue;
-    // The cells just inside the doorway: its width, up to 60 cm in.
+    const cells: number[] = [];
+    if (!edge) return cells;
     for (let s = -door.widthM / 2; s <= door.widthM / 2; s += step) {
       for (let d = 0.05; d <= 0.6; d += step) {
         const middle = pointOnEdge(edge, door.t);
@@ -72,15 +99,18 @@ export function zonesReached(room: Pick<PlanRoom, 'polygon' | 'openings' | 'type
         const k = Math.floor((p.z - bounds.minZ) / step);
         if (i < 0 || k < 0 || i >= nx || k >= nz) continue;
         const c = i * nz + k;
-        if (free[c] && !seen[c]) {
-          seen[c] = 1;
-          queue.push(c);
-        }
+        if (free[c]) cells.push(c);
       }
     }
+    return cells;
+  };
+  for (const door of doors) {
+    for (const c of inside(door)) {
+      if (seen[c]) continue;
+      seen[c] = 1;
+      queue.push(c);
+    }
   }
-  // A room drawn with no doorway cannot be walked into: nothing is judged unreachable in it.
-  if (queue.length === 0) return { reached: zones.filter((slot) => items.some((i) => i.slot === slot)), unreached: [] };
   for (let q = 0; q < queue.length; q++) {
     const c = queue[q];
     const i = Math.floor(c / nz);
@@ -96,21 +126,56 @@ export function zonesReached(room: Pick<PlanRoom, 'polygon' | 'openings' | 'type
       }
     }
   }
-  const reached: string[] = [];
-  const unreached: string[] = [];
-  for (const slot of zones) {
-    const piece = items.find((i) => i.slot === slot);
-    if (!piece) continue;
-    const b = box(piece);
-    let ok = false;
-    const i0 = Math.max(0, Math.floor((b.minX - REACH_M - bounds.minX) / step));
-    const i1 = Math.min(nx - 1, Math.ceil((b.maxX + REACH_M - bounds.minX) / step));
-    const k0 = Math.max(0, Math.floor((b.minZ - REACH_M - bounds.minZ) / step));
-    const k1 = Math.min(nz - 1, Math.ceil((b.maxZ + REACH_M - bounds.minZ) / step));
-    for (let i = i0; i <= i1 && !ok; i++) for (let k = k0; k <= k1 && !ok; k++) ok = !!seen[i * nz + k] && toBox(at(i, k), b) <= REACH_M;
-    (ok ? reached : unreached).push(slot);
+  return {
+    shut: queue.length === 0,
+    near: (b, within) => {
+      const i0 = Math.max(0, Math.floor((b.minX - within - bounds.minX) / step));
+      const i1 = Math.min(nx - 1, Math.ceil((b.maxX + within - bounds.minX) / step));
+      const k0 = Math.max(0, Math.floor((b.minZ - within - bounds.minZ) / step));
+      const k1 = Math.min(nz - 1, Math.ceil((b.maxZ + within - bounds.minZ) / step));
+      for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) if (seen[i * nz + k] && toBox(at(i, k), b) <= within) return true;
+      return false;
+    },
+    inside: (door) => inside(door).some((c) => !!seen[c]),
+  };
+}
+
+/**
+ * Whether a room's doors still work with a piece of `DOOR_FLOOR_LAST_RESORT` (its WC, its bed) on
+ * their clear floor — decision 12's last clause, the three checked apart: no door's swing nor the
+ * floor stepped onto taken (`doorLeastFloor`); a way in through every door and archway, and on from
+ * each to every other and to the piece (`walkedFloor`, 60 cm of way); and before a WC the
+ * `BATH_PASSAGE_MIN_M` a person stands on, clear of `others`. `built`: the floor the piece takes as
+ * built, where it is more than its own box (a WC still against its wall, its cistern's box to come).
+ */
+export function doorStillWorks(item: PlacedItem, room: PlanRoom, others: readonly PlacedItem[], built: Footprint = box(item)): boolean {
+  if (!DOOR_FLOOR_LAST_RESORT.has(item.slot)) return false;
+  const passages = room.openings.filter((o) => isPassage(o) && !o.reachesIn);
+  const edges = roomEdges(room.polygon);
+  const asBuilt: PlacedItem = { ...item, rotation: 0, position: { x: (built.minX + built.maxX) / 2, z: (built.minZ + built.maxZ) / 2 }, size: { ...item.size, width: built.maxX - built.minX, depth: built.maxZ - built.minZ } };
+  const quad = footprintQuad(asBuilt);
+  for (const door of passages) {
+    const edge = edges.find((e) => e.index === door.wallIndex);
+    if (!edge) continue;
+    const { widthAlong, depth } = doorLeastFloor(room.type, door);
+    if (quadsOverlap(quad, doorFloor(edge, door.t, widthAlong, 0, depth).quad, QUAD_TOUCH_M)) return false;
   }
-  return { reached, unreached };
+  // A shower is the floor it takes, its tray and glass.
+  const standing = others.filter((o) => o.id !== item.id && o.roomId === room.id).map((o) => ({ ...o, ...floorTaken(o) }));
+  if (item.slot === 'toilet') {
+    const f = { x: Math.sin(item.rotation), z: Math.cos(item.rotation) };
+    const front = floorAhead(built, f, BATH_PASSAGE_MIN_M);
+    if (!footprintInRoom(front, room.polygon)) return false;
+    if (standing.some((o) => o.elevationM < 0.05 && !LIES_FLAT.has(o.slot) && footprintsOverlap(front, box(o)))) return false;
+  }
+  const floor = walkedFloor(room, [...standing, asBuilt], passages.slice(0, 1));
+  return !floor.shut && passages.every((door) => floor.inside(door)) && floor.near(built, REACH_M);
+}
+
+/** The strip `deep` metres in front of a box, the way `f` (a unit vector along an axis) points. */
+function floorAhead(b: Footprint, f: Vec2, deep: number): Footprint {
+  if (Math.abs(f.x) > Math.abs(f.z)) return f.x > 0 ? { ...b, minX: b.maxX, maxX: b.maxX + deep } : { ...b, maxX: b.minX, minX: b.minX - deep };
+  return f.z > 0 ? { ...b, minZ: b.maxZ, maxZ: b.maxZ + deep } : { ...b, maxZ: b.minZ, minZ: b.minZ - deep };
 }
 
 /** Whether a TV stands or hangs with a real wall behind it: hung on a wall, or on a unit whose back is on one — not a room separator's line, not free on the floor. */

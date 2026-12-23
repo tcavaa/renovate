@@ -41,6 +41,20 @@ scene ──tightSpots──▶ amber warnings (not a rule)
 
 ## The design rules in the layout (`lib/design/rules.ts`, [design-rules.md](design-rules.md))
 
+- **A WC or a bed on a door's clear floor, last** (decision 12's last clause — `DOOR_FLOOR_LAST_RESORT`,
+  `doorLeastFloor` in `rules.ts`, `doorStillWorks` in `composition.ts`): only where a toilet or a
+  bathroom would otherwise have no WC (`WET_FALLBACKS`' last level, `onDoorFloor`; a WC with no basin
+  is tried too) or a bedroom no bed (`layoutBedroom` runs her ladder again), the piece may stand on the
+  clear floor below while the door still works: its swing free (the door's width squared, as the
+  app's `door_swing_blocked` counts it; for one opening out, a step of 40 cm in a wet room and 60 cm
+  elsewhere), 60 cm of way in through every door, on to every other and to the piece, and 40 cm to
+  stand on before the WC. A WC is judged with its cistern's box, by the layout and by the matcher
+  (each product, in every pass), and the whole-flat check's `door_zone` does not count a piece that
+  passes. Everything else keeps the whole floor, and a room that has its WC or its bed is laid out as
+  before. The box behind a WC stops at a side door's floor (`offDoors` in `wcBox.ts`). Without a WC
+  still, no shop WC in its box leaving the door working (door swinging in): toilets 1.2-1.3 m deep and
+  0.9-1.2 m wide, 1.1 × 1.4 m, and 0.9 m ones with the door in the middle of the long side (at its end
+  too up to 1.6 m long, where only a 47 cm WC would fit); without a bed: a bedroom 2.0 m wide with its door in the middle of the short wall.
 - **A door's clear floor, one rule by room** (the owner's decision 12 —
   [design-rules.md](design-rules.md#the-fourth-round-generation-decisions-nini-23-nov-2026);
   `doorClearFloor` / `doorZones` in `rules.ts`, drawn by `doorFloor`): in a bathroom or a toilet 70 cm

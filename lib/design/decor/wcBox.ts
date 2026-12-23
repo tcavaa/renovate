@@ -8,10 +8,11 @@
  */
 
 import type { CatalogProduct } from '@/lib/design/matcher';
-import { footprintQuad, WC_BOX_DEPTH_M, WC_BOX_HALF_M, WC_BOX_WIDTH_M } from '@/lib/design/rules';
+import { doorLeastFloor, doorZones, footprintQuad, WC_BOX_DEPTH_M, WC_BOX_HALF_M, WC_BOX_WIDTH_M } from '@/lib/design/rules';
 import { inDoorway, isPlacementValid, standsSolid } from '@/lib/design/manipulate';
+import { doorFloor } from '@/lib/design/pieceGeometry';
 import { floorTaken } from '@/lib/design/shower';
-import { roomEdges, type PlanEdge } from '@/lib/design/planGeometry';
+import { isPassage, roomEdges, type PlanEdge } from '@/lib/design/planGeometry';
 import type { DecorPiece, FloorPlan, PlacedItem, PlanRoom } from '@/lib/design/types';
 import { ruleViolations } from '@/lib/design/ruleChecks';
 import { JOINERY_SLIVER_M } from './joinery';
@@ -139,7 +140,8 @@ function buildWcBox(wc: PlacedItem, room: PlanRoom, items: readonly PlacedItem[]
   if (from - a < JOINERY_SLIVER_M) from = a;
   if (b - to < JOINERY_SLIVER_M) to = b;
   // …and never into what stands beside the WC on that wall.
-  const [lo, hi] = besideWc(stretch, edge, centre, wc, room, items);
+  // Nor into a door's way beside it (`offDoors`).
+  const [lo, hi] = offDoors(besideWc(stretch, edge, centre, wc, room, items), edge, centre, wc, room);
   from = Math.max(from, lo);
   to = Math.min(to, hi);
   const box: DecorPiece = {
@@ -155,6 +157,33 @@ function buildWcBox(wc: PlacedItem, room: PlanRoom, items: readonly PlacedItem[]
     itemId: wc.id,
   };
   return { box, underWindow: chosen.underWindow };
+}
+
+/**
+ * That stretch stopped at the clear floor of the doors in the other walls (`doorZones`) — of a door
+ * the WC itself stands on the clear floor of (a tiny room's last fallback), at what the door cannot do
+ * without (`doorLeastFloor`: its leaf hit the end of the box). Never cut short of the WC's own width.
+ */
+function offDoors([a, b]: [number, number], edge: PlanEdge, centre: number, wc: PlacedItem, room: PlanRoom): [number, number] {
+  const half = wc.size.width / 2;
+  const edges = roomEdges(room.polygon);
+  for (const door of room.openings) {
+    const wall = edges.find((e) => e.index === door.wallIndex);
+    if (!isPassage(door) || !wall || wall.index === edge.index) continue;
+    const least = doorLeastFloor(room.type, door);
+    const only: PlanRoom = { ...room, openings: [door] };
+    const floors = inDoorway(wc, only) ? [doorFloor(wall, door.t, least.widthAlong, 0, least.depth)] : doorZones(wall, door, room.type);
+    for (const { quad } of floors) {
+      const off = quad.map((p) => (p.x - edge.a.x) * edge.inward.x + (p.z - edge.a.z) * edge.inward.z);
+      if (Math.min(...off) >= WC_BOX_DEPTH_M - 1e-6 || Math.max(...off) <= 0) continue;
+      const along = quad.map((p) => (p.x - edge.a.x) * edge.dir.x + (p.z - edge.a.z) * edge.dir.z);
+      const lo = Math.min(...along);
+      const hi = Math.max(...along);
+      if (lo >= centre + half - 1e-6) b = Math.min(b, lo);
+      else if (hi <= centre - half + 1e-6) a = Math.max(a, hi);
+    }
+  }
+  return [a, b];
 }
 
 /**

@@ -525,8 +525,9 @@ window, the style's own floor first, catalogue bounds per kind with the team's l
 (`pnpm audit:catalog-kinds`), shop kitchens by their kind, the plan message — each topic document
 holds the detail, and generation-audit.md items X5, W3, W6, Q4, F3, Q7b, K1–K4 and P1 the numbers.
 Not built of stage 1: outdoor-rated balcony finishes (no finish says it is), a closed kitchen
-continuing the living room's floor, finishes chosen as one design across the flat, and a zone relaxed
-where the swing, the access and the way on all pass.
+continuing the living room's floor, and finishes chosen as one design across the flat. The zone gives
+way where the swing, the access and the way on all pass for a WC or a bed its room would go without,
+last of all ([layout-and-matching.md](layout-and-matching.md#the-design-rules-in-the-layout-libdesignrulests)).
 
 **Stage 2's bedroom (3.2) is built** (23 Nov 2026): a single bed under 11 m², and where the bed has no
 slot the 1.4 m double, the bed's long side on a wall, one nightstand, then a single; the wardrobe always

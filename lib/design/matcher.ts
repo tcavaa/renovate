@@ -17,9 +17,10 @@ import { getArchetype, isKitchenMaterial, type Archetype } from './catalog';
 import { isPlausibleForGeneration } from './plausibility';
 import { roomEdges } from './planGeometry';
 import { ISLAND_CLEAR_M, seatSlots } from './autoLayout';
+import { doorStillWorks } from './composition';
 import { asPlacedKitchen, kitchenMaterialCandidates } from './kitchen';
 import { isCustomKitchenSlot, LAID_TO_ANOTHER, SIZED_BY_LAYOUT } from './kinds';
-import { BALCONY_CHAIR_MAX_M, BASIN_TOP_M, COMPACT_TABLE_SIDES_M, COMPACT_TABLE_SLACK_M, KITCHEN_CIRCULATION_M, MATCHED_ABOVE_GAP_M, PENDANT_BOTTOM_M, PENDANT_OVER_TABLE_BOTTOM_M, TV_WIDTH_PER_INCH_M, WC_BOX_DEPTH_M, WC_SIDE_M, tvInchesFor } from './rules';
+import { BALCONY_CHAIR_MAX_M, BASIN_TOP_M, COMPACT_TABLE_SIDES_M, COMPACT_TABLE_SLACK_M, DOOR_FLOOR_LAST_RESORT, KITCHEN_CIRCULATION_M, MATCHED_ABOVE_GAP_M, PENDANT_BOTTOM_M, PENDANT_OVER_TABLE_BOTTOM_M, TV_WIDTH_PER_INCH_M, WC_BOX_DEPTH_M, WC_SIDE_M, tvInchesFor } from './rules';
 import { round2, wallBehind } from './pieceGeometry';
 import { styleAffinity } from './styles';
 import { guideFit, styleRejects } from './styleGuide';
@@ -695,6 +696,10 @@ export function placeFitting(
     round: clear && asBuilt ? keptRound(other) : null,
     chair: tuckedChair(item, other, slots),
   }));
+  // A WC or a bed the layout laid on a door's clear floor — its room had no other floor for it
+  // (`DOOR_FLOOR_LAST_RESORT`) — is held to what the door needs instead, by every test: its swing,
+  // the way in and the way on (`doorStillWorks`).
+  const atDoor = DOOR_FLOOR_LAST_RESORT.has(item.slot) && inDoorway({ ...boxPose(builtFloor(item, room)), elevationM: item.elevationM }, room);
   const fits = (position: Vec2, size: PlacedItem['size']): boolean => {
     const footprint = footprintOf(position, size, item.rotation);
     if (!footprintInRoom(footprint, within.polygon)) return false;
@@ -708,7 +713,8 @@ export function placeFitting(
       if (footprintsOverlap(floor, box, Math.max(PIECE_TOUCH_M, depth / 2))) return false;
     }
     const own = floor.minX === footprint.minX && floor.maxX === footprint.maxX && floor.minZ === footprint.minZ && floor.maxZ === footprint.maxZ;
-    if (clear && (inDoorway({ ...(own ? { position, rotation: item.rotation, size } : boxPose(floor)), elevationM: item.elevationM }, room) || clear.some((box) => !clearsUnder(box, size.height) && footprintsOverlap(floor, box)))) return false;
+    if (atDoor && !doorStillWorks({ ...item, position, size }, room, blockers.map(({ other }) => other), builtFloor({ ...item, position, size }, room))) return false;
+    if (clear && ((!atDoor && inDoorway({ ...(own ? { position, rotation: item.rotation, size } : boxPose(floor)), elevationM: item.elevationM }, room)) || clear.some((box) => !clearsUnder(box, size.height) && footprintsOverlap(floor, box)))) return false;
     if (clear && asBuilt) {
       const round = keptRound({ ...item, position, size });
       if (round && (!footprintInRoom(round, within.polygon) || blockers.some(({ box }) => footprintsOverlap(round, box, 0)))) return false;
