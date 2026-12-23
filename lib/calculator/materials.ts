@@ -156,6 +156,8 @@ export function aggregateRoomTotals(input: Room[], counts?: OpeningCounts | null
     totalPerimeterM: round2(totalPerimeterM),
     totalWetRoomM2: round2(totalWetRoomM2),
     wetRoomCount: wetRooms.length,
+    bathroomCount: rooms.filter((r) => r.type === 'bathroom').length,
+    toiletCount: rooms.filter((r) => r.type === 'toilet').length,
     /** Bathrooms and toilets. */
     bathFloorM2: round2(bathFloorM2),
     bathWallM2: round2(bathWallM2),

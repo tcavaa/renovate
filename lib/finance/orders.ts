@@ -139,15 +139,14 @@ export interface ProjectOrderState {
   orderedMaterials: OrderedMaterials;
 }
 
-export async function projectOrderState(projectId: number): Promise<ProjectOrderState> {
-  const [kindRows, productRows] = await Promise.all([
-    db.select({ kind: checkouts.kind }).from(checkouts).where(eq(checkouts.projectId, projectId)),
-    db
-      .select({ productId: orderItems.productId, categorySlug: orderItems.categorySlug, qty: orderItems.qty })
-      .from(orderItems)
-      .innerJoin(orders, eq(orderItems.orderId, orders.id))
-      .where(and(eq(orders.projectId, projectId), ne(orders.status, 'cancelled'), eq(orderItems.removed, false))),
-  ]);
+export async function projectOrderState(projectId: number, runner: Tx | typeof db = db): Promise<ProjectOrderState> {
+  // One after the other: inside a checkout's transaction there is one connection.
+  const kindRows = await runner.select({ kind: checkouts.kind }).from(checkouts).where(eq(checkouts.projectId, projectId));
+  const productRows = await runner
+    .select({ productId: orderItems.productId, categorySlug: orderItems.categorySlug, qty: orderItems.qty })
+    .from(orderItems)
+    .innerJoin(orders, eq(orderItems.orderId, orders.id))
+    .where(and(eq(orders.projectId, projectId), ne(orders.status, 'cancelled'), eq(orderItems.removed, false)));
   const orderedQty: OrderedQuantities = {};
   const orderedMaterials: OrderedMaterials = {};
   for (const row of productRows) {
@@ -246,11 +245,14 @@ export function orderCustomer(order: Pick<Order, 'customerName' | 'customerPhone
  * left out rather than ordered twice. No fee is charged here: each half's was paid before its
  * hinge (`./payments`). Returns what the customer is shown: one line per store that will now
  * be contacting them.
+ *
+ * What is already ordered is read under a lock on the project's row, in the transaction that
+ * writes the orders: two checkouts at once (a second tab, a double press) used to read the same
+ * "nothing yet" and send everything twice. The second now waits, and finds nothing left to order.
  */
 export async function createCheckoutForProject(project: Project, customer: CustomerContact, userId: number | null): Promise<CheckoutResult> {
   const settings = await loadPlatformSettings();
   const kind = projectKind(project);
-  const state = await projectOrderState(project.id);
 
   // A half left before it was calculated or generated is neither charged for nor ordered: its
   // figures are not an estimate the customer has seen (`projectKind`).
@@ -261,26 +263,28 @@ export async function createCheckoutForProject(project: Project, customer: Custo
     designReady ? sceneLinesOf(project) : null,
     calculatorReady || designReady ? projectMaterials(project) : [],
   ]);
-  const productLines = mergeLines(designLines, calculatorLines, state.orderedQty);
-  // The construction materials go to the store that supplies them — an order of their own, or
-  // on that store's order when it also sells some of the products.
-  const materialLines = materialLinesByStore(materialDrafts, settings.materialsStoreId, state.orderedMaterials);
-  const lines = { ...joinLines(productLines, materialLines), skipped: productLines.skipped + materialLines.skipped };
+  const { checkoutId, created, lines, totalM2, storesById, goodsTotal, commissionTotal, checkoutKind } = await db.transaction(async (tx) => {
+    await tx.select({ id: projects.id }).from(projects).where(eq(projects.id, project.id)).for('update');
+    const state = await projectOrderState(project.id, tx);
+    const productLines = mergeLines(designLines, calculatorLines, state.orderedQty);
+    // The construction materials go to the store that supplies them — an order of their own, or
+    // on that store's order when it also sells some of the products.
+    const materialLines = materialLinesByStore(materialDrafts, settings.materialsStoreId, state.orderedMaterials);
+    const lines = { ...joinLines(productLines, materialLines), skipped: productLines.skipped + materialLines.skipped };
 
-  const totalM2 = Number(project.totalM2) || 0;
-  if (lines.groups.size === 0) throw new NothingToOrder();
+    const totalM2 = Number(project.totalM2) || 0;
+    if (lines.groups.size === 0) throw new NothingToOrder();
 
-  const storeIds = [...lines.groups.keys()];
-  const storeRows = storeIds.length ? await db.select().from(stores).where(inArray(stores.id, storeIds)) : [];
-  const storesById = new Map(storeRows.map((s) => [s.id, s]));
-  const drafts = buildStoreOrders(lines.groups, storesById, settings.storeCommissionPct);
+    const storeIds = [...lines.groups.keys()];
+    const storeRows = storeIds.length ? await tx.select().from(stores).where(inArray(stores.id, storeIds)) : [];
+    const storesById = new Map(storeRows.map((s) => [s.id, s]));
+    const drafts = buildStoreOrders(lines.groups, storesById, settings.storeCommissionPct);
 
-  const goodsTotal = round2(drafts.reduce((s, d) => s + d.subtotal + d.deliveryFee, 0));
-  const commissionTotal = round2(drafts.reduce((s, d) => s + d.commissionAmount, 0));
-  // The checkout is filed under the half the project is furthest along in; it charges no fee.
-  const checkoutKind: CheckoutKind = designReady ? 'design' : 'calculator';
+    const goodsTotal = round2(drafts.reduce((s, d) => s + d.subtotal + d.deliveryFee, 0));
+    const commissionTotal = round2(drafts.reduce((s, d) => s + d.commissionAmount, 0));
+    // The checkout is filed under the half the project is furthest along in; it charges no fee.
+    const checkoutKind: CheckoutKind = designReady ? 'design' : 'calculator';
 
-  const written = await db.transaction(async (tx) => {
     const [inserted] = await tx.insert(checkouts).values({
       projectId: project.id,
       userId,
@@ -324,17 +328,17 @@ export async function createCheckoutForProject(project: Project, customer: Custo
       created.push({ id: orderId, draft });
     }
     await tx.update(projects).set({ status: 'submitted' }).where(eq(projects.id, project.id));
-    return { checkoutId, created };
+    return { checkoutId, created, lines, totalM2, storesById, goodsTotal, commissionTotal, checkoutKind };
   });
 
-  log.info('checkout placed', { checkoutId: written.checkoutId, projectId: project.id, kind: checkoutKind, orders: written.created.length, commissionTotal, alreadyOrdered: lines.skipped });
+  log.info('checkout placed', { checkoutId, projectId: project.id, kind: checkoutKind, orders: created.length, commissionTotal, alreadyOrdered: lines.skipped });
 
   const result: CheckoutResult = {
-    checkoutId: written.checkoutId,
+    checkoutId,
     totalM2,
     goodsTotal,
     commissionTotal,
-    orders: written.created.map(({ id, draft }) => {
+    orders: created.map(({ id, draft }) => {
       const store = storesById.get(draft.storeId);
       return {
         id,
@@ -356,7 +360,7 @@ export async function createCheckoutForProject(project: Project, customer: Custo
   if (result.orders.length > 0) {
     await notifyCustomerCheckout({
       customer,
-      checkoutId: written.checkoutId,
+      checkoutId,
       orders: result.orders.map((o) => ({ id: o.id, partnerName: o.storeNameKa, subtotal: o.subtotal, deliveryFee: o.deliveryFee })),
     });
   }
@@ -664,16 +668,19 @@ export interface OrderEdit {
  * message tells the customer by mail.
  */
 export async function applyOrderEdit(orderId: number, edit: OrderEdit, actor: OrderActor, notifyCustomer = true): Promise<OrderView | null> {
-  const before = await loadOrderView(orderId);
-  if (!before) return null;
-  const summary = summariseEdit(
-    { items: before.items.map((i) => ({ id: i.id, qty: Number(i.qty), unitPrice: Number(i.unitPrice), removed: i.removed })), deliveryFee: Number(before.order.deliveryFee) },
-    edit
-  );
-  const statusChanged = edit.status !== undefined && edit.status !== before.order.status;
-  const messageChanged = edit.partnerMessage !== undefined && (edit.partnerMessage ?? null) !== before.order.partnerMessage;
+  const changed = await db.transaction(async (tx) => {
+    // Read under a lock: the store moving its order and an agent correcting a line at the same
+    // moment each used to write back the other's old values.
+    const [order] = await tx.select().from(orders).where(eq(orders.id, orderId)).for('update');
+    if (!order) return null;
+    const before = { order, items: await tx.select().from(orderItems).where(eq(orderItems.orderId, orderId)) };
+    const summary = summariseEdit(
+      { items: before.items.map((i) => ({ id: i.id, qty: Number(i.qty), unitPrice: Number(i.unitPrice), removed: i.removed })), deliveryFee: Number(order.deliveryFee) },
+      edit
+    );
+    const statusChanged = edit.status !== undefined && edit.status !== order.status;
+    const messageChanged = edit.partnerMessage !== undefined && (edit.partnerMessage ?? null) !== order.partnerMessage;
 
-  await db.transaction(async (tx) => {
     for (const change of edit.items ?? []) {
       const current = before.items.find((i) => i.id === change.id);
       if (!current) continue;
@@ -722,18 +729,21 @@ export async function applyOrderEdit(orderId: number, edit: OrderEdit, actor: Or
         subtotal: String(totals.subtotal),
         commissionAmount: String(totals.commissionAmount),
         deliveryFee: edit.deliveryFee !== undefined ? String(round2(Math.max(0, edit.deliveryFee))) : undefined,
-        status: edit.status ?? before.order.status,
-        partnerMessage: edit.partnerMessage === undefined ? before.order.partnerMessage : edit.partnerMessage,
-        staffNote: edit.staffNote === undefined ? before.order.staffNote : edit.staffNote,
+        // Only what this edit changes.
+        status: edit.status,
+        partnerMessage: edit.partnerMessage,
+        staffNote: edit.staffNote,
       })
       .where(eq(orders.id, orderId));
     if (summary) await recordOrderEvent(tx, orderId, actor, 'edited', null, { ...summary });
     if (statusChanged) await recordOrderEvent(tx, orderId, actor, 'status', null, { from: before.order.status, to: edit.status });
     if (messageChanged) await recordOrderEvent(tx, orderId, actor, 'message', edit.partnerMessage ?? null);
+    return { statusChanged, messageChanged };
   });
+  if (!changed) return null;
 
   const after = await loadOrderView(orderId);
-  if (after && notifyCustomer && (statusChanged || messageChanged)) {
+  if (after && notifyCustomer && (changed.statusChanged || changed.messageChanged)) {
     await notifyCustomerOrderUpdate({
       email: after.order.customerEmail,
       customerName: after.order.customerName,

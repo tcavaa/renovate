@@ -668,8 +668,10 @@ the project opens furnished afterwards.
    proposal, `REVIEW_SCHEMA`, let go after `REVIEW_DEADLINE_MS` — 200 s) answers per room a note and fixes: `replace` with one of that piece's
    alternatives, or `remove`. `validateReview` keeps an item of that room, a replacement it was
    offered — applied to every piece of its set (both nightstands) — a removal only of what the room
-   can do without (never the bed, the sofa, the desk, the dining table, the toilet, the basin or the
-   kitchen), at most six fixes a room (`MAX_FIXES_PER_ROOM`, which its prompt is written from). `reviewedScene` → `applyReviewFixes`: a replacement
+   can do without (`KEEP_KINDS`, `NEVER_REMOVED_SLOTS`: never the bed, the wardrobe, the sofa, the TV or
+   its unit, the desk, the dining table, the kitchen, its wall cabinets or fridge, the toilet, the
+   basin, the shower, the bath or a mirror, nor the last piece of a kind the room is for —
+   `lastEssential`, from the whole-flat check's `ESSENTIALS`: one nightstand of two may go), at most six fixes a room (`MAX_FIXES_PER_ROOM`, which its prompt is written from). `reviewedScene` → `applyReviewFixes`: a replacement
    goes where the old piece stood, its back on the same wall (`fitSwapped`), a hung one at the height
    it should hang (`settledElevation`) and clear of what hangs under it on its wall, as the matcher
    hangs one (`rehungClear` — a print swapped in over a TV on its unit), only if it fits; the nightstands, coffee table or desk chair
@@ -772,7 +774,8 @@ with the account's own plan otherwise.
 
 **Measured** (16 Oct 2026, projects #311 and #300, five rooms): 57–76 s, about 20k input and
 5.5–7.3k output tokens, $0.21–0.23 on Claude Opus 5.5 (the system prompt's ~4k tokens cached for
-the next run). The route logs every run's tokens, cost and seed (`ai-generate`).
+the next run). On Opus 5.6 (24 Dec 2026, #427, six rooms): the design 48 s and $0.23 (19k input, 6.2k
+output tokens), the check of its rooms 51 s and $0.18. The route logs every run's tokens, cost and seed (`ai-generate`).
 
 ## Known gaps
 

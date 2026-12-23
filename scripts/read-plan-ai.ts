@@ -8,7 +8,7 @@
  *   pnpm plan:ai --replay reading.json                       the same without the image (no ink)
  *   … --no-check                                             one read only, without the second look
  *   … --overlay out.png                                      draw the result over the plan
- *   … --model claude-sonnet-5-5                              read with another model, to compare
+ *   … --model claude-sonnet-5-6                              read with another model, to compare
  *   … --no-fit                                               leave the rooms as the walls put them, not fitted to their printed areas
  *
  * `pnpm test:solver` proves the geometry half without a key. This is the other half: what the

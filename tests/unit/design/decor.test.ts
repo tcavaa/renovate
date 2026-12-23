@@ -294,7 +294,7 @@ describe('checking the designer\'s answer', () => {
       } as never,
       plan,
       offer,
-      'claude-opus-5-5'
+      'claude-opus-5-6'
     );
     expect(proposal.rooms).toHaveLength(1);
     const room0 = proposal.rooms[0];

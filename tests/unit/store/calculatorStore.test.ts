@@ -72,4 +72,18 @@ describe('a room’s floor and walls', () => {
     expect(Object.keys(s().selectedProducts).sort()).toEqual(['floor-tiles_room:a', 'paint_room:a']);
     expect(s().selectedProducts['floor-tiles_room:a']).toMatchObject({ qty: 15.4 });
   });
+
+  it('lets go of a quantity set by hand when the product it was set for changes, and keeps the others', () => {
+    const store = stores.useCalculatorStore.for(nextId);
+    store.setState({ rooms: [room('a', 4), room('b', 3)] });
+    const s = () => store.getState();
+    s().setRoomFinish(['a'], 'floor', laminate);
+    s().setQuantity(`finish:${laminate.productId}`, 40, 15.4);
+    s().setQuantity('material:cement', 12, 10);
+    s().setRoomFinish(['b'], 'floor', laminate);
+    expect(s().quantities).toEqual({ 'material:cement': 12 });
+    s().setQuantity(`finish:${laminate.productId}`, 40, 27);
+    s().removeProduct('laminate_room:b');
+    expect(s().quantities).toEqual({ 'material:cement': 12 });
+  });
 });

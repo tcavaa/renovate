@@ -710,7 +710,7 @@ zero, but the filters before the draw are.
 
 ### D. The AI designer against the engine
 
-How it works: the style page starts a job; `designWithClaude` (Opus 5.5, one call) is sent each
+How it works: the style page starts a job; `designWithClaude` (Opus 5.6, one call) is sent each
 room's walls and openings, twelve products per kind the room's program lists, ten floors and ten
 walls, the decor materials, the style guide and a "direction", and answers with picks, finishes,
 decor intents and notes; `validateProposal` keeps only ids that were offered; `generateScene` lays

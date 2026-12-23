@@ -236,7 +236,8 @@ A Vercel function takes a request body of at most **4.5 MB** and answers at most
    `production`; register the redirect URI with Google/Facebook if social logins are wanted.
 2. `ANTHROPIC_API_KEY` — exactly that name, in the Production environment, then a redeploy (the
    Claude plan reader and the AI designer at generation: its design and its check of every room,
-   about $0.35 and $0.10 for a ten-room flat on Opus 5.5) and SMTP (`MAIL_DRIVER=smtp`) if wanted.
+   about $0.35 and $0.10 for a ten-room flat on Opus 5.5, $0.23 and $0.18 for a six-room one on
+   Opus 5.6, which needs an organisation with 30-day data retention) and SMTP (`MAIL_DRIVER=smtp`) if wanted.
 3. Pro plans on both (Vercel Hobby is non-commercial; Supabase's free plan pauses after a week
    idle and keeps no backups) — the 3D library alone takes about 0.55 GB of Supabase's free 1 GB of storage (553 MB in all, 14 Oct 2026).
 

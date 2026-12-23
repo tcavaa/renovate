@@ -27,9 +27,11 @@ import { tightSpotsByItem } from './clearance';
 import { randomSeed, seededRng, weightedOrder } from './random';
 import type { DecorPiece, FloorPlan, PlacedItem, PlanRoom, StyleId } from './types';
 import { MissingApiKeyError } from './aiPlan';
+import { structuredAnswer } from './claudeAnswer';
 import { heldByMove } from './aiProposal';
 import { ruleProblem, ruleViolations } from './ruleChecks';
 import { KITCHEN_CIRCULATION_M } from './rules';
+import { ESSENTIALS } from './sceneAudit';
 import { STYLE_GUIDES } from './styleGuide';
 
 export type AiReviewAction = 'replace' | 'remove' | 'to_wall' | 'move_to_wall' | 'remove_decor' | 'decor_to_wall';
@@ -69,8 +71,19 @@ export interface AiReviewRequest {
 
 /** The pieces a room is for: replaced when wrong, never taken out. */
 const KEEP_KINDS = new Set(['bed_double', 'bed_single', 'sofa_3seat', 'sofa_corner', 'toilet', 'sink', 'kitchen_run', 'desk', 'dining_table']);
-/** What dresses every window and the room's main light (the rulebook: every window dressed, one main light): replaced, never taken out. */
-const NEVER_REMOVED_SLOTS = new Set(['curtain', 'pendant']);
+/**
+ * Replaced, never taken out: what dresses every window and the room's main light (the rulebook:
+ * every window dressed, one main light), and the pieces of a slot a room is for (`ESSENTIALS`) —
+ * the wardrobe, the TV and its unit, the fridge and the wall cabinets, the shower and the bath, a mirror.
+ */
+const NEVER_REMOVED_SLOTS: ReadonlySet<string> = new Set(['curtain', 'pendant', 'wardrobe', 'tv', 'tv_unit', 'fridge', 'kitchen_wall', 'shower', 'bathtub', 'mirror']);
+
+/** Whether taking a piece out would leave its room without one of the things it is furnished for (`ESSENTIALS`): the last nightstand, the only table. */
+function lastEssential(item: PlacedItem, room: PlanRoom, items: Iterable<PlacedItem>, removed: ReadonlySet<string>): boolean {
+  const group = ESSENTIALS[room.type]?.find((slots) => slots.includes(item.slot));
+  if (!group) return false;
+  return ![...items].some((i) => i.id !== item.id && i.roomId === room.id && group.includes(i.slot) && !removed.has(i.id));
+}
 /** Kinds made to measure or sized to the room: nothing to swap them for here, and not moved. */
 const NOT_REVIEWED: ReadonlySet<string> = new Set([...CUSTOM_KITCHEN_KINDS, ...kindsOfSlot('rug'), ...COMPANION_KINDS, 'door_mat']);
 /**
@@ -352,7 +365,7 @@ Walk through every room as a designer would and fix what is wrong:
 
 Actions (one per fix; "target" is the piece's or the decor's id as listed):
 - "replace": the piece with one of its own alternatives (product = that id). Pieces of one kind in a room are a set (two nightstands): replacing one replaces them all.
-- "remove": take a piece out — only decor pieces and extras, never the bed, the sofa, the desk, the dining table, the toilet, the basin, the kitchen, a window's curtains or blind or the ceiling lamp. What is laid out off a piece goes with it (the TV with its unit).
+- "remove": take a piece out — only decor pieces and extras, never the bed, the wardrobe, the last nightstand, the sofa, the TV or its unit, the desk, the dining table, the kitchen, its wall cabinets or fridge, the toilet, the basin, the shower, the bath, a mirror, a window's curtains or blind or the ceiling lamp. What is laid out off a piece goes with it (the TV with its unit).
 - "to_wall": push the piece back against the wall behind it — only for a piece whose PROBLEMS say it stands off the wall behind it.
 - "move_to_wall": stand the piece against wall "wall" (a wall number of its room), as near the middle as it fits, clear of windows, doors and radiators — never a piece that "stays on its wall" (others are laid out with it) or "stays where it is" (curtains, blinds, the ceiling lamp, a rug, the dining table).
 - "remove_decor": take a built-in decor piece out.
@@ -407,7 +420,7 @@ interface RawReview {
 /**
  * Keeps what the answer may do: a piece or a decor piece of that room; a replacement from that
  * piece's own alternatives (applied to every piece of its set); a removal only of what a room can
- * do without (never the bed, the sofa…, nor a window's curtain or blind or the ceiling lamp); a
+ * do without (never the bed, the sofa…, nor the last piece of a kind the room is for, nor a window's curtain or blind or the ceiling lamp); a
  * push back to its wall only of a piece measured standing off it (`offWall` — not a WC on its box's
  * face, not a lamp, a rug or a curtain, which no wall holds); a move to another wall only of a piece
  * that leaves nothing behind (`heldByMove`) and stands against a wall at all (`movable`: not made
@@ -420,6 +433,7 @@ export function validateReview(raw: RawReview, plan: FloorPlan, offer: ReviewOff
   const fixes: AiReviewFix[] = [];
   const notes: Record<string, string> = {};
   const seen = new Set<string>();
+  const removed = new Set<string>();
   const rooms = new Map(plan.rooms.map((r) => [r.id, r]));
   for (const room of raw.rooms ?? []) {
     const planRoom = room.room ? rooms.get(room.room) : undefined;
@@ -452,7 +466,8 @@ export function validateReview(raw: RawReview, plan: FloorPlan, offer: ReviewOff
         }
         count++;
       } else if (fix.action === 'remove') {
-        if (KEEP_KINDS.has(item.kind) || NEVER_REMOVED_SLOTS.has(item.slot)) continue;
+        if (KEEP_KINDS.has(item.kind) || NEVER_REMOVED_SLOTS.has(item.slot) || lastEssential(item, planRoom, offer.itemsById.values(), removed)) continue;
+        removed.add(item.id);
         seen.add(item.id);
         fixes.push({ target: item.id, action: 'remove', productId: null, wallIndex: null, reason });
         count++;
@@ -492,11 +507,8 @@ export async function reviewWithClaude(request: AiReviewRequest): Promise<{ revi
     messages: [{ role: 'user', content: [{ type: 'text', text: `Check this flat room by room.\n${text}` }] }],
   }, { signal: request.signal });
   const response = await stream.finalMessage();
-  if (response.stop_reason === 'refusal') throw new Error('The reviewer declined');
-  if (response.stop_reason === 'max_tokens') throw new Error('The reviewer ran out of room');
-  const block = response.content.find((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text');
-  if (!block) throw new Error(`The reviewer returned nothing (stop_reason: ${response.stop_reason})`);
-  const review = validateReview(JSON.parse(block.text) as RawReview, request.plan, offer, response.model);
+  const answer = structuredAnswer(response, 'The reviewer');
+  const review = validateReview(JSON.parse(answer) as RawReview, request.plan, offer, response.model);
   const u = response.usage;
   const price = PRICE_PER_MTOK[model] ?? PRICE_PER_MTOK[DESIGN_MODEL];
   const costUsd = (u.input_tokens * price.input + u.output_tokens * price.output + (u.cache_read_input_tokens ?? 0) * price.cacheRead + (u.cache_creation_input_tokens ?? 0) * price.cacheWrite) / 1_000_000;

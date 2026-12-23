@@ -76,7 +76,7 @@ export async function repriceCalculatorPicks(
     // What the product is comes from the catalogue, not from the snapshot: it decides what on the board it goes on.
     const kinded = { ...snapshot, categorySlug, model3dKind: catalogue.model3dKind };
     const placed = board ? placedQuantity(board.plan, board.electrical, key, kinded) : null;
-    const qty = placed ?? suggestedQuantity(categorySlug, totals);
+    const qty = placed ?? suggestedQuantity(categorySlug, totals, catalogue.model3dKind);
     const repriced = repriceSnapshot(kinded, known, qty);
     if (!repriced) return { unknownProductId: snapshot.productId };
     selectedProducts[key] = repriced;

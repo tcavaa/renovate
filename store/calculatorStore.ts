@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { calculatorRequestSchema, homeStateEnum } from '@/lib/validations/room.schema';
 import { withFloorProduct, withFloorShare, withRoomFinish, withRoomFinishQuantities, withSameFinish, withWallProduct, withWallsOneByOne, type FinishSurface } from '@/lib/calculator/roomFinishes';
 import { CALCULATOR_STEPS } from '@/lib/calculator/steps';
-import { tickedOff, toggleTick, withQuantity, type Quantities, type Tick } from '@/lib/design/ticks';
+import { tickedOff, tickFor, toggleTick, withQuantity, type Quantities, type Tick } from '@/lib/design/ticks';
 import type {
   CalculatorState,
   CalculatorStepNumber,
@@ -144,6 +144,26 @@ const clampStep = (step: number): CalculatorStepNumber => Math.min(CALCULATOR_ST
 
 type CalculatorStoreHook = UseBoundStore<StoreApi<CalculatorStore>>;
 
+/**
+ * The picks as they now are, with the quantities the person set on the lines that changed let go:
+ * a quantity is set against what the sheet worked out for that product, and 40 m² of a laminate
+ * chosen for one room was still 40 m² once it was in three.
+ */
+function picked(s: Pick<Persisted, 'selectedProducts' | 'quantities'>, selectedProducts: Record<string, SelectedProduct>): Pick<Persisted, 'selectedProducts' | 'quantities'> {
+  if (Object.keys(s.quantities).length === 0) return { selectedProducts, quantities: s.quantities };
+  const stale = new Set<string>();
+  for (const key of new Set([...Object.keys(s.selectedProducts), ...Object.keys(selectedProducts)])) {
+    const before = s.selectedProducts[key];
+    const after = selectedProducts[key];
+    if (before?.productId === after?.productId && before?.qty === after?.qty) continue;
+    stale.add(tickFor.pick(key));
+    for (const id of [before?.productId, after?.productId]) {
+      if (id != null) for (const tick of [tickFor.finish, tickFor.opening, tickFor.fixture, tickFor.radiator, tickFor.equipment]) stale.add(tick(id));
+    }
+  }
+  return { selectedProducts, quantities: Object.fromEntries(Object.entries(s.quantities).filter(([tick]) => !stale.has(tick))) };
+}
+
 /** One project's calculator; `storageName` null makes one kept in memory only (outside a project, tests). */
 function createCalculatorStore(storageName: string | null): CalculatorStoreHook {
   const creator: StateCreator<CalculatorStore> = (set) => ({
@@ -198,7 +218,7 @@ function createCalculatorStore(storageName: string | null): CalculatorStoreHook 
           // A room's floor and walls are counted from the room: resized, they are counted again;
           // gone, they go with it.
           const selectedProducts = withRoomFinishQuantities(s.selectedProducts, rooms);
-          return { rooms, selectedFurniture, ...(selectedProducts !== s.selectedProducts ? { selectedProducts } : {}) };
+          return { rooms, selectedFurniture, ...(selectedProducts !== s.selectedProducts ? picked(s, selectedProducts) : {}) };
         }),
       // A new plan inside the same project: what was picked for the old rooms goes with them.
       replaceRooms: (rooms) => set({ rooms, selectedProducts: {}, selectedFurniture: {}, excluded: [], quantities: {}, calculated: false }),
@@ -216,7 +236,7 @@ function createCalculatorStore(storageName: string | null): CalculatorStoreHook 
         set((s) => {
           const rooms = s.rooms.map((r) => (r.id === id ? { ...r, ...updates } : r));
           const selectedProducts = withRoomFinishQuantities(s.selectedProducts, rooms);
-          return { rooms, ...(selectedProducts !== s.selectedProducts ? { selectedProducts } : {}) };
+          return { rooms, ...(selectedProducts !== s.selectedProducts ? picked(s, selectedProducts) : {}) };
         }),
       removeRoom: (id) =>
         set((s) => {
@@ -226,26 +246,24 @@ function createCalculatorStore(storageName: string | null): CalculatorStoreHook 
           return {
             rooms,
             selectedFurniture: next,
-            selectedProducts: withRoomFinishQuantities(s.selectedProducts, rooms),
+            ...picked(s, withRoomFinishQuantities(s.selectedProducts, rooms)),
           };
         }),
       setStep: (step) => set({ step }),
       selectProduct: (key, product) =>
-        set((s) => ({
-          selectedProducts: { ...s.selectedProducts, [key]: product },
-        })),
-      setRoomFinish: (roomIds, surface, product) => set((s) => ({ selectedProducts: withRoomFinish(s.selectedProducts, s.rooms, roomIds, surface, product) })),
-      setFloorProduct: (roomId, slot, product) => set((s) => ({ selectedProducts: withFloorProduct(s.selectedProducts, s.rooms, roomId, slot, product) })),
-      setFloorShare: (roomId, share) => set((s) => ({ selectedProducts: withFloorShare(s.selectedProducts, s.rooms, roomId, share) })),
-      setWallProduct: (roomId, wallIndex, product) => set((s) => ({ selectedProducts: withWallProduct(s.selectedProducts, s.rooms, roomId, wallIndex, product) })),
-      setWallsOneByOne: (roomId, oneByOne) => set((s) => ({ selectedProducts: withWallsOneByOne(s.selectedProducts, s.rooms, roomId, oneByOne) })),
-      copyRoomFinish: (fromRoomId, toRoomIds, surface) => set((s) => ({ selectedProducts: withSameFinish(s.selectedProducts, s.rooms, fromRoomId, toRoomIds, surface) })),
+        set((s) => picked(s, { ...s.selectedProducts, [key]: product })),
+      setRoomFinish: (roomIds, surface, product) => set((s) => picked(s, withRoomFinish(s.selectedProducts, s.rooms, roomIds, surface, product))),
+      setFloorProduct: (roomId, slot, product) => set((s) => picked(s, withFloorProduct(s.selectedProducts, s.rooms, roomId, slot, product))),
+      setFloorShare: (roomId, share) => set((s) => picked(s, withFloorShare(s.selectedProducts, s.rooms, roomId, share))),
+      setWallProduct: (roomId, wallIndex, product) => set((s) => picked(s, withWallProduct(s.selectedProducts, s.rooms, roomId, wallIndex, product))),
+      setWallsOneByOne: (roomId, oneByOne) => set((s) => picked(s, withWallsOneByOne(s.selectedProducts, s.rooms, roomId, oneByOne))),
+      copyRoomFinish: (fromRoomId, toRoomIds, surface) => set((s) => picked(s, withSameFinish(s.selectedProducts, s.rooms, fromRoomId, toRoomIds, surface))),
       removeProduct: (key) =>
         set((s) => {
           const { [key]: _removed, ...rest } = s.selectedProducts;
           // What is left of that room's floor or walls is put back in shape and counted again:
           // the second of two floor products takes the whole floor.
-          return { selectedProducts: withRoomFinishQuantities(rest, s.rooms) };
+          return picked(s, withRoomFinishQuantities(rest, s.rooms));
         }),
       addFurniture: (roomId, product) =>
         set((s) => ({

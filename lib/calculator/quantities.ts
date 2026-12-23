@@ -3,14 +3,21 @@ import type { Room, SelectedProduct } from './types';
 
 export type RoomTotals = ReturnType<typeof aggregateRoomTotals>;
 
+/** The fixtures every bathroom and every toilet has one of. */
+const PER_WET_ROOM_KINDS: ReadonlySet<string> = new Set(['toilet', 'sink', 'tap', 'mirror']);
+/** The fixtures only a bathroom has. */
+const PER_BATHROOM_KINDS: ReadonlySet<string> = new Set(['shower', 'bathtub', 'bath_mixer', 'towel_rack']);
+
 /**
  * How many units of a catalogue product a project needs, from the rooms alone.
  *
  * Shared by the calculator's catalogue step (to suggest the quantity) and by the save route
  * (to recompute it), so the number stored is derived from the rooms the user entered, never
- * from a value the browser sent. Pure: no rate book, no database.
+ * from a value the browser sent. Pure: no rate book, no database. A sanitary fixture is bought
+ * by what it is (`model3dKind`): a WC and a basin for every bathroom and toilet, a shower, a bath
+ * and what is fitted to them for every bathroom, anything else once.
  */
-export function suggestedQuantity(categorySlug: string, totals: RoomTotals): number {
+export function suggestedQuantity(categorySlug: string, totals: RoomTotals, model3dKind?: string | null): number {
   switch (categorySlug) {
     case 'floor-tiles':
       // Wet-room floors, with 10 % cutting waste; the whole floor when there is no wet room.
@@ -30,7 +37,9 @@ export function suggestedQuantity(categorySlug: string, totals: RoomTotals): num
     case 'windows':
       return totals.windowCount || 1;
     case 'sanitary':
-      return Math.max(1, Math.round(totals.totalWetRoomM2 / 4));
+      if (PER_WET_ROOM_KINDS.has(model3dKind ?? '')) return Math.max(1, totals.bathroomCount + totals.toiletCount);
+      if (PER_BATHROOM_KINDS.has(model3dKind ?? '')) return Math.max(1, totals.bathroomCount);
+      return 1;
     case 'lighting':
       return Math.max(1, Math.round(totals.totalFloorM2 / 12));
     case 'sockets-switches':

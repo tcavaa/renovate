@@ -211,3 +211,27 @@ describe('a calculation is priced as a design', () => {
     expect(both.subtotalProducts).toBeCloseTo(sheet.subtotalProducts - 1080, 1);
   });
 });
+
+describe('a trade placed only in part', () => {
+  const bare = () => {
+    const plan = drawnFlat();
+    return input({ board: plan, electrical: [], picks: { selectedProducts: {}, selectedFurniture: {} } });
+  };
+  const labour = (given: CalculationInput, key: string) => calculatorSheet(given).lines.find((l) => l.section === 'labour' && l.key === key)?.qty ?? 0;
+
+  it('keeps the rest of the wiring when one socket is placed by hand', () => {
+    const empty = bare();
+    const one = { ...empty, electrical: standardFlat().electrical.filter((p) => p.kind === 'socket').slice(0, 1).map((p) => ({ ...p, origin: 'user' as const })) };
+    expect(one.electrical).toHaveLength(1);
+    expect(labour(empty, 'electric_point')).toBeGreaterThan(1);
+    expect(labour(one, 'electric_point')).toBe(labour(empty, 'electric_point'));
+    expect(calculatorSheet(one).subtotalWorkers).toBe(calculatorSheet(empty).subtotalWorkers);
+  });
+
+  it('keeps the plumbing and the wiring when one radiator is placed by hand', () => {
+    const empty = bare();
+    const radiator = standardFlat().plan.technical!.points.find((p) => p.kind === 'radiator')!;
+    const one = { ...empty, board: { ...empty.board!, technical: { points: [radiator] } } };
+    for (const key of ['electric_point', 'plumbing_install', 'radiator_mount']) expect(labour(one, key)).toBe(labour(empty, key));
+  });
+});

@@ -218,7 +218,10 @@ rooms. So:
   skirting board or cornice round every room. It is bought for what it is on (`placedQuantity`):
   the bundled sample image's (`public/samples/plan-2br.png`, read the CV way) 3 doors and 8 windows, a radiator's sections over all six radiators, a
   moulding's metres. The rest (sanitary ware, a pendant) is a line of its own at
-  `suggestedQuantity`, as is one whose kind the board has none of. A door or window **with nothing
+  `suggestedQuantity`, as is one whose kind the board has none of: a WC, a basin, a tap or a mirror
+  for every bathroom and toilet, a shower, a bath, its mixer or a towel rail for every bathroom, any
+  other sanitary ware once. A quantity the person set on a picked product is let go when that pick
+  changes (`picked`, `store/calculatorStore.ts`). A door or window **with nothing
   picked** is estimated (`openingEstimate`, the design's budget alike): a window by its area at the
   window rate, an interior door apiece, the front door at the entrance door's price — and any other
   door on an outside wall (a balcony's door out) as a **balcony door**, a glazed door in the
@@ -391,8 +394,11 @@ where it cannot (`missingCounts` in `calculatorSheet.ts`; the same rules as `boa
 - the windows (`boardWindowCounts` → `countWindows`) once the board has any: the sample image's
   eight, where the rooms would say five. The estimate itself hangs no window; they are what a
   window for the whole flat is bought for;
-- the points (`ROOM_POINTS`, `estimateCounts`) only while the board has neither a technical point
-  nor a fitting — the start dialog above offers to place them first.
+- the points, trade by trade (the electrician's, the plumber's, the radiators), until every room that
+  takes that trade has some of it (`pointsStillNeeded`): each room at its usual points
+  (`ROOM_POINTS`) or at what is placed in it, whichever is more. One socket placed by hand takes
+  nothing off the rest of the wiring; once every room has its points, they are counted as placed —
+  the start dialog above offers to place them first.
 
 **The calculation is priced as a design** (`calculationCost`, `lib/summary/calculatorSheet.ts`).
 Its board — or, for rooms that never reached one, the rooms as rectangles with no doorways

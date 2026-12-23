@@ -15,6 +15,8 @@ what is *not* done; what *is* done lives in the topic documents; history lives i
 Most were found by reading the code while the docs were verified and have not been reproduced
 at runtime yet; the last one was seen on the sample plan.
 
+- **The full audit of 24 Dec 2026** (the calculator's quantities, plan reading, the AI designer's
+  rules, orders, speed): 49 open items by urgency — [audit-checklist.md](audit-checklist.md#full-audit-24-dec-2026).
 - **Design generation** (audited 16 Nov 2026, measured on 1,080 generated flats): essentials
   dropped instead of downgraded (showers, beds, sofas, TVs), products bigger than their slots
   standing in door zones, the TV unit on a room separator's line, joinery built into the shower

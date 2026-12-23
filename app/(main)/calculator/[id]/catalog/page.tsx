@@ -168,7 +168,7 @@ export default function CatalogStepPage() {
     // board, and is bought for them (`placedQuantity`) — as the summary prices it; anything
     // else is bought for the flat as the rooms suggest.
     const snapshot = snapshotOf(p, category.slug);
-    const qty = placedQuantity(boardPlan, boardElectrical, key, snapshot) ?? (suggestedQuantity(category.slug, totals) || 1);
+    const qty = placedQuantity(boardPlan, boardElectrical, key, snapshot) ?? suggestedQuantity(category.slug, totals, snapshot.model3dKind);
     selectProduct(key, { ...snapshot, qty, totalPrice: Math.round(Number(p.pricePerUnit) * qty * 100) / 100 });
   };
   const isChosen = (p: Product): boolean => (room ? aimed?.productId === p.id : !!category && selectedProducts[selectionKey(category.slug)]?.productId === p.id);

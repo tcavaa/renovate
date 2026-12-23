@@ -85,7 +85,9 @@ profile's phone and address) · [data-model.md](data-model.md) (`checkouts`, `or
    `calculationLinesByStore`) and the design's (`sceneLinesOf` → `costLinesByStore`) — both the
    product lines of a `priceScene` — are merged with what was ordered before (`mergeLines`) and
    grouped per store.
-5. One transaction writes one `checkouts` row (filed under the half the project is furthest
+5. One transaction locks the project's row, reads what is already ordered (`projectOrderState`) —
+   so two checkouts at once go one after the other and nothing is sent twice — and writes one
+   `checkouts` row (filed under the half the project is furthest
    along in, `platformFee` 0, the delivery address), the `orders` (every store's with no
    `sentAt` — it waits for the platform — each with the customer's contact and address) and
    `order_items` (each with its `originalQty` / `originalUnitPrice`), a `created` event per

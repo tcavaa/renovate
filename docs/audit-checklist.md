@@ -8,6 +8,88 @@ audit, S/SEC/PAY = security, N/NX = Next.js, M = memory, R = refactor, numbers =
 
 Related: [roadmap.md](roadmap.md) (product work and known gaps) · [testing.md](testing.md).
 
+## Full audit, 24 Dec 2026
+
+The whole flow run in the app (projects #427: a plan image to a generated flat and its budget;
+#428: the calculator's six steps, then the same flat in 3D), ten plan images read, 1,000+ generated
+flats measured, the code read for security, duplication and speed. **Seen** = run or measured,
+**read** = found in the code only. What is fixed is in the Done log. Items already listed elsewhere are left out.
+
+### Critical
+- [ ] **A5 (seen)** Small rooms lose what they are for: no WC in 0.9–1.2 × 1.2–1.4 m toilets, no bed
+  in 2.0 × 2.6–2.8 m bedrooms. `doorKeepouts` (`autoLayout.ts:3261`) never relaxes the door's zone;
+  decision 12's last clause says it should.
+
+### High
+- [ ] **A8 (seen)** The furniture budget hardly works: at 15,000 ₾ the mean flat costs 43,891 ₾, with no
+  budget 44,769 ₾; the AI's offer is drawn at a fixed `'balanced'` (`aiDesign.ts:493`, `aiReview.ts:308`).
+- [ ] **A10 (seen)** Pictures and mirrors wider than their wall go through it (93 in 792 flats, up to
+  1.55 m; `matcher.ts:904`); no check looks at hung pieces.
+- [ ] **A11 (seen)** Shop wardrobes that cannot open: 306 of 1,103 under 50 cm from the bed.
+- [ ] **A12 (seen)** No standing room after matching: 105 of 792 basins under 45 cm, 122 of 648 fridges
+  under 60 cm.
+- [ ] **A13 (seen)** Kitchens 1.6–1.8 m wide have no fridge (36 of 36).
+- [ ] **A14 (read)** One paid plan's credit can be used by several payments at once
+  (`app/api/payments/flitt/route.ts:42`, `lib/plans/server.ts:309`).
+- [ ] **A15 (read)** Deleting and remaking a project resets its generation cap; no daily or global cap
+  (`designJob.ts:152`, `rateLimit.ts:106`).
+- [ ] **A16 (seen)** The plan reader's doubts never reach the person: `lowConfidence`, its notes and its
+  disagreement with the printed sizes are dropped in `PlanUploadCard.tsx`; plans with no sizes come
+  out far too small (4 m² bedrooms).
+- [ ] **A17 (seen)** Every page, sign-in too, downloads the design engine (about 160 KB gzipped:
+  `StoreOwnerGuard` → `projectSync` → the stores).
+- [ ] **A18 (seen)** Every autosave reads the whole project row, versions too, up to about 1.9 MB
+  (`projectSave.ts:112`, `loadForSteps.ts:21`, `designJobRows.ts:27`).
+
+### Medium
+- [ ] **A19 (seen)** With no technical step the budget leaves out heating, plumbing, the boiler and the
+  panel and says nothing; the calculator's board gives a 144 m² flat 6 sockets.
+- [ ] **A20 (seen)** Curtains run through wardrobes and bookcases (about 20 cm, three places in #427);
+  curtains are never tested against furniture.
+- [ ] **A21 (seen)** A washing machine boxed in the living room beside the table, away from any water (#427).
+- [ ] **A22 (seen)** Wall cabinets on a wall with no kitchen run (`kitchen_wall` has no `onlyAbove`).
+- [ ] **A23 (seen)** A TV hung at 1.83–2.01 m over a tall unit (the rule is 1.05 m).
+- [ ] **A24 (seen)** An AI answer whose every choice is invalid is accepted and recorded as the AI's,
+  with no log (`aiDesign.ts:804`).
+- [ ] **A25 (read)** The room check is told to move a sofa or TV it is not allowed to move
+  (`aiReview.ts:350`); its note then tells the person to fix it by hand (#428: 4.9 m from a 50" TV).
+- [ ] **A26 (seen)** A picked sofa is labelled "our choice" and carries `origin: 'style'` when the design
+  chose the same product; what protects a pick reads `origin` (`pickFit.ts:82`).
+- [ ] **A27 (read)** Rates switched off in admin are still charged (`pricing.ts:431,711`).
+- [ ] **A28 (seen)** With no doors drawn, an entrance door for every room (8,100 ₾); partitions charged
+  through doorways (`partitions.ts:118`).
+- [ ] **A29 (read)** A deleted product blocks saving every project that uses it.
+- [ ] **A30 (read)** A customer can delete a project a brigade is working on (`projects/[id]/route.ts:55`).
+- [ ] **A32 (read)** A failed settings read can put default prices back (`settings.ts:52,68`).
+- [ ] **A33 (read)** A plan upgrade can lose paid value (about 81 ₾, `planPurchase`).
+- [ ] **A34 (read)** `parse-plan`'s first read has no deadline (killed at 300 s, then the weaker reader
+  with no word), the second look can start with no time to finish, and the route skips `handle()`.
+- [ ] **A35 (read)** Dragging a fitting rebuilds its ghost and the shadow map on every move.
+- [ ] **A36 (seen)** Bay and diagonal walls are read as rectangles; the size table ("13.8 x 7.0m") is unused.
+
+### Low, visual and wording
+- [ ] **A37 (seen)** The 2D board's dimension labels cover each other and the rooms' names; "მ" and "m" mixed.
+- [ ] **A38 (seen)** "6 × არსებული სახლი" (6 × existing house) for 6 rooms: `style/page.tsx:250` and the
+  design's budget page use the step's name.
+- [ ] **A39 (seen)** With ten rooms the studio's room list runs under the tray: the last cannot be seen.
+- [ ] **A40 (seen)** Fractions of pieces: 1.41 curtains, 61.43 electrical points (LED metres counted as points).
+- [ ] **A41 (seen)** The dialogue before generation lists technical points in a flow with no technical step.
+- [ ] **A42 (read)** `formatM2` prints "მ²" in English (23 files; `formatM2L` exists); labour rates lose their unit.
+- [ ] **A43 (read)** Default delivery 50 ₾ in the sheet, "free" on the product page; 50 ₾ delivery on a 0 % floor share.
+- [ ] **A44 (read)** `DESIGN_PROMPT` asks Scandinavian for black accents, against the rules.
+- [ ] **A45 (read)** Partner registration not in a transaction; reset tokens usable twice at once; bad
+  JSON answers 500; no index on `orders.project_id` and `checkouts.project_id`.
+
+### Structure and duplication
+- [ ] **A46** Four copies of the Claude call (`aiPlan`, `planCheck`, `aiDesign`, `aiReview`): one
+  `lib/ai/claude.ts` (`structuredAnswer` is its first part).
+- [ ] **A47** Rules stated twice with different numbers: dining to sofa 1.0 and 1.2 m, door width 0.85
+  and 0.9, railing 1.0 and 1.05, ceiling 2.7 and 2.8.
+- [ ] **A48** Copied UI: `CatalogBrowser`/`FinishCatalog`, `FixturePanel`/`OpeningPanel`,
+  `OrderEditor`/`PartnerOrderView`, `StoreForm`/`WorkerForm`; `round2` twenty times; about 17 dead exports.
+- [ ] **A49** `lib/design` is one folder of 104 files (39k lines): plan, layout, ai, technical, rules,
+  finishes, pricing. `lib/` imports stores and components; `lib/design` and `lib/calculator` import each other.
+
 ## Top 10 by urgency
 
 1. [x] **Editor data loss** (state §11, 1.8): calculator board sockets not in the autosave
@@ -177,3 +259,4 @@ Related: [roadmap.md](roadmap.md) (product work and known gaps) · [testing.md](
 | Files go straight to storage — no route takes a file body; an upload is claimed once, by its maker, within 30 minutes, its real size and bytes checked, the staged copy deleted | top 10 #3 (bodies before `formData()`), N12 | `3e59d74b` |
 | `/models` and `/textures` from Vercel's CDN, uploads from Supabase's (a year's `Cache-Control`) | perf #14; the static `/uploads` headers and the cPanel `RemoveHandler` (from the N10 line — the nonce CSP stays open) | `3e59d74b` |
 | Deploys on Vercel: immutable deployments with instant rollback, logs in Vercel's runtime logs (no files to rotate), the migrator and drizzle-kit on `DATABASE_SSL` / `DATABASE_SSL_CA` (`lib/db/ssl.ts`) | 5.3 | `3e59d74b` |
+| Sanitary picks bought by what they are; a trade's estimate kept until every room has its points; plan lines grouped within the snap; a scale bar read; the AI's check keeps what a room is for; checkout and order edits under a lock; edited quantities let go with their pick; Claude calls on Opus 5.6 | A1–A4, A6, A7, A9, A31 | `PENDING1` |

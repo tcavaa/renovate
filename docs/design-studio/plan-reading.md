@@ -112,7 +112,8 @@ able to tell. Three things make the geometry exact instead: the drawing's own in
 dimensions, and one grid the walls are built from.
 
 **What is asked** (`SYSTEM_PROMPT`, `PLAN_SCHEMA`, answered as structured output by
-`claude-opus-5-5` at high effort, with the server-side refusal fallback on):
+`claude-opus-5-6` at high effort, with the server-side refusal fallback on; an answer that was refused,
+cut off or left the schema is never parsed — `claudeAnswer.structuredAnswer`):
 
 - **Rooms as parts.** Each room is one or more rectangles covering its floor, inner face to inner
   face: a rectangle is one part, an L two, a T or U three. A size written *in* a room (or in a
@@ -131,7 +132,9 @@ dimensions, and one grid the walls are built from.
   walls) and where the line is drawn (`at`). They used to go on the rooms whose wall they ran
   along, as if each were a clear room size: a chain adds up to the overall, measured to the walls'
   outer faces and middles, so every wall's thickness was added on top — project 375's printed
-  11.50 × 7.75 m came out 12.29 × 8.52.
+  11.50 × 7.75 m came out 12.29 × 8.52. A drawn **scale bar** is reported here too, over its full
+  length; it lies on no wall, so it gives the scale only of a drawing with no other printed size
+  that lands on one (`loose` in `estimateScale`).
 - **Openings with a side and two ends.** `kind` is `door`, `window`, `archway`, `open` (no wall
   at all between two rooms) or `railing` (a balcony's open side); `side` is which side of
   `roomA` it is on, `from`/`to` its two ends on the wall; a door also gives the point its arc
@@ -152,8 +155,13 @@ the geometry, so the models differ only in reading — and Opus was better on th
 was only about a third cheaper (about $0.11 a read against $0.17, $0.04–0.28 depending on the
 plan) and slower on the hard plans (up to 160 s against 120 s). Haiku 5.5 ran out of its 32 000
 output tokens on both hard plans with no answer, and on the estate-agent plan turned the balcony
-door into open separators and lost two windows. Hence `claude-opus-5-5`; `--model` reruns the
-comparison.
+door into open separators and lost two windows. Opus 5.6 against 5.5 on seven
+plans with printed sizes (24 Dec 2026, first read and second look): the same rooms and sizes within
+a few centimetres on five, clearly better on the imperial one (its largest disagreement with the
+printed sizes 46 cm against 192), worse on one both read with low confidence (47 cm against 25);
+26–41 s a first read against 49–98 s, and fewer output tokens. Hence
+`claude-opus-5-6`; `--model` reruns the comparison. Opus 5.6 needs an organisation with 30-day data
+retention (under zero data retention, `claude-opus-5-5`).
 
 **Pinning boxes onto the ink** (`planInk.wallBandNear`). For each side of each part, the rows
 (or columns) within 3.5 % of the image either side of it are scored by how much of the side's
@@ -186,7 +194,9 @@ does not parse all count as a plan: the check can only save a read, never block 
 
 1. Every side's centreline estimate is snapped onto shared grid lines (a band the ink showed
    outranks a guess from a box face), so neighbours agree on the wall between them. Each line
-   carries one wall thickness, the median of its members' bands.
+   carries one wall thickness, the median of its members' bands. A line's members lie within
+   `SNAP_TOLERANCE` of each other, first to last: chained from one to the next, a corridor's two
+   walls became one and the rooms beside it lost its width.
 2. Those lines become the unknowns of a least-squares problem; each line's observed position is
    a weak constraint and each printed size a strong one. A size in a room runs **face to face** —
    the two centrelines stand the label plus half of each wall apart. A **dimension line** runs

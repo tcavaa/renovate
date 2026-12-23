@@ -104,6 +104,18 @@ describe('the check’s actions leave the room whole (A5)', () => {
     expect(ask([{ target: 'curtain', action: 'remove' }, { target: 'lamp', action: 'remove' }, { target: 'books', action: 'remove' }])).toEqual(['books:remove']);
   });
 
+  it('never takes out what a room is for: the TV and its unit, a wardrobe, a fridge, a shower, a mirror, the last nightstand', () => {
+    expect(ask([{ target: 'tv', action: 'remove' }, { target: 'unit', action: 'remove' }])).toEqual([]);
+    const refused = (type: PlanRoom['type'], pieces: Array<[string, string]>) => {
+      const r = room('r', type, 4, 4);
+      const set = pieces.map(([id, kind], n) => item('r', id, kind, 0.5 + n, 0.4, { width: 0.6, depth: 0.6, height: 0.8 }));
+      return validateReview({ rooms: [{ room: 'r', note: '', fixes: set.map((i) => ({ target: i.id, action: 'remove', product: 0, wall: -1, reason: '' })) }] }, planOf(r), { alternatives: new Map(), itemsById: new Map(set.map((i) => [i.id, i])) }, 'm').fixes.map((f) => f.target);
+    };
+    expect(refused('bathroom', [['s', 'shower'], ['b', 'bathtub'], ['m', 'mirror'], ['p', 'plant_floor']])).toEqual(['p']);
+    expect(refused('kitchen', [['f', 'fridge'], ['w', 'kitchen_wall']])).toEqual([]);
+    expect(refused('bedroom', [['w', 'wardrobe'], ['n1', 'nightstand'], ['n2', 'nightstand']])).toEqual(['n1']);
+  });
+
   it('moves to another wall only a piece nothing is laid out off — not the sofa with its table, unit and rug, nor the unit away from the sofa', () => {
     expect(ask([{ target: 'sofa', action: 'move_to_wall', wall: 2 }, { target: 'unit', action: 'move_to_wall', wall: 1 }, { target: 'books', action: 'move_to_wall', wall: 2 }])).toEqual(['books:move_to_wall']);
   });

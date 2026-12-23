@@ -34,12 +34,13 @@ import { decorMaterialKind, decorSpecs, isDecorMaterial } from './decor/material
 import type { DecorFamily, DecorParams, DecorPiece, DecorPlacement, DecorSlot, FloorPlan, PlacedItem, PlanRoom, StyleId, StyleProfile } from './types';
 import type { RoomType } from '@/lib/calculator/types';
 import { MissingApiKeyError } from './aiPlan';
+import { structuredAnswer } from './claudeAnswer';
 import { styleGuideText, subStyleFor } from './styleGuide';
 import { CUSTOM_KITCHEN_KINDS } from './kinds';
 import { BASIN_TOP_M, BLIND_ROOMS, BLIND_STYLES, NEUTRAL_LIGHT_K, SHALLOW_WARDROBE_DEPTH_M, SHOWER_MIN_M, SHOWER_SIZES_M, WARDROBE_DEPTH_M, WARM_LIGHT_K, underCeiling } from './rules';
 
 /** The model: the same one that reads plans. A constant, chosen by evaluation, never a guess in code. */
-export const DESIGN_MODEL = 'claude-opus-5-5';
+export const DESIGN_MODEL = 'claude-opus-5-6';
 
 export interface AiDesignRequest {
   plan: FloorPlan;
@@ -76,7 +77,7 @@ export interface AiDesignUsage {
   cacheWriteTokens: number;
   durationMs: number;
   model: string;
-  /** What the call cost at the model's list price, US dollars (Opus 5.5: $4 / $20 per million, cache reads $0.20). */
+  /** What the call cost at the model's list price, US dollars (Opus 5.6: $4 / $20 per million, cache reads $0.20). */
   costUsd: number;
   /** The draw it was offered (`AiDesignRequest.seed`), to reproduce a run. */
   seed: number;
@@ -810,8 +811,10 @@ export function validateProposal(raw: { rooms?: RawRoom[] }, plan: FloorPlan, of
 
 /** List prices, US dollars per million tokens: what a generation costs, logged with it. */
 export const PRICE_PER_MTOK: Record<string, { input: number; output: number; cacheRead: number; cacheWrite: number }> = {
+  'claude-opus-5-6': { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
   'claude-opus-5-5': { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
-  'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.2, cacheWrite: 2.5 },
+  'claude-sonnet-5-6': { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
+  'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
 };
 
 export async function designWithClaude(request: AiDesignRequest): Promise<{ proposal: AiProposal; usage: AiDesignUsage }> {
@@ -834,12 +837,9 @@ export async function designWithClaude(request: AiDesignRequest): Promise<{ prop
     messages: [{ role: 'user', content: [{ type: 'text', text: `Design this flat.\n${text}` }] }],
   }, { signal: request.signal });
   const response = await stream.finalMessage();
-  if (response.stop_reason === 'refusal') throw new Error('The designer declined');
-  if (response.stop_reason === 'max_tokens') throw new Error('The designer ran out of room');
-  const block = response.content.find((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text');
-  if (!block) throw new Error(`The designer returned nothing (stop_reason: ${response.stop_reason})`);
+  const answer = structuredAnswer(response, 'The designer');
 
-  const proposal = validateProposal(JSON.parse(block.text) as { rooms?: RawRoom[] }, request.plan, offer, response.model, request.styleId);
+  const proposal = validateProposal(JSON.parse(answer) as { rooms?: RawRoom[] }, request.plan, offer, response.model, request.styleId);
   const u = response.usage;
   const price = PRICE_PER_MTOK[model] ?? PRICE_PER_MTOK[DESIGN_MODEL];
   const cacheRead = u.cache_read_input_tokens ?? 0;

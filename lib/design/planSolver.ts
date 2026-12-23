@@ -283,7 +283,9 @@ export function solvePlan(rooms: RoughRoom[], options: SolveOptions = {}): Solve
   // Two scales, not one: boxes are normalised against the image's width for x and its height
   // for y, and drawings are rarely square. Sharing a scale stretches one axis by the aspect
   // ratio, which then makes every dimension on that axis look like a misread.
-  const { scale, known: scaleKnown } = estimateScale(indexed, xLines, yLines, chains, options);
+  const chained = new Set(chains.map((c) => c.index));
+  const loose = dimensions.filter((_, i) => !chained.has(i));
+  const { scale, known: scaleKnown } = estimateScale(indexed, xLines, yLines, chains, options, loose);
 
   // Measured walls at a standard size when the plan has a size; with nothing printed the ink's
   // widths are in no unit, so every wall is the default for its kind.
@@ -531,7 +533,9 @@ interface Estimate {
 
 /**
  * Groups nearby centreline estimates into single shared lines. A band the image showed outranks
- * a guess from a box face: where one is in the group, the line sits on it.
+ * a guess from a box face: where one is in the group, the line sits on it. A group is never wider
+ * than `SNAP_TOLERANCE`: chained from one estimate to the next with no limit, a corridor's two
+ * walls became one line and the rooms either side of it lost its width.
  */
 function clusterLines(values: Estimate[]): Line[] {
   const sorted = [...values].sort((a, b) => a.c - b.c);
@@ -548,7 +552,7 @@ function clusterLines(values: Estimate[]): Line[] {
   for (const value of sorted) {
     const last = group[group.length - 1];
     const reach = last && (last.tight || value.tight) ? Math.min(SNAP_TOLERANCE, ((last.t + value.t) / 2) * 1.2) : SNAP_TOLERANCE;
-    if (!last || value.c - last.c <= reach) {
+    if (!last || (value.c - last.c <= reach && value.c - group[0].c <= SNAP_TOLERANCE)) {
       group.push(value);
     } else {
       flush();
@@ -604,14 +608,17 @@ function axisScales(x: number | null, y: number | null, options: SolveOptions): 
  * The median rather than the mean: one misread label ("18" for "1.8") would drag an average
  * badly, and a plan only carries a handful of dimensions to begin with. A label runs face to
  * face, so it is compared with the span between the walls' faces; a dimension line with the
- * span between the faces or middles its ends measure to.
+ * span between the faces or middles its ends measure to. A length that measures no wall (`loose`
+ * — a drawn scale bar) gives the scale only where nothing else on the plan does: its own ends are
+ * all there is to read it by.
  */
 function estimateScale(
   indexed: Array<{ room: RoughRoom; x0: number; x1: number; y0: number; y1: number }>,
   xLines: Line[],
   yLines: Line[],
   chains: Array<{ axis: 'x' | 'y'; lo: number; hi: number; metres: number; faceLo: number; faceHi: number }>,
-  options: SolveOptions
+  options: SolveOptions,
+  loose: PrintedDimension[]
 ): { scale: { x: number; y: number }; known: boolean } {
   const xSamples: number[] = [];
   const ySamples: number[] = [];
@@ -629,6 +636,13 @@ function estimateScale(
     const lines = c.axis === 'x' ? xLines : yLines;
     const span = lines[c.hi].c + (c.faceHi * lines[c.hi].t) / 2 - (lines[c.lo].c + (c.faceLo * lines[c.lo].t) / 2);
     if (span > 1e-4) (c.axis === 'x' ? xSamples : ySamples).push(c.metres / span);
+  }
+
+  if (xSamples.length + ySamples.length === 0) {
+    for (const d of loose) {
+      const span = Math.abs(d.to - d.from);
+      if (span > 1e-3) (d.axis === 'x' ? xSamples : ySamples).push(d.metres / span);
+    }
   }
 
   // A plan with no dimensions on one axis borrows the other's; with no length at all, the areas

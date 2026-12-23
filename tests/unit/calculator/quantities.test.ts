@@ -24,6 +24,15 @@ describe('suggestedQuantity', () => {
     expect(suggestedQuantity('windows', totals)).toBe(1);
   });
 
+  it('buys a sanitary fixture by what it is: a WC and a basin per bathroom and toilet, a bath per bathroom, the kitchen counted for neither', () => {
+    const room = (id: string, type: 'bathroom' | 'toilet' | 'kitchen', width: number, length: number) => computeRoomAreas({ id, type, nameKa: id, width, length, height: 2.7 });
+    const flat = aggregateRoomTotals([room('b', 'bathroom', 3, 3), room('w', 'toilet', 1, 2), room('k', 'kitchen', 4, 5)]);
+    expect(suggestedQuantity('sanitary', flat, 'toilet')).toBe(2);
+    expect(suggestedQuantity('sanitary', flat, 'sink')).toBe(2);
+    expect(suggestedQuantity('sanitary', flat, 'bathtub')).toBe(1);
+    expect(suggestedQuantity('sanitary', flat, null)).toBe(1);
+  });
+
   it('never suggests zero', () => {
     const empty = aggregateRoomTotals([]);
     for (const slug of ['floor-tiles', 'laminate', 'wall-tiles', 'paint', 'doors', 'windows', 'sanitary', 'lighting', 'sockets-switches', 'anything']) {

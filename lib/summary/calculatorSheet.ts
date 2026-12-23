@@ -20,13 +20,15 @@
 
 import type { HomeState, MaterialItem, Room, SelectedProduct, WorkChoices, WorkerCost } from '@/lib/calculator/types';
 import type { RateBook } from '@/lib/calculator/rates';
-import { estimateCounts, type EstimateCounts } from '@/lib/calculator/materials';
+import { ROOM_POINTS, WASHING_MACHINE_POINTS } from '@/lib/calculator/constants';
+import { estimateCounts, expandStudios, type EstimateCounts } from '@/lib/calculator/materials';
 import { boardDoorCounts } from '@/lib/calculator/boardCounts';
 import { boardFinishesFromPicks, catalogProductFromPick } from '@/lib/calculator/roomFinishes';
 import { roomIdFromKey } from '@/lib/calculator/quantities';
 import { orderedLines, priceScene, renovationEstimate, type BudgetLine, type ProductLabels, type ProductLine, type SurfaceLabels } from '@/lib/design/pricing';
 import { boardPartitionCounts } from '@/lib/design/partitions';
 import { FIXTURE_PRODUCT_KIND } from '@/lib/design/electrical';
+import { ELECTRICAL_LABOUR, TECHNICAL_RATES } from '@/lib/design/technicalRates';
 import { dressBoard, pickTarget, type DressedBoard } from '@/lib/design/boardPicks';
 import { planFromCalculatorRooms } from '@/lib/design/planGeometry';
 import { ensureWalls } from '@/lib/design/walls';
@@ -177,18 +179,50 @@ export function calculationBoard(rooms: Room[], board: FloorPlan | null): FloorP
 
 /**
  * Counts the board cannot give, worked out from the rooms instead: the doors when none is
- * drawn, the partitions when the rooms stand apart, the points when none has been placed
- * (`estimateCounts`). Where the board says, it is counted as the design counts it.
+ * drawn, the partitions when the rooms stand apart (`estimateCounts`), the points of a trade not
+ * laid out yet (`pointsStillNeeded`). Where the board says, it is counted as the design counts it.
  */
 function missingCounts(plan: FloorPlan, electrical: ElectricalPoint[], rooms: Room[]): Partial<EstimateCounts> {
   const estimate = estimateCounts(rooms);
   const counts: Partial<EstimateCounts> = {};
   if (!('doors' in boardDoorCounts(plan))) counts.doors = estimate.doors;
   if (!('partitionM2' in boardPartitionCounts(plan))) counts.partitionM2 = estimate.partitionM2;
-  if ((plan.technical?.points.length ?? 0) === 0 && electrical.length === 0) {
-    counts.electricPoints = estimate.electricPoints;
-    counts.plumbingPoints = estimate.plumbingPoints;
-    counts.radiators = estimate.radiators;
+  return { ...counts, ...pointsStillNeeded(plan, electrical, rooms) };
+}
+
+const POINT_TRADES = [
+  { count: 'electricPoints', field: 'electrical', labour: 'electric_point' },
+  { count: 'plumbingPoints', field: 'plumbing', labour: 'plumbing_install' },
+  { count: 'radiators', field: 'radiators', labour: 'radiator_mount' },
+] as const;
+
+/**
+ * Each trade's points where the board holds none of it, or only some rooms' worth: every room at
+ * its usual points (`ROOM_POINTS`) or at what is placed in it, whichever is more. A trade placed in
+ * every room that takes it is laid out, and counted as the design counts it (left out here). One
+ * socket or radiator placed by hand used to stand for the whole flat's.
+ */
+function pointsStillNeeded(plan: FloorPlan, electrical: ElectricalPoint[], rooms: Room[]): Partial<EstimateCounts> {
+  const counts: Partial<EstimateCounts> = {};
+  const parts = expandStudios(rooms);
+  const placed = [
+    ...electrical.map((p) => ({ roomId: p.roomId, labour: ELECTRICAL_LABOUR[p.kind].key, units: ELECTRICAL_LABOUR[p.kind].perUnit * (p.kind === 'light_strip' || p.kind === 'light_furniture' ? (p.lengthM ?? 1.5) : 1) })),
+    // A heating pipe is part of the radiators' own pipework.
+    ...(plan.technical?.points ?? []).filter((p) => !TECHNICAL_RATES[p.kind].covered).map((p) => ({ roomId: p.roomId ?? '', labour: TECHNICAL_RATES[p.kind].labour, units: TECHNICAL_RATES[p.kind].labourUnits })),
+  ];
+  for (const trade of POINT_TRADES) {
+    const usual = new Map<string, number>();
+    for (const part of parts) {
+      const id = part.id.split('#')[0];
+      usual.set(id, (usual.get(id) ?? 0) + (ROOM_POINTS[part.type]?.[trade.field] ?? 0));
+    }
+    const there = new Map<string, number>();
+    for (const p of placed) if (p.labour === trade.labour) there.set(p.roomId, (there.get(p.roomId) ?? 0) + p.units);
+    if (![...usual].some(([id, n]) => n > 0 && !there.has(id))) continue;
+    const ids = new Set([...usual.keys(), ...there.keys()]);
+    const sum = [...ids].reduce((n, id) => n + Math.max(usual.get(id) ?? 0, there.get(id) ?? 0), 0);
+    const washer = trade.field === 'plumbing' && parts.some((r) => r.type === 'bathroom' || r.type === 'kitchen') ? WASHING_MACHINE_POINTS : 0;
+    counts[trade.count] = round2(sum + washer);
   }
   return counts;
 }

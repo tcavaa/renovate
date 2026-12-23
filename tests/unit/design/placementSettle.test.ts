@@ -197,7 +197,7 @@ describe('the designer\'s check of a furnished flat', () => {
       },
       plan,
       offer,
-      'claude-opus-5-5',
+      'claude-opus-5-6',
     );
     expect(review.fixes.map((f) => [f.target, f.action, f.productId]).sort()).toEqual([[stands[0].id, 'replace', 5], [stands[1].id, 'replace', 5]].sort());
     expect(review.notes).toEqual({ b: 'Calmer now.' });

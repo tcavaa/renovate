@@ -24,6 +24,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { RoomType } from '@/lib/calculator/types';
 import { DEFAULT_CEILING_M, ROOM_TYPES } from '@/lib/calculator/constants';
+import { structuredAnswer } from './claudeAnswer';
 import { detectUnitSystem, parseArea, parseLength } from './measure';
 import { DEFAULT_WALL_M, solvePlan, withLines, type InkEdge, type NormBox, type PrintedDimension, type RoughRoom, type SolveResult } from './planSolver';
 import { SOLID, assignCells, boundaryRuns, ownerAt, roomAnchor, wallsFromRuns, type BoundaryRun, type Grid } from './planGrid';
@@ -35,7 +36,7 @@ import { roomsFromWalls, splitAtJunctions, withBounds } from './walls';
 import { nextRoomName, withRoomNames } from './roomNames';
 import type { FloorPlan, Opening, OpeningKind, PlanRoom, Vec2, Wall } from './types';
 
-export const PLAN_MODEL = 'claude-opus-5-5';
+export const PLAN_MODEL = 'claude-opus-5-6';
 
 const ROOM_TYPE_VALUES = Object.keys(ROOM_TYPES) as RoomType[];
 
@@ -221,7 +222,7 @@ const PLAN_SCHEMA = {
     },
     dimensions: {
       type: 'array',
-      description: 'Every dimension line of the drawing — each segment of a chain and each overall size — once.',
+      description: 'Every dimension line of the drawing — each segment of a chain and each overall size — once, and a drawn scale bar over its full length.',
       items: {
         type: 'object',
         additionalProperties: false,
@@ -251,8 +252,9 @@ const SYSTEM_PROMPT = `You read architectural floor plans for a home-design tool
 
 3. **Solid blocks.** A column, a shaft or duct (a small box, usually hatched, crossed or filled, in a corner or against a wall — or a corner of a bathroom or kitchen boxed off by its own thin walls), a chimney — anything solid standing in or against a room — is not floor. Report each in voids as its own rectangle, edge to edge, and do not count it as a room. Kitchen counters, cupboards, wardrobes, baths and other furniture and fixtures are not solid blocks.
 
-4. **Sizes.** These are the only exact numbers on the drawing. Copy each one exactly as printed — "18' 3\\"" not "18.25 ft", "3,50" not "3.5", "3.5 м", "350". There are two kinds, reported in different places:
+4. **Sizes.** These are the only exact numbers on the drawing. Copy each one exactly as printed — "18' 3\\"" not "18.25 ft", "3,50" not "3.5", "3.5 м", "350". They are reported in different places by kind:
    - A **dimension line**: a size between two arrows or tick marks, with extension lines running to the walls — usually chained along the outside of the plan, often with an overall size beyond the chain. Report every one in dimensions: each segment of a chain on its own, and the overall too. axis is across when it measures left to right, down when top to bottom; from and to are where its two ends are along that axis on the ruler (x for across, y for down) — where the arrows or ticks are, which is where the extension lines meet the walls; at is where the dimension line itself is drawn on the other axis (its y for across, its x for down). Do not attach these to rooms.
+   - A **scale bar**: a short line or a strip of alternating blocks away from the plan with metres or feet beside it ("0 1 2 5 m"). Report it in dimensions too, once and over its full length: from its zero to its last mark, label the length at the last mark with its unit ("5 m"). Not a north arrow, and not a scale written as a ratio ("1:100").
    - A **size written in a room** (or in a table of rooms by name) with no dimension line — "3.50 x 4.20", "Bed 01: 3.5 x 3.0m": that room's clear inside size. Put it on the room's part, widthLabel for across and depthLabel for down, matching the two numbers to the room's shape.
    - An **area printed in a room** (or beside its name in a table) — "10.8 m²", "10,8 მ²", "116 sq ft": copy it into that room's areaLabel exactly as printed. It is the area of that room's floor, wall face to wall face, so the room's parts should cover about that much: when the rectangles you have drawn are far from the printed area, look again at where the room ends. An area of the whole flat — a total, a line in a summary table — belongs to no room: copy it into totalAreaLabel (the total that counts every room drawn, balconies included, when several are printed), and never into a room. Many drawings carry a small table with the flat's number and three areas — the inside, the balcony (or "summer" area) and their sum: the inside goes to interiorAreaLabel, the sum to totalAreaLabel, and the balcony's to the balcony's own areaLabel when the flat has one balcony.
 
@@ -379,12 +381,10 @@ async function callPlanModel(request: AiPlanRequest, content: Anthropic.Beta.Bet
   );
   const response = await stream.finalMessage();
 
-  if (response.stop_reason === 'refusal') throw new Error('The model declined to read the plan');
-  const text = response.content.find((block): block is Anthropic.Beta.BetaTextBlock => block.type === 'text');
-  if (!text) throw new Error(`Model returned no plan (stop_reason: ${response.stop_reason})`);
+  const text = structuredAnswer(response, 'The plan reader');
 
   return {
-    reading: normaliseReading(JSON.parse(text.text) as AiPlanReading),
+    reading: normaliseReading(JSON.parse(text) as AiPlanReading),
     usage: {
       inputTokens: response.usage.input_tokens,
       outputTokens: response.usage.output_tokens,
