@@ -368,7 +368,7 @@ reloaded offline is lost (the browser keeps no copy of them).
   the board repriced.
 
 **Answers.**
-- **Success** returns `{ id, rev }` (the calculation's save adds its `sheet`: lines, total,
+- **Success** returns `{ id, rev, gone }` (the calculation's save adds its `sheet`: lines, total,
   contingency): `baseRev = rev`, `pendingSaveId = null`, no problem, and the half is marked
   clean if the store did not change while the write was on its way.
 - **409 `PROJECT_CHANGED`** becomes `ProjectChangedError`, raised as the *conflict* problem.
@@ -377,7 +377,7 @@ reloaded offline is lost (the browser keeps no copy of them).
   *Load the latest* (the flat the job makes, once it is done) and *Try again* — once the job is
   over the retry goes through, or meets the job's write as a *conflict*. The baseRev is not moved.
 - **Other problems** (`useSaveProblems`, shown by `SaveProblemBanner`): `error` (retry),
-  `unknown-product` (a product the catalogue no longer has), and `gone` (the row was deleted:
+  and `gone` (the row was deleted:
   `PROJECT_NOT_FOUND` / `no-project`; nothing more is saved, and the banner links to the hub).
 
 **The conflict banner.**
@@ -409,13 +409,22 @@ first too.
 **What each route writes.**
 - **The calculation**, while pending, gets no pricing and no totals.
 - **The design** is repriced from the catalogue first (furniture per slot, finishes per m²,
-  doors, fittings, radiators). A product the catalogue does not know refuses the save. The columns
+  doors, fittings, radiators). The columns
   are worked out by `designWriteColumns` (`lib/api/designWrite.ts`) and the plan's locks checked by
   `refusedDesignChange`; **the server's generation job writes the design with the same two**
   (`lib/api/designJob.ts`), over the revision it started from (`baseRev`, then `baseRev + 1` for
   the check), its save id `job-<id>-design` / `job-<id>-review`, in one transaction with the job's
   stage — a design that moved on under it is never written over.
 - **Column ownership** (§15).
+
+**A product the catalogue has deleted** never refuses either save (`withGoneProducts`,
+`lib/api/goneProducts.ts`). It stays in the project at the price the project's row last had for it
+(the server's own figure, never the one just sent; 0 when the row never had it, as with a restored
+version), with `store: null`: no store sells it, so the checkout leaves it out of every order and
+counts it as an item with no partner. Both answers name these products in `gone`. The design's save
+helper hands them to the banner (`reportGone`), which shows one notice (`goneProductsText`) until
+it is closed or another product goes; the calculator's does not yet
+([known gaps](#18-known-gaps)).
 
 **The write itself.**
 - One `UPDATE … SET rev = rev + 1, save_id = saveId WHERE id AND rev = <the revision read>
@@ -734,6 +743,9 @@ Each of these was a real bug found in review or by hand; don't undo the fix.
 
 ## 18. Known gaps
 
+- The calculation's save answers which of its products are no longer sold (`gone`), and
+  `lib/calculator/saveProject.ts` does not pass that to the banner (`reportGone`): in the
+  calculator only the checkout's "no partner store" count says so.
 - Two tabs on one project do not update each other live; the second to save gets the conflict
   banner. The calculator's summary reads the design as it was when the calculator was opened.
 - Projects saved before September 2026 by the old autosave ("one draft per flat") are still in

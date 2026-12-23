@@ -11,6 +11,8 @@ import { isTrimSurface } from '@/lib/design/trims';
 import type { DesignScene, DesignVersion, FloorPlan } from '@/lib/design/types';
 import type { HomeState } from '@/lib/calculator/types';
 import { loadProductPrices, planProductIds, repriceFinishSnapshot, repriceItemSnapshot, repricePlan, repriceSnapshot } from '@/lib/api/productPrices';
+import { withGoneProducts } from '@/lib/api/goneProducts';
+import type { GoneProduct } from '@/lib/projects/goneProducts';
 import { loadRateBook } from '@/lib/api/rateBook';
 import { calculatorPickIds, refusedSceneChange } from '@/lib/plans/sceneGuard';
 import { featureAccess, type PlanAccount } from '@/lib/plans/server';
@@ -36,11 +38,12 @@ export interface DesignWriteInput {
   draft: boolean;
 }
 
-export type DesignWrite = { ok: true; set: Partial<typeof projects.$inferInsert>; cost: ReturnType<typeof priceScene> } | { ok: false; error: string; status: number };
+export type DesignWrite = { ok: true; set: Partial<typeof projects.$inferInsert>; cost: ReturnType<typeof priceScene>; gone: GoneProduct[] } | { ok: false; error: string; status: number };
 
 /**
  * The columns a design write sets (not the revision or the save id — the writer's own), or why it
- * cannot be written: a product the catalogue does not know, a finish on a room the plan has not got.
+ * cannot be written: a finish on a room the plan has not got. A product the catalogue has deleted
+ * stays at the price the row last had for it, unorderable, and is named in `gone` (`./goneProducts`).
  *
  * The client's prices and quantities are a preview. Every product snapshot in the scene is
  * repriced from the catalogue and re-quantified from the slot or the room before anything is
@@ -58,11 +61,12 @@ export async function designWriteColumns(existing: Project, input: DesignWriteIn
   const submitted = input.scene;
   const roomsById = new Map(submittedPlan.rooms.map((r) => [r.id, r]));
 
-  const known = await loadProductPrices([
+  const catalogue = await loadProductPrices([
     ...[...submitted.items.flatMap((i) => [i.product?.productId, i.kitchenMaterial?.productId]), ...submitted.finishes.map((f) => f.product?.productId)].filter((id): id is number => typeof id === 'number'),
     ...decorProductIds(submitted.decor),
     ...planProductIds(submittedPlan, submitted.electrical ?? []),
   ]);
+  const { known, gone } = withGoneProducts(catalogue, [submittedPlan, submitted.items, submitted.finishes, submitted.electrical, submitted.decor], existing);
 
   // Doors and windows are bought one apiece; a radiator by the section, as many as its room
   // calls for; a double socket is two plates and a strip is bought by the metre (`repricePlan`).
@@ -163,6 +167,7 @@ export async function designWriteColumns(existing: Project, input: DesignWriteIn
   return {
     ok: true,
     cost,
+    gone,
     set: {
       ...designColumns,
       // A calculation already worked out keeps the scene a renovation, whatever this copy says.

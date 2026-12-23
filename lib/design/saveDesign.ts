@@ -20,6 +20,7 @@ import { DESIGN_GENERATING } from '@/lib/design/generationJob';
 import type { SavedRow } from '@/lib/calculator/saveProject';
 import type { DesignVersion } from '@/lib/design/types';
 import { jsonBody } from '@/lib/flow/jsonBody';
+import type { GoneProduct } from '@/lib/projects/goneProducts';
 import { autosaveSignature, DESIGN_SAVED, pickFields } from '@/lib/flow/autosaveSignature';
 
 /**
@@ -97,7 +98,7 @@ export function saveDesign(options: { draft: boolean; projectId?: number; force?
         ...(!s.versionsLoaded || versionsConfirmed.get(store) === s.versions ? {} : { versions: s.versions }),
     });
     const res = await fetch('/api/design/projects', { method: 'POST', headers, body });
-    const json = (await res.json().catch(() => null)) as { data: { id: number; rev: number } | null; error: string | null } | null;
+    const json = (await res.json().catch(() => null)) as { data: { id: number; rev: number; gone?: GoneProduct[] } | null; error: string | null } | null;
     if (res.status === 409 && json?.error === 'PROJECT_CHANGED') throw new ProjectChangedError();
     // The server is generating this design: nothing is written until its job is over.
     if (res.status === 409 && json?.error === DESIGN_GENERATING) throw new DesignGeneratingError();
@@ -107,6 +108,7 @@ export function saveDesign(options: { draft: boolean; projectId?: number; force?
     if (s.versionsLoaded) versionsConfirmed.set(store, s.versions);
     store.setState({ baseRev: json.data.rev, pendingSaveId: null });
     useSaveProblems.getState().report('design', id, null);
+    useSaveProblems.getState().reportGone('design', id, json.data.gone ?? []);
     if (unchanged) {
       markClean('design', id);
       confirmedSignature.set(id, autosaveSignature(pickFields(s, DESIGN_SAVED)));

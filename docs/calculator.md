@@ -474,7 +474,7 @@ strings by hand.
   repricing, per-room quantities on the server (shares and walls one by one included, forged
   ones put in shape), the doors on the board it carries (the labour and a door for the whole
   flat), the windows (the rooms' walls less them, a wall chosen on its own, a window for the
-  whole flat by the board's), the sheet it answers with, revisions, unknown products,
+  whole flat by the board's), the sheet it answers with, revisions, deleted products,
   throttling.
 - `lib/calculator/**` is in the coverage gate ([testing.md](testing.md)).
 

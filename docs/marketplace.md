@@ -228,8 +228,9 @@ looked up catalogue prices for `scene.items` and `scene.finishes` only, which wa
 order at the time. The snapshots on openings (`plan.rooms[].openings[].product`, one apiece),
 on fittings (`scene.electrical[].product`, `fixtureQuantity` of them) and on radiators
 (`plan.technical.points[].product`, `radiatorSections` of them) are repriced the same way
-now, and one the catalogue does not know refuses the save like an unknown sofa does — a price
-edited in devtools would otherwise have gone to a store as an order.
+now — a price edited in devtools would otherwise have gone to a store as an order. One the
+catalogue has deleted stays at the row's last price for it with no store, so no order carries it
+([project-flow.md](project-flow.md#the-save-routes-post-apiprojects--the-calculation-post-apidesignprojects--the-design)).
 
 ## Order review: the platform confirms every store order
 

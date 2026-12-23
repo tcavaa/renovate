@@ -12,6 +12,7 @@ import { auth } from '@/auth';
 import { RATE_RULES, rateLimited } from '@/lib/api/rateLimit';
 import { isUnknownProduct, ownProject, repriceCalculatorPicks } from '@/lib/api/projectSave';
 import { loadProductPrices, loadProductStores, planProductIds, repricePlan } from '@/lib/api/productPrices';
+import { withGoneProducts } from '@/lib/api/goneProducts';
 import { loadRateBook } from '@/lib/api/rateBook';
 import { fail, handle, ok } from '@/lib/api/route';
 import { readJson } from '@/lib/api/body';
@@ -72,7 +73,9 @@ export const POST = handle('POST /api/projects', 'Failed to save project', async
   const sentPlan = board !== undefined ? ((board?.plan ?? null) as FloorPlan | null) : calculatorBoardPlan(existing);
   const sentElectrical = board !== undefined ? ((board?.electrical ?? []) as ElectricalPoint[]) : calculatorBoardElectrical(existing);
   const onBoard = await loadProductPrices(planProductIds(sentPlan, sentElectrical));
-  const priced = repricePlan(sentPlan, sentElectrical, onBoard);
+  // One the catalogue has deleted stays at the row's last price for it, with no shop to order it from.
+  const boardProducts = withGoneProducts(onBoard, [sentPlan, sentElectrical], existing);
+  const priced = repricePlan(sentPlan, sentElectrical, boardProducts.known);
   if (priced.unknown.length > 0) return fail(`Unknown product ${priced.unknown[0]}`, 400);
   const boardPlan = priced.plan;
   const boardElectrical = priced.electrical;
@@ -83,10 +86,12 @@ export const POST = handle('POST /api/projects', 'Failed to save project', async
     parsed.data.selectedProducts as Record<string, SelectedProduct>,
     parsed.data.selectedFurniture as Record<string, SelectedProduct[]>,
     boardCounts(boardPlan),
-    { plan: boardPlan, electrical: boardElectrical }
+    { plan: boardPlan, electrical: boardElectrical },
+    existing
   );
   if (isUnknownProduct(repriced)) return fail(`Unknown product ${repriced.unknownProductId}`, 400);
   const { selectedProducts, selectedFurniture } = repriced;
+  const gone = [...new Map([...boardProducts.gone, ...repriced.gone].map((p) => [p.productId, p])).values()];
 
   // Saved before "start the calculation" was pressed: the rooms, the home state and the board
   // are kept, but the figures are not an estimate anybody has asked for yet — they are not the
@@ -154,5 +159,5 @@ export const POST = handle('POST /api/projects', 'Failed to save project', async
     .where(and(eq(projects.id, existing.id), eq(projects.calculatorRev, existing.calculatorRev)))
     .returning({ id: projects.id });
   if (written.length === 0) return fail('PROJECT_CHANGED', 409);
-  return ok({ id: existing.id, sheet: sheet ? { lines: sheet.lines, grandTotal: sheet.grandTotal, contingency: sheet.contingency, grandTotalWithMargin: sheet.grandTotalWithMargin } : null, rev: existing.calculatorRev + 1 });
+  return ok({ id: existing.id, sheet: sheet ? { lines: sheet.lines, grandTotal: sheet.grandTotal, contingency: sheet.contingency, grandTotalWithMargin: sheet.grandTotalWithMargin } : null, rev: existing.calculatorRev + 1, gone });
 });
