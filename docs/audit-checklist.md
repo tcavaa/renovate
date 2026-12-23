@@ -53,11 +53,6 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
   with no log (`aiDesign.ts:804`).
 - [ ] **A25 (read)** The room check is told to move a sofa or TV it is not allowed to move
   (`aiReview.ts:350`); its note then tells the person to fix it by hand (#428: 4.9 m from a 50" TV).
-- [ ] **A26 (seen)** A picked sofa is labelled "our choice" and carries `origin: 'style'` when the design
-  chose the same product; what protects a pick reads `origin` (`pickFit.ts:82`).
-- [ ] **A27 (read)** Rates switched off in admin are still charged (`pricing.ts:431,711`).
-- [ ] **A28 (seen)** With no doors drawn, an entrance door for every room (8,100 ₾); partitions charged
-  through doorways (`partitions.ts:118`).
 - [ ] **A29 (read)** A deleted product blocks saving every project that uses it.
 - [ ] **A30 (read)** A customer can delete a project a brigade is working on (`projects/[id]/route.ts:55`).
 - [ ] **A32 (read)** A failed settings read can put default prices back (`settings.ts:52,68`).
@@ -69,14 +64,8 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 
 ### Low, visual and wording
 - [ ] **A37 (seen)** The 2D board's dimension labels cover each other and the rooms' names; "მ" and "m" mixed.
-- [ ] **A38 (seen)** "6 × არსებული სახლი" (6 × existing house) for 6 rooms: `style/page.tsx:250` and the
-  design's budget page use the step's name.
 - [ ] **A39 (seen)** With ten rooms the studio's room list runs under the tray: the last cannot be seen.
-- [ ] **A40 (seen)** Fractions of pieces: 1.41 curtains, 61.43 electrical points (LED metres counted as points).
 - [ ] **A41 (seen)** The dialogue before generation lists technical points in a flow with no technical step.
-- [ ] **A42 (read)** `formatM2` prints "მ²" in English (23 files; `formatM2L` exists); labour rates lose their unit.
-- [ ] **A43 (read)** Default delivery 50 ₾ in the sheet, "free" on the product page; 50 ₾ delivery on a 0 % floor share.
-- [ ] **A44 (read)** `DESIGN_PROMPT` asks Scandinavian for black accents, against the rules.
 - [ ] **A45 (read)** Partner registration not in a transaction; reset tokens usable twice at once; bad
   JSON answers 500; no index on `orders.project_id` and `checkouts.project_id`.
 
@@ -260,3 +249,4 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 | `/models` and `/textures` from Vercel's CDN, uploads from Supabase's (a year's `Cache-Control`) | perf #14; the static `/uploads` headers and the cPanel `RemoveHandler` (from the N10 line — the nonce CSP stays open) | `3e59d74b` |
 | Deploys on Vercel: immutable deployments with instant rollback, logs in Vercel's runtime logs (no files to rotate), the migrator and drizzle-kit on `DATABASE_SSL` / `DATABASE_SSL_CA` (`lib/db/ssl.ts`) | 5.3 | `3e59d74b` |
 | Sanitary picks bought by what they are; a trade's estimate kept until every room has its points; plan lines grouped within the snap; a scale bar read; the AI's check keeps what a room is for; checkout and order edits under a lock; edited quantities let go with their pick; Claude calls on Opus 5.6 | A1–A4, A6, A7, A9, A31 | `4d5d6a02` |
+| A pick the style had laid itself is the person's; works switched off are free; one front door; partitions less their doors; whole curtains and electrician's points; one delivery rule for the sheet and the product page, none on nothing; units and room counts in the reader's words | A26, A27, A28, A38, A40, A42, A43, A44 | `PENDING` |

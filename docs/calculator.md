@@ -219,7 +219,7 @@ rooms. So:
   the bundled sample image's (`public/samples/plan-2br.png`, read the CV way) 3 doors and 8 windows, a radiator's sections over all six radiators, a
   moulding's metres. The rest (sanitary ware, a pendant) is a line of its own at
   `suggestedQuantity`, as is one whose kind the board has none of: a WC, a basin, a tap or a mirror
-  for every bathroom and toilet, a shower, a bath, its mixer or a towel rail for every bathroom, any
+  for every bathroom and toilet, one entrance door for the flat, a shower, a bath, its mixer or a towel rail for every bathroom, any
   other sanitary ware once. A quantity the person set on a picked product is let go when that pick
   changes (`picked`, `store/calculatorStore.ts`). A door or window **with nothing
   picked** is estimated (`openingEstimate`, the design's budget alike): a window by its area at the

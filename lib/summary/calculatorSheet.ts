@@ -28,7 +28,7 @@ import { roomIdFromKey } from '@/lib/calculator/quantities';
 import { orderedLines, priceScene, renovationEstimate, type BudgetLine, type ProductLabels, type ProductLine, type SurfaceLabels } from '@/lib/design/pricing';
 import { boardPartitionCounts } from '@/lib/design/partitions';
 import { FIXTURE_PRODUCT_KIND } from '@/lib/design/electrical';
-import { ELECTRICAL_LABOUR, TECHNICAL_RATES } from '@/lib/design/technicalRates';
+import { ELECTRICAL_LABOUR, electricPointsOf, TECHNICAL_RATES } from '@/lib/design/technicalRates';
 import { dressBoard, pickTarget, type DressedBoard } from '@/lib/design/boardPicks';
 import { planFromCalculatorRooms } from '@/lib/design/planGeometry';
 import { ensureWalls } from '@/lib/design/walls';
@@ -206,7 +206,7 @@ function pointsStillNeeded(plan: FloorPlan, electrical: ElectricalPoint[], rooms
   const counts: Partial<EstimateCounts> = {};
   const parts = expandStudios(rooms);
   const placed = [
-    ...electrical.map((p) => ({ roomId: p.roomId, labour: ELECTRICAL_LABOUR[p.kind].key, units: ELECTRICAL_LABOUR[p.kind].perUnit * (p.kind === 'light_strip' || p.kind === 'light_furniture' ? (p.lengthM ?? 1.5) : 1) })),
+    ...electrical.map((p) => ({ roomId: p.roomId, labour: ELECTRICAL_LABOUR[p.kind].key, units: electricPointsOf(p) })),
     // A heating pipe is part of the radiators' own pipework.
     ...(plan.technical?.points ?? []).filter((p) => !TECHNICAL_RATES[p.kind].covered).map((p) => ({ roomId: p.roomId ?? '', labour: TECHNICAL_RATES[p.kind].labour, units: TECHNICAL_RATES[p.kind].labourUnits })),
   ];

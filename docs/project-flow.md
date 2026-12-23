@@ -592,7 +592,8 @@ simply resumes it, carrying no picks. The handoff:
   windows, radiators and fittings for the whole flat — `applyBoardPicks`) when it is laid out, by
   the generation when it is not. A pick the room already holds is not placed twice
   (`placeFurniturePicks` counts per room and product — a pick moved to another room counts for the
-  room it was picked for, `pickedFor`). Put into a flat already laid out, a pick that has no place
+  room it was picked for, `pickedFor`): the piece it holds becomes the person's own there and then
+  (`origin: 'calculator'`, pinned), even where the style had laid that very product by itself. Put into a flat already laid out, a pick that has no place
   is left out as at generation (`generation.unplacedPicks` is rewritten), but nothing of the
   person's flat is swapped or taken out for it — only what was placed off a piece it replaced moves.
 - **An empty design** is laid out from the calculation: the calculator's drawing — dressed in

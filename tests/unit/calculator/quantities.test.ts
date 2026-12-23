@@ -71,3 +71,10 @@ describe('per-room selection keys', () => {
     expect(suggestedQuantityForRoom('doors', bathroom)).toBe(1);
   });
 });
+
+describe('a door bought for the flat', () => {
+  it('is one where it is the front door, one for each doorway otherwise', () => {
+    expect(suggestedQuantity('doors', totals, 'entrance_door')).toBe(1);
+    expect(suggestedQuantity('doors', totals, 'door')).toBe(totals.doorCount);
+  });
+});

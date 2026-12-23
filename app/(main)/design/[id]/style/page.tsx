@@ -1,5 +1,6 @@
 'use client';
 
+import { formatM2L } from '@/lib/i18n/labels';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
@@ -27,7 +28,8 @@ import { usePlanStore } from '@/store/planStore';
 import type { PlanFeature } from '@/lib/plans/plans';
 import { MAX_AI_GENERATIONS } from '@/lib/design/aiProposal';
 import { dropCachedCopy } from '@/lib/flow/projectSync';
-import { formatM2 } from '@/lib/utils';
+import { fill } from '@/lib/admin/list';
+
 import { totalFloorAreaM2 } from '@/lib/design/planGeometry';
 import { scoreQuiz } from '@/lib/design/styleQuiz';
 import { designStepHref, designStepCount, designStepPosition, previousStepHref } from '@/lib/design/steps';
@@ -247,9 +249,9 @@ export default function StylePage() {
           subtitle={t.build.quizSubtitle}
           meta={
             <>
-              <span>{plan.rooms.length} × {t.design.step2}</span>
+              <span>{fill(t.build.roomCount, { n: plan.rooms.length })}</span>
               <span className="text-ink-faint">·</span>
-              <span>{formatM2(totalFloorAreaM2(plan))}</span>
+              <span>{formatM2L(t, totalFloorAreaM2(plan))}</span>
             </>
           }
         />

@@ -112,7 +112,7 @@ const DIRECTIONS: Record<StyleId, string[]> = {
   scandinavian: [
     'pale oak, warm white and sage green',
     'birch, linen and dusty blue',
-    'ash, oatmeal textiles and black accents',
+    'ash, oatmeal textiles and sage accents',
     'smoked oak, clay and cream',
     'white-washed wood, soft greys and rattan',
     'light walnut, mustard and off-white',

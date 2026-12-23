@@ -1313,7 +1313,7 @@ export function quantityFor(item: PlacedItem): number {
   }
   // A roller blind is made to its window: one a window.
   if (item.slot === 'curtain') {
-    return item.kind === 'blind' ? 1 : round2(Math.max(1, item.size.width / 2));
+    return item.kind === 'blind' ? 1 : Math.max(1, Math.ceil(item.size.width / 2 - 1e-6));
   }
   return 1;
 }

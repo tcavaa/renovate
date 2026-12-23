@@ -4,6 +4,7 @@ import {
   calculationLinesByStore,
   commissionFor,
   costLinesByStore,
+  deliveryFeeFor,
   eachDay,
   effectiveCommissionPct,
   feeAreaM2,
@@ -33,6 +34,15 @@ const pick = (productId: number, price: number, qty = 1, extra: Partial<Selected
   totalPrice: price * qty,
   imageUrl: null,
   ...extra,
+});
+
+describe('delivery', () => {
+  it('is the store’s fee, the default where it has none, and nothing where there is nothing to bring', () => {
+    expect(deliveryFeeFor({ deliveryFeeGel: '25' } as never, 100)).toBe(25);
+    expect(deliveryFeeFor({ deliveryFeeGel: null } as never, 100)).toBe(50);
+    expect(deliveryFeeFor({ deliveryFeeGel: null } as never, 0)).toBe(0);
+    expect(deliveryFeeFor({ deliveryFeeGel: null } as never, 5000)).toBe(0);
+  });
 });
 
 describe('platform fee and commission', () => {

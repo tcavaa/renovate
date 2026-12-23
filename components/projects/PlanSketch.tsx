@@ -1,5 +1,7 @@
+import { formatM2L } from '@/lib/i18n/labels';
 import { planFromCalculatorRooms } from '@/lib/design/planGeometry';
-import { formatM2 } from '@/lib/utils';
+
+import type { Dictionary } from '@/lib/i18n';
 import type { Room } from '@/lib/calculator/types';
 import type { FloorPlan } from '@/lib/design/types';
 
@@ -10,7 +12,7 @@ import type { FloorPlan } from '@/lib/design/types';
  * Nothing to draw is `null`. The project cards and the project page draw theirs as the PDF
  * sheet is instead (`PlanDrawing`).
  */
-export function PlanSketch({ plan, rooms, className }: { plan: FloorPlan | null; rooms: Room[]; className?: string }) {
+export function PlanSketch({ t, plan, rooms, className }: { t: Dictionary; plan: FloorPlan | null; rooms: Room[]; className?: string }) {
   const source = plan && plan.rooms.length > 0 ? plan : rooms.length > 0 ? planFromCalculatorRooms(rooms) : null;
   if (!source) return null;
   const pts = source.rooms.flatMap((r) => r.polygon);
@@ -40,7 +42,7 @@ export function PlanSketch({ plan, rooms, className }: { plan: FloorPlan | null;
               {room.name}
             </text>
             <text x={cx} y={cz + fs * 1.05} textAnchor="middle" fontSize={fs * 0.72} fill="#6B6B73">
-              {formatM2(room.areaM2)}
+              {formatM2L(t, room.areaM2)}
             </text>
           </g>
         );

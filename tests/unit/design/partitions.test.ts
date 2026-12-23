@@ -46,6 +46,14 @@ describe('partition walls', () => {
     expect(partitionWall(separated, 'mid')).toBeNull();
   });
 
+  it('leaves out the door in it, counted once though it is on both its rooms', () => {
+    const plan = pair();
+    const [a, b] = plan.rooms;
+    const door = (id: string, room: typeof a, other: typeof a) => ({ id, kind: 'door' as const, wallIndex: room.wallIds!.indexOf('mid'), t: 0.5, widthM: 0.9, heightM: 2.1, sillM: 0, roomId: room.id, exterior: false, connectsToRoomId: other.id });
+    const doored: FloorPlan = { ...plan, rooms: [{ ...a, openings: [door('d1', a, b)] }, { ...b, openings: [door('d2', b, a)] }] };
+    expect(partitionArea(doored).partitionM2).toBeCloseTo(3 * 2.8 - 0.9 * 2.1, 2);
+  });
+
   it('counts a wall standing free at its own height', () => {
     const plan = pair([wall('free', P(10, 0), P(10, 2), { heightM: 3 })]);
     expect(partitionWall(plan, 'free')).toMatchObject({ interior: false, areaM2: 6 });

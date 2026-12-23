@@ -12,8 +12,8 @@ import { Stars, WorkerMark } from '@/components/workers/WorkerCard';
 import { Button } from '@/components/ui/button';
 import { BookingDialog } from '@/components/checkout/BookingDialog';
 import { getLocale, getT } from '@/lib/i18n/server';
-import { localizedName, localizedText, workerSpecialtyLabel } from '@/lib/i18n/labels';
-import { formatGEL, formatM2, TIME_ZONE } from '@/lib/utils';
+import { formatM2L, localizedName, localizedText, workerSpecialtyLabel } from '@/lib/i18n/labels';
+import { formatGEL, TIME_ZONE } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -149,7 +149,7 @@ export default async function WorkerProfilePage(props: { params: Promise<{ id: s
                         <h3 className="font-display text-lg leading-snug text-ink">{title}</h3>
                         {description && <p className="text-sm leading-relaxed text-ink-muted">{description}</p>}
                         <p className="mt-auto flex flex-wrap gap-x-3 pt-3 text-xs text-ink-muted">
-                          {w.areaM2 && <span className="tabular-nums">{formatM2(Number(w.areaM2))}</span>}
+                          {w.areaM2 && <span className="tabular-nums">{formatM2L(t, Number(w.areaM2))}</span>}
                           {w.city && (
                             <span className="inline-flex items-center gap-1">
                               <MapPin className="h-3 w-3 text-ink-muted" />

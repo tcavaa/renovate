@@ -130,6 +130,17 @@ export function placeFurniturePicks(items: PlacedItem[], plan: FloorPlan, picks:
     holds.set(key, (holds.get(key) ?? 0) + 1);
   }
 
+  /** The piece a held pick is: where the style happened to lay the very product picked, it is the person's pick from now on, protected as one. */
+  const claimed = new Set<string>();
+  const claim = (roomId: string, productId: number) => {
+    const same = next.filter((i) => (i.pickedFor ?? i.roomId) === roomId && i.product?.productId === productId && !claimed.has(i.id));
+    const item = same.find((i) => i.origin === 'calculator' || i.origin === 'studio') ?? same[0];
+    if (!item) return;
+    claimed.add(item.id);
+    if (item.origin === 'calculator' || item.origin === 'studio') return;
+    next = next.map((i) => (i.id === item.id ? { ...i, origin: 'calculator' as const, pinned: true } : i));
+  };
+
   /** A pick put down where it was found to fit: into the slot it took, or as a piece of its own; what it brings comes with it. */
   const commit = (found: FoundPlace, product: CatalogProduct, pickedFor: string | null) => {
     const placed: PlacedItem = { ...asPick(found.laid, product), ...(pickedFor ? { pickedFor } : {}) };
@@ -151,6 +162,7 @@ export function placeFurniturePicks(items: PlacedItem[], plan: FloorPlan, picks:
     const held = holds.get(holdKey) ?? 0;
     if (held > 0) {
       holds.set(holdKey, held - 1);
+      claim(pick.roomId, pick.productId);
       outcomes.push({ roomId: pick.roomId, productId: pick.productId, step: 'held', itemId: null, placedIn: null });
       continue;
     }

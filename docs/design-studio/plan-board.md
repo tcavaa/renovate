@@ -198,7 +198,8 @@ board of such an estimate a wall still to build is grey and every wall that stan
 (`wallsToBuild`, `EDITOR.wallToBuild`): the building's outer walls always, a balcony's walls, and
 a partition marked built — so black means built, as it does on a white frame's board, where every
 wall is. The legend over the area plate says so: grey "ასაშენებელი", black "აშენებული". `partitionArea` sums the partitions not built, at each wall's own
-height; the studio prices from it (`priceScene`), and the calculator from its own board
+height, less the doors and archways in them (a door between two rooms is on both, half counted from
+each); the studio prices from it (`priceScene`), and the calculator from its own board
 (`boardPartitionCounts`, which `boardCounts` passes on with the board's doors — see
 [../calculator.md](../calculator.md)).
 

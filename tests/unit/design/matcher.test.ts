@@ -108,6 +108,9 @@ describe('quantityFor', () => {
   it('sells kitchen runs per 3 m and curtains per 2 m, everything else per piece', () => {
     expect(quantityFor({ ...slot('k', 'kitchen', 'kitchen_run', 'kitchen_run'), size: { width: 6, depth: 0.6, height: 2.2 } })).toBe(2);
     expect(quantityFor({ ...slot('c', 'living', 'curtain', 'curtain'), size: { width: 1, depth: 0.1, height: 2.5 } })).toBe(1);
+    // Whole curtains: nobody sells 1.41 of one.
+    expect(quantityFor({ ...slot('c', 'living', 'curtain', 'curtain'), size: { width: 2.82, depth: 0.1, height: 2.5 } })).toBe(2);
+    expect(quantityFor({ ...slot('c', 'living', 'curtain', 'curtain'), size: { width: 4, depth: 0.1, height: 2.5 } })).toBe(2);
     expect(quantityFor(slot('s', 'living'))).toBe(1);
   });
 });

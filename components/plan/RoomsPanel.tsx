@@ -9,8 +9,8 @@
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
-import { roomTypeLabel } from '@/lib/i18n/labels';
-import { cn, formatM2 } from '@/lib/utils';
+import { formatM2L, roomTypeLabel } from '@/lib/i18n/labels';
+import { cn } from '@/lib/utils';
 import { ROOM_TYPES } from '@/lib/calculator/constants';
 import type { RoomType } from '@/lib/calculator/types';
 import { findFreeSpot } from '@/lib/design/freeSpot';
@@ -101,7 +101,7 @@ function RoomCard({ room, plan, active, onSelect, actions, locked, roomPart }: {
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-bold tracking-tight text-ink">{room.name}</span>
           <span className="block truncate text-[11px] text-ink-muted">
-            {roomTypeLabel(t, room.type)} · {formatM2(room.areaM2)}
+            {roomTypeLabel(t, room.type)} · {formatM2L(t, room.areaM2)}
           </span>
         </span>
         {!locked && (

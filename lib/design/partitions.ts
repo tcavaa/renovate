@@ -110,15 +110,23 @@ export function partitionWall(plan: FloorPlan, wallId: string): PartitionWall | 
   return wall ? asPartition(plan, wall) : null;
 }
 
+/** The doors and archways in a wall, in m²: nothing is built there. An interior one is on both its rooms, half of it counted from each. */
+function openAreaM2(plan: FloorPlan, wall: Wall): number {
+  return plan.rooms.reduce(
+    (sum, room) => sum + room.openings.reduce((s, o) => (room.wallIds?.[o.wallIndex] === wall.id && !o.reachesIn ? s + (o.widthM * o.heightM) / (o.connectsToRoomId ? 2 : 1) : s), 0),
+    0
+  );
+}
+
 /**
- * The partition walls to build, in m²: every partition that is not already standing
+ * The partition walls to build, less their doors and archways, in m²: every partition that is not already standing
  * (`Wall.built`, or a balcony's). Nothing when the plan has no walls — the estimate then works it
  * out from the rooms, as the calculator does without a board.
  */
 export function partitionArea(plan: FloorPlan): Pick<Partial<EstimateCounts>, 'partitionM2'> {
   if ((plan.walls ?? []).length === 0) return {};
   // Summed unrounded, and rounded once: the figure is multiplied by a rate.
-  const area = partitionWalls(plan).reduce((sum, p) => sum + (p.wall.built || p.balcony ? 0 : wallLength(p.wall) * heightOf(plan, p.wall)), 0);
+  const area = partitionWalls(plan).reduce((sum, p) => sum + (p.wall.built || p.balcony ? 0 : Math.max(0, wallLength(p.wall) * heightOf(plan, p.wall) - openAreaM2(plan, p.wall))), 0);
   return { partitionM2: round2(area) };
 }
 

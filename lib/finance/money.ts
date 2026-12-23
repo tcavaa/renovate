@@ -361,7 +361,7 @@ export interface StoreOrderDraft {
 
 /** Same rule as the design summary: one fee per store, waived above the threshold. */
 export function deliveryFeeFor(store: Pick<StoreLike, 'deliveryFeeGel'> | null | undefined, subtotal: number): number {
-  if (!store) return 0;
+  if (!store || subtotal <= 0) return 0;
   if (subtotal >= FREE_DELIVERY_THRESHOLD_GEL) return 0;
   const fee = store.deliveryFeeGel == null ? 50 : Number(store.deliveryFeeGel);
   return Number.isFinite(fee) ? fee : 50;

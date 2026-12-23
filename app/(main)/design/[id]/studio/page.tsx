@@ -41,7 +41,7 @@ import { useDesignActions, useDesignStore } from '@/store/designStore';
 import { useDesignCatalog, refreshDesignCatalog } from '@/hooks/useDesignCatalog';
 import { useRateBook } from '@/hooks/useRateBook';
 import { useLocale, useT } from '@/lib/i18n/client';
-import { localizedName } from '@/lib/i18n/labels';
+import { formatM2L, localizedName } from '@/lib/i18n/labels';
 import { priceScene } from '@/lib/design/pricing';
 import { buildsPartitions } from '@/lib/design/partitions';
 import { effectivePhases } from '@/lib/design/technical';
@@ -70,7 +70,7 @@ import { isStyleFinish } from '@/lib/design/surfaces';
 import { hasTrims, isTrimSurface, trimFor, trimLengthM } from '@/lib/design/trims';
 import { DEFAULT_WALL_MODE, type WallMode } from '@/lib/design3d/wallMode';
 import type { PaintTarget } from '@/lib/design/paint';
-import { formatM2 } from '@/lib/utils';
+
 import { fill } from '@/lib/admin/list';
 import type { EditorTool, PlanEditorApi } from '@/components/plan/PlanEditor';
 import type { DecorPiece, ElectricalKind, OpeningKind, PlacedItem, PlanRoom, TechnicalKind, Vec2 } from '@/lib/design/types';
@@ -1060,9 +1060,9 @@ export default function StudioPage() {
       ? `${trimLengthM(finishRoom, trimSurface)} ${t.design.finishPerM}`
       : finishRoom
     ? finishSurface === 'wall' && finishScope === 'wall' && selectedSurface?.wallIndex != null
-      ? `${fill(t.build.wallN, { n: selectedSurface.wallIndex + 1 })} · ${formatM2(wallEdgeAreaM2(finishRoom, selectedSurface.wallIndex))}`
+      ? `${fill(t.build.wallN, { n: selectedSurface.wallIndex + 1 })} · ${formatM2L(t, wallEdgeAreaM2(finishRoom, selectedSurface.wallIndex))}`
       : finishSurface === 'floor'
-        ? formatM2(finishRoom.areaM2)
+        ? formatM2L(t, finishRoom.areaM2)
         : null
     : null;
 

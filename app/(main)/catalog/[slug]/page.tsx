@@ -1,3 +1,4 @@
+import { deliveryFeeFor } from '@/lib/finance/money';
 import { Fragment, cache } from 'react';
 import { notFound } from 'next/navigation';
 import { auth } from '@/auth';
@@ -85,7 +86,7 @@ export default async function ProductDetailPage(props: { params: Promise<{ slug:
   const styleTags = Array.isArray(product.styleTags) ? (product.styleTags as string[]) : [];
   const dims = [product.widthCm, product.depthCm, product.heightCm];
   const hasDims = dims.some((d) => d != null);
-  const deliveryFee = store ? Number(store.deliveryFeeGel ?? 0) : null;
+  const deliveryFee = store ? deliveryFeeFor(store, Number(product.pricePerUnit)) : null;
 
   const relatedRows = await db
     .select({ product: products, store: stores })

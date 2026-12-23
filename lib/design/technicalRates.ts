@@ -9,7 +9,7 @@
  * estimate.
  */
 
-import type { BuildMaterial, ElectricalKind, OpeningKind, TechnicalKind } from './types';
+import type { BuildMaterial, ElectricalKind, ElectricalPoint, OpeningKind, TechnicalKind } from './types';
 
 export const ELECTRICAL_MATERIAL_GEL: Record<ElectricalKind, number> = {
   socket: 14,
@@ -49,6 +49,12 @@ export const ELECTRICAL_LABOUR: Record<ElectricalKind, { key: 'electric_point'; 
   light_strip: { key: 'electric_point', perUnit: 0.5 },
   light_furniture: { key: 'electric_point', perUnit: 0.5 },
 };
+
+/** How many of the electrician's points a fitting is: one, or for a strip one per two metres, in whole points. */
+export function electricPointsOf(point: Pick<ElectricalPoint, 'kind' | 'lengthM'>): number {
+  const { perUnit } = ELECTRICAL_LABOUR[point.kind];
+  return perUnit === 1 ? 1 : Math.max(1, Math.ceil(perUnit * (point.lengthM ?? 1.5) - 1e-6));
+}
 
 export type TechnicalLabourKey = 'plumbing_install' | 'radiator_mount' | 'heating_piping' | 'ac_install' | 'extractor_install' | 'electric_point';
 

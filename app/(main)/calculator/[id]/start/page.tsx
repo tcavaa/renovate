@@ -138,7 +138,7 @@ export default function CalculatorStep1Page() {
                 {floorPlanUrl ? (
                   <Image src={floorPlanUrl} alt="" width={440} height={330} unoptimized className="h-auto max-h-44 w-full object-contain" />
                 ) : (
-                  <PlanSketch plan={plan} rooms={rooms} className="block h-auto w-full" />
+                  <PlanSketch t={t} plan={plan} rooms={rooms} className="block h-auto w-full" />
                 )}
               </div>
               <div>

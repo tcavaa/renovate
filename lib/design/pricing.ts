@@ -34,7 +34,7 @@ import { partitionArea } from './partitions';
 import { planToCalculatorRooms } from './planGeometry';
 import { effectivePhases } from './technical';
 import { alreadyHave, defaultExistingForHomeState, EXISTING_KEYS, type AlreadyHave, type ExistingKey } from './existing';
-import { ELECTRICAL_LABOUR, ELECTRICAL_MATERIAL_GEL, ENTRANCE_DOOR_GEL, OPENING_ESTIMATE_GEL, OPENING_MATERIAL_FACTOR, TECHNICAL_LABOUR_DEFAULT_GEL, TECHNICAL_RATES, TRIM_INSTALL_DEFAULT_GEL, type TechnicalLabourKey } from './technicalRates';
+import { ELECTRICAL_LABOUR, electricPointsOf, ELECTRICAL_MATERIAL_GEL, ENTRANCE_DOOR_GEL, OPENING_ESTIMATE_GEL, OPENING_MATERIAL_FACTOR, TECHNICAL_LABOUR_DEFAULT_GEL, TECHNICAL_RATES, TRIM_INSTALL_DEFAULT_GEL, type TechnicalLabourKey } from './technicalRates';
 import { isTrimSurface } from './trims';
 import { radiatorSections } from './radiators';
 import { isEquipmentKind, pointProductKind, type EquipmentProductKind } from './equipment';
@@ -428,8 +428,9 @@ export function priceScene(
   const fitted = (f: SurfaceFinish) => f.product != null && isTrimSurface(f.surface) && (full || f.origin !== 'style');
   const trimMetres = round2(priced.reduce((sum, f) => sum + (fitted(f) ? f.product!.qty : 0), 0));
   if (trimMetres > 0) {
-    const price = options.book?.labour.trim_install?.price ?? TRIM_INSTALL_DEFAULT_GEL;
-    raw.push({ section: 'labour', bucket: 'labour', key: 'trim_install', tick: tickFor.labour('trim_install'), qty: trimMetres, unit: 'm', unitPrice: price, total: round2(trimMetres * price), estimated: true });
+    // A rate the admin switched off is not in the book, and is not charged.
+    const price = options.book ? options.book.labour.trim_install?.price : TRIM_INSTALL_DEFAULT_GEL;
+    if (price != null) raw.push({ section: 'labour', bucket: 'labour', key: 'trim_install', tick: tickFor.labour('trim_install'), qty: trimMetres, unit: 'm', unitPrice: price, total: round2(trimMetres * price), estimated: true });
   }
 
   // --- renovation work, when this is not a design-only project ---
@@ -708,7 +709,8 @@ function withoutExisting(phases: number[], have: AlreadyHave): number[] {
 function technicalWork(plan: FloorPlan, electrical: ElectricalPoint[], full: boolean, phases: number[], book: RateBook | undefined, roomName: Map<string, string>, locale: 'ka' | 'en' | 'ru', have: AlreadyHave, labels: ProductLabels, lampOutlets: ReadonlySet<string> = new Set()): { lines: BudgetLine[]; counts: Pick<EstimateCounts, 'electricPoints' | 'plumbingPoints' | 'radiators'> } {
   const lines: BudgetLine[] = [];
   const counts = { electricPoints: 0, plumbingPoints: 0, radiators: 0 };
-  const labourPrice = (key: TechnicalLabourKey): number => book?.labour[key]?.price ?? TECHNICAL_LABOUR_DEFAULT_GEL[key];
+  // Null for a rate the admin switched off: it is not in the book, and its work is not charged.
+  const labourPrice = (key: TechnicalLabourKey): number | null => (book ? (book.labour[key]?.price ?? null) : TECHNICAL_LABOUR_DEFAULT_GEL[key]);
   const electricalOn = full && phases.includes(ELECTRICAL_PHASE);
   const plumbingOn = full && phases.includes(PLUMBING_PHASE);
   const heatingOn = full && phases.includes(HEATING_PHASE);
@@ -731,6 +733,7 @@ function technicalWork(plan: FloorPlan, electrical: ElectricalPoint[], full: boo
     const perMetre = point.kind === 'light_strip' || point.kind === 'light_furniture';
     const units = perMetre ? (point.lengthM ?? 1.5) : 1;
     const labour = ELECTRICAL_LABOUR[point.kind];
+    const labourUnits = electricPointsOf(point);
     const entry = byKind.get(point.kind) ?? { point, units: 0, labourUnits: 0 };
     if (point.product) {
       const bought = byProduct.get(point.product.productId) ?? { product: point.product, label: fittingLabelKey(point.kind), qty: 0, total: 0, light: point.kind.startsWith('light_'), rooms: new Set<string>() };
@@ -741,8 +744,8 @@ function technicalWork(plan: FloorPlan, electrical: ElectricalPoint[], full: boo
     } else if (!lampOutlets.has(point.id)) {
       entry.units = round2(entry.units + units);
     }
-    if (owned(labour.key)) count(labour.key, labour.perUnit * units);
-    else entry.labourUnits = round2(entry.labourUnits + labour.perUnit * units);
+    if (owned(labour.key)) count(labour.key, labourUnits);
+    else entry.labourUnits = round2(entry.labourUnits + labourUnits);
     byKind.set(point.kind, entry);
   }
   for (const bought of byProduct.values()) {
@@ -756,6 +759,7 @@ function technicalWork(plan: FloorPlan, electrical: ElectricalPoint[], full: boo
     if (entry.labourUnits <= 0) continue;
     const labour = ELECTRICAL_LABOUR[kind as ElectricalPoint['kind']];
     const price = labourPrice(labour.key);
+    if (price == null) continue;
     lines.push({ section: 'labour', bucket: 'technical', key: labour.key, tick: tickFor.labour(labour.key), qty: entry.labourUnits, unit: 'unit', unitPrice: price, total: round2(entry.labourUnits * price), estimated: true });
   }
 
@@ -824,6 +828,7 @@ function technicalWork(plan: FloorPlan, electrical: ElectricalPoint[], full: boo
     if (entry.units > 0) lines.push({ section: rate.section, bucket: 'technical', key: `technical_${kind}`, tick: tickFor.estimate(`technical_${kind}`), roomName: [...entry.rooms].map((id) => roomName.get(id) ?? id).join(', ') || undefined, qty: entry.units, unit: 'piece', unitPrice: rate.materialGel, total: round2(entry.units * rate.materialGel), estimated: true });
     if (entry.labourUnits <= 0) continue;
     const price = labourPrice(rate.labour);
+    if (price == null) continue;
     lines.push({ section: 'labour', bucket: 'technical', key: rate.labour, tick: tickFor.labour(rate.labour), qty: entry.labourUnits, unit: 'unit', unitPrice: price, total: round2(entry.labourUnits * price), estimated: true });
   }
 
@@ -874,7 +879,8 @@ function engineEstimate(plan: FloorPlan, homeState: HomeState, phases: number[],
 export const FREE_DELIVERY_THRESHOLD_GEL = 2000;
 
 function deliveryFeeFor(store: SceneStore | null, subtotal: number): number {
-  if (!store) return 0;
+  // Nothing to bring (a floor share of 0 %) is no delivery.
+  if (!store || subtotal <= 0) return 0;
   if (subtotal >= FREE_DELIVERY_THRESHOLD_GEL) return 0;
   return store.deliveryFeeGel ?? 50;
 }

@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { FilterFrame, FilterMenu, FilterSearch } from '@/components/admin/FilterBar';
+import { unitLabel } from '@/lib/i18n/labels';
 import { useT } from '@/lib/i18n/client';
 import { MATERIAL_BASES, PHASE_NAMES } from '@/lib/calculator/constants';
 import { invalidateRateBook } from '@/hooks/useRateBook';
@@ -219,7 +220,7 @@ export function RatesTable({ initialRows }: { initialRows: RateRow[] }) {
                             ))}
                           </select>
                         ) : (
-                          <span className="text-ink-muted">{row.unit}</span>
+                          <span className="text-ink-muted">{unitLabel(t, row.unit)}</span>
                         )}
                       </td>
                       {kind === 'material' && (

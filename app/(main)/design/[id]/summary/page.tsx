@@ -15,7 +15,7 @@ import { useCalculatorStore } from '@/store/calculatorStore';
 import { useProjectMeta } from '@/components/projects/ProjectGate';
 import { problemOf, useSaveProblems } from '@/lib/flow/saveQueue';
 import { useLocale, useT } from '@/lib/i18n/client';
-import { basketLabels, localizedName, styleLabel, unitLabel } from '@/lib/i18n/labels';
+import { formatM2L, basketLabels, localizedName, styleLabel, unitLabel } from '@/lib/i18n/labels';
 import { archetypeLabel } from '@/lib/design/catalog';
 import { budgetSummary, priceScene } from '@/lib/design/pricing';
 import { useRateBook } from '@/hooks/useRateBook';
@@ -24,7 +24,7 @@ import { CheckoutDialog, type CheckoutPart } from '@/components/checkout/Checkou
 import { FeePaidNote } from '@/components/checkout/FeePaidNote';
 import { calculatorCheckoutPart, designCheckoutPart } from '@/lib/projects/checkoutParts';
 import { fill } from '@/lib/admin/list';
-import { cn, formatGEL, formatM2, formatNumber, TIME_ZONE } from '@/lib/utils';
+import { cn, formatGEL, formatNumber, TIME_ZONE } from '@/lib/utils';
 import { MoneyRow } from '@/components/ui/money-row';
 import { totalFloorAreaM2 } from '@/lib/design/planGeometry';
 import { BudgetSheet, type SheetActions } from '@/components/budget/BudgetSheet';
@@ -166,7 +166,7 @@ export default function BudgetPage() {
       await downloadPlanPdf(plan, `${title}-${new Date().toISOString().slice(0, 10)}`, {
         title,
         subtitle: `${styleLabel(t, styleId)} · ${new Date().toLocaleDateString('ka-GE', { timeZone: TIME_ZONE })}`,
-        areaLabel: formatM2(areaM2),
+        areaLabel: formatM2L(t, areaM2),
         roomsLabel: fill(t.build.roomCount, { n: plan.rooms.length }),
         unitM2: t.units.m2,
         unitM: t.units.m,
@@ -201,9 +201,9 @@ export default function BudgetPage() {
                   <span key={hex} className="h-3 w-3 rounded-full border border-line" style={{ backgroundColor: hex }} />
                 ))}
               </span>
-              <span>{plan.rooms.length} × {t.design.step2}</span>
+              <span>{fill(t.build.roomCount, { n: plan.rooms.length })}</span>
               <span className="text-ink-faint">·</span>
-              <span>{formatM2(areaM2)}</span>
+              <span>{formatM2L(t, areaM2)}</span>
               <span className="text-ink-faint">·</span>
               <span>
                 {items.filter((i) => i.product).length} {t.design.itemsInRoom}
@@ -316,7 +316,7 @@ export default function BudgetPage() {
                     <li key={c.product.productId} className="flex items-baseline justify-between gap-3">
                       <span className="min-w-0 truncate text-ink-soft">{localizedName(locale, c.product)}</span>
                       {/* A skirting board or a cornice is bought by the metre, not the square metre. */}
-                      <span className="shrink-0 tabular-nums text-ink">{c.unit === 'linear_m' ? `${formatNumber(c.areaM2)} ${unitLabel(t, 'linear_m')}` : formatM2(c.areaM2)}</span>
+                      <span className="shrink-0 tabular-nums text-ink">{c.unit === 'linear_m' ? `${formatNumber(c.areaM2)} ${unitLabel(t, 'linear_m')}` : formatM2L(t, c.areaM2)}</span>
                     </li>
                   ))}
                 </ul>

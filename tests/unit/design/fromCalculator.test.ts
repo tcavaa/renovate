@@ -124,6 +124,13 @@ describe('the calculator’s furniture in 3D', () => {
   const box = (i: PlacedItem) => footprintOf(i.position, i.size, i.rotation);
   const clashes = (list: PlacedItem[], item: PlacedItem) => list.filter((o) => o.id !== item.id && footprintsOverlap(box(item), box(o), 0.01));
 
+  it('are the person’s own where the style had laid the very product they picked', () => {
+    const next = picked([styleWardrobe, styleDresser], [{ roomId: 'bed', productId: 1 }]);
+    expect(next.find((i) => i.id === 'wardrobe')).toMatchObject({ origin: 'calculator', pinned: true, position: items[0].position });
+    expect(next.find((i) => i.id === 'dresser')?.origin).toBe('style');
+    expect(next).toHaveLength(2);
+  });
+
   it('take their slot standing where the real product belongs — its back on the slot’s wall — inside the room', () => {
     const deep = furniture(10, 'wardrobe', 100, 72, 210);
     const next = picked([styleWardrobe, styleDresser, deep], [{ roomId: 'bed', productId: 10 }]);

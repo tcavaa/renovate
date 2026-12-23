@@ -8,9 +8,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { ContactFields, contactBody, newContactForm, type ContactForm } from '@/components/checkout/ContactFields';
 import { useAccountContact } from '@/hooks/useAccountContact';
 import { useT } from '@/lib/i18n/client';
-import { apiErrorMessage } from '@/lib/i18n/labels';
+import { formatM2L, apiErrorMessage } from '@/lib/i18n/labels';
 import { fill } from '@/lib/admin/list';
-import { formatGEL, formatM2 } from '@/lib/utils';
+import { formatGEL } from '@/lib/utils';
 
 interface ProjectOption {
   id: number;
@@ -159,7 +159,7 @@ export function BookingDialog({ workerId, teamId, workerName, label, project, on
                     <option value="">{t.market.noProject}</option>
                     {projects.map((p) => (
                       <option key={p.id} value={p.id}>
-                        #{p.id} · {p.nameKa ?? t.profile.fallbackName} · {formatM2(Number(p.totalM2))}
+                        #{p.id} · {p.nameKa ?? t.profile.fallbackName} · {formatM2L(t, Number(p.totalM2))}
                         {p.totalWorkersCost ? ` · ${formatGEL(Number(p.totalWorkersCost))}` : ''}
                       </option>
                     ))}

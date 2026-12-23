@@ -20,9 +20,9 @@ import { KITCHEN_LEG_M } from '@/lib/design/kitchenCorner';
 import { productVariants, variantUnitPrice, type ProductVariant } from '@/lib/design/variants';
 import { SHOWER_AREA_MAX_M, SHOWER_AREA_MIN_M, SHOWER_GLASS_MAX_THICKNESS_M, SHOWER_GLASS_MIN_THICKNESS_M, glassOf } from '@/lib/design/shower';
 import { fill } from '@/lib/admin/list';
-import { formatGEL, formatM2, cn } from '@/lib/utils';
+import { formatGEL, cn } from '@/lib/utils';
 import { useLocale, useT } from '@/lib/i18n/client';
-import { localizedName } from '@/lib/i18n/labels';
+import { formatM2L, localizedName } from '@/lib/i18n/labels';
 import type { PlacedItem, StyleId } from '@/lib/design/types';
 import { PlanBadge } from '@/components/plans/PlanBadge';
 import type { PaidPlanId } from '@/lib/plans/plans';
@@ -525,7 +525,7 @@ function KitchenMaterials({ item, catalog, styleId, onPick }: { item: PlacedItem
   return (
     <section className="space-y-1.5 rounded-lg bg-mist-light p-2.5">
       <p className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">{t.build.kitchenMaterial}</p>
-      <p className="text-[11px] leading-snug text-ink-muted">{materials.length > 0 ? fill(t.build.kitchenMaterialHint, { m2: formatM2(facadeM2) }) : t.build.kitchenMaterialNone}</p>
+      <p className="text-[11px] leading-snug text-ink-muted">{materials.length > 0 ? fill(t.build.kitchenMaterialHint, { m2: formatM2L(t, facadeM2) }) : t.build.kitchenMaterialNone}</p>
       {materials.length > 0 && (
         <div className="flex flex-col gap-1">
           {materials.map((product) => {

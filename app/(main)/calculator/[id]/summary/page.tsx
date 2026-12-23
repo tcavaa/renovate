@@ -38,8 +38,8 @@ import { problemOf, useSaveProblems } from '@/lib/flow/saveQueue';
 import { downloadPlanPdf } from '@/lib/design/planPdfExport';
 import { totalFloorAreaM2 } from '@/lib/design/planGeometry';
 import { useLocale, useT } from '@/lib/i18n/client';
-import { basketLabels, homeStateLabel } from '@/lib/i18n/labels';
-import { formatGEL, formatM2, TIME_ZONE } from '@/lib/utils';
+import { formatM2L, basketLabels, homeStateLabel } from '@/lib/i18n/labels';
+import { formatGEL, TIME_ZONE } from '@/lib/utils';
 import type { DesignScene } from '@/lib/design/types';
 import { ruleNotes } from '@/components/design/ruleText';
 import { lightingSheet } from '@/components/plan/lightingSheet';
@@ -175,7 +175,7 @@ export default function SummaryPage() {
       await downloadPlanPdf(boardPlan, `${title}-${new Date().toISOString().slice(0, 10)}`, {
         title,
         subtitle: `${homeStateLabel(ka, homeState)} · ${new Date().toLocaleDateString('ka-GE', { timeZone: TIME_ZONE })}`,
-        areaLabel: formatM2(totalFloorAreaM2(boardPlan)),
+        areaLabel: formatM2L(ka, totalFloorAreaM2(boardPlan)),
         roomsLabel: fill(ka.build.roomCount, { n: boardPlan.rooms.length }),
         unitM2: ka.units.m2,
         unitM: ka.units.m,

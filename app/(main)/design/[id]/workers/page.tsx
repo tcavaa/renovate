@@ -14,14 +14,14 @@ import { useDesignStore } from '@/store/designStore';
 import { useProjectId } from '@/components/projects/ProjectGate';
 import { useRateBook } from '@/hooks/useRateBook';
 import { useLocale, useT } from '@/lib/i18n/client';
-import { localizedName, orderStatusLabel, workerSpecialtyLabel, workTypeLabel } from '@/lib/i18n/labels';
+import { formatM2L, localizedName, orderStatusLabel, workerSpecialtyLabel, workTypeLabel } from '@/lib/i18n/labels';
 import { saveDesign } from '@/lib/design/saveDesign';
 import type { OrderStatus } from '@/lib/finance/money';
 import { priceScene } from '@/lib/design/pricing';
 import { designStepHref, designStepCount, designStepPosition } from '@/lib/design/steps';
 import { tradesNeeded, TRADE_SLUGS, type TradeSlug } from '@/lib/design/trades';
 import { fill } from '@/lib/admin/list';
-import { cn, formatGEL, formatM2 } from '@/lib/utils';
+import { cn, formatGEL } from '@/lib/utils';
 import { ProjectViewer } from '@/components/projects/ProjectViewer';
 import { totalFloorAreaM2 } from '@/lib/design/planGeometry';
 import type { DesignScene } from '@/lib/design/types';
@@ -150,7 +150,7 @@ export default function TeamsStepPage() {
         {generated && (
           <section className="mt-8">
             <h2 className="mb-3 font-display text-xl text-ink">{t.design.brigadeViewTitle}</h2>
-            <ProjectViewer plan={plan} scene={{ styleId, mode, budgetGel, items, finishes, electrical, decor, styleProfile } as DesignScene} finishes={finishes} electrical={electrical} title={t.design.step5} subtitle={formatM2(totalFloorAreaM2(plan))} floorPlanUrl={plan.imageUrl ?? null} />
+            <ProjectViewer plan={plan} scene={{ styleId, mode, budgetGel, items, finishes, electrical, decor, styleProfile } as DesignScene} finishes={finishes} electrical={electrical} title={t.design.step5} subtitle={formatM2L(t, totalFloorAreaM2(plan))} floorPlanUrl={plan.imageUrl ?? null} />
           </section>
         )}
 

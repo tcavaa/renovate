@@ -33,6 +33,7 @@
  * the sample flat stays open to everyone.
  */
 
+import { formatM2L } from '@/lib/i18n/labels';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from '@/components/ui/image';
 import { AlertCircle, ArrowRight, Loader2, Ruler, Sparkles, Upload } from 'lucide-react';
@@ -49,7 +50,7 @@ import { buildPlanFromRegions, metresPerPixelFromArea, roomEdges, totalFloorArea
 import { MAX_PLAN_AREA_M2, MAX_WALL_LENGTH_M, MIN_PLAN_AREA_M2, MIN_WALL_LENGTH_M, defaultScaleEdge, scaleAreaNow, scaleEdgeLength, scalePlanToArea, scalePlanToEdge, type ScaleEdge } from '@/lib/design/planScale';
 import { ensureWalls } from '@/lib/design/walls';
 import { samplePlan } from '@/lib/design/samplePlan';
-import { formatM2 } from '@/lib/utils';
+
 import { PlacementGame } from '@/components/design/PlacementGame';
 import { PlanBadge } from '@/components/plans/PlanBadge';
 import { usePlanGate } from '@/hooks/usePlan';
@@ -326,7 +327,7 @@ export function PlanUploadCard({ onPlan, onReset, showSample = false, showContin
         ) : sample ? (
           <>
             <SamplePlanDrawing plan={sample} />
-            <p className="text-xs font-medium text-ink">{t.design.sampleLoaded.replace('{rooms}', String(sample.rooms.length)).replace('{area}', formatM2(totalFloorAreaM2(sample)))}</p>
+            <p className="text-xs font-medium text-ink">{t.design.sampleLoaded.replace('{rooms}', String(sample.rooms.length)).replace('{area}', formatM2L(t, totalFloorAreaM2(sample)))}</p>
             <p className="text-xs text-ink-muted">{t.design.uploadReplace}</p>
           </>
         ) : previewUrl ? (

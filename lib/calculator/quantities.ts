@@ -33,6 +33,8 @@ export function suggestedQuantity(categorySlug: string, totals: RoomTotals, mode
       // Litres: two coats at ~12 m² per litre.
       return Math.round(totals.totalWallM2 * 0.16) || 1;
     case 'doors':
+      // A flat has one front door, however many rooms.
+      if (model3dKind === 'entrance_door') return 1;
       return totals.doorCount || 1;
     case 'windows':
       return totals.windowCount || 1;

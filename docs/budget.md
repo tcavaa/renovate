@@ -154,7 +154,8 @@ one model, a radiator's sections) is every instance together and not the first o
 an `item`, what the product is here ("Sofa", "Wall covering", "Interior door"). The lines that
 have one and are still ticked are the one list three things are made from: the **baskets**
 per store, built at the end of `priceScene` from those lines and only then charged delivery
-(`deliveryFeeFor`, once per store, on everything that store is bringing); the **checkout
+(`deliveryFeeFor`, once per store, on everything that store is bringing, nothing where that comes
+to 0 ₾; the product page states the same fee, the default 50 ₾ of a store with none of its own included); the **checkout
 dialogue** (`designCheckoutPart(plan, cost, …)`, which takes the priced design, not the scene);
 and the **orders** (`costLinesByStore` in `lib/finance/money.ts`, fed by `sceneLinesOf` in
 `lib/finance/orders.ts`; `sceneLinesByStore` is the same in one call, used by the tests). All
@@ -182,7 +183,8 @@ charge for the van; the budget now says so.
 `priceScene` returns `lines` — one `BudgetLine` per product, finish (m²), door or
 window (its product, else an estimate — `openingEstimate`: a window and a balcony door — a door on an outside wall that is not the flat's front door — by their area at the window rate and material, an interior door apiece, the front door at `ENTRANCE_DOOR_GEL`, each its own line key, `balcony_door` among them; a pair of interior door halves counted once),
 electrical kind (materials + per-point labour from the rate book: `electric_point`, with an
-LED strip or a furniture light counted as half a point — `ELECTRICAL_LABOUR`), technical point
+LED strip or a furniture light one point per two metres, in whole points — `ELECTRICAL_LABOUR`,
+`electricPointsOf`; a work the admin switched off is not in the book and is not charged), technical point
 (`TECHNICAL_RATES`: `plumbing_install`, `radiator_mount`, `heating_piping`, `ac_install`,
 `extractor_install`; the electrical panel is four `electric_point`s; a panel, boiler, air
 conditioner, extractor or floor drain that is a product — `lib/design/equipment` — is a product

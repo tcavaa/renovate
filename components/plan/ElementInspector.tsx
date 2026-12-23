@@ -12,9 +12,9 @@
 import { createContext, useContext, useState } from 'react';
 import { ArrowLeftRight, ChevronLeft, ChevronRight, Lock, LockOpen, RotateCw, Square, SquareSplitHorizontal, Trash2, X } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
-import { roomTypeLabel } from '@/lib/i18n/labels';
+import { formatM2L, roomTypeLabel } from '@/lib/i18n/labels';
 import { fill } from '@/lib/admin/list';
-import { cn, formatGEL, formatM2 } from '@/lib/utils';
+import { cn, formatGEL } from '@/lib/utils';
 import { ROOM_TYPES } from '@/lib/calculator/constants';
 import type { RoomSplit, RoomType } from '@/lib/calculator/types';
 import { isPartType, studioParts, swapped, turned, withFirstArea, withPartType } from '@/lib/design/studio';
@@ -205,7 +205,7 @@ export function ElementInspector({ plan, electrical, finishes = [], selection, a
             <NumberField label={`${t.build.railingHeight} (${t.units.m})`} value={opening.heightM} min={RAILING_HEIGHT_RANGE_M.min} max={RAILING_HEIGHT_RANGE_M.max} step={0.05} onCommit={(v) => actions.updateOpening(room.id, opening.id, { heightM: v })} disabled={locked} />
           </div>
           <p className="text-[11px] leading-snug text-ink-muted">
-            {t.build.railingNote} · <span className="tabular-nums">{formatM2(openingWallArea(opening, room.heightM))}</span>
+            {t.build.railingNote} · <span className="tabular-nums">{formatM2L(t, openingWallArea(opening, room.heightM))}</span>
           </p>
           <OriginRow origin={opening.origin ?? 'existing'} />
           <LockRow locked={!!opening.locked} onToggle={() => actions.updateOpening(room.id, opening.id, { locked: !opening.locked })} />
@@ -437,7 +437,7 @@ export function ElementInspector({ plan, electrical, finishes = [], selection, a
     if (!finish?.zone || !room) return null;
     return (
       <Section title={t.build.inspectorZone} subtitle={room.name} onDelete={actions.removeZone ? () => actions.removeZone!(room.id, finish.zone!.id) : undefined} className={className}>
-        <Fact label={t.build.zoneArea} value={formatM2(zoneAreaM2(finish.zone))} />
+        <Fact label={t.build.zoneArea} value={formatM2L(t, zoneAreaM2(finish.zone))} />
         {finish.product && <Fact label={t.build.material} value={finish.product.nameKa} />}
       </Section>
     );
@@ -499,7 +499,7 @@ export function RoomFields({ room, plan, actions, locked, compact, roomPart }: {
         </div>
       )}
       <p className="text-xs text-ink-muted">
-        {t.design.roomAreaLabel}: <span className="font-semibold text-ink">{formatM2(room.areaM2)}</span>
+        {t.design.roomAreaLabel}: <span className="font-semibold text-ink">{formatM2L(t, room.areaM2)}</span>
         <span className="mx-1.5 text-ink-faint">·</span>
         {t.design.openingsTitle}: {room.openings.length}
       </p>
@@ -621,7 +621,7 @@ function WallBuildingField({ plan, wall, onChange }: { plan: FloorPlan; wall: Wa
           </Chip>
         </div>
       </Field>
-      <p className="text-[11px] leading-snug text-ink-muted">{built ? t.build.wallBuiltHint : fill(t.build.wallToBuildHint, { m2: formatM2(partition.areaM2) })}</p>
+      <p className="text-[11px] leading-snug text-ink-muted">{built ? t.build.wallBuiltHint : fill(t.build.wallToBuildHint, { m2: formatM2L(t, partition.areaM2) })}</p>
     </div>
   );
 }
@@ -644,7 +644,7 @@ function RadiatorFields({ plan, point, catalog, styleId, locale, actions }: { pl
     <div className="space-y-2 rounded-lg bg-mist-light p-2.5">
       {room && (
         <p className="text-[11px] leading-snug text-ink-muted">
-          {fill(t.build.radiatorDemand, { room: room.name, m2: formatM2(room.areaM2), w: roomHeatDemandW(plan, room), n: roomSections })}
+          {fill(t.build.radiatorDemand, { room: room.name, m2: formatM2L(t, room.areaM2), w: roomHeatDemandW(plan, room), n: roomSections })}
         </p>
       )}
       <div className="flex items-end gap-2">
@@ -705,7 +705,7 @@ function EquipmentFields({ plan, point, catalog, styleId, locale, actions }: { p
   const candidates = productKind ? equipmentCandidates(productKind, catalog, styleId, room) : [];
   return (
     <div className="space-y-2 rounded-lg bg-mist-light p-2.5">
-      {point.kind === 'ac_unit' && room && <p className="text-[11px] leading-snug text-ink-muted">{fill(t.build.equipmentRoomHint, { room: room.name, m2: formatM2(room.areaM2) })}</p>}
+      {point.kind === 'ac_unit' && room && <p className="text-[11px] leading-snug text-ink-muted">{fill(t.build.equipmentRoomHint, { room: room.name, m2: formatM2L(t, room.areaM2) })}</p>}
       {candidates.length === 0 ? (
         <p className="text-[11px] leading-snug text-ink-muted">{t.build.equipmentNone}</p>
       ) : (
@@ -726,7 +726,7 @@ function EquipmentFields({ plan, point, catalog, styleId, locale, actions }: { p
                     <span className="line-clamp-2 font-medium leading-snug text-ink">{localizedName(locale, product)}</span>
                     <span className="block truncate tabular-nums text-ink-muted">
                       {formatGEL(product.pricePerUnit)}
-                      {point.kind === 'ac_unit' && cover != null && ` · ${fill(t.build.equipmentCovers, { m2: formatM2(cover) })}`}
+                      {point.kind === 'ac_unit' && cover != null && ` · ${fill(t.build.equipmentCovers, { m2: formatM2L(t, cover) })}`}
                     </span>
                   </span>
                 </button>
@@ -754,7 +754,7 @@ function BoilerCabinetFields({ point, room, catalog, styleId, locale, actions }:
   return (
     <Field label={outdoor ? t.build.boilerCabinetOutdoor : t.build.boilerCabinet}>
       <p className="mb-1 text-[11px] leading-snug text-ink-muted">
-        {fill(outdoor ? t.build.boilerCabinetOutdoorHint : t.build.boilerCabinetHint, { w: Math.round(size.width * 100), h: Math.round(size.height * 100), d: Math.round(size.depth * 100), m2: formatM2(m2) })}
+        {fill(outdoor ? t.build.boilerCabinetOutdoorHint : t.build.boilerCabinetHint, { w: Math.round(size.width * 100), h: Math.round(size.height * 100), d: Math.round(size.depth * 100), m2: formatM2L(t, m2) })}
       </p>
       {point.housed && point.cabinet === null && <p className="mb-1 text-[11px] font-medium leading-snug text-ink">{t.build.boilerCabinetHoused}</p>}
       {point.cabinet && (

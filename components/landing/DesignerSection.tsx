@@ -1,8 +1,8 @@
 import Image from '@/components/ui/image';
 import { Check, Upload } from 'lucide-react';
 import { STYLE_IDS, STYLES } from '@/lib/design/styles';
-import { styleLabel } from '@/lib/i18n/labels';
-import { formatGEL, formatM2 } from '@/lib/utils';
+import { formatM2L, styleLabel } from '@/lib/i18n/labels';
+import { formatGEL } from '@/lib/utils';
 import { CountUp } from '@/components/motion/CountUp';
 import type { Dictionary } from '@/lib/i18n';
 import type { LandingProduct } from './ProductWall';
@@ -96,15 +96,15 @@ export function DesignerSection({ t, products, estimate }: { t: Dictionary; prod
                 <div className="flex items-baseline justify-between border-b border-line pb-3">
                   <span className="font-display text-lg text-ink">{t.summary.title}</span>
                   <span className="text-xs text-ink-muted">
-                    {estimate.rooms} {t.landing.invoiceRooms} · {formatM2(estimate.floorM2)}
+                    {estimate.rooms} {t.landing.invoiceRooms} · {formatM2L(t, estimate.floorM2)}
                   </span>
                 </div>
                 <div className="seq seq-rise flex items-baseline justify-between border-b border-line/70 py-2 text-xs text-ink-muted" style={seq(18, 26)}>
                   <span>
-                    {t.calculator.summaryFloor} · {formatM2(estimate.floorM2)}
+                    {t.calculator.summaryFloor} · {formatM2L(t, estimate.floorM2)}
                   </span>
                   <span>
-                    {t.calculator.summaryWalls} · {formatM2(estimate.wallM2)}
+                    {t.calculator.summaryWalls} · {formatM2L(t, estimate.wallM2)}
                   </span>
                 </div>
                 <InvoiceRow label={t.summary.materials} value={estimate.materials} from={24} />

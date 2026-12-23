@@ -1,5 +1,6 @@
 'use client';
 
+import { formatM2L } from '@/lib/i18n/labels';
 import dynamic from 'next/dynamic';
 import { useCallback, useMemo, useState } from 'react';
 import { Download, Eye, FileImage, Loader2, Minus, Plus, Scan } from 'lucide-react';
@@ -15,7 +16,7 @@ import { totalFloorAreaM2 } from '@/lib/design/planGeometry';
 import { archetypeLabel } from '@/lib/design/catalog';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { fill } from '@/lib/admin/list';
-import { cn, formatM2 } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { ruleNotes } from '@/components/design/ruleText';
 import { lightingSheet } from '@/components/plan/lightingSheet';
 
@@ -85,7 +86,7 @@ export function ProjectViewer({
       await downloadPlanPdf(plan, `${title}-${new Date().toISOString().slice(0, 10)}`, {
         title,
         subtitle,
-        areaLabel: formatM2(totalFloorAreaM2(plan)),
+        areaLabel: formatM2L(t, totalFloorAreaM2(plan)),
         roomsLabel: fill(t.build.roomCount, { n: plan.rooms.length }),
         unitM2: t.units.m2,
         unitM: t.units.m,

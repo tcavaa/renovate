@@ -10,10 +10,11 @@
  * dropping a room never recentres the sheet under the person's hands.
  */
 
+import { formatM2L } from '@/lib/i18n/labels';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
 import { fill } from '@/lib/admin/list';
-import { cn, formatM2 } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { useDesignActions, useDesignStore, type DesignStoreHook } from '@/store/designStore';
 import { totalFloorAreaM2 } from '@/lib/design/planGeometry';
 import type { ElectricalKind, TechnicalKind } from '@/lib/design/types';
@@ -243,7 +244,7 @@ export function PlanWorkspace({ tools, tool: controlledTool, onTool, boardTool, 
   const totals = (
     <>
       <span className="text-[10px] font-bold uppercase tracking-wide text-ink-muted">{t.build.totalArea}</span>
-      <span className="rounded-md bg-lime px-1.5 font-display text-base tabular-nums text-ink">{formatM2(totalM2)}</span>
+      <span className="rounded-md bg-lime px-1.5 font-display text-base tabular-nums text-ink">{formatM2L(t, totalM2)}</span>
       <span className="text-ink-muted">· {fill(t.build.roomCount, { n: plan.rooms.length })}</span>
     </>
   );

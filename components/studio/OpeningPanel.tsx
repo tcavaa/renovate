@@ -13,9 +13,9 @@ import { useState } from 'react';
 import Image from '@/components/ui/image';
 import { AppWindow, Check, ChevronUp, DoorOpen, Fence, Lock, LockOpen, Sparkles, Trash2 } from 'lucide-react';
 import { useLocale, useT } from '@/lib/i18n/client';
-import { localizedName } from '@/lib/i18n/labels';
+import { formatM2L, localizedName } from '@/lib/i18n/labels';
 import { fill } from '@/lib/admin/list';
-import { cn, formatGEL, formatM2 } from '@/lib/utils';
+import { cn, formatGEL } from '@/lib/utils';
 import { openingWallArea, roomEdges } from '@/lib/design/planGeometry';
 import { MIN_RAILING_M, RAILING_HEIGHT_RANGE_M, openingCandidates } from '@/lib/design/openings';
 import { openingEstimate, openingEstimateKey } from '@/lib/design/pricing';
@@ -219,7 +219,7 @@ function RailingCard({ opening, room, maxLength, locked, onUpdate, onRemove }: {
         <NumberField label={`${t.build.railingHeight} (${t.units.m})`} value={opening.heightM} min={RAILING_HEIGHT_RANGE_M.min} max={RAILING_HEIGHT_RANGE_M.max} step={0.05} onCommit={(v) => onUpdate({ heightM: v })} disabled={locked} />
       </div>
       <p className="text-[11px] leading-snug text-ink-muted">
-        {t.build.railingNote} · <span className="tabular-nums">{formatM2(openingWallArea(opening, room.heightM))}</span>
+        {t.build.railingNote} · <span className="tabular-nums">{formatM2L(t, openingWallArea(opening, room.heightM))}</span>
       </p>
       <OriginRow origin={opening.origin ?? 'existing'} />
       <div className="flex items-center gap-1.5">

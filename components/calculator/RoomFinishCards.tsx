@@ -3,12 +3,12 @@
 import Image from '@/components/ui/image';
 import { CopyPlus, Plus, X } from 'lucide-react';
 import { useLocale, useT } from '@/lib/i18n/client';
-import { localizedName, roomTypeLabel, unitLabel } from '@/lib/i18n/labels';
+import { formatM2L, localizedName, roomTypeLabel, unitLabel } from '@/lib/i18n/labels';
 import { roomWallAreasM2, roomWalls } from '@/lib/calculator/quantities';
 import type { FinishSurface, RoomFinishes } from '@/lib/calculator/roomFinishes';
 import type { Room, SelectedProduct } from '@/lib/calculator/types';
 import type { Vec2 } from '@/lib/design/types';
-import { cn, formatGEL, formatM2, formatNumber } from '@/lib/utils';
+import { cn, formatGEL, formatNumber } from '@/lib/utils';
 import { WallGlyph } from './PlanGlyphs';
 
 /** A wall shorter than this is left out of the list of walls one by one (see the list). */
@@ -129,10 +129,10 @@ export function RoomFinishCards({
             <div className="flex items-center justify-between gap-2 text-xs tabular-nums text-ink-muted">
               <span className="inline-flex items-center gap-1.5">
                 <Swatch pick={first} size={14} />
-                <span className="font-bold text-ink">{share}%</span> · {formatM2((room.floorM2 * share) / 100)}
+                <span className="font-bold text-ink">{share}%</span> · {formatM2L(t, (room.floorM2 * share) / 100)}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                {formatM2((room.floorM2 * (100 - share)) / 100)} · <span className="font-bold text-ink">{100 - share}%</span>
+                {formatM2L(t, (room.floorM2 * (100 - share)) / 100)} · <span className="font-bold text-ink">{100 - share}%</span>
                 <Swatch pick={second} size={14} />
               </span>
             </div>
@@ -184,7 +184,7 @@ export function RoomFinishCards({
                     <WallGlyph outline={outline} index={i} active={selected} />
                     <span className="w-[76px] shrink-0 leading-tight">
                       <span className="block text-xs font-semibold text-ink">{fill(t.calculator.wallN, { n: i + 1 })}</span>
-                      <span className="block text-[11px] tabular-nums text-ink-muted">{formatM2(area)}</span>
+                      <span className="block text-[11px] tabular-nums text-ink-muted">{formatM2L(t, area)}</span>
                     </span>
                     <Swatch pick={pick} size={24} />
                     <span className={cn('min-w-0 flex-1 truncate text-xs', pick ? 'text-ink' : 'text-ink-muted')}>{pick ? localizedName(locale, pick) : t.calculator.notChosen}</span>

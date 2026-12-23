@@ -1,5 +1,6 @@
 'use client';
 
+import { formatM2L } from '@/lib/i18n/labels';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { DoorOpen, Wand2 } from 'lucide-react';
@@ -21,7 +22,7 @@ import { deriveOpenings, totalFloorAreaM2 } from '@/lib/design/planGeometry';
 import { designStepHref, designStepCount, designStepPosition, nextStep, nextStepHref } from '@/lib/design/steps';
 import { effectivePhases } from '@/lib/design/technical';
 import { buildsPartitions } from '@/lib/design/partitions';
-import { formatM2 } from '@/lib/utils';
+
 
 /**
  * Step 2: the existing house. The drawing board with every build tool — walls as lines,
@@ -138,7 +139,7 @@ export default function ExistingHousePage() {
               <>
                 <span>{roomCount}</span>
                 <span className="text-ink-faint">·</span>
-                <span>{formatM2(totalFloorAreaM2(plan))}</span>
+                <span>{formatM2L(t, totalFloorAreaM2(plan))}</span>
               </>
             }
             actions={

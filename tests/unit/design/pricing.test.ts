@@ -4,7 +4,7 @@ import { ENTRANCE_DOOR_GEL, OPENING_ESTIMATE_GEL, OPENING_MATERIAL_FACTOR } from
 import { tickFor } from '@/lib/design/ticks';
 import type { RateBook } from '@/lib/calculator/rates';
 import { HOME_STATE_VALUES } from '@/lib/calculator/types';
-import type { DesignScene, FloorPlan, PlacedItem, SceneProduct, SceneStore, SurfaceFinish } from '@/lib/design/types';
+import type { DesignScene, ElectricalPoint, FloorPlan, PlacedItem, SceneProduct, SceneStore, SurfaceFinish } from '@/lib/design/types';
 
 function rect(id: string, w: number, d: number, type: FloorPlan['rooms'][number]['type'] = 'living_room') {
   return {
@@ -133,6 +133,14 @@ describe('priceScene — full mode', () => {
     expect(cost.materialsTotal).toBe(240);
     expect(cost.labourTotal).toBe(120);
     expect(cost.grandTotal).toBe(360);
+  });
+
+  it('charges nothing for a work switched off in admin, and counts a strip’s points whole', () => {
+    const strip = { id: 'e1', kind: 'light_strip' as const, roomId: 'living', wallIndex: 0, t: 0.5, elevationM: 2.6, lengthM: 5 } as unknown as ElectricalPoint;
+    const labour = { electric_point: { labelKa: 'x', unit: 'unit' as const, price: 35 } };
+    const lines = (l: RateBook['labour']) => priceScene(plan, { ...scene([], 'full'), electrical: [{ ...strip, origin: 'user' }] }, { homeState: 'green_frame', book: { materials: {}, labour: l } }).lines.filter((x) => x.key === 'electric_point');
+    expect(lines(labour).reduce((s, l) => s + l.qty, 0)).toBe(3);
+    expect(lines({})).toEqual([]);
   });
 
   it('falls back to the shipped defaults without a book', () => {

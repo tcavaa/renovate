@@ -1,9 +1,10 @@
 'use client';
 
+import { formatM2L } from '@/lib/i18n/labels';
 import { CheckCircle2 } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { fill } from '@/lib/admin/list';
-import { formatGEL, formatM2 } from '@/lib/utils';
+import { formatGEL } from '@/lib/utils';
 import type { CheckoutKind } from '@/lib/finance/money';
 import type { PaymentView } from '@/lib/finance/payments';
 
@@ -21,7 +22,7 @@ export function FeePaidNote({ kind, payment }: { kind: CheckoutKind; payment: Pa
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />
         <span>
           {kind === 'design' ? t.market.feeDesign : t.market.feeCalculator} · {t.payment.paidShort}
-          <span className="block text-xs text-ink-muted">{fill(t.market.platformFeeHint, { fee: formatGEL(payment.feePerM2), m2: formatM2(payment.totalM2) })}</span>
+          <span className="block text-xs text-ink-muted">{fill(t.market.platformFeeHint, { fee: formatGEL(payment.feePerM2), m2: formatM2L(t, payment.totalM2) })}</span>
         </span>
       </span>
       <span className="shrink-0 font-semibold tabular-nums text-ink-muted">{formatGEL(payment.amount)}</span>

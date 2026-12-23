@@ -1,7 +1,8 @@
+import { formatM2L } from '@/lib/i18n/labels';
 import type { Dictionary } from '@/lib/i18n';
 import { fill } from '@/lib/admin/list';
 import type { RecordedFee } from '@/lib/finance/payments';
-import { formatGEL, formatM2 } from '@/lib/utils';
+import { formatGEL } from '@/lib/utils';
 
 /**
  * The fees a project paid, beside the title of its orders block — the customer's project page
@@ -16,7 +17,7 @@ export function FeeSummary({ fees, t }: { fees: RecordedFee[]; t: Dictionary }) 
       {fees.map((fee) => (
         <span key={fee.key} className="ml-2 inline-block">
           <span className="text-xs">{fee.kind === 'design' ? t.market.feeDesign : t.market.feeCalculator}</span> <span className="font-semibold text-ink">{formatGEL(fee.amount)}</span>
-          <span className="ml-1 text-xs">({fill(t.market.platformFeeHint, { fee: formatGEL(fee.feePerM2), m2: formatM2(fee.totalM2) })})</span>
+          <span className="ml-1 text-xs">({fill(t.market.platformFeeHint, { fee: formatGEL(fee.feePerM2), m2: formatM2L(t, fee.totalM2) })})</span>
         </span>
       ))}
     </span>

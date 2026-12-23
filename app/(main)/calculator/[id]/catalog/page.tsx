@@ -22,8 +22,8 @@ import { useCalculatorBoardProducts } from '@/hooks/useCalculatorBoardProducts';
 import { roomFinishEntry, roomFinishesOf, roomsLike, surfaceOfCategory, usualFinishCategory, type FinishSurface } from '@/lib/calculator/roomFinishes';
 import { BATH_ROOM_TYPES } from '@/lib/calculator/constants';
 import { useT, useLocale } from '@/lib/i18n/client';
-import { localizedName, pickLocalizedName, roomTypeLabel, unitLabel } from '@/lib/i18n/labels';
-import { cn, formatGEL, formatM2, formatNumber } from '@/lib/utils';
+import { formatM2L, localizedName, pickLocalizedName, roomTypeLabel, unitLabel } from '@/lib/i18n/labels';
+import { cn, formatGEL, formatNumber } from '@/lib/utils';
 import type { Category, Product } from '@/lib/db/schema';
 import type { Room, SelectedProduct } from '@/lib/calculator/types';
 import { roomIdFromKey, roomWallAreasM2, roomWalls, selectionKey, suggestedQuantity } from '@/lib/calculator/quantities';
@@ -197,10 +197,10 @@ export default function CatalogStepPage() {
         ? aim.slot === 0
           ? t.calculator.floorFirstTarget
           : t.calculator.floorSecondTarget
-        : `${t.calculator.summaryFloor} · ${formatM2(room.floorM2)}`
+        : `${t.calculator.summaryFloor} · ${formatM2L(t, room.floorM2)}`
       : aim.wall == null
-        ? `${t.calculator.summaryWalls} · ${formatM2(room.wallM2)}`
-        : `${fill(t.calculator.wallN, { n: aim.wall + 1 })} · ${formatM2(wallAreas[aim.wall] ?? 0)}`;
+        ? `${t.calculator.summaryWalls} · ${formatM2L(t, room.wallM2)}`
+        : `${fill(t.calculator.wallN, { n: aim.wall + 1 })} · ${formatM2L(t, wallAreas[aim.wall] ?? 0)}`;
   /** The rooms of the same kind with nothing chosen yet for each surface — "the same in N more rooms like this". */
   const like: Record<FinishSurface, Room[]> = { floor: [], wall: [] };
   if (room) for (const s of ['floor', 'wall'] as const) like[s] = roomsLike(rooms, room, s).filter((r) => !roomFinishEntry(selectedProducts, r.id, s));
@@ -260,7 +260,7 @@ export default function CatalogStepPage() {
                 <div className="mb-4 border-b-2 border-ink pb-3">
                   <h2 className="font-display text-2xl text-ink">{room.nameKa || roomTypeLabel(t, room.type)}</h2>
                   <p className="mt-1 text-xs text-ink-muted">
-                    {roomTypeLabel(t, room.type)} · {t.calculator.summaryFloor} {formatM2(room.floorM2)} · {t.calculator.summaryWalls} {formatM2(room.wallM2)}
+                    {roomTypeLabel(t, room.type)} · {t.calculator.summaryFloor} {formatM2L(t, room.floorM2)} · {t.calculator.summaryWalls} {formatM2L(t, room.wallM2)}
                   </p>
                   {opensOnto.length > 0 && <p className="mt-1 text-xs text-ink-muted">{fill(t.calculator.opensOnto, { rooms: opensOnto.map((r) => r.name).join(', ') })}</p>}
                 </div>

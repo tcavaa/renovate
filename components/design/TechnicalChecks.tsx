@@ -25,10 +25,10 @@ import { TECHNICAL_ICON } from '@/components/plan/icons';
 import { useDesignStore } from '@/store/designStore';
 import { useDesignCatalog } from '@/hooks/useDesignCatalog';
 import { useT } from '@/lib/i18n/client';
-import { homeStateLabel, phaseLabel } from '@/lib/i18n/labels';
+import { formatM2L, homeStateLabel, phaseLabel } from '@/lib/i18n/labels';
 import type { Dictionary } from '@/lib/i18n/ka';
 import { fill } from '@/lib/admin/list';
-import { cn, formatM2 } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { CEILING_PHASE, FLOOR_PHASE, workChoices } from '@/lib/calculator/constants';
 import type { HomeState } from '@/lib/calculator/types';
 import { defaultWorksForHomeState, normalizeWorks, phasesForWorks, technicalChecks, TECHNICAL_KIND_LIST, uncheckedTechnical, WORK_STAGES, worksForStage, type TechnicalCheck, type WorkStage } from '@/lib/design/technical';
@@ -385,7 +385,7 @@ function RadiatorRooms({ plan }: { plan: FloorPlan }) {
               <span className="min-w-0">
                 <span className="block truncate text-xs font-semibold text-ink">{room.name}</span>
                 <span className="block truncate text-[11px] text-ink-muted">
-                  {formatM2(room.areaM2)} · {roomHeatDemandW(plan, room)} {t.build.unitWatt}
+                  {formatM2L(t, room.areaM2)} · {roomHeatDemandW(plan, room)} {t.build.unitWatt}
                 </span>
               </span>
               <span className={cn('shrink-0 text-xs tabular-nums', here.length === 0 ? 'text-ink-muted' : sections < wanted ? 'text-warning' : 'text-success')}>

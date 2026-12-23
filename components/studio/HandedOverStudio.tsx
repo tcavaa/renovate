@@ -1,5 +1,6 @@
 'use client';
 
+import { formatM2L } from '@/lib/i18n/labels';
 import Link from 'next/link';
 import { ArrowLeft, Eye } from 'lucide-react';
 import { DesignSteps } from '@/components/design/DesignSteps';
@@ -8,7 +9,7 @@ import { useProjectId } from '@/components/projects/ProjectGate';
 import { useT } from '@/lib/i18n/client';
 import { designStepHref } from '@/lib/design/steps';
 import { totalFloorAreaM2 } from '@/lib/design/planGeometry';
-import { formatM2 } from '@/lib/utils';
+
 import type { DesignScene, ElectricalPoint, FloorPlan, SurfaceFinish } from '@/lib/design/types';
 
 /**
@@ -39,7 +40,7 @@ export function HandedOverStudio({ plan, scene, finishes, electrical }: { plan: 
             {t.design.backToBudget}
           </Link>
         </div>
-        <ProjectViewer plan={plan} scene={scene as DesignScene} finishes={finishes} electrical={electrical} title={t.design.step5} subtitle={formatM2(totalFloorAreaM2(plan))} floorPlanUrl={plan.imageUrl ?? null} />
+        <ProjectViewer plan={plan} scene={scene as DesignScene} finishes={finishes} electrical={electrical} title={t.design.step5} subtitle={formatM2L(t, totalFloorAreaM2(plan))} floorPlanUrl={plan.imageUrl ?? null} />
       </div>
     </>
   );
