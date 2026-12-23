@@ -279,7 +279,7 @@ All shared route vocabulary is in `lib/api/route.ts`:
 - Work after the answer (a verification mail, Sentry's flush) goes through `afterResponse` (`lib/api/after.ts`, Next's `after`), never a promise left running — Vercel may freeze the instance the moment it has answered.
 - A route that can run long says so: `export const maxDuration = 300` (the plan reader, the model uploads; Vercel's default and Hobby maximum is 300 s).
 - Exceptions: `/api/health` answers its own shape; `/api/admin/revenue/export` returns CSV;
-  `/api/design/parse-plan` adds `fallback: 'cv'` to its 503; `auth/[...nextauth]` is NextAuth's;
+  `/api/design/parse-plan` adds `fallback: 'cv'` and a `reason` where Claude did not read the plan; `auth/[...nextauth]` is NextAuth's;
   `/api/payments/flitt/callback` has no session — Flitt's signature is its guard
   ([payments.md](payments.md)).
 

@@ -2505,6 +2505,7 @@ export const en: Dictionary = {
     },
     aiReadSuccess: 'Dimensions read straight off the drawing.',
     aiReadFallback: 'Could not read the plan\'s sizes — tell us one wall\'s length instead.',
+    aiReadTimeout: 'This plan took too long to read in full, so it was read by its lines alone: rooms may be missed, and the names and sizes printed on it were not read. Tell us one wall\'s length, and check the rooms — or upload a clearer picture.',
     aiLowConfidence: 'The dimensions printed on the plan disagree slightly — please check the rooms.',
     dragHint: 'Drag furniture to move it · R to rotate · WASD / arrows to move the view',
     carryHint: 'The item is on your pointer · move it over the room and click to set it down · R — rotate · Esc — cancel',
