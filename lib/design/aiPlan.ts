@@ -21,10 +21,10 @@
  * talks to the network.
  */
 
-import Anthropic from '@anthropic-ai/sdk';
+import type Anthropic from '@anthropic-ai/sdk';
 import type { RoomType } from '@/lib/calculator/types';
 import { DEFAULT_CEILING_M, ROOM_TYPES } from '@/lib/calculator/constants';
-import { structuredAnswer } from './claudeAnswer';
+import { askClaude, type ClaudeUsage } from '@/lib/ai/claude';
 import { detectUnitSystem, parseArea, parseLength } from './measure';
 import { DEFAULT_WALL_M, solvePlan, withLines, type InkEdge, type NormBox, type PrintedDimension, type RoughRoom, type SolveResult } from './planSolver';
 import { SOLID, assignCells, boundaryRuns, ownerAt, roomAnchor, wallsFromRuns, type BoundaryRun, type Grid } from './planGrid';
@@ -296,24 +296,12 @@ export interface AiPlanReview {
 }
 
 /** What one call cost and how long it took — logged per read so the bill is explainable. */
-export interface AiPlanUsage {
-  inputTokens: number;
-  outputTokens: number;
-  durationMs: number;
-  model: string;
-}
+export type AiPlanUsage = ClaudeUsage;
 
 /** Anthropic rejects images over this many bytes; the route downsizes before sending. */
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 /** Longest edge the API keeps before downscaling itself; sending more only costs upload time. */
 export const MAX_IMAGE_EDGE_PX = 1568;
-
-export class MissingApiKeyError extends Error {
-  constructor() {
-    super('ANTHROPIC_API_KEY is not configured');
-    this.name = 'MissingApiKeyError';
-  }
-}
 
 export async function readPlanWithClaude(request: AiPlanRequest): Promise<AiPlanReading> {
   return (await readPlanWithClaudeDetailed(request)).reading;
@@ -355,43 +343,20 @@ Hold the drawing-over against the plan and correct the reading. Look for: a rect
 }
 
 async function callPlanModel(request: AiPlanRequest, content: Anthropic.Beta.BetaContentBlockParam[]): Promise<{ reading: AiPlanReading; usage: AiPlanUsage }> {
-  const apiKey = request.apiKey ?? process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new MissingApiKeyError();
-
-  const client = new Anthropic({ apiKey });
-  const started = Date.now();
-
-  // Streamed only to keep a long read clear of the HTTP timeout; the answer is used whole.
-  const model = request.model ?? PLAN_MODEL;
-  const stream = client.beta.messages.stream(
-    {
-      model,
-      max_tokens: 32000,
-      // A refusal on a floor plan would be a false positive; the server retries it on another
-      // model. Haiku has no server-side fallback.
-      ...(model.startsWith('claude-haiku') ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }),
-      // Reading a plan is a reasoning task, not a captioning one — which room a dimension
-      // belongs to, and which way a door swings, often takes working out.
-      thinking: { type: 'adaptive' },
-      output_config: { effort: 'high', format: { type: 'json_schema', schema: PLAN_SCHEMA } },
-      system: SYSTEM_PROMPT,
-      messages: [{ role: 'user', content }],
-    },
-    request.timeoutMs ? { signal: AbortSignal.timeout(request.timeoutMs) } : undefined
-  );
-  const response = await stream.finalMessage();
-
-  const text = structuredAnswer(response, 'The plan reader');
-
-  return {
-    reading: normaliseReading(JSON.parse(text) as AiPlanReading),
-    usage: {
-      inputTokens: response.usage.input_tokens,
-      outputTokens: response.usage.output_tokens,
-      durationMs: Date.now() - started,
-      model: response.model,
-    },
-  };
+  const { answer, usage } = await askClaude<AiPlanReading>({
+    who: 'The plan reader',
+    model: request.model ?? PLAN_MODEL,
+    system: SYSTEM_PROMPT,
+    schema: PLAN_SCHEMA,
+    // Reading a plan is a reasoning task, not a captioning one — which room a dimension
+    // belongs to, and which way a door swings, often takes working out.
+    effort: 'high',
+    maxTokens: 32000,
+    content,
+    apiKey: request.apiKey,
+    signal: request.timeoutMs ? AbortSignal.timeout(request.timeoutMs) : undefined,
+  });
+  return { reading: normaliseReading(answer), usage };
 }
 
 /**

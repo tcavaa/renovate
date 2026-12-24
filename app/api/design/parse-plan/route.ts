@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { MissingApiKeyError, buildPlanFromReading, planMismatch, readPlanWithClaudeDetailed, reviewPlanReading } from '@/lib/design/aiPlan';
+import { MissingApiKeyError } from '@/lib/ai/claude';
+import { buildPlanFromReading, planMismatch, readPlanWithClaudeDetailed, reviewPlanReading } from '@/lib/design/aiPlan';
 import { prepareForVision, withReadingDrawn, type VisionInput } from '@/lib/design/planVision';
 import { checkIsPlan } from '@/lib/design/planCheck';
 import { parsePlanRequestSchema } from '@/lib/validations/plan.schema';

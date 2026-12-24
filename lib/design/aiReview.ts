@@ -12,11 +12,10 @@
  * review, and the flat stays as the engine laid it.
  */
 
-import Anthropic from '@anthropic-ai/sdk';
 import { ARCHETYPES, getArchetype, kindsOfSlot } from './catalog';
 import { CUSTOM_KITCHEN_KINDS, LAID_TO_ANOTHER } from './kinds';
 import { generationWeight, type CatalogProduct } from './matcher';
-import { fitsRoom, pickPool, productLine, side, DESIGN_MODEL, PRICE_PER_MTOK } from './aiDesign';
+import { fitsRoom, pickPool, productLine, side, DESIGN_MODEL, type AiDesignUsage } from './aiDesign';
 import { blocksWindow, floorFootprint, footprintInRoom, footprintOf, footprintsOverlap, pieceWall, PIECE_TOUCH_M } from './manipulate';
 import { decorDepth } from './decor/layout';
 import { adoptHoused, housedIds } from './decor/housing';
@@ -26,8 +25,7 @@ import { round2 } from './pieceGeometry';
 import { tightSpotsByItem } from './clearance';
 import { randomSeed, seededRng, weightedOrder } from './random';
 import type { DecorPiece, FloorPlan, PlacedItem, PlanRoom, StyleId } from './types';
-import { MissingApiKeyError } from './aiPlan';
-import { structuredAnswer } from './claudeAnswer';
+import { askClaude } from '@/lib/ai/claude';
 import { heldByMove } from './aiProposal';
 import { ruleProblem, ruleViolations } from './ruleChecks';
 import { KITCHEN_CIRCULATION_M } from './rules';
@@ -481,36 +479,21 @@ export function validateReview(raw: RawReview, plan: FloorPlan, offer: ReviewOff
   return { model, fixes, notes };
 }
 
-export interface AiReviewUsage {
-  inputTokens: number;
-  outputTokens: number;
-  durationMs: number;
-  model: string;
-  costUsd: number;
-  seed: number;
-}
+export type AiReviewUsage = AiDesignUsage;
 
 export async function reviewWithClaude(request: AiReviewRequest): Promise<{ review: AiReview; usage: AiReviewUsage }> {
-  const apiKey = request.apiKey ?? process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new MissingApiKeyError();
-  const model = request.model ?? DESIGN_MODEL;
   const { text, offer, seed } = buildReviewBrief(request);
-  const client = new Anthropic({ apiKey });
-  const started = Date.now();
-  const stream = client.beta.messages.stream({
-    model,
-    max_tokens: 16000,
-    ...(model.startsWith('claude-haiku') ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }),
-    thinking: { type: 'adaptive' },
-    output_config: { effort: 'medium', format: { type: 'json_schema', schema: REVIEW_SCHEMA as unknown as Record<string, unknown> } },
-    system: [{ type: 'text', text: REVIEW_PROMPT, cache_control: { type: 'ephemeral' } }],
-    messages: [{ role: 'user', content: [{ type: 'text', text: `Check this flat room by room.\n${text}` }] }],
-  }, { signal: request.signal });
-  const response = await stream.finalMessage();
-  const answer = structuredAnswer(response, 'The reviewer');
-  const review = validateReview(JSON.parse(answer) as RawReview, request.plan, offer, response.model);
-  const u = response.usage;
-  const price = PRICE_PER_MTOK[model] ?? PRICE_PER_MTOK[DESIGN_MODEL];
-  const costUsd = (u.input_tokens * price.input + u.output_tokens * price.output + (u.cache_read_input_tokens ?? 0) * price.cacheRead + (u.cache_creation_input_tokens ?? 0) * price.cacheWrite) / 1_000_000;
-  return { review, usage: { inputTokens: u.input_tokens, outputTokens: u.output_tokens, durationMs: Date.now() - started, model: response.model, costUsd: Math.round(costUsd * 10000) / 10000, seed } };
+  const { answer, usage } = await askClaude<RawReview>({
+    who: 'The reviewer',
+    model: request.model ?? DESIGN_MODEL,
+    system: REVIEW_PROMPT,
+    cacheSystem: true,
+    schema: REVIEW_SCHEMA as unknown as Record<string, unknown>,
+    effort: 'medium',
+    maxTokens: 16000,
+    content: [{ type: 'text', text: `Check this flat room by room.\n${text}` }],
+    apiKey: request.apiKey,
+    signal: request.signal,
+  });
+  return { review: validateReview(answer, request.plan, offer, usage.model), usage: { ...usage, seed } };
 }

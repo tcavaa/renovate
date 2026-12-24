@@ -11,7 +11,6 @@
  * validate → the caller falls back to the engine, silently.
  */
 
-import Anthropic from '@anthropic-ai/sdk';
 import referenceLibrary from './decor/reference-library.json';
 import { ROOM_PROGRAMS, getArchetype } from './catalog';
 import { programPiece } from './autoLayout';
@@ -33,8 +32,7 @@ import { DECOR_PLACEMENTS, LOW_BUILT_MAX_M, builtRects } from './decor/overBuilt
 import { decorMaterialKind, decorSpecs, isDecorMaterial } from './decor/materials';
 import type { DecorFamily, DecorParams, DecorPiece, DecorPlacement, DecorSlot, FloorPlan, PlacedItem, PlanRoom, StyleId, StyleProfile } from './types';
 import type { RoomType } from '@/lib/calculator/types';
-import { MissingApiKeyError } from './aiPlan';
-import { structuredAnswer } from './claudeAnswer';
+import { askClaude, type ClaudeUsage } from '@/lib/ai/claude';
 import { styleGuideText, subStyleFor } from './styleGuide';
 import { CUSTOM_KITCHEN_KINDS } from './kinds';
 import { BASIN_TOP_M, BLIND_ROOMS, BLIND_STYLES, NEUTRAL_LIGHT_K, SHALLOW_WARDROBE_DEPTH_M, SHOWER_MIN_M, SHOWER_SIZES_M, WARDROBE_DEPTH_M, WARM_LIGHT_K, underCeiling } from './rules';
@@ -70,15 +68,7 @@ export interface AiDesignRequest {
   signal?: AbortSignal;
 }
 
-export interface AiDesignUsage {
-  inputTokens: number;
-  outputTokens: number;
-  cacheReadTokens: number;
-  cacheWriteTokens: number;
-  durationMs: number;
-  model: string;
-  /** What the call cost at the model's list price, US dollars (Opus 5.6: $4 / $20 per million, cache reads $0.20). */
-  costUsd: number;
+export interface AiDesignUsage extends ClaudeUsage {
   /** The draw it was offered (`AiDesignRequest.seed`), to reproduce a run. */
   seed: number;
 }
@@ -812,44 +802,20 @@ export function validateProposal(raw: { rooms?: RawRoom[] }, plan: FloorPlan, of
 // The call
 // ---------------------------------------------------------------------------
 
-/** List prices, US dollars per million tokens: what a generation costs, logged with it. */
-export const PRICE_PER_MTOK: Record<string, { input: number; output: number; cacheRead: number; cacheWrite: number }> = {
-  'claude-opus-5-6': { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
-  'claude-opus-5-5': { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
-  'claude-sonnet-5-6': { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
-  'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
-};
-
 export async function designWithClaude(request: AiDesignRequest): Promise<{ proposal: AiProposal; usage: AiDesignUsage }> {
-  const apiKey = request.apiKey ?? process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new MissingApiKeyError();
-  const model = request.model ?? DESIGN_MODEL;
   const { text, offer, seed } = buildBrief(request);
-  const client = new Anthropic({ apiKey });
-  const started = Date.now();
-
-  // Streamed to keep a long answer clear of the HTTP timeout; used whole. The rules part of the
-  // prompt is cached: every generation shares it.
-  const stream = client.beta.messages.stream({
-    model,
-    max_tokens: 32000,
-    ...(model.startsWith('claude-haiku') ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }),
-    thinking: { type: 'adaptive' },
-    output_config: { effort: 'medium', format: { type: 'json_schema', schema: DESIGN_SCHEMA as unknown as Record<string, unknown> } },
-    system: [{ type: 'text', text: DESIGN_PROMPT, cache_control: { type: 'ephemeral' } }],
-    messages: [{ role: 'user', content: [{ type: 'text', text: `Design this flat.\n${text}` }] }],
-  }, { signal: request.signal });
-  const response = await stream.finalMessage();
-  const answer = structuredAnswer(response, 'The designer');
-
-  const proposal = validateProposal(JSON.parse(answer) as { rooms?: RawRoom[] }, request.plan, offer, response.model, request.styleId);
-  const u = response.usage;
-  const price = PRICE_PER_MTOK[model] ?? PRICE_PER_MTOK[DESIGN_MODEL];
-  const cacheRead = u.cache_read_input_tokens ?? 0;
-  const cacheWrite = u.cache_creation_input_tokens ?? 0;
-  const costUsd = (u.input_tokens * price.input + u.output_tokens * price.output + cacheRead * price.cacheRead + cacheWrite * price.cacheWrite) / 1_000_000;
-  return {
-    proposal,
-    usage: { inputTokens: u.input_tokens, outputTokens: u.output_tokens, cacheReadTokens: cacheRead, cacheWriteTokens: cacheWrite, durationMs: Date.now() - started, model: response.model, costUsd: Math.round(costUsd * 10000) / 10000, seed },
-  };
+  const { answer, usage } = await askClaude<{ rooms?: RawRoom[] }>({
+    who: 'The designer',
+    model: request.model ?? DESIGN_MODEL,
+    system: DESIGN_PROMPT,
+    // The rules: every generation shares them.
+    cacheSystem: true,
+    schema: DESIGN_SCHEMA as unknown as Record<string, unknown>,
+    effort: 'medium',
+    maxTokens: 32000,
+    content: [{ type: 'text', text: `Design this flat.\n${text}` }],
+    apiKey: request.apiKey,
+    signal: request.signal,
+  });
+  return { proposal: validateProposal(answer, request.plan, offer, usage.model, request.styleId), usage: { ...usage, seed } };
 }

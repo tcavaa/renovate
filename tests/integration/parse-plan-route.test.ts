@@ -20,7 +20,6 @@ const call = (takes: number, timeoutMs: number | undefined) => {
 };
 
 vi.mock('@/lib/design/aiPlan', () => ({
-  MissingApiKeyError: class extends Error {},
   readPlanWithClaudeDetailed: async (request: { timeoutMs?: number }) => {
     claude.readTimeout = request.timeoutMs;
     if (claude.first) throw claude.first;

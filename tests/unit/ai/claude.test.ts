@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { DESIGN_MODEL, PRICE_PER_MTOK } from '@/lib/design/aiDesign';
-import { structuredAnswer } from '@/lib/design/claudeAnswer';
+import { callCostUsd, claudeClient, PRICE_PER_MTOK, structuredAnswer } from '@/lib/ai/claude';
+import { DESIGN_MODEL } from '@/lib/design/aiDesign';
+import { PLAN_MODEL } from '@/lib/design/aiPlan';
 
 const answer = (stop_reason: string, content: unknown[] = [{ type: 'text', text: '{"rooms":[]}' }]) => ({ stop_reason, content }) as never;
 
@@ -23,7 +24,14 @@ describe('structuredAnswer', () => {
   });
 });
 
-it('has a price for the model the designer runs on', () => {
+it('has a price for the models the app runs on, and prices any other without throwing', () => {
   // The cost is worked out after the paid call: a missing row would throw the design away.
-  expect(PRICE_PER_MTOK[DESIGN_MODEL]).toBeDefined();
+  for (const model of [DESIGN_MODEL, PLAN_MODEL]) expect(PRICE_PER_MTOK[model]).toBeDefined();
+  const tokens = { inputTokens: 15_497, outputTokens: 5_490, cacheReadTokens: 0, cacheWriteTokens: 6_240 };
+  expect(callCostUsd('claude-opus-5-6', tokens)).toBeCloseTo(0.203, 3);
+  expect(callCostUsd('claude-some-other', tokens)).toBeGreaterThan(0);
+});
+
+it('gives no client without a key', () => {
+  expect(claudeClient('')).toBeNull();
 });

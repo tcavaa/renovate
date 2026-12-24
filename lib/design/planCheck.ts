@@ -10,7 +10,8 @@
  * so the check can only ever save a read, never block one.
  */
 
-import Anthropic from '@anthropic-ai/sdk';
+import type Anthropic from '@anthropic-ai/sdk';
+import { claudeClient } from '@/lib/ai/claude';
 
 export const PLAN_CHECK_MODEL = 'claude-haiku-5-5';
 
@@ -53,10 +54,9 @@ export function parseCheck(text: string): PlanCheck {
 }
 
 export async function checkIsPlan(request: PlanCheckRequest): Promise<PlanCheck> {
-  const apiKey = request.apiKey ?? process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return { isPlan: true, depicts: 'not checked' };
+  const client = claudeClient(request.apiKey);
+  if (!client) return { isPlan: true, depicts: 'not checked' };
   try {
-    const client = new Anthropic({ apiKey });
     const response = await client.messages.create(
       {
         model: PLAN_CHECK_MODEL,

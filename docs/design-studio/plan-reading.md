@@ -113,7 +113,7 @@ dimensions, and one grid the walls are built from.
 
 **What is asked** (`SYSTEM_PROMPT`, `PLAN_SCHEMA`, answered as structured output by
 `claude-opus-5-6` at high effort, with the server-side refusal fallback on; an answer that was refused,
-cut off or left the schema is never parsed — `claudeAnswer.structuredAnswer`):
+cut off or left the schema is never parsed — `structuredAnswer` in `lib/ai/claude.ts`):
 
 - **Rooms as parts.** Each room is one or more rectangles covering its floor, inner face to inner
   face: a rectangle is one part, an L two, a T or U three. A size written *in* a room (or in a
