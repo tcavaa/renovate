@@ -13,7 +13,7 @@
  * One effect, one snapshot: `reconcileCalculatorPlan` decides both stores' next state from
  * the same reading of both, taken fresh from the stores rather than from this render's
  * closure. Two effects that each trusted their own render's copy of the other store used to
- * chase each other for ever when the flats differed (see `lib/calculator/planSync.ts`).
+ * chase each other for ever when the flats differed (see `lib/design/planSync.ts`).
  *
  * The board here is the calculator's own (`useCalculatorPlanStore`), not the studio's: the
  * two halves of a project keep separate drawings (the calculator's is saved as the row's
@@ -25,7 +25,7 @@
 import { useEffect } from 'react';
 import { useCalculatorStore } from '@/store/calculatorStore';
 import { useCalculatorPlanStore } from '@/store/designStore';
-import { reconcileCalculatorPlan } from '@/lib/calculator/planSync';
+import { reconcileCalculatorPlan } from '@/lib/design/planSync';
 
 export function useCalculatorPlan() {
   const plan = useCalculatorPlanStore((s) => s.plan);

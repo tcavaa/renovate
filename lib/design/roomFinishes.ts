@@ -29,11 +29,11 @@ import type { CatalogProduct } from '@/lib/design/matcher';
 import { finishFromProduct } from '@/lib/design/surfaces';
 import { wallEdgeAreaM2 } from '@/lib/design/zones';
 import type { FloorPlan, ItemOrigin, PlanRoom, SurfaceFinish } from '@/lib/design/types';
-import { BATH_ROOM_TYPES, TILED_FLOOR_ROOM_TYPES } from './constants';
-import { categorySlugFromKey, partFromKey, roomFinishQuantity, roomIdFromKey, roomWallAreasM2, roomWalls, selectionKey, surfaceOfPick, type FinishSurface } from './quantities';
-import type { Room, RoomType, SelectedProduct } from './types';
+import { BATH_ROOM_TYPES, TILED_FLOOR_ROOM_TYPES } from '@/lib/calculator/constants';
+import { categorySlugFromKey, partFromKey, roomFinishQuantity, roomIdFromKey, roomWallAreasM2, roomWalls, selectionKey, surfaceOfPick, type FinishSurface } from '@/lib/calculator/quantities';
+import type { Room, RoomType, SelectedProduct } from '@/lib/calculator/types';
 
-export type { FinishSurface } from './quantities';
+export type { FinishSurface } from '@/lib/calculator/quantities';
 
 type Picks = Record<string, SelectedProduct>;
 

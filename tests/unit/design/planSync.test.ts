@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planFollowsRooms, reconcileCalculatorPlan, sameCalculatorRooms } from '@/lib/calculator/planSync';
+import { planFollowsRooms, reconcileCalculatorPlan, sameCalculatorRooms } from '@/lib/design/planSync';
 import { computeRoomAreas } from '@/lib/calculator/materials';
 import { roomWallAreasM2 } from '@/lib/calculator/quantities';
 import { ensureWalls } from '@/lib/design/walls';

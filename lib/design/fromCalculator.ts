@@ -11,7 +11,7 @@
 
 import type { SelectedProduct } from '@/lib/calculator/types';
 import { categorySlugFromKey, surfaceOfPick } from '@/lib/calculator/quantities';
-import { calculatorSurfaceFinishes, type LaidFinish } from '@/lib/calculator/roomFinishes';
+import { calculatorSurfaceFinishes, type LaidFinish } from '@/lib/design/roomFinishes';
 import { placeAdditional } from './autoLayout';
 import { getArchetype, isKitchenMaterial } from './catalog';
 import type { CatalogProduct } from './matcher';

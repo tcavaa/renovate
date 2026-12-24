@@ -40,7 +40,7 @@ hallway type reads "დერეფანი / ჰოლი" ([design-rules.md](
 | `components/plan/palette.ts`, `icons.ts` | the board's colours (`EDITOR`: black walls, white floors, red doors, green railings, a black frame's walls still to build grey, dashed separators), room-type swatches for the lists, origin and system colours; one icon per technical system and electrical kind |
 | `components/plan/sheet.ts` | `drawPlanSheet`: the plan as an architect's sheet (rooms, solid walls, openings, labels, chains) — the PDF page and the project cards' picture (`PlanDrawing`) |
 | `components/plan/planPdfExport.ts` | the plan as an A4 PDF, and its lighting sheet (`lightingPlan`, `components/plan/lightingSheet.ts`) |
-| `lib/calculator/planSync.ts`, `hooks/useCalculatorPlan.ts` | keep the calculator's rooms in step with its board |
+| `lib/design/planSync.ts`, `hooks/useCalculatorPlan.ts` | keep the calculator's rooms in step with its board |
 
 ## Walls are lines; rooms are what they enclose (`lib/design/walls.ts`)
 
@@ -556,7 +556,7 @@ takes hold of — `pressMoves`), `planDrawing.test.ts`, `studio.test.ts`,
 joined and divided from the card, open edges out of every wall measure, no door, no 3D wall,
 drawing over a separator), `partitions.test.ts` (inner, outer and partial walls, built walls,
 separators, the calculator's board), `roomNames.test.ts`, `planPdfExport.test.ts`,
-`tests/unit/calculator/planSync.test.ts`, `tests/unit/store/designStore.test.ts` (plan actions,
+`tests/unit/design/planSync.test.ts`, `tests/unit/store/designStore.test.ts` (plan actions,
 room names, separators through the store with undo).
 
 ## Known gaps

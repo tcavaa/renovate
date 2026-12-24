@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
 import { describe, expect, it } from 'vitest';
-import { boardCounts, boardDoorCounts, boardWindowCounts } from '@/lib/calculator/boardCounts';
+import { boardCounts, boardDoorCounts, boardWindowCounts } from '@/lib/design/boardCounts';
 import { aggregateRoomTotals, calculateWorkerCosts, type EstimateCounts } from '@/lib/calculator/materials';
 import { suggestedQuantity } from '@/lib/calculator/quantities';
 import { countDoors, countWindows } from '@/lib/design/openings';

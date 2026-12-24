@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyFinishPicks, applyFurniturePicks, picksFromCalculator, placeFurniturePicks, type CalculatorPicks } from '@/lib/design/fromCalculator';
-import { catalogProductFromPick } from '@/lib/calculator/roomFinishes';
+import { catalogProductFromPick } from '@/lib/design/roomFinishes';
 import { refreshRoom } from '@/lib/design/planGeometry';
 import { footprintInRoom, footprintOf, footprintsOverlap, inDoorway } from '@/lib/design/manipulate';
 import type { CatalogProduct } from '@/lib/design/matcher';

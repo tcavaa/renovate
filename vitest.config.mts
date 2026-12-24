@@ -21,6 +21,9 @@ export default defineConfig({
       // the parser/solver scripts, the Playwright flows, or is presentation.
       include: [
         'lib/calculator/**/*.ts',
+        'lib/design/boardCounts.ts',
+        'lib/design/planSync.ts',
+        'lib/design/roomFinishes.ts',
         'lib/design/pricing.ts',
         'lib/design/matcher.ts',
         'lib/finance/money.ts',

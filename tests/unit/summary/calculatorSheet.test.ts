@@ -7,7 +7,7 @@ import { suggestRadiators } from '@/lib/design/radiators';
 import { standardElectrical } from '@/lib/design/electrical';
 import { priceScene } from '@/lib/design/pricing';
 import { applyBoardPicks, applyFinishPicks, picksFromCalculator } from '@/lib/design/fromCalculator';
-import { catalogProductFromPick } from '@/lib/calculator/roomFinishes';
+import { catalogProductFromPick } from '@/lib/design/roomFinishes';
 import { CONTINGENCY_PCT } from '@/lib/calculator/constants';
 import { tickFor } from '@/lib/design/ticks';
 import type { SelectedProduct } from '@/lib/calculator/types';

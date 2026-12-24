@@ -1,6 +1,6 @@
 import { aggregateRoomTotals, type OpeningCounts } from '@/lib/calculator/materials';
 import { categorySlugFromKey, roomFinishQuantity, roomIdFromKey, SURFACE_OF_SLUG, suggestedQuantity, suggestedQuantityForRoom } from '@/lib/calculator/quantities';
-import { normalizeRoomFinishes } from '@/lib/calculator/roomFinishes';
+import { normalizeRoomFinishes } from '@/lib/design/roomFinishes';
 import type { Room, SelectedProduct } from '@/lib/calculator/types';
 import type { ElectricalPoint, FloorPlan } from '@/lib/design/types';
 import { placedQuantity } from '@/lib/summary/calculatorSheet';

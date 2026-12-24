@@ -18,7 +18,7 @@
 import { calculatorRoomsFromPlan, planFromCalculatorRooms } from '@/lib/design/planGeometry';
 import { ensureWalls } from '@/lib/design/walls';
 import type { FloorPlan } from '@/lib/design/types';
-import type { Room } from './types';
+import type { Room } from '@/lib/calculator/types';
 
 /** True when the plan has to be rebuilt from the calculator's rooms: they are a different flat. */
 export function planFollowsRooms(plan: FloorPlan | null, rooms: Room[]): boolean {

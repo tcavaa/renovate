@@ -42,6 +42,13 @@ export default defineConfig([
       'no-restricted-imports': ['error', { patterns: [{ group: ['@/store/*', '@/components/*', '@/app/*', '@/hooks/*'], message: 'lib/ does not import stores, components, hooks or routes.' }] }],
     },
   },
+  {
+    // The studio is built on the calculator (it prices the same phases), never the other way round.
+    files: ['lib/calculator/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ group: ['@/store/*', '@/components/*', '@/app/*', '@/hooks/*', '@/lib/design/*'], message: 'lib/calculator does not import lib/design, stores, components, hooks or routes.' }] }],
+    },
+  },
   globalIgnores([
     '.next/**',
     '.next-build/**',

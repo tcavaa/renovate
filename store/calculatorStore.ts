@@ -6,7 +6,7 @@ import { debouncedStorage } from '@/lib/flow/storage';
 import { projectScopedStore } from './projectScope';
 import { z } from 'zod';
 import { calculatorRequestSchema, homeStateEnum } from '@/lib/validations/room.schema';
-import { withFloorProduct, withFloorShare, withRoomFinish, withRoomFinishQuantities, withSameFinish, withWallProduct, withWallsOneByOne, type FinishSurface } from '@/lib/calculator/roomFinishes';
+import { withFloorProduct, withFloorShare, withRoomFinish, withRoomFinishQuantities, withSameFinish, withWallProduct, withWallsOneByOne, type FinishSurface } from '@/lib/design/roomFinishes';
 import { CALCULATOR_STEPS } from '@/lib/calculator/steps';
 import { tickedOff, tickFor, toggleTick, withQuantity, type Quantities, type Tick } from '@/lib/design/ticks';
 import type {

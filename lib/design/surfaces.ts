@@ -12,7 +12,7 @@
  */
 
 import type { RoomType } from '@/lib/calculator/types';
-import { usualFinishCategory } from '@/lib/calculator/roomFinishes';
+import { usualFinishCategory } from '@/lib/design/roomFinishes';
 import type { CatalogProduct } from './matcher';
 import { toSceneProduct } from './matcher';
 import { getStyle, styleAffinity } from './styles';

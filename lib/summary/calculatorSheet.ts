@@ -23,8 +23,8 @@ import type { HomeState, MaterialItem, Room, SelectedProduct, WorkChoices, Worke
 import type { RateBook } from '@/lib/calculator/rates';
 import { ROOM_POINTS, WASHING_MACHINE_POINTS } from '@/lib/calculator/constants';
 import { estimateCounts, expandStudios, type EstimateCounts } from '@/lib/calculator/materials';
-import { boardDoorCounts } from '@/lib/calculator/boardCounts';
-import { boardFinishesFromPicks, catalogProductFromPick } from '@/lib/calculator/roomFinishes';
+import { boardDoorCounts } from '@/lib/design/boardCounts';
+import { boardFinishesFromPicks, catalogProductFromPick } from '@/lib/design/roomFinishes';
 import { roomIdFromKey } from '@/lib/calculator/quantities';
 import { orderedLines, priceScene, renovationEstimate, type BudgetLine, type ProductLabels, type ProductLine, type SurfaceLabels } from '@/lib/design/pricing';
 import { boardPartitionCounts } from '@/lib/design/partitions';

@@ -10,13 +10,13 @@
  * (`aggregateRoomTotals`). A count the board cannot give is left out, and it is worked out from
  * the rooms (`estimateCounts`, `aggregateRoomTotals`).
  *
- * Pure; tested in `tests/unit/calculator/boardCounts.test.ts`.
+ * Pure; tested in `tests/unit/design/boardCounts.test.ts`.
  */
 
 import { countDoors, countWindows } from '@/lib/design/openings';
 import { boardPartitionCounts } from '@/lib/design/partitions';
 import type { FloorPlan } from '@/lib/design/types';
-import type { EstimateCounts, OpeningCounts } from './materials';
+import type { EstimateCounts, OpeningCounts } from '@/lib/calculator/materials';
 
 /** The counts the board gives: the estimate's, and its windows. */
 export type BoardCounts = Partial<EstimateCounts> & Pick<OpeningCounts, 'windows'>;

@@ -554,7 +554,7 @@ it is further on; the design records on its "next" buttons. `at` is where the pe
 ## 13. The calculator's six steps
 
 Moved to [calculator.md](calculator.md#the-six-steps): the steps and their paths, steps 1–2,
-step 4's floor and wall for every room (`lib/calculator/roomFinishes.ts`), per-room quantities
+step 4's floor and wall for every room (`lib/design/roomFinishes.ts`), per-room quantities
 on both sides, and where the finishes go.
 
 ## 14. The design's ways in (step 1)
@@ -670,7 +670,7 @@ to save gets the conflict banner.
   `openProject` (cache vs row, design-first, handoff), `owner`,
   `saveHelpers` (base revision, save ids, clean-after-save, the kept versions),
   `autosaveSignature`.
-- **Calculator** (`tests/unit/calculator/roomFinishes.test.ts`, `tests/unit/store/calculatorStore.test.ts`):
+- **Calculator** (`tests/unit/design/roomFinishes.test.ts`, `tests/unit/store/calculatorStore.test.ts`):
   per-room picks, quantities, groups, the migration of old picks, the board's finishes, a copy
   of another version discarded, re-counting on room changes.
 - **Handoff** (`tests/unit/design/fromCalculator.test.ts`): a room's finish lands on its surface

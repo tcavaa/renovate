@@ -5,7 +5,7 @@ import { CopyPlus, Plus, X } from 'lucide-react';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { formatM2L, localizedName, roomTypeLabel, unitLabel } from '@/lib/i18n/labels';
 import { roomWallAreasM2, roomWalls } from '@/lib/calculator/quantities';
-import type { FinishSurface, RoomFinishes } from '@/lib/calculator/roomFinishes';
+import type { FinishSurface, RoomFinishes } from '@/lib/design/roomFinishes';
 import type { Room, SelectedProduct } from '@/lib/calculator/types';
 import type { Vec2 } from '@/lib/design/types';
 import { cn, formatGEL, formatNumber } from '@/lib/utils';

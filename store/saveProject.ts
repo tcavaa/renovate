@@ -15,7 +15,7 @@
 
 import { useCalculatorStore } from '@/store/calculatorStore';
 import { useCalculatorPlanStore } from '@/store/designStore';
-import { boardFinishesFromPicks } from '@/lib/calculator/roomFinishes';
+import { boardFinishesFromPicks } from '@/lib/design/roomFinishes';
 import { activeProjectId } from '@/store/projectScope';
 import { markClean } from '@/store/projectSync';
 import { enqueueSave, newSaveId, ProjectChangedError, useSaveProblems } from '@/lib/flow/saveQueue';

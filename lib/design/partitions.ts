@@ -10,7 +10,7 @@
  * (`standsAlready`); where the balcony is open the person draws a railing instead.
  *
  * The studio prices from these (`lib/design/pricing.ts`). The calculator prices from its own
- * board's (`boardPartitionCounts`, with the board's doors in `lib/calculator/boardCounts.ts`)
+ * board's (`boardPartitionCounts`, with the board's doors in `lib/design/boardCounts.ts`)
  * when the board is a flat drawn joined up; rooms typed by size stand apart on the sheet, share
  * no wall and would come to nothing, so those are still estimated from the rooms
  * (`estimateCounts` in `lib/calculator/materials.ts`).
@@ -136,7 +136,7 @@ export function partitionArea(plan: FloorPlan): Pick<Partial<EstimateCounts>, 'p
  * Rooms typed by size stand apart on the sheet (`findFreeSpot`), share no wall, and measured
  * they would come to nothing, so those — and a calculation without a board — are left to the
  * estimate from the rooms (an empty answer). Every place that prices a calculation passes this,
- * with the board's doors, as its `counts` (`boardCounts` in `lib/calculator/boardCounts.ts`).
+ * with the board's doors, as its `counts` (`boardCounts` in `lib/design/boardCounts.ts`).
  */
 export function boardPartitionCounts(plan: FloorPlan | null | undefined): Pick<Partial<EstimateCounts>, 'partitionM2'> {
   if (!plan || plan.rooms.length === 0 || (plan.walls ?? []).length === 0) return {};
