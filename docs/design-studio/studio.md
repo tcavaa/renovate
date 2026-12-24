@@ -19,7 +19,7 @@ doors and windows) · [plan-board.md](plan-board.md) (the 2D view) ·
 | File | Responsibility |
 |---|---|
 | `app/(main)/design/[id]/studio/page.tsx` | the page: view switch, categories (`CATEGORY_MODE`, `CATEGORY_TOOLS`), key handling, carry/drag/drop wiring (`pickProduct`, `onDragProduct`), the right-hand panels, hints, photos, versions |
-| `components/design/Viewer3D.tsx` | the R3F viewer and its `ViewerApi` ([3d-engine.md](3d-engine.md)) |
+| `components/design/Viewer3D.tsx`, `components/design/viewer/` | the R3F viewer and its `ViewerApi`, and its parts — picking, dragging, carrying ([3d-engine.md](3d-engine.md)) |
 | `components/design/SceneLoading.tsx` | the loading screen over the canvas until the flat's models and finishes are in ([3d-engine.md](3d-engine.md#the-loading-screen-libdesign3dloadprogressts)) |
 | `components/studio/BuildBar.tsx` | `CategoryRail` (the six categories down the left: build, furniture, electric, technical, finishes, budget) and `Tray` (the open category along the bottom) |
 | `components/studio/Trays.tsx` | `BuildTray`, `ElectricTray`, `TechnicalTray`, `FinishesTray` (with `StylePicker.tsx`), `BudgetTray` |

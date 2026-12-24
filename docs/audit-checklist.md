@@ -112,8 +112,8 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
   owner branch (no compatibility with older app versions is kept — no real data yet)
 
 ### 3D
-- [ ] Decompose `Viewer3D` (1,705 lines): scene groups + id→object registries, camera rig,
-  frame scheduler, tool objects with pure gesture cores (wall-offset parity with 2D — 3D skips
+- [ ] `Viewer3D` is split by concern (`components/design/viewer/`); still open: id→object
+  registries, a frame scheduler, pure gesture cores (wall-offset parity with 2D — 3D skips
   `snapWallOffset`), overlay layer excluded from photos (R5, 3.2, 3.3)
 - [ ] Split the studio page (1,412 lines) and `PlanEditor` (1,685) (R4, 3.7)
 - [ ] BVH + rAF-throttled hover; no handlers in `ProjectViewer` (perf #6, 4.2)

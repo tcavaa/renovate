@@ -322,8 +322,8 @@ changed — not in a view that only looks, nor while building, wiring or paintin
 it and, held, slides it along its wall and up it (`moveDecor`: its size kept, on the wall and under
 the ceiling) while the pointer is on that wall; off it the piece comes away and snaps onto **any
 wall of the flat** — the pointer's spot on the floor picks the room it is over and the nearest wall
-of that room, the piece keeping the height it hung at (`Viewer3D`, `handle: 'move'`; the place
-carries its room, `DecorPlace.roomId`).
+of that room, the piece keeping the height it hung at (`moveDecorDrag` in
+`components/design/viewer/drag/decor.ts`, `handle: 'move'`; the place carries its room, `DecorPlace.roomId`).
 The built piece and the frame follow live; the store takes the place on release (`moveDecor`, one
 undo step). The card has the distance of its near side from the wall's start beside its width and
 height. A piece that was centred on a piece of furniture stops following it once it is put somewhere
@@ -427,7 +427,7 @@ surround are one thing to the person and two records here — a `PlacedItem` wit
   25 cm or more of it, and not at all for a piece that stands in that corner — and reads no door
   across the room; so does the kitchen's corner leg (`kitchenCorner.ts`).
   Only a side that was dragged is held back. The other way round, a piece of furniture being moved keeps out of
-  joinery (`joineryObstacles`, `withJoinery` in `Viewer3D`): each section is a block of its own
+  joinery (`joineryObstacles`, `withJoinery` in `components/design/viewer/`): each section is a block of its own
   height, and the piece a housing was built for may stand in it.
 
 The studio runs this pass on every move of any piece, so whatever it shifted in a generated flat

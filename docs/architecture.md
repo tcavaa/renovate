@@ -16,7 +16,7 @@ Related: [data-model.md](data-model.md) (tables) · [auth-and-roles.md](auth-and
 | API routes | `app/api/**/route.ts` | Wrapped in `handle()` from `lib/api/route.ts`; see "API conventions" below. |
 | Components | `components/<area>/` | Render only. Anything worth testing moves to `lib/`. |
 | Domain logic | `lib/<area>/` | Pure, isomorphic TypeScript: no React, no `window` (the few browser-only files say so, e.g. `lib/design/reading/planImage.ts`, `lib/design/reading/planPdf.ts`). This is what the unit tests cover. |
-| 3D | `lib/design3d/` + `components/design/Viewer3D.tsx` | Three.js scene building is plain three.js in `lib/design3d/`; the React/R3F viewer is client-only and dynamically imported with `ssr: false`. |
+| 3D | `lib/design3d/` + `components/design/Viewer3D.tsx` (its parts in `viewer/`) | Three.js scene building is plain three.js in `lib/design3d/`; the React/R3F viewer is client-only and dynamically imported with `ssr: false`. |
 | Client state | `store/` (zustand + `persist`) | One set of stores per project — see [project-flow.md §8](project-flow.md#8-one-set-of-stores-per-project-storeprojectscopets). |
 | Data hooks | `hooks/` | Fetch-once hooks (`useDesignCatalog`, `useRateBook`, `usePickStores`, `useProducts`/`useCategories`) plus `useAutosave` and `useCalculatorPlan`. |
 | Database | `lib/db/` (Drizzle, PostgreSQL on Supabase) | Schema in `lib/db/schema.ts`, migrations in `lib/db/migrations/` — see [data-model.md](data-model.md). |
@@ -101,6 +101,7 @@ components/
   design/      DesignSteps PlanUploadCard StylePicker StyleQuiz GenerationOverlay Viewer3D
                WalkControls ItemCard SwapPanel HoverCard FinishPanel StudioControls FloatingPanel
                PhotoDialog ProductPageLink DesignAutosave TechnicalChecks
+               viewer/ (what Viewer3D is made of: SceneContent, a hook a concern, drag/ a file a kind)
   studio/      BuildBar Trays FurnitureTray FurnitureDrawer CatalogBrowser RoomItemsPanel
                FixturePanel OpeningPanel ProductPanel CatalogFilters OwnModelDialog StudioTopBar TutorialOverlay NavHelp
                VersionsPanel dragImage.ts

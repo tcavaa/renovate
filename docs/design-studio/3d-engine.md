@@ -3,7 +3,7 @@
 How the 3D view is built: plain three.js scene builders in `lib/design3d/` driven by the R3F
 viewer `components/design/Viewer3D.tsx`, the wall geometry, model loading and framing,
 materials, daylight and the world around the flat — and the Three.js mistakes already paid for.
-Read this before touching `lib/design3d/`, `Viewer3D.tsx`, `WalkControls.tsx`, or anything
+Read this before touching `lib/design3d/`, `Viewer3D.tsx`, `viewer/`, `WalkControls.tsx`, or anything
 that draws in 3D.
 
 Related: [overview.md](overview.md) · [studio.md](studio.md) (the page around the viewer) ·
@@ -16,19 +16,21 @@ Related: [overview.md](overview.md) · [studio.md](studio.md) (the page around t
 
 | File | Responsibility |
 |---|---|
-| `components/design/Viewer3D.tsx` | the R3F canvas (client-only, `dynamic(…, { ssr: false })`): camera and orbit, the doll's-house cutaway, picking and dragging, carry, hover, the `ViewerApi` handed to the page (`floorPointAt`, `dropCarriedAt`, `moveCarriedTo`, `carryPose`, `electricalAt`, `previewElectricalAt`, `fixtureSpotAt`, `screenshot`, zoom, reset, `cameraPose`), keyboard panning, day/night, the sky |
+| `components/design/Viewer3D.tsx` | the public component and the R3F canvas (client-only, `dynamic(…, { ssr: false })`); its parts are in `viewer/` (below). Together: camera and orbit, the doll's-house cutaway, picking and dragging, carry, hover, the `ViewerApi` handed to the page (`floorPointAt`, `dropCarriedAt`, `moveCarriedTo`, `carryPose`, `electricalAt`, `previewElectricalAt`, `fixtureSpotAt`, `screenshot`, zoom, reset, `cameraPose`), keyboard panning, day/night, the sky |
+| `components/design/viewer/` | what `Viewer3D` is made of. `SceneContent.tsx` is what stands inside the canvas: it calls the hooks below **in the order their effects have to run in** (React runs effects in declaration order, across hooks), so a hook is not moved up or down for tidiness. `types.ts` — the props, `ViewerApi` (re-exported by `Viewer3D.tsx`), `SceneView` (canvas, camera, orbit, `invalidate` / `moveFrame`), `EditModes`; `useSceneLoading.ts` — the loading screen's state; `environment.tsx` — sky, ground, sun and fills, room lights; `useKeyboardPan.ts`; `useSceneGroups.ts` — a memoised group per kind, disposed as it is replaced, the furniture reconciled; `useOutlines.ts` — selection, hover, tight passages; `usePointerTargets.ts` — what lies under a screen position; `usePaintGlow.ts`; `useViewerApi.ts` — the framing, the fitting's ghost, the `ViewerApi`; `useWallCutaway.ts`; `useResizeArrows.ts`; `scratch.ts` — the shared scratch vectors |
+| `components/design/viewer/usePointerHandlers.ts`, `useDragLoop.ts`, `drag/` | the pointer: the R3F handlers (hover, and which kind of thing a press is on), the canvas's own listeners that carry a drag on, and a file per kind — `item`, `carry`, `opening`, `structure` (walls, columns, beams), `point` (fittings; moves columns too), `decor`, `shower`, `surface` (select or paint) — each with its press, move and release as plain functions; `drag/state.ts` has what each drag remembers (`useDragRefs`) and is handed (`PressContext`, `DragContext`) |
 | `components/design/WalkControls.tsx` | the walk-through (no collision; `findStandingSpot` picks the start) |
 | `components/projects/ProjectViewer.tsx` | the same `Viewer3D` with `readOnly` — hover, picking and dragging off, the camera and the walk-through kept — for a brigade looking at the flat it is hired for ([../partners-and-admin.md](../partners-and-admin.md)) |
 | `lib/design3d/buildScene.ts` | `buildRoomShells` (floors, walls, ceilings, trims, openings), `syncPlacedItems` / `buildPlacedItem` (furniture wrappers reconciled by product, size and material variant; `fitToItem`, ghost box on a failed load; a variant's look put on by `variantMaterials.ts` — [material-variants.md](material-variants.md)), `attachOpeningModel`, `wallMaterialFor`, `HIDDEN_LAYER`, `disposeOwnedGeometry`. The viewer composes these itself |
 | `lib/design3d/buildStructure.ts` | free walls, columns, beams (`buildStructure`), fittings (`buildElectrical` / `buildFitting`), radiators (`buildRadiators`), the technical points' equipment (`buildEquipment`: a panel, boiler, air conditioner, hood or fan on its wall at the product's size, a drain set into the floor; a boiler's cupboard round it, built in code — `buildBoilerCupboard` in `decor.ts`, its boxes disposed with the group), the lights after dusk — one per room (`nightLights`, from the fittings' `lightsFrom`; gotcha 25) — the hanging lamps the fittings read (`hangingLampsKey`), floor zones and painted cells |
 | `lib/design3d/showerHandles.ts` | the selected shower's arrows and frame (`makeShowerHandles`, `placeShowerHandles`): a side of the tray off a wall, the front, the top of the glass — picked as `shower-handle`; the arrow itself is `decorHandles`' `makeHandleArrow` |
 | `lib/design3d/showerGlass.ts` | the showers' trays and glass (`buildShowerGlass`: a low tray, each pane a clear sheet with a metal top rail, picked as its shower; `releaseShowerGlassMaterials`) — the panes from `lib/design/layout/shower.ts` |
-| `lib/design3d/decorHandles.ts` | the selected wall decor piece's resize arrows and frame (`placeDecorHandles` — some arrows hidden for joinery and a kitchen's corner leg — `scaleDecorHandles` per frame for a constant size on screen); the viewer drags a piece by its body too (`decorDragRef`, `handle: 'move'`) — [decor.md](decor.md#the-studio-decorpanel) |
+| `lib/design3d/decorHandles.ts` | the selected wall decor piece's resize arrows and frame (`placeDecorHandles` — some arrows hidden for joinery and a kitchen's corner leg — `scaleDecorHandles` per frame for a constant size on screen); the viewer drags a piece by its body too (`viewer/drag/decor.ts`, `handle: 'move'`) — [decor.md](decor.md#the-studio-decorpanel) |
 | `lib/design/plan/wallPieces.ts` + `lib/design3d/wallGeometry.ts` | each room edge cut into pieces by what stands behind it; each piece's mesh face by face (mitres, spans, far-face material slots); `buildMouldingGeometry` |
 | `lib/design3d/wallSide.ts` | `wallSideAt` — whose wall a hit on a wall face is (the outside of the flat is nobody's) |
 | `lib/design3d/materials.ts` | cached materials and textures by key; `metreSurface`, `whenLoaded`; `releaseUnused` lets go of the finishes no shell wears (gotcha 23) |
 | `lib/design3d/modelLoader.ts` | `loadModel` / `loadFixture`: one GLB per URL (meshopt or Draco), clones out, pivot onto y = 0, glass made plain, footprint mask registration; a failed load is forgotten so the next placement asks again |
-| `lib/design3d/loadProgress.ts` + `components/design/SceneLoading.tsx` | how many files the view asked for are still on their way (`trackLoad`, `loadStarted`), and the loading screen that waits on it (`useSceneLoading` in the viewer) |
+| `lib/design3d/loadProgress.ts` + `components/design/SceneLoading.tsx` | how many files the view asked for are still on their way (`trackLoad`, `loadStarted`), and the loading screen that waits on it (`components/design/viewer/useSceneLoading.ts`) |
 | `lib/design3d/decor.ts` | `buildDecor`: the custom wall decor from the fit `lib/design/decor/layout` works out (its own material cache, LED glow cards instead of lights, `wallCut` kind `decor`) — [decor.md](decor.md#in-3d-libdesign3ddecorts) |
 | `lib/design3d/glass.ts` | `plainGlass`: a transmissive glTF material (`KHR_materials_transmission`) turned into plain transparency (gotcha 20); `clearGlazing`: an opening model's opaque panes made see-through (gotcha 30) |
 | `lib/design3d/shaderFixes.ts` | guards in three's shared normal-mapping shader chunks against NaN normals, applied once on import by `modelLoader` and the turntable (gotcha 29) |
@@ -356,7 +358,7 @@ there:
   texture's in `StyleMaterials.whenLoaded` — and tells its listeners once per batch (a scene
   build asks for dozens in one go). A file already in a cache is not counted; a failed one is
   done.
-- `Viewer3D`'s `useSceneLoading` puts the screen up from the moment the viewer mounts, waits for
+- `Viewer3D`'s `useSceneLoading` (`viewer/useSceneLoading.ts`) puts the screen up from the moment the viewer mounts, waits for
   `SceneContent`'s first build (`onBuilt`, an effect that runs after the shells, fittings and
   radiators were built while rendering and the furniture in its layout effect — by then every
   file the first scene needs has been asked for), then for nothing to be pending for 300 ms (a
