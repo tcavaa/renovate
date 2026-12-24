@@ -46,14 +46,14 @@ import {
 } from './planGeometry';
 import type { Opening, PlacedItem, PlanRoom, SlotKind, StyleId, Vec2 } from './types';
 import { isLargeSize, isTightPassage, longSideGaps } from './clearance';
-import { blocksWindow, clearsUnder, pieceWall, type KeepClear } from './manipulate';
-import { axisBox, backMiddle, boxesOverlap, QUAD_TOUCH_M, wallBehind } from './pieceGeometry';
+import { blocksWindow, clearsUnder, footprintInRoom, pieceWall, type KeepClear } from './manipulate';
+import { axisBox, backMiddle, boxesOverlap, doorFloor, QUAD_TOUCH_M, wallBehind } from './pieceGeometry';
 import { kitchenCornerFloor, kitchenWorktopM } from './kitchenCorner';
 import { anchorsFor, type TechnicalAnchor } from './technical';
 import { pickNearBest, streamRng, weightedOrder, type RoomRng, type Rng } from './random';
 import { LAID_TO_ANOTHER } from './kinds';
 import { hangPendantSlots } from './ceilingLights';
-import { livingScore } from './composition';
+import { doorStillWorks, frontFloor, livingScore } from './composition';
 import {
   ARMCHAIR_DINING_GAP_M,
   BASIN_COMPACT_M,
@@ -104,13 +104,14 @@ import {
   WC_SIDE_M,
   WET_ROOM_TYPES,
   doorClearFloor,
-  doorZones,
+  doorLeastFloor,
   footprintQuad,
   quadsOverlap,
   rayToPolygon,
   roomNiches,
   roomSightBands,
   windowDressing,
+  type DoorClearRect,
   type Quad,
 } from './rules';
 
@@ -123,6 +124,10 @@ interface Box {
   bottom?: number;
   /** The floor a living room keeps for its dining table (`LayoutRelax.diningZone`): taken by all but the table and its chairs. */
   zone?: true;
+  /** A door's clear floor past what the door itself needs (`doorKeepouts`): a room's last fallback lays its WC or its bed on it (`onDoorFloor`). */
+  door?: true;
+  /** What a door cannot do without (`doorLeastFloor`): in the way of a piece itself, not of the free width it keeps beside it (a WC's 40 cm). */
+  leaf?: true;
 }
 
 interface Pose {
@@ -198,6 +203,8 @@ interface RuleContext {
   screenFor?: (pose: Pose) => Pose | null;
   /** The room's edges a kitchen lies across (`LayoutOptions.kitchenSide`): a living room's dining table stands toward them. */
   kitchenSide?: PlanEdge[];
+  /** Only a spot with the floor before the piece free (`frontFloor`: a wardrobe's doors open onto it), never facing the bed from its foot. */
+  opens?: boolean;
 }
 
 /** Decor a generated room may go without, and how likely each is to be laid out when it fits. */
@@ -318,6 +325,11 @@ interface WetFallback {
   withoutBath?: boolean;
   compact?: boolean;
   smallShower?: boolean;
+  /**
+   * Last, only where the room still has no WC: the WC on the door's clear floor, clear of what the door
+   * needs — its swing, the way in and the way on (`onDoorFloor`, decision 12's last clause).
+   */
+  onDoorFloor?: boolean;
 }
 
 /** The draws each fallback's layout is tried with besides the best spots (`wetLayout`). */
@@ -329,6 +341,7 @@ const WET_FALLBACKS: WetFallback[] = [
   { acrossFirst: true, withoutBath: true },
   { acrossFirst: true, withoutBath: true, compact: true },
   { acrossFirst: true, withoutBath: true, compact: true, smallShower: true },
+  { acrossFirst: true, withoutBath: true, compact: true, smallShower: true, onDoorFloor: true },
 ];
 
 /**
@@ -341,6 +354,8 @@ const FALLBACK_ORDERS = [...WET_ORDERS, ['toilet', 'sink', 'shower', 'washer', '
 
 function fallbackOrders(program: ProgramEntry[], relax: WetFallback): ProgramEntry[][] {
   const both = wetOrders(program, FALLBACK_ORDERS);
+  // On the door's clear floor the WC is tried with no basin too: in a room that small the basin can take the way to it.
+  if (relax.onDoorFloor) both.push(...wetOrders(program.filter((e) => e.kind !== 'sink'), FALLBACK_ORDERS));
   if (!relax.withoutBath || !program.some((e) => e.kind === 'bathtub')) return both;
   // The shower instead of the bath — and the bath with no shower besides it (a bath has its own,
   // the program's rule): one of the two where the room has no floor for both and its essentials.
@@ -363,6 +378,12 @@ export function wetRank(items: PlacedItem[], onlyBathroom: boolean): number[] {
 function ranksAbove(a: number[], b: number[]): boolean {
   for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 1e-9) return a[i] > b[i];
   return false;
+}
+
+/** The floor a WC laid against its wall takes once the box of its cistern is built behind it (`WC_BOX_DEPTH_M`). */
+function builtWc(wc: PlacedItem): Box {
+  const ahead = WC_BOX_DEPTH_M / 2;
+  return boxFor({ ...wc, position: { x: wc.position.x + Math.sin(wc.rotation) * ahead, z: wc.position.z + Math.cos(wc.rotation) * ahead }, size: { ...wc.size, depth: wc.size.depth + WC_BOX_DEPTH_M } });
 }
 
 /** Whether a wet room's layout goes without a piece it must have: the WC, the basin, its mirror, a bathroom's shower or bath. */
@@ -417,10 +438,13 @@ function wetLayout(room: PlanRoom, options: LayoutOptions, idPrefix: string, doo
   const seed = options.rng ? Math.round(best.items.reduce((sum, i) => sum + i.position.x * 7919 + i.position.z * 104729 + i.rotation * 31, 0) * 1000) : null;
   const drawsOf = (key: string): LayoutOptions[] => [{ ...options, rng: undefined }, ...(seed == null ? [] : FALLBACK_DRAWS.map((k) => ({ ...options, rng: streamRng(seed, `${key}:${k}`) })))];
   for (const [level, relax] of WET_FALLBACKS.entries()) {
+    if (relax.onDoorFloor && kept.rank[0] > 0) break;
     for (const candidate of fallbackOrders(program, relax)) for (const drawn of drawsOf(`${level}:${candidate.map((e) => e.kind).join(',')}`)) {
       const items = layoutArea(room, drawn, idPrefix, doorBands, candidate, relax);
       // A fallback leaves a way to every fixture and the basin's socket out of the splash zone.
       if (blockedFixtures(items) > 0 || !basinSocketDry(room, items)) continue;
+      // On the door's clear floor, the door works with the WC as built and everything else standing.
+      if (relax.onDoorFloor && !items.some((i) => i.slot === 'toilet' && doorStillWorks(i, room, items, builtWc(i)))) continue;
       const rank = wetRank(items, only);
       const musts = rank.slice(0, -1);
       const keptMusts = kept.rank.slice(0, -1);
@@ -653,8 +677,15 @@ export function layoutPlan(rooms: PlanRoom[], given: LayoutOptions = {}): Placed
       // to keep (a flat keeps its washing machine).
       const whole = rooms.find((r) => r.id === area.room.id);
       const corner = whole ? kitchenCornerFloor(whole, placed) : [];
+      const water = washerWater(area.room, placed, options);
+      // A kitchen no run was laid in, with no pipe marked, has no water for it: the balcony's then.
+      if (type === 'kitchen' && water.length === 0) continue;
       const washer =
+        // By its water, off the floor the fridge's door opens onto besides, where there is such a wall;
+        // else not drawn to it — by the run it would stand in that door.
+        additionalPiece(area.room, 'washer', placed, undefined, [...area.obstacles, ...corner, ...fridgeFronts(placed)], false, water) ??
         (corner.length > 0 ? additionalPiece(area.room, 'washer', placed, undefined, [...area.obstacles, ...corner], false) : null) ??
+        additionalPiece(area.room, 'washer', placed, undefined, [...area.obstacles, ...fridgeFronts(placed)], false, water) ??
         placeAdditional(area.room, 'washer', placed, undefined, area.obstacles);
       if (washer) {
         placed.push({ ...washer, id: `${area.room.id}-${area.idPrefix}washer-0` });
@@ -699,6 +730,27 @@ function areasOfType(rooms: PlanRoom[], type: RoomType, options: LayoutOptions):
     const keepouts = options.respectDoorSwing === false ? [] : doorKeepouts(room, roomEdges(room.polygon));
     return parts.filter((part) => part.type === type).map((part) => ({ room: partRoom(room, part), obstacles: [...obstacles, ...keepouts], idPrefix: `${partName(part)}-` }));
   });
+}
+
+/**
+ * Where a washing machine that no bathroom took finds its water: the technical points it wants in the
+ * room, else the kitchen's run — laid by its water — at its ends and its middle. By its own rule alone it
+ * stood on the wall it had most room on, in a studio by the dining table and the sofa.
+ */
+function washerWater(room: PlanRoom, placed: readonly PlacedItem[], options: LayoutOptions): TechnicalAnchor[] {
+  const points = anchorsFor('washer', options.anchors?.[room.id]);
+  if (points.length > 0) return points;
+  return placed
+    .filter((p) => p.roomId === room.id && p.slot === 'kitchen_run')
+    .flatMap((run) => [-0.5, 0, 0.5].map((at) => ({ kind: 'water_supply' as const, point: { x: run.position.x + Math.cos(run.rotation) * run.size.width * at, z: run.position.z - Math.sin(run.rotation) * run.size.width * at } })));
+}
+
+/** How much of the floor before a wardrobe its slot keeps: 40 of the 50 cm, a shop's wardrobe being often 10 cm shallower than its slot (the matcher looks for one that keeps it all). */
+const LAID_FRONT_SHARE = 0.8;
+
+/** The floor before the fridges among `placed` that their doors open onto (`frontFloor`). */
+function fridgeFronts(placed: readonly PlacedItem[]): Box[] {
+  return placed.flatMap((p) => (p.slot === 'fridge' ? (frontFloor(p) ?? []) : []));
 }
 
 /** Where the washing machine goes when no bathroom has room for it, in this order (Nini, decision 3.6). */
@@ -1011,8 +1063,12 @@ function layoutProgram(room: PlanRoom, options: LayoutOptions, idPrefix: string,
         const rules: RuleContext = { doorBands, entranceBands: options.entranceSight?.[room.id] ?? [], placed: into.placed, passages: into.passages, screenFor, kitchenSide };
         // The dining zone is the table's and its chairs': everything else keeps out of it.
         const dining = archetype.slot === 'dining_table' || archetype.slot === 'dining_chair';
-        const taken = dining ? into.occupied.filter((b) => !b.zone) : into.occupied;
-        const pose = resolvePose(archetype, i, room, edges, into.placed, inTheWay(taken, archetype.size.height), { anchors: anchorsFor(kind, anchors), rng, rules, relax });
+        const open = relax.onDoorFloor && archetype.slot === 'toilet' ? onDoorFloor(into.occupied, room) : into.occupied;
+        const taken = dining ? open.filter((b) => !b.zone) : open;
+        const lay = (floor: Box[]) => resolvePose(archetype, i, room, edges, into.placed, inTheWay(floor, archetype.size.height), { anchors: anchorsFor(kind, anchors), rng, rules, relax });
+        // The table off the floor a fridge's door opens onto where it has another spot.
+        const fronts = archetype.slot === 'dining_table' ? fridgeFronts(into.placed) : [];
+        const pose = (fronts.length > 0 ? lay([...taken, ...fronts]) : null) ?? lay(taken);
         // A ring of seats keeps going past a slot that hits a wall; anything else stops at the
         // first failure, because its second copy has no better chance than its first.
         if (!pose && entry.count === 'fill') continue;
@@ -1155,8 +1211,8 @@ export function placeAdditional(room: PlanRoom, kind: string, existing: PlacedIt
   return additionalPiece(room, kind, existing, size, obstacles, true);
 }
 
-/** `placeAdditional`; with `anywhere` off, only a spot the piece's own rule gives it — never the last resort of any free floor. */
-function additionalPiece(room: PlanRoom, kind: string, existing: PlacedItem[], size: PlacedItem['size'] | undefined, obstacles: Box[], anywhere: boolean): PlacedItem | null {
+/** `placeAdditional`; with `anywhere` off, only a spot the piece's own rule gives it — never the last resort of any free floor; by `anchors`, the pipes it wants, where given. */
+function additionalPiece(room: PlanRoom, kind: string, existing: PlacedItem[], size: PlacedItem['size'] | undefined, obstacles: Box[], anywhere: boolean, anchors: TechnicalAnchor[] = []): PlacedItem | null {
   const registered = getArchetype(kind);
   if (!registered) return null;
   // The spot is found for the real product when its size is known, not for the archetype's
@@ -1176,7 +1232,7 @@ function additionalPiece(room: PlanRoom, kind: string, existing: PlacedItem[], s
       .map((i) => boxFor({ position: i.position, rotation: i.rotation, size: i.size, elevationM: i.elevationM })),
   ];
   const index = placed.filter((i) => i.kind === kind).length;
-  const pose = resolvePose(archetype, index, room, edges, placed, occupied, { exact }) ?? (anywhere ? placeAnywhere(archetype, room, edges, occupied) : null);
+  const pose = resolvePose(archetype, index, room, edges, placed, occupied, { exact, anchors }) ?? (anywhere ? placeAnywhere(archetype, room, edges, occupied) : null);
   if (!pose) return null;
   return {
     id: `${room.id}-${kind}-extra-${index}`,
@@ -1295,10 +1351,10 @@ function layoutBedroom(ctx: {
   };
 
   /** The bed of `rung` into `into`, with the room's draw or (`rng` undefined) at its best spot. */
-  const layBed = (into: LayoutState, rung: BedRung, rng: Rng | undefined): TrialStep | null => {
+  const layBed = (into: LayoutState, rung: BedRung, rng: Rng | undefined, atDoor: boolean): TrialStep | null => {
     const own = getArchetype(rung.kind)!;
     const archetype = rung.width === own.size.width ? own : { ...own, size: { ...own.size, width: rung.width } };
-    const occupied = inTheWay(into.occupied, archetype.size.height);
+    const occupied = inTheWay(atDoor ? onDoorFloor(into.occupied, room) : into.occupied, archetype.size.height);
     const pose = rung.alongWall
       ? placeBedAlongWall(archetype, room, walled, occupied, rulesOf(into))
       : resolvePose(archetype, 0, room, edges, into.placed, occupied, { anchors: anchorsFor(rung.kind, anchors), rng, rules: rulesOf(into) });
@@ -1324,31 +1380,53 @@ function layoutBedroom(ctx: {
    * draw where a wardrobe was always laid (a room of its archetype's 8 m² or more), else none — then
    * the smaller ones at their best spot.
    */
-  const layWardrobe = (into: LayoutState, rng: Rng | undefined): TrialStep | null => {
+  const layWardrobe = (into: LayoutState, rng: Rng | undefined, works: (into: LayoutState) => boolean = () => true): TrialStep | null => {
     if (!wardrobe) return null;
+    const leavesWay = (step: TrialStep) => {
+      const after = copy(into);
+      put(after, [], step);
+      return works(after);
+    };
     const base = wardrobe.archetype;
     const drawn = room.areaM2 >= (base.minRoomAreaM2 ?? 0) ? rng : undefined;
     const usual = resolvePose(base, 0, room, edges, into.placed, inTheWay(into.occupied, base.size.height), { anchors: anchorsFor(wardrobe.kind, anchors), rng: drawn, rules: rulesOf(into) });
-    if (usual) return { kind: wardrobe.kind, archetype: base, pose: usual };
+    const taken = (pose: Pose) => {
+      const front = frontFloor({ ...pose, slot: base.slot }, LAID_FRONT_SHARE);
+      return !!front && (!footprintInRoom(front, room.polygon) || overlapsAny(front, into.placed.filter((p) => !getArchetype(p.kind)?.ghost).map((p) => boxFor(p))));
+    };
+    // One whose doors do not open — the bed right before them — is no wardrobe: another spot of its
+    // own, or a smaller one, that opens comes first (decision 4: smaller before impossible).
+    if (usual && taken(usual)) {
+      for (const size of [base.size, ...SMALLER_WARDROBES_M]) {
+        const archetype = { ...base, size: { ...base.size, ...size } };
+        const pose = resolvePose(archetype, 0, room, edges, into.placed, inTheWay(into.occupied, archetype.size.height), { exact: size !== base.size, rules: { ...rulesOf(into), opens: true } });
+        if (pose && !taken(pose) && leavesWay({ kind: wardrobe.kind, archetype, pose })) return { kind: wardrobe.kind, archetype, pose };
+      }
+    }
+    if (usual && leavesWay({ kind: wardrobe.kind, archetype: base, pose: usual })) return { kind: wardrobe.kind, archetype: base, pose: usual };
     for (const size of SMALLER_WARDROBES_M) {
       const archetype = { ...base, size: { ...base.size, ...size } };
       const pose = resolvePose(archetype, 0, room, edges, into.placed, inTheWay(into.occupied, archetype.size.height), { exact: true, rules: rulesOf(into) });
-      if (pose) return { kind: wardrobe.kind, archetype, pose };
+      if (pose && leavesWay({ kind: wardrobe.kind, archetype, pose })) return { kind: wardrobe.kind, archetype, pose };
     }
     return null;
   };
 
   /** The room laid out with one bed: the bed, both nightstands and a wardrobe — else one nightstand, so the wardrobe stands. */
-  const trial = (rung: BedRung, rng: Rng | undefined): BedroomTrial => {
+  const trial = (rung: BedRung, rng: Rng | undefined, atDoor = false): BedroomTrial => {
     const withBed = copy(state);
     const bedSteps: TrialStep[] = [];
-    const bed = layBed(withBed, rung, rng);
+    const bed = layBed(withBed, rung, rng, atDoor);
     if (!bed) return { steps: [], bed: false, nightstands: 0, wardrobe: false };
     put(withBed, bedSteps, bed);
+    // A bed on the door's clear floor (the last fallback): the door works with it and all else standing.
+    const works = (into: LayoutState) => !atDoor || into.placed.some((i) => i.slot === 'bed' && doorStillWorks(i, room, into.placed));
+    if (!works(withBed)) return { steps: [], bed: false, nightstands: 0, wardrobe: false };
     const into = copy(withBed);
     const steps = [...bedSteps];
     const count = layNightstands(into, steps, Array.from({ length: nightstands }, (_, i) => i), rng);
-    const robe = layWardrobe(into, rng);
+    const stood = works(into);
+    const robe = stood ? layWardrobe(into, rng, works) : null;
     if (robe) return { steps: [...steps, robe], bed: true, nightstands: count, wardrobe: true };
     // One nightstand instead of two (decision 3.2's fifth fallback), either side, so the wardrobe
     // stands; else none — the wardrobe is a must, and the ladder's next bed may give one back.
@@ -1357,10 +1435,10 @@ function layoutBedroom(ctx: {
       const less = copy(withBed);
       const lessSteps = [...bedSteps];
       const kept = layNightstands(less, lessSteps, sides, undefined);
-      const smaller = layWardrobe(less, undefined);
+      const smaller = works(less) ? layWardrobe(less, undefined, works) : null;
       if (smaller) return { steps: [...lessSteps, smaller], bed: true, nightstands: kept, wardrobe: true };
     }
-    return { steps, bed: true, nightstands: count, wardrobe: false };
+    return stood ? { steps, bed: true, nightstands: count, wardrobe: false } : { steps: bedSteps, bed: true, nightstands: 0, wardrobe: false };
   };
 
   const rungs = bedRungs(bedPiece.kind);
@@ -1370,6 +1448,9 @@ function layoutBedroom(ctx: {
     tried.push(result);
     if (result.bed && result.wardrobe && result.nightstands > 0) break;
   }
+  // No bed at all: her ladder once more with the bed on the door's clear floor, the door's swing, the
+  // way in and the way on kept (decision 12's last clause) — the room is for the bed.
+  if (!tried.some((t) => t.bed)) tried.push(...rungs.map((rung) => trial(rung, undefined, true)));
   // The first bed with which its wardrobe and a nightstand stand — the essentials (a double "fits"
   // when they do; else the single, "a single bed when no double fits"); else the first with its
   // wardrobe (a must), the first with a nightstand, the first bed at all (the bed comes first);
@@ -1401,6 +1482,7 @@ function placeBedAlongWall(archetype: Archetype, room: PlanRoom, edges: PlanEdge
   const { width, depth, height } = archetype.size;
   const doorPoints = openingPoints(room, edges, isPassage);
   const spots: Array<{ value: Pose; score: number }> = [];
+  const leaves = occupied.filter((b) => b.leaf);
   for (const edge of edges) {
     if (edge.length < depth) continue;
     const blocked = room.openings.filter((o) => o.wallIndex === edge.index);
@@ -1414,6 +1496,7 @@ function placeBedAlongWall(archetype: Archetype, room: PlanRoom, edges: PlanEdge
         const pose: Pose = { position, rotation, size: { width, depth, height }, elevationM: 0 };
         if (!fitsInRoom(pose, room.polygon) || overlapsAny(boxFor(pose), occupied)) continue;
         if (blocksWindow({ ...pose, slot: archetype.slot }, room)) continue;
+        if (leaves.length > 0 && !worksAtDoor(pose, archetype, room, leaves, rules)) continue;
         const back = { x: -Math.sin(rotation), z: -Math.cos(rotation) };
         const head = { x: position.x + back.x * (depth / 2), z: position.z + back.z * (depth / 2) };
         let score = (rayToPolygon(head, back, room.polygon) ?? Infinity) < 0.05 ? 10 : 0;
@@ -2046,6 +2129,8 @@ function bestAlongWalls(
   const sofa = rules?.placed.find((p) => p.roomId === room.id && p.slot === 'sofa');
   const bed = rules?.placed.find((p) => p.roomId === room.id && p.slot === 'bed');
   const entrancePoints = openingPoints(room, edges, (o) => o.kind === 'door' && !!o.exterior);
+  const solid = occupied.filter((b) => !b.leaf);
+  const leaves = occupied.filter((b) => b.leaf);
 
   for (const edge of edges) {
     // A piece that fits its wall may stand on it, corner to corner (`sampleAlong`).
@@ -2071,8 +2156,14 @@ function bestAlongWalls(
       };
 
       if (!fitsInRoom(pose, room.polygon)) continue;
-      if (overlapsAny(boxFor(pose), occupied)) continue;
+      if (overlapsAny(boxFor(pose), solid)) continue;
+      if (leaves.length > 0 && !worksAtDoor({ ...pose, size: { ...size, width: Math.min(width, archetype.size.width) } }, archetype, room, leaves, rules)) continue;
       if (coversOpening(edge, t, width, height, blocked)) continue;
+      if (rules?.opens) {
+        const front = frontFloor({ ...pose, slot: archetype.slot }, LAID_FRONT_SHARE);
+        if (front && (!footprintInRoom(front, room.polygon) || overlapsAny(front, standing))) continue;
+        if (bed && facesWay(edge.facing, bed.rotation + Math.PI) && acrossOverlap(pose, bed) > 0.2) continue;
+      }
 
       let score = 0;
       if (prefer === 'longest') score += edge.length * 3;
@@ -3257,34 +3348,43 @@ function fitsInRoom(pose: Pose, polygon: Vec2[]): boolean {
   return boxInPolygon(boxFor(pose), polygon);
 }
 
+/**
+ * The floor taken for a WC or a bed a room would go without (`DOOR_FLOOR_LAST_RESORT`): of the doors'
+ * clear floors only what each door cannot do without (`doorLeastFloor`).
+ */
+function onDoorFloor(boxes: Box[], room: PlanRoom): Box[] {
+  const edges = roomEdges(room.polygon);
+  const least = room.openings.filter(isPassage).flatMap((opening) => {
+    const edge = edges.find((e) => e.index === opening.wallIndex);
+    return edge ? [{ ...doorBox(edge, opening, doorLeastFloor(room.type, opening)), leaf: true as const }] : [];
+  });
+  return [...boxes.filter((box) => !box.door), ...least];
+}
+
+/** Whether a WC (as built) or a bed laid with `onDoorFloor` leaves every door of its room working at a pose (`doorStillWorks`), by what stands so far. */
+function worksAtDoor(pose: Pose, archetype: Archetype, room: PlanRoom, leaves: Box[], rules?: RuleContext): boolean {
+  const built = boxFor(pose);
+  return !overlapsAny(built, leaves) && doorStillWorks({ ...pose, id: 'dry-run', roomId: room.id, slot: archetype.slot, kind: archetype.kind, product: null }, room, rules?.placed ?? [], built);
+}
+
 /** Blocks the approach to every door so furniture never lands in a doorway: its clear floor (`doorZones`). */
 function doorKeepouts(room: PlanRoom, edges: PlanEdge[]): Box[] {
-  const boxes: Box[] = [];
-
-  for (const opening of room.openings) {
-    if (!isPassage(opening)) continue;
+  return room.openings.filter(isPassage).flatMap((opening) => {
     const edge = edges.find((e) => e.index === opening.wallIndex);
-    if (!edge) continue;
-
     // The door's clear floor by the room (`doorClearFloor`: a bathroom's 70 cm × the door, another
     // room's 90 cm × the door and 10 cm either side, an archway's 55 cm, and the leaf's sweep of a
-    // door opening into the room where it reaches further), each rectangle squared onto the room's
-    // axes by the way the wall runs.
-    const floors = doorZones(edge, opening, room.type);
-    doorClearFloor(room.type, opening).forEach(({ widthAlong, depth }, k) => {
-      const centre = floors[k].ahead(depth / 2);
-      const halfAlong = widthAlong / 2;
-      const sideways = Math.abs(edge.dir.x) > 0.5;
-      boxes.push({
-        minX: centre.x - (sideways ? halfAlong : depth / 2),
-        maxX: centre.x + (sideways ? halfAlong : depth / 2),
-        minZ: centre.z - (sideways ? depth / 2 : halfAlong),
-        maxZ: centre.z + (sideways ? depth / 2 : halfAlong),
-      });
-    });
-  }
+    // door opening into the room where it reaches further).
+    return edge ? doorClearFloor(room.type, opening).map((floor) => ({ ...doorBox(edge, opening, floor), door: true as const })) : [];
+  });
+}
 
-  return boxes;
+/** A rectangle of floor in front of an opening, squared onto the room's axes by the way the wall runs. */
+function doorBox(edge: PlanEdge, opening: Opening, { widthAlong, depth }: DoorClearRect): Box {
+  const centre = doorFloor(edge, opening.t, widthAlong, 0, depth).ahead(depth / 2);
+  const sideways = Math.abs(edge.dir.x) > 0.5;
+  const halfX = (sideways ? widthAlong : depth) / 2;
+  const halfZ = (sideways ? depth : widthAlong) / 2;
+  return { minX: centre.x - halfX, maxX: centre.x + halfX, minZ: centre.z - halfZ, maxZ: centre.z + halfZ };
 }
 
 /**

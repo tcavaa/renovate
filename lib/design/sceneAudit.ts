@@ -14,7 +14,7 @@ import { getArchetype } from './catalog';
 import { decorFootprint } from './decor/joinery';
 import { isLampOutlet } from './electrical';
 import { clearsSurface, lampLine, pendantSurface, shadesIn, underShade } from './ceilingLights';
-import { diningCluster, sofaFacesScreen } from './composition';
+import { diningCluster, doorStillWorks, sofaFacesScreen } from './composition';
 
 /** How far a hanging lamp may be off the middle of what it lights before the check reports it. */
 const PENDANT_OFF_SURFACE_M = 0.1;
@@ -307,7 +307,8 @@ export function auditScene(scene: AuditedScene): SceneIssue[] {
     // --- in a door's way, through a wall, across a window, on a radiator's strip or a column
     const keepClear = [...(strips[room.id] ?? []), ...columnFootprints(plan, room.id)];
     for (const item of floor) {
-      if (inDoorway(item, room)) say('door_zone', item.kind, item.id);
+      // A WC or a bed its room had no other floor for is not at fault there while the door works (decision 12).
+      if (inDoorway(item, room) && !doorStillWorks(item, room, floor)) say('door_zone', item.kind, item.id);
       if (!getArchetype(item.kind)?.ghost && !footprintInRoom(box(item), room.polygon)) say('out_of_room', item.kind, item.id);
       if (blocksWindow(item, room)) say('across_window', item.kind, item.id);
       if (keepClear.some((k) => !clearsUnder(k, item.size.height) && depthIn(k, box(item)) > TOUCH_M * 2)) say('on_keep_clear', item.kind, item.id);

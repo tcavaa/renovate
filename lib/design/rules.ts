@@ -349,6 +349,25 @@ export function doorZones(edge: Pick<PlanEdge, 'a' | 'b' | 'dir' | 'inward'>, op
   return doorClearFloor(roomType, opening).map(({ widthAlong, depth }) => doorFloor(edge, opening.t, widthAlong, 0, depth));
 }
 
+/**
+ * The pieces a room is for that may stand on a door's clear floor where the room would otherwise go
+ * without them (decision 12's last clause: "a layout that passes those three is not refused for the
+ * zone alone"): a toilet's or a bathroom's WC, a bedroom's bed. They still keep the door's swing, the
+ * way in and the way on (`doorStillWorks`, `composition.ts`); every other piece keeps the whole zone.
+ */
+export const DOOR_FLOOR_LAST_RESORT: ReadonlySet<string> = new Set(['toilet', 'bed']);
+
+/**
+ * What is left of a door's clear floor for a piece of `DOOR_FLOOR_LAST_RESORT`: the square its leaf
+ * sweeps, as wide and as deep as the door (the app's swing check, `doorSwings`), or — a door that
+ * swings out of the room — the floor stepped onto, 40 cm deep in a bathroom or a toilet and 60 cm
+ * elsewhere. An archway keeps its 55 cm.
+ */
+export function doorLeastFloor(roomType: PlanRoom['type'], opening: Pick<Opening, 'kind' | 'widthM' | 'swing'>): DoorClearRect {
+  if (opening.kind !== 'door') return { widthAlong: opening.widthM, depth: ARCHWAY_FLOOR_DEPTH_M };
+  return { widthAlong: opening.widthM, depth: opening.swing !== 'out' ? opening.widthM : WET_ROOM_TYPES.includes(roomType) ? BATH_PASSAGE_MIN_M : BED_SIDE_FREE_M };
+}
+
 // ---------------------------------------------------------------------------
 // Layout (the brief's part 2 and 3)
 // ---------------------------------------------------------------------------
@@ -398,6 +417,12 @@ export const SHALLOW_WARDROBE_DEPTH_M = 0.38;
  * shop's wardrobe — and 60 cm for sliding doors.
  */
 export const SLIDING_WARDROBE_CLEAR_M = 0.6;
+/**
+ * The floor before a piece a person stands on to use it, that the matcher keeps where a product does
+ * (`placeFitting`'s `front`): 45 cm before a basin, 60 cm before a fridge — its door open — and 50 cm
+ * before a shop's wardrobe, whose doors open onto it.
+ */
+export const FRONT_FLOOR_M: Readonly<Record<string, number>> = { sink: 0.45, fridge: 0.6, wardrobe: 0.5 };
 /**
  * A shower: at least 80 × 80, preferably 90 × 90 — 70 × 90 only as a small bathroom's last resort
  * (`SHOWER_LAST_RESORT_M`), which the check still warns of.
