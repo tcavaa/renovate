@@ -907,7 +907,11 @@ own. The matcher re-measures every piece from the product it got, so the room st
   read each radiator by the room id stored on it, as a 90 cm square: one whose id named a room the
   plan no longer had was no obstacle, and #408's leg stood on its strip on every draw. A corner a
   person makes by hand in the studio keeps off the same strips (`radiatorObstacles(plan)`, the
-  store's `setKitchenCorner` and `setKitchenLegLength`).
+  store's `setKitchenCorner` and `setKitchenLegLength`). A piece beside the run on its wall — the
+  fridge at its end — up to 16 cm deeper than the run (`IN_LINE_M`) does not count as standing in
+  the leg's working floor: that is how a 1.6-1.8 m wide kitchen has a 1.25 m run, a leg and a fridge
+  (its worktop else measured 1.25 m, under the 1.5 m it is held to, and the fridge was given up).
+  Still with no fridge: some 2.0 × 2.5 m kitchens with the door in the middle of the short wall.
 - **A small kitchen goes on one wall**: the run, the fridge at its end, the wall cabinets over the
   run. The run tries first to start in one corner and leave the other end of the wall for the fridge
   (`leaveFor: 'fridge'` — the fridge's width and 8 cm, clear of openings and door swings), and only

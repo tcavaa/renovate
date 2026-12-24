@@ -39,6 +39,12 @@ export const KITCHEN_LEG_M = { min: 0.6, max: 4, initial: 1.8 } as const;
 export const KITCHEN_L_UNDER_M = 2.6;
 /** The floor a leg keeps clear in front of it for the generation to build one: its depth and the way to it. */
 const LEG_WORKING_FLOOR_M = 0.9;
+/**
+ * How far past the run's front a piece beside it on its wall — the fridge at its end — may stand and
+ * still be in line with it: the floor before the leg is not taken by the few centimetres a fridge is
+ * deeper than the worktop, in the corner of the two where nobody stands.
+ */
+const IN_LINE_M = 0.16;
 /** How far short of its corner a run may stand and still count as in it. */
 const IN_CORNER_M = 0.03;
 
@@ -255,16 +261,23 @@ export function withoutOrphanLegs(items: PlacedItem[]): PlacedItem[] {
 /**
  * The corners a run could turn as the furniture stands: at each of its ends, the run stretched into
  * that corner and the leg there (with its wall cabinets), the working floor in front of the leg
- * free. Only a run that is all but in its corner — one stretched a metre is another kitchen — and
+ * free (the fridge in line with the run is not in it, `IN_LINE_M`). Only a run that is all but in its corner — one stretched a metre is another kitchen — and
  * a leg worth building.
  */
 function turnableCorners(run: PlacedItem, room: PlanRoom, others: readonly PlacedItem[], decor: readonly DecorPiece[]): Array<{ run: PlacedItem; legs: PlacedItem[] }> {
   const out: Array<{ run: PlacedItem; legs: PlacedItem[] }> = [];
+  const wall = backWall(run, room, 0.3);
+  const front = wall ? wall.gap + run.size.depth : 0;
+  const inLine = (i: PlacedItem) => {
+    const own = i.roomId === room.id && i.elevationM < 0.05 ? backWall(i, room, 0.3) : null;
+    return !!own && !!wall && own.edge.index === wall.edge.index && own.gap + i.size.depth <= front + IN_LINE_M;
+  };
+  const ahead = others.filter((i) => !inLine(i));
   for (const corner of ['left', 'right'] as const) {
     const stretched = runIntoCorner(run, room, corner, others);
     if (!stretched || stretched.size.width - run.size.width > 0.6) continue;
-    const legs = kitchenLeg(stretched, room, corner, others, decor, KITCHEN_LEG_M.initial, LEG_WORKING_FLOOR_M);
-    if (legs.length > 0 && kitchenLegLength(legs[0]) >= 0.9) out.push({ run: stretched, legs });
+    const legs = kitchenLeg(stretched, room, corner, ahead, decor, KITCHEN_LEG_M.initial, LEG_WORKING_FLOOR_M);
+    if (legs.length > 0 && legs.every((leg) => stands(leg, room, others.filter((i) => i.slot !== 'kitchen_wall'))) && kitchenLegLength(legs[0]) >= 0.9) out.push({ run: stretched, legs });
   }
   return out;
 }
