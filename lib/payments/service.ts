@@ -92,6 +92,9 @@ export interface StartPaymentInput {
   /** A subscription's plan and period, kept with the payment and bought by its approval. */
   plan?: PaidPlanId | null;
   billingPeriod?: BillingPeriod | null;
+  /** The lower plan's unused part taken off a subscription's price (`amount` is what is left), and when that was worked out: its approval spends it once (`settlePurchase`). */
+  planCredit?: number | null;
+  quotedAt?: Date;
   description: string;
   lang: string;
 }
@@ -118,6 +121,8 @@ export async function startCardPayment(input: StartPaymentInput): Promise<Starte
     projectId: input.projectId ?? null,
     plan: input.plan ?? null,
     billingPeriod: input.billingPeriod ?? null,
+    planCredit: input.planCredit == null ? null : String(input.planCredit),
+    ...(input.quotedAt ? { createdAt: input.quotedAt } : {}),
     amount: String(charge.amount),
     bankFeePct: String(charge.bankFeePct),
     bankFee: String(charge.bankFee),

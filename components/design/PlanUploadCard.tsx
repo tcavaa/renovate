@@ -78,7 +78,8 @@ const ASSUMED_AREA_M2 = 70;
 /** What the person gives a plan its size by: one wall's length, one room's area, the whole flat's area. */
 type ScaleBy = 'wall' | 'room' | 'flat';
 
-type DrawingRead = { plan: FloorPlan; scaleKnown: boolean } | { notPlan: true } | null;
+/** Claude's plan; or the picture is no plan; or Claude did not read it (`timedOut`: it ran out of time) and the browser's own parser does. */
+type DrawingRead = { plan: FloorPlan; scaleKnown: boolean } | { notPlan: true } | { fallback: true; timedOut: boolean };
 
 async function readPlanFromDrawing(imageUrl: string): Promise<DrawingRead> {
   try {
@@ -89,10 +90,10 @@ async function readPlanFromDrawing(imageUrl: string): Promise<DrawingRead> {
     });
     const json = await res.json();
     if (json?.notPlan) return { notPlan: true };
-    if (!res.ok || !json.data?.plan) return null;
+    if (!res.ok || !json.data?.plan) return { fallback: true, timedOut: json?.reason === 'timeout' };
     return { plan: json.data.plan as FloorPlan, scaleKnown: json.data.scaleKnown !== false };
   } catch {
-    return null;
+    return { fallback: true, timedOut: false };
   }
 }
 
@@ -111,7 +112,7 @@ export function PlanUploadCard({ onPlan, onReset, showSample = false, showContin
   const [wallLength, setWallLength] = useState('');
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [readNotice, setReadNotice] = useState<'fallback' | null>(null);
+  const [readNotice, setReadNotice] = useState<'fallback' | 'timeout' | null>(null);
   /** The sample flat is what was handed over (`samplePlan`): drawn here instead of a picture. */
   const [sample, setSample] = useState<FloorPlan | null>(null);
   // The game while the plan is read: `ready` once it is (rooms found, or null for the CV path).
@@ -186,15 +187,18 @@ export function PlanUploadCard({ onPlan, onReset, showSample = false, showContin
     // --- read it properly ---
     const url = await uploadPlanImage(file);
     setUploadedUrl(url);
+    let timedOut = false;
     if (url) {
       const read = await readPlanFromDrawing(url);
-      if (read && 'notPlan' in read) {
+      if ('notPlan' in read) {
         setError(t.design.notAPlan);
         setPhase('failed');
         setGame(null);
         return;
       }
-      if (read) {
+      if ('fallback' in read) {
+        timedOut = read.timedOut;
+      } else {
         settleGame({ rooms: read.plan.rooms.length });
         if (read.scaleKnown) {
           setPhase('idle');
@@ -216,7 +220,7 @@ export function PlanUploadCard({ onPlan, onReset, showSample = false, showContin
       }
       // Sized as a typical flat for now; the wall the person measures gives it its real size.
       const mpp = metresPerPixelFromArea(result.regions, ASSUMED_AREA_M2);
-      setReadNotice('fallback');
+      setReadNotice(timedOut ? 'timeout' : 'fallback');
       askForLength(ensureWalls(buildPlanFromRegions(result, { metresPerPixel: mpp })));
       settleGame({ rooms: null });
     } catch {
@@ -374,9 +378,9 @@ export function PlanUploadCard({ onPlan, onReset, showSample = false, showContin
         />
       )}
 
-      {phase === 'scale' && readNotice === 'fallback' && (
+      {phase === 'scale' && readNotice && (
         <p className="mt-4 rounded-xl bg-mist-light px-4 py-3 text-sm text-ink-muted">
-          {t.design.aiReadFallback}
+          {readNotice === 'timeout' ? t.design.aiReadTimeout : t.design.aiReadFallback}
         </p>
       )}
 

@@ -51,6 +51,12 @@ const schema = z
     FACEBOOK_CLIENT_ID: optionalString,
     FACEBOOK_CLIENT_SECRET: optionalString,
     ANTHROPIC_API_KEY: optionalString,
+    /**
+     * The AI designer's generations started in 24 hours, by one account and by everyone together
+     * (docs/design-studio/decor.md#the-ai-designer): each costs tens of cents of Claude tokens.
+     */
+    AI_DAILY_LIMIT_USER: z.preprocess((v) => (v === '' ? undefined : v), z.coerce.number().int().min(0).default(20)),
+    AI_DAILY_LIMIT_TOTAL: z.preprocess((v) => (v === '' ? undefined : v), z.coerce.number().int().min(0).default(300)),
 
     ADMIN_EMAIL: optionalString,
     ADMIN_PASSWORD: optionalString,

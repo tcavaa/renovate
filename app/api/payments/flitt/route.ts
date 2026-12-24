@@ -39,16 +39,19 @@ export const POST = handle('POST /api/payments/flitt', 'Failed to start the paym
   try {
     if (body.purpose === 'subscription') {
       await settleRecentPayments({ userId, purpose: 'subscription' });
+      const prices = planPricesOf(settings);
+      const quotedAt = new Date();
       const quote = planPurchase(
         (await liveSubscriptions(userId)).map((r) => ({ id: r.id, plan: r.plan, period: r.period, startsAt: r.startsAt, endsAt: r.endsAt, amount: Number(r.amount) })),
         body.plan,
         body.period,
-        planPricesOf(settings),
-        new Date()
+        prices,
+        quotedAt
       );
       if (!quote.ok) return fail(API_ERRORS.PLAN_LOWER, 409);
       if (quote.amount <= 0) {
-        await activateFreeUpgrade(userId, body.plan, body.period);
+        // Bought already by a second click or another tab, its credit spent: the page asks again.
+        if (!(await activateFreeUpgrade(userId, body.plan, body.period, prices))) return fail(API_ERRORS.PLAN_CHANGED, 409);
         return ok({ free: true });
       }
       const planName = body.plan === 'premium' ? t.plans.premium : t.plans.professional;
@@ -59,6 +62,8 @@ export const POST = handle('POST /api/payments/flitt', 'Failed to start the paym
         plan: body.plan,
         billingPeriod: body.period,
         amount: quote.amount,
+        planCredit: quote.credit,
+        quotedAt,
         bankFeePct: settings.bankFeePct,
         description: fill(body.period === 'year' ? t.plans.flittDescYear : t.plans.flittDescMonth, { plan: planName }),
         lang: locale,

@@ -5,7 +5,7 @@ import { stores } from '@/lib/db/schema';
 import { AdminPageHeader } from '@/components/admin/AdminList';
 import { SettingsForm } from '@/components/admin/SettingsForm';
 import { getT } from '@/lib/i18n/server';
-import { loadPlatformSettings } from '@/lib/finance/settings';
+import { readPlatformSettings } from '@/lib/finance/settings';
 import { requireAdminPage } from '@/lib/admin/guard';
 import { sectionCrumb } from '@/lib/admin/crumbs';
 
@@ -15,7 +15,7 @@ export default async function AdminSettingsPage() {
   await requireAdminPage('settings');
   const ka = await getT();
   const [settings, storeRows] = await Promise.all([
-    loadPlatformSettings(),
+    readPlatformSettings(),
     db.select({ id: stores.id, name: stores.nameKa }).from(stores).where(eq(stores.isActive, true)).orderBy(asc(stores.nameKa)),
   ]);
   return (

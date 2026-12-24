@@ -126,10 +126,11 @@ export function wroteDesignersFlat(job: { stage: GenerationStage; hasProposal: b
  * Why the AI designer did not design the flat, as the person is told in the overlay
  * (`GenerationOverlay` `fallback`): the person's plan does not include it (`plan` — said plainly,
  * with the upgrade, never as a failure: the owner's decision 10a), its runs for this design used up
- * (`limit`), too many asked in a short while (`paused`), the design changed while it worked
+ * (`limit`), too many asked in a short while (`paused`), the account's day's generations used up
+ * (`daily`) or everyone's (`busy`), the design changed while it worked
  * (`changed`), or anything else (`failed`).
  */
-export type AiFallback = 'plan' | 'limit' | 'paused' | 'changed' | 'failed';
+export type AiFallback = 'plan' | 'limit' | 'paused' | 'daily' | 'busy' | 'changed' | 'failed';
 
 /**
  * Why a job ended with the engine's flat, or null when the designer's flat was laid out on the
@@ -151,7 +152,7 @@ export function aiFallback(job: Pick<GenerationJobView, 'error'> | null, laidOut
 export function startRefusal(status: number, error: string | null): AiFallback {
   // The plan's locks (`PLAN_REQUIRED`, 402): not a failure — the plan does not include it.
   if (status === 402) return 'plan';
-  if (status === 429) return error === 'AI_LIMIT' ? 'limit' : 'paused';
+  if (status === 429) return error === 'AI_LIMIT' ? 'limit' : error === 'AI_DAILY_LIMIT' ? 'daily' : error === 'AI_BUSY' ? 'busy' : 'paused';
   if (status === 409) return 'changed';
   return 'failed';
 }

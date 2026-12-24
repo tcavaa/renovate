@@ -1,3 +1,4 @@
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, parseId, requirePartner } from '@/lib/api/route';
 import { actorOf, addOrderComment, loadOrderView, partnerOwnsOrder } from '@/lib/finance/orders';
 import { orderCommentSchema } from '@/lib/validations/checkout.schema';
@@ -17,7 +18,7 @@ export const POST = handle('POST /api/orders/[id]/comments', 'Failed to add the 
   const partner = await requirePartner();
   if (partner.response) return partner.response;
 
-  const parsed = orderCommentSchema.safeParse(await req.json());
+  const parsed = orderCommentSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
 
   const view = await loadOrderView(id);

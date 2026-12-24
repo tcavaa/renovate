@@ -4,11 +4,13 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useT } from '@/lib/i18n/client';
+import { fill } from '@/lib/admin/list';
+import { useLocale, useT } from '@/lib/i18n/client';
+import { localizedName } from '@/lib/i18n/labels';
 import { saveCalculatorProject } from '@/lib/calculator/saveProject';
 import { saveDesign } from '@/lib/design/saveDesign';
 import { forgetHalf, type ProjectHalf } from '@/lib/flow/projectSync';
-import { problemOf, useSaveProblems } from '@/lib/flow/saveQueue';
+import { problemOf, unseenGoneProducts, useSaveProblems } from '@/lib/flow/saveQueue';
 import { CALCULATOR_HUB_HREF } from '@/lib/calculator/steps';
 import { DESIGN_HUB_HREF } from '@/lib/design/steps';
 import { usePlanStore } from '@/store/planStore';
@@ -23,8 +25,6 @@ import { usePlanStore } from '@/store/planStore';
  *  - **Being generated** — the AI designer's job is writing the design on the server, and every
  *    other save of it is refused until it is over: try again once it has finished (then usually
  *    as "changed elsewhere", the job having written it), or load the flat it made.
- *  - **A product that is gone** — the catalogue no longer has something the project uses; the
- *    save goes through once it is swapped for another.
  *  - **Deleted** — in another tab or on another computer: there is nothing to save into any
  *    more, and the way on is the hub.
  *  - **Signed out** — the session ran out: sign in in a new tab (this one holds the work), then
@@ -38,13 +38,17 @@ import { usePlanStore } from '@/store/planStore';
  *
  * A save that goes through clears the banner and — when nothing changed while it was on its way
  * — the unsaved mark, in the save helpers themselves.
+ *
+ * With nothing wrong, it is where a save says that a product the project uses is no longer sold:
+ * the work is saved, the piece stays at its last price and is left out of every order
+ * (`lib/api/goneProducts`). One notice, until closed or until another product goes.
  */
 export function SaveProblemBanner({ projectId }: { projectId: number }) {
   const t = useT();
   const problems = useSaveProblems((s) => s.problems);
   const [busy, setBusy] = useState(false);
   const halves = (['calculator', 'design'] as const).filter((half) => problems[`${half}:${projectId}`]);
-  if (halves.length === 0) return null;
+  if (halves.length === 0) return <GoneProductsNotice projectId={projectId} />;
   const half: ProjectHalf = halves[0];
   const problem = problems[`${half}:${projectId}`];
 
@@ -67,8 +71,6 @@ export function SaveProblemBanner({ projectId }: { projectId: number }) {
       ? t.hub.conflictText
       : problem === 'generating'
         ? t.hub.generatingText
-        : problem === 'unknown-product'
-        ? t.hub.unknownProductText
         : problem === 'gone'
           ? t.hub.goneText
           : problem === 'signed-out'
@@ -134,6 +136,32 @@ export function SaveProblemBanner({ projectId }: { projectId: number }) {
             </Button>
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** How many of them the notice names; the rest are counted. */
+const NAMED = 3;
+
+function GoneProductsNotice({ projectId }: { projectId: number }) {
+  const t = useT();
+  const locale = useLocale();
+  const goneProducts = useSaveProblems((s) => s.goneProducts);
+  const goneSeen = useSaveProblems((s) => s.goneSeen);
+  const gone = unseenGoneProducts({ goneProducts, goneSeen }, projectId);
+  if (gone.length === 0) return null;
+  const names = gone.slice(0, NAMED).map((p) => localizedName(locale, p)).join(', ') + (gone.length > NAMED ? ` +${gone.length - NAMED}` : '');
+  return (
+    <div role="status" className="fixed inset-x-4 bottom-4 z-[60] mx-auto max-w-xl rounded-2xl border-2 border-ink bg-sun-soft p-4 shadow-float">
+      <div className="flex items-start gap-3">
+        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
+        <p className="text-sm font-medium text-ink">{fill(t.hub.goneProductsText, { names })}</p>
+      </div>
+      <div className="mt-3 flex justify-end">
+        <Button size="sm" variant="ink" onClick={() => useSaveProblems.getState().dismissGone(projectId)}>
+          {t.hub.goneProductsOk}
+        </Button>
       </div>
     </div>
   );

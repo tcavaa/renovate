@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DesignJob, Project } from '@/lib/db/schema';
 import { MAX_AI_GENERATIONS, type AiProposal } from '@/lib/design/aiProposal';
 import { RATE_RULES } from '@/lib/api/rateLimit';
+import { env } from '@/lib/env';
 import type { AiReview } from '@/lib/design/aiReview';
 import type { DesignScene, FloorPlan } from '@/lib/design/types';
 import { generationAction, JOB_STALE_MS, startRefusal } from '@/lib/design/generationJob';
@@ -19,7 +20,7 @@ import { GENERATION_CATALOG, generationPlan, generationProposal } from '../helpe
 
 type JobRow = DesignJob;
 /** `beforeWrite`: run once at the start of the next job write, as another writer landing just before it. */
-const rows = vi.hoisted(() => ({ project: null as unknown as Record<string, unknown>, jobs: [] as Array<Record<string, unknown>>, nextId: 1, beforeWrite: null as null | (() => void) }));
+const rows = vi.hoisted(() => ({ project: null as unknown as Record<string, unknown>, jobs: [] as Array<Record<string, unknown>>, usage: [] as Array<{ userId: number; createdAt: Date }>, nextId: 1, beforeWrite: null as null | (() => void) }));
 const clone = <T,>(value: T): T => structuredClone(value);
 
 vi.mock('@/lib/api/designJobRows', () => {
@@ -39,10 +40,15 @@ vi.mock('@/lib/api/designJobRows', () => {
         latest: clone(jobsOf(projectId).at(-1) ?? null),
         designRev: project().designRev,
         jobs: jobsOf(projectId).map((j) => ({ stage: j.stage, error: j.error, createdAt: j.createdAt, hasProposal: j.proposal != null })),
+        generationsSince: async (userId: number, since: Date) => {
+          const recent = rows.usage.filter((u) => u.createdAt >= since);
+          return { user: recent.filter((u) => u.userId === userId).length, everyone: recent.length };
+        },
         insert: async (job: Partial<JobRow>) => {
           const now = new Date();
           const row = { id: rows.nextId++, stage: 'designing', proposal: null, review: null, error: null, createdAt: now, stageAt: now, finishedAt: null, ...job };
           rows.jobs.push(row);
+          rows.usage.push({ userId: job.userId as number, createdAt: now });
           return clone(row);
         },
       }),
@@ -125,6 +131,7 @@ const settled = () => vi.waitFor(() => expect(['done', 'failed']).toContain(job(
 
 beforeEach(() => {
   rows.jobs.length = 0;
+  rows.usage.length = 0;
   rows.nextId = 1;
   rows.beforeWrite = null;
   rows.project = {
@@ -434,6 +441,26 @@ describe('a generation job', () => {
     expect(await start()).toMatchObject({ ok: true, started: true });
     rows.jobs.at(-1)!.stage = 'failed';
     expect(await start()).toMatchObject({ ok: false, error: 'AI_PAUSED', status: 429 });
+  });
+
+  it('holds an account to its generations a day whatever happens to its projects, and everyone together to theirs', async () => {
+    const used = (userId: number, n: number, createdAt = new Date()) => {
+      for (let i = 0; i < n; i++) rows.usage.push({ userId, createdAt });
+    };
+    // All of them on projects deleted since: no job is left, the count is.
+    used(5, env.AI_DAILY_LIMIT_USER - 1);
+    used(5, 50, hoursAgo(25));
+    expect(await start()).toMatchObject({ ok: true, started: true });
+    rows.jobs.length = 0;
+    expect(await start()).toMatchObject({ ok: false, error: 'AI_DAILY_LIMIT', status: 429 });
+    // The platform's own people test for others: only the total holds them.
+    expect(await startDesignJob({ id: 5, role: 'admin' }, { projectId: 42, baseRev: 3, locale: 'en' })).toMatchObject({ ok: true });
+
+    rows.jobs.length = 0;
+    rows.usage.length = 0;
+    used(6, env.AI_DAILY_LIMIT_TOTAL);
+    expect(await start()).toMatchObject({ ok: false, error: 'AI_BUSY', status: 429 });
+    expect(rows.jobs).toHaveLength(0);
   });
 
   it('is refused the account’s plan does not lay a laid-out flat out again, and passes the locks on a Free account otherwise', async () => {

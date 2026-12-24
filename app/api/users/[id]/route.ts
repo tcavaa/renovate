@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { and, eq, ne, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { users } from '@/lib/db/schema';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, parseId, requireAdmin } from '@/lib/api/route';
 import { linksForRole, selfChangeError } from '@/lib/auth/accounts';
 import { forgetAccount } from '@/lib/auth/accountClaims';
@@ -51,7 +52,7 @@ export const PUT = handle('PUT /api/users/[id]', 'Failed to update user', async 
   const { id, response } = parseId(params.id);
   if (response) return response;
 
-  const parsed = userUpdateSchema.safeParse(await req.json());
+  const parsed = userUpdateSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
   const input = parsed.data;
 

@@ -5,8 +5,8 @@ import { JOB_STALE_MS } from '@/lib/design/generationJob';
  * The project routes end to end, with the database and the session mocked.
  *
  * What these prove: a project is made, named, before its first step, and the saves only ever
- * write into the caller's own; forged prices and quantities never reach the row; unknown
- * products are refused; a save made from an older revision than the row's is refused rather
+ * write into the caller's own; forged prices and quantities never reach the row; a
+ * product deleted from the catalogue does not hold the save up; a save made from an older revision than the row's is refused rather
  * than written over newer work; each half leaves the other's shared columns alone; and the
  * rate limiter fronts the saves.
  */
@@ -222,6 +222,19 @@ describe('POST /api/projects (the calculation)', () => {
     expect(Number(set.totalCost)).toBeGreaterThan(0);
   });
 
+  it('saves a calculation with deleted picks at the prices the row last had, and names them once', async () => {
+    signedIn();
+    const pick = (productId: number, pricePerUnit: number, unit = 'm2') => ({ productId, nameKa: 'ძველი', pricePerUnit, unit, qty: 1, totalPrice: 1, imageUrl: null });
+    db.row = own({ selectedProducts: { laminate_global: pick(99, 42) }, selectedFurniture: { r1: [pick(98, 300, 'piece')] } });
+    const POST = await load();
+    const res = await POST(post('http://localhost/api/projects', { projectId: 42, homeState: 'green_frame', rooms: [room], selectedProducts: { laminate_global: pick(99, 1) }, selectedFurniture: { r1: [pick(98, 1, 'piece'), pick(98, 1, 'piece')] }, edits: worked, draft: true }), ctx);
+    expect(res.status).toBe(200);
+    expect((await res.json()).data.gone.map((p: { productId: number }) => p.productId)).toEqual([99, 98]);
+    const set = lastUpdate() as { selectedProducts: Record<string, Row>; selectedFurniture: Record<string, Row[]> };
+    expect(set.selectedProducts.laminate_global).toMatchObject({ pricePerUnit: 42, qty: 22, totalPrice: 924 });
+    expect(set.selectedFurniture.r1.map((p) => p.pricePerUnit)).toEqual([300, 300]);
+  });
+
   it('counts a room’s floor and walls from that room — as the catalogue step shows them — in the catalogue’s own unit', async () => {
     signedIn();
     const POST = await load();
@@ -425,7 +438,7 @@ describe('POST /api/projects (the calculation)', () => {
     expect(forced.status).toBe(409);
   });
 
-  it('refuses a product the catalogue does not know', async () => {
+  it('never takes the client’s price for a product neither the catalogue nor the row knows', async () => {
     signedIn();
     const POST = await load();
     const res = await POST(
@@ -439,9 +452,9 @@ describe('POST /api/projects (the calculation)', () => {
       }),
       ctx
     );
-    expect(res.status).toBe(400);
-    expect((await res.json()).error).toContain('999');
-    expect(db.updates).toHaveLength(0);
+    expect(res.status).toBe(200);
+    expect((await res.json()).data.gone).toMatchObject([{ productId: 999 }]);
+    expect((lastUpdate().selectedProducts as Record<string, Row>).paint_global).toMatchObject({ pricePerUnit: 0, totalPrice: 0 });
   });
 
   it('rejects an invalid body with 400', async () => {
@@ -548,6 +561,33 @@ describe('POST /api/design/projects (the design)', () => {
     const set = lastUpdate();
     for (const key of ['homeState', 'rooms', 'totalM2', 'mode']) expect(key in set).toBe(false);
     expect((set.scene as { mode: string }).mode).toBe('full');
+  });
+
+  it('saves a design with a deleted product at the price the row last had for it, from no shop, and names it', async () => {
+    signedIn();
+    const shop = { id: 7, nameKa: 'მაღაზია', logoUrl: null, websiteUrl: null, phone: null, address: null, city: null, rating: null, deliveryDays: null, deliveryFeeGel: null };
+    const piece = (id: string, product: Row) => ({ id, roomId: 'living', slot: 'sofa', kind: 'sofa_3seat', position: { x: 1, z: 1 }, elevationM: 0, rotation: 0, size: { width: 2, depth: 0.9, height: 0.8 }, product });
+    const scene = (items: unknown[], finishes: unknown[] = []) => ({ styleId: 'scandinavian', mode: 'design_only', budgetGel: null, items, finishes, progress: { step: 5, generated: true } });
+    const gone = { ...snapshot(99, 1), nameKa: 'ძველი დივანი', pricePerUnit: 640, totalPrice: 640, store: shop };
+    const paint = { ...snapshot(98, 48), nameKa: 'ძველი საღებავი', unit: 'm2', pricePerUnit: 5, sale: { unit: 'liter', pricePerUnit: 50, coveragePerUnit: 10 } };
+    const wall = (product: Row) => ({ roomId: 'living', surface: 'wall', colorHex: '#ffffff', textureUrl: null, textureScaleM: 1, product });
+    db.row = designRow({ scene: scene([piece('a', gone)], [wall(paint)]) });
+    const POST = await load();
+    const forged = { ...gone, pricePerUnit: 1, model3dUrl: 'https://evil.example/x.glb' };
+    const never = { ...snapshot(97, 1), nameKa: 'არასდროს', pricePerUnit: 5000, store: shop };
+    const res = await POST(post('http://localhost/api/design/projects', { projectId: 42, plan, scene: scene([piece('a', forged), piece('b', never), piece('c', snapshot(2, 1))], [wall({ ...paint, pricePerUnit: 999 })]), draft: true }), ctx);
+    expect(res.status).toBe(200);
+    expect((await res.json()).data.gone.map((p: { productId: number }) => p.productId).sort()).toEqual([97, 98, 99]);
+    const saved = lastUpdate().scene as { items: Array<{ product: Row }>; finishes: Array<{ product: Row }> };
+    expect(saved.items[0].product).toMatchObject({ productId: 99, pricePerUnit: 640, model3dUrl: '/models/x.glb', store: null });
+    expect(saved.items[1].product).toMatchObject({ productId: 97, pricePerUnit: 0, store: null });
+    expect(saved.items[2].product).toMatchObject({ productId: 2, pricePerUnit: 800 });
+    expect(saved.finishes[0].product).toMatchObject({ pricePerUnit: 5, sale: { unit: 'liter', pricePerUnit: 50 } });
+    // Nothing of it reaches a store: the catalogue, asked who sells it today, has no answer.
+    const { sceneLinesByStore } = await import('@/lib/finance/money');
+    const lines = sceneLinesByStore(lastUpdate().plan as never, lastUpdate().scene as never, () => null);
+    expect([...lines.groups.values()].flat().map((l) => l.productId)).not.toContain(99);
+    expect(lines.unassigned.map((l) => l.productId)).toContain(99);
   });
 
   it('reprices furniture per slot and finishes per square metre of the room', async () => {
@@ -694,13 +734,15 @@ describe('POST /api/design/projects (the design)', () => {
     expect(cost.lines.find((l: { key: string }) => l.key === 'kitchen_run_custom')).toMatchObject({ estimated: true });
   });
 
-  it('refuses a door the catalogue does not know', async () => {
+  it('keeps a door the catalogue does not know, at no price and from no shop', async () => {
     signedIn();
     const POST = await load();
     const res = await POST(post('http://localhost/api/design/projects', { projectId: 42, plan: fittedPlan(999), scene: fittedScene }), ctx);
-    expect(res.status).toBe(400);
-    expect((await res.json()).error).toContain('999');
-    expect(db.updates).toHaveLength(0);
+    expect(res.status).toBe(200);
+    expect((await res.json()).data.gone).toMatchObject([{ productId: 999 }]);
+    const doors = (lastUpdate().plan as { rooms: Array<{ openings: Array<{ product?: Row | null }> }> }).rooms.flatMap((r) => r.openings).filter((o) => o.product?.productId === 999);
+    expect(doors.length).toBeGreaterThan(0);
+    for (const door of doors) expect(door.product).toMatchObject({ pricePerUnit: 0, store: null });
   });
 
   it('refuses a finish for a room that is not on the plan', async () => {

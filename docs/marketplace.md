@@ -29,7 +29,7 @@ profile's phone and address) · [data-model.md](data-model.md) (`checkouts`, `or
 | `lib/finance/orderFlow.ts` | the rules, pure: `orderStage`, `awaitsConfirmation`, `partnerNextStatuses` / `partnerMayMove`, `summariseEdit` (an edit event's facts), `lineDiff` (what the customer sees changed) |
 | `lib/finance/notify.ts` | the mails to partners and customers (never fatal) |
 | `lib/finance/report.ts` | `revenueReport` (the fees from `project_payments` and from the checkouts that carried one before), `ordersForExport` (admin revenue page and CSV) |
-| `lib/finance/settings.ts` | the `platform_settings` row, or the defaults |
+| `lib/finance/settings.ts` | the `platform_settings` row, or the defaults (`loadPlatformSettings`, for a failed read too); admin's form, the supplier and every save read it through `readPlatformSettings`, which throws instead, and a save writes only the columns it was given — a failed read can never put the default prices back |
 | `lib/finance/view.ts` | `orderData` — an order as client components see it (stage, originals, sent/confirmed, the delivery address on one line); `orderEventData` |
 | `lib/partner/analytics.ts` | a partner's dashboard figures: sales by month, best-selling products, catalogue health, orders by stage |
 | `lib/teams/queries.ts` | `listTeams` (who covers which trades, who is free), `openJobsOf` |
@@ -230,8 +230,9 @@ looked up catalogue prices for `scene.items` and `scene.finishes` only, which wa
 order at the time. The snapshots on openings (`plan.rooms[].openings[].product`, one apiece),
 on fittings (`scene.electrical[].product`, `fixtureQuantity` of them) and on radiators
 (`plan.technical.points[].product`, `radiatorSections` of them) are repriced the same way
-now, and one the catalogue does not know refuses the save like an unknown sofa does — a price
-edited in devtools would otherwise have gone to a store as an order.
+now — a price edited in devtools would otherwise have gone to a store as an order. One the
+catalogue has deleted stays at the row's last price for it with no store, so no order carries it
+([project-flow.md](project-flow.md#the-save-routes-post-apiprojects--the-calculation-post-apidesignprojects--the-design)).
 
 ## Order review: the platform confirms every store order
 

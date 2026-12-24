@@ -14,6 +14,7 @@ import {
   planPaidUntil,
   planPurchase,
   projectsLeft,
+  settlePurchase,
   requiredPlan,
   subscriptionMonth,
   unusedCredit,
@@ -140,10 +141,22 @@ describe('buying a plan', () => {
     }
   });
 
-  it('never makes an upgrade cost less than nothing', () => {
-    const rows = [sub({ period: 'year', endsAt: d('2027-10-01T10:00:00Z'), amount: 120 })];
+  it('turns the credit past the price into more time of the new plan, so no paid value is lost', () => {
+    // A year's Premium bought today for 120 ₾, then a month's Professional for 39 ₾: 81 ₾ were lost.
+    const rows = [sub({ period: 'year', startsAt: now, endsAt: d('2027-10-16T10:00:00Z'), amount: 120 })];
     const p = planPurchase(rows, 'professional', 'month', DEFAULT_PLAN_PRICES, now);
-    expect(p).toMatchObject({ ok: true, kind: 'upgrade', credit: 39, amount: 0 });
+    expect(p).toMatchObject({ ok: true, kind: 'upgrade', credit: 39, amount: 0, surplus: 81 });
+    if (p.ok) {
+      // 120 ₾ at 39 ₾ a 31-day month.
+      const days = (p.endsAt.getTime() - now.getTime()) / 86_400_000;
+      expect(days).toBeCloseTo((31 * 120) / 39, 3);
+    }
+  });
+
+  it('leaves the lower plan running under one that costs nothing: there is no price to turn its value into time at', () => {
+    const rows = [sub({})];
+    const p = planPurchase(rows, 'professional', 'month', { ...DEFAULT_PLAN_PRICES, professional: { month: 0, year: 0 } }, now);
+    expect(p).toMatchObject({ ok: true, kind: 'upgrade', credit: 0, amount: 0, surplus: 0, supersedes: [] });
   });
 
   it('refuses a lower plan while a higher one runs, saying until when', () => {
@@ -153,5 +166,62 @@ describe('buying a plan', () => {
 
   it('counts a granted plan as no credit', () => {
     expect(unusedCredit([sub({ amount: 0 })], now)).toBe(0);
+  });
+});
+
+describe('settling a payment for a plan', () => {
+  const quotedAt = d('2026-10-16T10:00:00Z');
+  const settledAt = d('2026-10-16T10:20:00Z');
+  const quote = (rows: SubscriptionSpan[]) => {
+    const p = planPurchase(rows, 'professional', 'month', DEFAULT_PLAN_PRICES, quotedAt);
+    if (!p.ok) throw new Error('refused');
+    return { plan: 'professional' as const, period: 'month' as const, amount: p.amount, credit: p.credit, quotedAt };
+  };
+
+  it('gives the whole period for the price less the credit, however long the card took', () => {
+    const rows = [sub({})];
+    const s = settlePurchase(rows, quote(rows), settledAt);
+    expect(s).toMatchObject({ kind: 'upgrade', share: 1, supersedes: [1] });
+    expect(s.startsAt).toEqual(settledAt);
+    expect(s.endsAt.toISOString()).toBe('2026-11-16T10:20:00.000Z');
+  });
+
+  it('spends the credit once: a second payment quoted on it buys the time its own money pays for, after the first', () => {
+    const paid = quote([sub({})]);
+    const first = settlePurchase([sub({})], paid, settledAt);
+    // The first upgrade cut Premium short; only what it bought is live now.
+    const rows = [sub({ id: 2, plan: 'professional', amount: paid.amount, startsAt: first.startsAt, endsAt: first.endsAt })];
+    const second = settlePurchase(rows, paid, d('2026-10-16T10:30:00Z'));
+    expect(second.kind).toBe('renew');
+    expect(second.supersedes).toEqual([]);
+    expect(second.startsAt).toEqual(first.endsAt);
+    expect(second.share).toBeCloseTo(paid.amount / 39, 6);
+    const month = d('2026-12-16T10:20:00Z').getTime() - first.endsAt.getTime();
+    expect(second.endsAt.getTime() - second.startsAt.getTime()).toBeCloseTo((month * paid.amount) / 39, -1);
+  });
+
+  it('gives a payment with no credit its whole period, a renewal after the one bought meanwhile', () => {
+    const paid = { plan: 'premium' as const, period: 'month' as const, amount: 15, credit: 0, quotedAt };
+    expect(settlePurchase([sub({})], paid, settledAt)).toMatchObject({ kind: 'renew', share: 1, startsAt: d('2026-11-01T10:00:00Z'), endsAt: d('2026-12-01T10:00:00Z') });
+  });
+
+  it('queues a lower plan after the higher one and after what of it is queued already', () => {
+    const paid = { plan: 'premium' as const, period: 'month' as const, amount: 15, credit: 0, quotedAt };
+    const pro = sub({ id: 5, plan: 'professional', amount: 39 });
+    const one = settlePurchase([pro], paid, settledAt);
+    expect(one).toMatchObject({ kind: 'queued', startsAt: pro.endsAt, share: 1 });
+    const two = settlePurchase([pro, sub({ id: 6, startsAt: one.startsAt, endsAt: one.endsAt })], paid, settledAt);
+    expect(two.startsAt).toEqual(one.endsAt);
+  });
+
+  it('counts a renewal of the lower plan bought since the quote as more time', () => {
+    const paid = quote([sub({})]);
+    const s = settlePurchase([sub({}), sub({ id: 2, startsAt: d('2026-11-01T10:00:00Z'), endsAt: d('2026-12-01T10:00:00Z') })], paid, settledAt);
+    expect(s.supersedes).toEqual([1, 2]);
+    expect(s.share).toBeCloseTo((39 + 15) / 39, 6);
+  });
+
+  it('gives a payment from before its credit was kept its whole period', () => {
+    expect(settlePurchase([sub({})], { ...quote([sub({})]), credit: null }, settledAt).share).toBe(1);
   });
 });

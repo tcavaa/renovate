@@ -3,6 +3,7 @@ import { asc } from '@/lib/db/order';
 import { db } from '@/lib/db';
 import { shelfRoomCategories, shelfRooms } from '@/lib/db/schema';
 import { shelfRoomSchema } from '@/lib/validations/category.schema';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, requireStaff } from '@/lib/api/route';
 import { invalidateDesignCatalog } from '@/lib/api/designCatalog';
 import { roomTypesOf } from '@/lib/catalog/queries';
@@ -30,7 +31,7 @@ export const GET = handle('GET /api/shelf-rooms', 'Failed to load studio rooms',
 export const POST = handle('POST /api/shelf-rooms', 'Failed to create studio room', async (req) => {
   const staff = await requireStaff('categories');
   if (staff.response) return staff.response;
-  const parsed = shelfRoomSchema.safeParse(await req.json());
+  const parsed = shelfRoomSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
   const { categoryIds, ...fields } = parsed.data;
 

@@ -120,6 +120,13 @@
       "when": 1793290000000,
       "tag": "0016_boiler_cabinet_thermal",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798069412997,
+      "tag": "0017_payment_safeguards",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { stores } from '@/lib/db/schema';
 import { approvalDecisionSchema } from '@/lib/validations/partner.schema';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, parseId, requireStaff } from '@/lib/api/route';
 import { invalidateDesignCatalog } from '@/lib/api/designCatalog';
 
@@ -17,7 +18,7 @@ export const POST = handle('POST /api/stores/[id]/approval', 'Failed to update s
   if (admin.response) return admin.response;
   const { id, response } = parseId(params.id);
   if (response) return response;
-  const parsed = approvalDecisionSchema.safeParse(await req.json());
+  const parsed = approvalDecisionSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
 
   const rows = await db.select({ id: stores.id }).from(stores).where(eq(stores.id, id)).limit(1);

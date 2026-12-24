@@ -19,6 +19,8 @@ export interface PlanCheckRequest {
   mediaType: 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif';
   /** Overrides the env key, for testing. */
   apiKey?: string;
+  /** Gives the look up after this long, retries included; it then fails open. */
+  timeoutMs?: number;
 }
 
 export interface PlanCheck {
@@ -55,23 +57,26 @@ export async function checkIsPlan(request: PlanCheckRequest): Promise<PlanCheck>
   if (!apiKey) return { isPlan: true, depicts: 'not checked' };
   try {
     const client = new Anthropic({ apiKey });
-    const response = await client.messages.create({
-      model: PLAN_CHECK_MODEL,
-      max_tokens: 1024,
-      // A yes or no about one picture: no reasoning to speak of, so no thinking and low effort.
-      thinking: { type: 'disabled' },
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: CHECK_SCHEMA } },
-      system: CHECK_PROMPT,
-      messages: [
-        {
-          role: 'user',
-          content: [
-            { type: 'image', source: { type: 'base64', media_type: request.mediaType, data: request.imageBase64 } },
-            { type: 'text', text: 'Is this a floor plan?' },
-          ],
-        },
-      ],
-    });
+    const response = await client.messages.create(
+      {
+        model: PLAN_CHECK_MODEL,
+        max_tokens: 1024,
+        // A yes or no about one picture: no reasoning to speak of, so no thinking and low effort.
+        thinking: { type: 'disabled' },
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: CHECK_SCHEMA } },
+        system: CHECK_PROMPT,
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'image', source: { type: 'base64', media_type: request.mediaType, data: request.imageBase64 } },
+              { type: 'text', text: 'Is this a floor plan?' },
+            ],
+          },
+        ],
+      },
+      request.timeoutMs ? { signal: AbortSignal.timeout(request.timeoutMs) } : undefined
+    );
     // Haiku has no server-side fallback; a refusal on an upload is a false positive, and the read decides.
     if (response.stop_reason === 'refusal') return { isPlan: true, depicts: 'check declined' };
     const text = response.content.find((block): block is Anthropic.TextBlock => block.type === 'text');

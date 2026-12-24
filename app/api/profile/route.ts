@@ -1,4 +1,5 @@
 import { RATE_RULES, rateLimited } from '@/lib/api/rateLimit';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, requireSession } from '@/lib/api/route';
 import { addressOf } from '@/lib/account/contact';
 import { loadAccountContact, updateAccountContact } from '@/lib/account/server';
@@ -25,7 +26,7 @@ export const PATCH = handle('PATCH /api/profile', 'Failed to save profile', asyn
   if (limited) return limited;
   const { session, response } = await requireSession();
   if (!session) return response;
-  const parsed = profileSchema.safeParse(await req.json());
+  const parsed = profileSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.issues[0]?.message === 'PHONE_REQUIRED' ? API_ERRORS.PHONE_REQUIRED : parsed.error.message, 400);
   const userId = Number(session.user.id);
   await updateAccountContact(userId, {

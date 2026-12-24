@@ -3,6 +3,7 @@ import { auth } from '@/auth';
 import { db } from '@/lib/db';
 import { products, stores } from '@/lib/db/schema';
 import { storeSchema, toStoreRow } from '@/lib/validations/store.schema';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, parseId, requireStaff } from '@/lib/api/route';
 import { invalidateDesignCatalog } from '@/lib/api/designCatalog';
 import { isListedPartner, publicStore } from '@/lib/api/publicPartners';
@@ -34,7 +35,7 @@ export const PUT = handle('PUT /api/stores/[id]', 'Failed to update store', asyn
   const { id, response } = parseId(params.id);
   if (response) return response;
 
-  const parsed = storeSchema.partial().safeParse(await req.json());
+  const parsed = storeSchema.partial().safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
   // The commission is money, and money is admin's: a catalogue agent edits everything else.
   const { commissionRate, suppliesMaterials, ...fields } = parsed.data;

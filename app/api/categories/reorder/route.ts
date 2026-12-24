@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { categories } from '@/lib/db/schema';
 import { categoryReorderSchema } from '@/lib/validations/category.schema';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, requireStaff } from '@/lib/api/route';
 import { invalidateDesignCatalog } from '@/lib/api/designCatalog';
 import { childrenOf } from '@/lib/catalog/tree';
@@ -17,7 +18,7 @@ export const dynamic = 'force-dynamic';
 export const POST = handle('POST /api/categories/reorder', 'Failed to reorder categories', async (req) => {
   const staff = await requireStaff('categories');
   if (staff.response) return staff.response;
-  const parsed = categoryReorderSchema.safeParse(await req.json());
+  const parsed = categoryReorderSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
   const { parentId, ids } = parsed.data;
 

@@ -8,6 +8,8 @@ import { and, eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { projects } from '@/lib/db/schema';
 import { loadProductPrices, repriceSnapshot } from '@/lib/api/productPrices';
+import { withGoneProducts } from '@/lib/api/goneProducts';
+import type { GoneProduct } from '@/lib/projects/goneProducts';
 
 /**
  * The calculator's picks, repriced from the catalogue before they are stored.
@@ -19,6 +21,8 @@ import { loadProductPrices, repriceSnapshot } from '@/lib/api/productPrices';
 export interface RepricedPicks {
   selectedProducts: Record<string, SelectedProduct>;
   selectedFurniture: Record<string, SelectedProduct[]>;
+  /** Picks the catalogue has deleted, kept at what the row last had for them (`./goneProducts`). */
+  gone: GoneProduct[];
 }
 
 export async function repriceCalculatorPicks(
@@ -28,7 +32,9 @@ export async function repriceCalculatorPicks(
   /** What the calculation's board counts (`boardCounts`): a door or a window chosen for the whole flat is bought for its doors or windows. */
   counts?: OpeningCounts | null,
   /** The board the calculation is priced on: a product for the whole flat that goes on its doors, fittings or rooms is bought for them (`placedQuantity`). */
-  board?: { plan: FloorPlan | null; electrical: ElectricalPoint[] } | null
+  board?: { plan: FloorPlan | null; electrical: ElectricalPoint[] } | null,
+  /** The project's row: where a deleted product's last price is read from. */
+  row: Parameters<typeof withGoneProducts>[2] = {}
 ): Promise<RepricedPicks | { unknownProductId: number }> {
   const totals = aggregateRoomTotals(rooms, counts);
   // A room's finishes in the shape the catalogue step keeps them — each on the surface its
@@ -45,10 +51,11 @@ export async function repriceCalculatorPicks(
     ),
     rooms
   );
-  const known = await loadProductPrices([
+  const catalogued = await loadProductPrices([
     ...Object.values(sent).map((p) => p.productId),
     ...Object.values(incomingFurniture).flat().map((p) => p.productId),
   ]);
+  const { known, gone } = withGoneProducts(catalogued, [sent, incomingFurniture], row);
 
   const selectedProducts: Record<string, SelectedProduct> = {};
   for (const [key, snapshot] of Object.entries(sent)) {
@@ -92,7 +99,7 @@ export async function repriceCalculatorPicks(
     }
     selectedFurniture[roomId] = repricedList;
   }
-  return { selectedProducts, selectedFurniture };
+  return { selectedProducts, selectedFurniture, gone };
 }
 
 /** A laid area, as the client counted it, kept within a few times the flat's whole surface. */

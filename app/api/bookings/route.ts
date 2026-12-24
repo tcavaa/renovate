@@ -4,6 +4,7 @@ import { auth } from '@/auth';
 import { db } from '@/lib/db';
 import { orders, projects, teams, workers } from '@/lib/db/schema';
 import { RATE_RULES, rateLimited } from '@/lib/api/rateLimit';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok } from '@/lib/api/route';
 import { createTeamBooking, createWorkerBooking } from '@/lib/finance/orders';
 import { bookingSchema } from '@/lib/validations/checkout.schema';
@@ -44,7 +45,7 @@ export const POST = handle('POST /api/bookings', 'Failed to book', async (req) =
   const limited = await rateLimited(req, RATE_RULES.checkout);
   if (limited) return limited;
 
-  const parsed = bookingSchema.safeParse(await req.json());
+  const parsed = bookingSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
 
   const session = await auth();

@@ -37,25 +37,22 @@ export async function issueToken(userId: number, kind: TokenKind): Promise<strin
   return token;
 }
 
-/** Spends a token. Returns the user id it belongs to, or `null` if it is unknown, used or expired. */
-export async function consumeToken(token: string, kind: TokenKind): Promise<number | null> {
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/**
+ * Spends a token. Returns the user id it belongs to, or `null` if it is unknown, used or expired.
+ * One conditional write, so of two requests with the same link at the same moment one gets it.
+ * Within `tx` the token is spent only if what it was spent on is written too.
+ */
+export async function consumeToken(token: string, kind: TokenKind, tx: Pick<Tx, 'update'> = db): Promise<number | null> {
   if (!token || token.length > 128) return null;
-  const rows = await db
-    .select({ id: authTokens.id, userId: authTokens.userId })
-    .from(authTokens)
-    .where(
-      and(
-        eq(authTokens.tokenHash, hash(token)),
-        eq(authTokens.kind, kind),
-        isNull(authTokens.usedAt),
-        gt(authTokens.expiresAt, new Date())
-      )
-    )
-    .limit(1);
-  const row = rows[0];
-  if (!row) return null;
-  await db.update(authTokens).set({ usedAt: new Date() }).where(eq(authTokens.id, row.id));
-  return row.userId;
+  const now = new Date();
+  const [spent] = await tx
+    .update(authTokens)
+    .set({ usedAt: now })
+    .where(and(eq(authTokens.tokenHash, hash(token)), eq(authTokens.kind, kind), isNull(authTokens.usedAt), gt(authTokens.expiresAt, now)))
+    .returning({ userId: authTokens.userId });
+  return spent?.userId ?? null;
 }
 
 export async function sendPasswordResetMail(user: { id: number; email: string }, t: Dictionary): Promise<void> {

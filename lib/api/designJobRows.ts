@@ -1,7 +1,7 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, gte, sql } from 'drizzle-orm';
 import { desc } from '@/lib/db/order';
 import { db } from '@/lib/db';
-import { designJobs, projects, users, type DesignJob, type Project } from '@/lib/db/schema';
+import { designJobs, planUsage, projects, users, type DesignJob, type Project } from '@/lib/db/schema';
 import type { UserRole } from '@/lib/auth/roles';
 
 /**
@@ -55,6 +55,13 @@ export interface LockedJobs {
   designRev: number | null;
   /** Every job the project has had, by its small columns — what the cap and the safety stop count (`lib/api/designJob`). */
   jobs: JobSummary[];
+  /**
+   * The generations started since then, by this account and by everyone (`plan_usage`, kind
+   * `generation` — kept when a project and its jobs are deleted). Asking holds one lock for all
+   * starts until the transaction ends, so two starts at once are counted one after the other.
+   */
+  generationsSince: (userId: number, since: Date) => Promise<{ user: number; everyone: number }>;
+  /** Writes the job, and its generation into `plan_usage`. */
   insert: (job: NewJob) => Promise<DesignJob>;
 }
 
@@ -75,7 +82,19 @@ export async function withJobLock<T>(projectId: number, fn: (locked: LockedJobs)
       latest: latest ?? null,
       designRev: row?.designRev ?? null,
       jobs: jobs.map((j) => ({ ...j, hasProposal: j.hasProposal === true })),
-      insert: async (job) => (await tx.insert(designJobs).values(job).returning())[0],
+      generationsSince: async (userId, since) => {
+        await tx.execute(sql`select pg_advisory_xact_lock(${7_303}, 0)`);
+        const [row] = await tx
+          .select({ everyone: sql<number>`count(*)`, user: sql<number>`count(*) filter (where ${planUsage.userId} = ${userId})` })
+          .from(planUsage)
+          .where(and(eq(planUsage.kind, 'generation'), gte(planUsage.createdAt, since)));
+        return { user: Number(row?.user ?? 0), everyone: Number(row?.everyone ?? 0) };
+      },
+      insert: async (job) => {
+        const [row] = await tx.insert(designJobs).values(job).returning();
+        if (job.userId) await tx.insert(planUsage).values({ userId: job.userId, kind: 'generation', projectId: job.projectId });
+        return row;
+      },
     });
   });
 }

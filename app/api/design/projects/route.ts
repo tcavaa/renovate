@@ -64,5 +64,5 @@ export const POST = handle('POST /api/design/projects', 'Failed to save design',
     .where(and(eq(projects.id, existing.id), eq(projects.designRev, existing.designRev)))
     .returning({ id: projects.id });
   if (written.length === 0) return fail('PROJECT_CHANGED', 409);
-  return ok({ id: existing.id, cost: write.cost, rev: existing.designRev + 1 });
+  return ok({ id: existing.id, cost: write.cost, rev: existing.designRev + 1, gone: write.gone });
 });

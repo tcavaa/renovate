@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { workers } from '@/lib/db/schema';
 import { workerSchema } from '@/lib/validations/worker.schema';
 import { workerSelfSchema } from '@/lib/validations/partner.schema';
+import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, parseId, requireAdmin } from '@/lib/api/route';
 import { isListedPartner, publicWorker } from '@/lib/api/publicPartners';
 import { droppedUrls, removeUnusedUploads } from '@/lib/storage/cleanup';
@@ -41,7 +42,7 @@ export const PUT = handle('PUT /api/workers/[id]', 'Failed to update worker', as
     if (admin.response) return admin.response;
   }
 
-  const parsed = (self ? workerSelfSchema.partial() : workerSchema.partial()).safeParse(await req.json());
+  const parsed = (self ? workerSelfSchema.partial() : workerSchema.partial()).safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
 
   const d = parsed.data as Partial<import('@/lib/validations/worker.schema').WorkerInput>;

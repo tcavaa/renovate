@@ -70,9 +70,32 @@ by itself: when the row ends the account is Free again, and its projects stay.
 - **upgrade** — a higher plan: from now; the unused part of every lower subscription still to
   run (`unusedCredit`: its price × the share of its time left, a renewal not started counting
   whole) comes off the price, never below 0; those rows are cut short at the upgrade. A credit
-  that covers the whole price buys the plan with no card (`activateFreeUpgrade`, `{ free: true }`).
+  that covers the whole price buys the plan with no card (`activateFreeUpgrade`, `{ free: true }`),
+  and what is left of it past the price (`surplus`) is **more time of the new plan at its own
+  rate**: a year's Premium just bought for 120 ₾ upgraded to a 39 ₾ month of Professional is about
+  three months of it, not one month and 81 ₾ lost. The plan card says so (`upgradeSurplusNote`).
+  A higher plan admin made free (price 0) has no rate to turn value into time at: the lower one is
+  left running under it.
 - a **lower** plan while a higher one runs is refused (`PLAN_LOWER`, 409) — it would only start
   when the higher one ends.
+
+**A credit is spent once.** A quote takes the credit off the price, but nothing is spent until a
+payment settles: two tabs can each have an upgrade quoted on the same Premium. The payment keeps
+the credit it was quoted (`payments.planCredit`, so `amount + planCredit` is the period's price),
+and `settlePurchase` decides what it buys under the person's lock, by the subscriptions as they
+are then: the period × (the money paid + the credit still there) ÷ the price.
+
+- The first to settle finds the lower plan running: the whole period, the lower plan cut short.
+  The credit is counted as of the quote, so time spent at the bank costs nothing.
+- **A second payment quoted on the same credit** finds it gone: it buys the share of the period its
+  own money pays for (31.26 ₾ of a 39 ₾ month is 80 % of one), starting when the first one's plan
+  ends. Nothing to refund — the money always buys what it is worth — and it is logged.
+- Opening the payment form again is not held against anyone: an abandoned form is not a spent
+  credit, so a new quote has the credit off too.
+- A covered upgrade (no card) is worked out again under the same lock: a second click finds the
+  credit spent and buys nothing (`PLAN_CHANGED`, 409).
+- A lower plan a race paid for while a higher one runs is queued after it, and after anything of
+  its own queued already.
 
 A month of a subscription is counted from its start (`subscriptionMonth`, `addMonths` keeps the
 day, or the month's last day): bought on the 20th, the allowance renews on every 20th, twelve
@@ -99,6 +122,9 @@ allowance back:
   (`takeFreeRender`, a `render` row with no payment) or, past them, claims a paid `render`
   credit (`claimPaidCredit`, then `recordPaidRender`); none: 402 `PAYMENT_REQUIRED`. Both are
   given back if the render is not queued after all.
+
+The table also counts **AI generations** (`kind` `generation`), which no plan sells: they are held to
+a daily cap per account and in all ([design-studio/decor.md](design-studio/decor.md#the-ai-designer)).
 
 ## Where it is enforced
 
@@ -179,7 +205,10 @@ plans, or try again once upgraded. Restoring a kept version is gated as a catalo
 - `tests/unit/plans/plans.test.ts` — admin's configuration (features, projects with no limit,
   free renders needing the feature, a stored value made whole), features and plans, allowances, months (short months, no
   drift), the plan in force, renewals' end, new / renew / upgrade (credit, never below 0) /
-  lower refused, a granted plan's credit.
+  lower refused, a granted plan's credit, the credit past the price as time; what a settled payment
+  buys (`settlePurchase`).
+- `tests/unit/plans/server.test.ts` — the rows written: one credit and two payments, a covered
+  upgrade clicked twice.
 - `tests/unit/payments/service.test.ts` — a subscription's approval buys its plan once, a failed
   purchase rolls the approval back, a reversal takes it back; a render's credit is not an own
   item's.

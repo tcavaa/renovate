@@ -34,6 +34,8 @@ export interface KnownPrice {
   assets?: { imageUrl: string | null; textureUrl: string | null; model3dUrl: string | null };
   /** Its material variants as the catalogue has them (`lib/design/variants.ts`); a placed piece is repriced in its own. */
   variants?: ProductVariant[];
+  /** Deleted from the catalogue: what the project's row last knew of it (`lib/api/goneProducts`). Its snapshots name no shop, so nothing orders it. */
+  gone?: boolean;
 }
 
 export async function loadProductPrices(ids: Iterable<number>): Promise<Map<number, KnownPrice>> {
@@ -111,10 +113,12 @@ export function repriceItemSnapshot(snapshot: SceneProduct, known: Map<number, K
   return { ...repriced, imageUrl: variant.imageUrl || repriced.imageUrl, variant: sceneVariant(variant) };
 }
 
-/** The catalogue's files on a snapshot, for the URL fields it has (`KnownPrice.assets`). */
+/** The catalogue's files on a snapshot, for the URL fields it has (`KnownPrice.assets`); a deleted product's loses its shop. */
 function withAssets<T extends object>(snapshot: T, price: KnownPrice): T {
-  if (!price.assets) return snapshot;
+  if (!price.assets && !price.gone) return snapshot;
   const out = { ...snapshot } as Record<string, unknown>;
+  if (price.gone && 'store' in out) out.store = null;
+  if (!price.assets) return out as T;
   for (const key of ['imageUrl', 'textureUrl', 'model3dUrl'] as const) if (key in out) out[key] = price.assets[key];
   return out as T;
 }

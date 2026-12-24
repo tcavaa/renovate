@@ -23,6 +23,7 @@ const state = vi.hoisted(() => ({
   plan: 'professional' as string,
   subs: [] as Row[],
   freeUpgrades: [] as Row[],
+  freeRefused: false,
   payment: null as Row | null,
   started: [] as Row[],
   settled: [] as Array<{ params: Row; source: string }>,
@@ -51,7 +52,9 @@ vi.mock('@/lib/plans/server', async () => {
     },
     liveSubscriptions: async () => state.subs,
     activateFreeUpgrade: async (userId: number, plan: string, period: string) => {
+      if (state.freeRefused) return false;
       state.freeUpgrades.push({ userId, plan, period });
+      return true;
     },
   };
 });
@@ -101,6 +104,7 @@ beforeEach(() => {
     plan: 'professional',
     subs: [],
     freeUpgrades: [],
+    freeRefused: false,
     payment: { id: 1, orderId: 'remonti-des-abc-123', userId: 35, status: 'created', purpose: 'design', projectId: 9 },
     started: [],
     settled: [],
@@ -184,6 +188,24 @@ describe('starting a payment', () => {
     expect(((await free.json()) as { data: Row }).data).toEqual({ free: true });
     expect(state.freeUpgrades).toEqual([{ userId: 35, plan: 'professional', period: 'month' }]);
     expect(state.started).toHaveLength(1);
+  });
+
+  it("keeps an upgrade's credit with its payment, so the approval can spend it once", async () => {
+    as('35');
+    state.subs = [sub()];
+    await start({ purpose: 'subscription', plan: 'professional', period: 'month' });
+    const { amount, planCredit, quotedAt } = state.started[0] as { amount: number; planCredit: number; quotedAt: Date };
+    expect(amount + planCredit).toBeCloseTo(39, 2);
+    expect(quotedAt).toBeInstanceOf(Date);
+  });
+
+  it('says the plan changed when a covered upgrade was bought by another tab meanwhile', async () => {
+    as('35');
+    state.subs = [sub({ period: 'year', amount: '120.00', endsAt: new Date(Date.now() + 300 * 86_400_000) })];
+    state.freeRefused = true;
+    const res = await start({ purpose: 'subscription', plan: 'professional', period: 'month' });
+    expect(res.status).toBe(409);
+    expect(((await res.json()) as { error: string }).error).toBe('PLAN_CHANGED');
   });
 
   it('refuses a lower plan while a higher one runs', async () => {

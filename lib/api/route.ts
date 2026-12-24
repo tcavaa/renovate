@@ -59,6 +59,8 @@ export const API_ERRORS = {
   MODEL_UNSUPPORTED_COMPRESSION: 'MODEL_UNSUPPORTED_COMPRESSION',
   STORE_NAME_EXISTS: 'STORE_NAME_EXISTS',
   PROJECT_HAS_ORDERS: 'PROJECT_HAS_ORDERS',
+  /** A shop, a worker or a brigade has an order or a booking of this project that is neither done nor cancelled. */
+  PROJECT_IN_WORK: 'PROJECT_IN_WORK',
   OWN_MODEL_KIND: 'OWN_MODEL_KIND',
   IMAGE_TOO_LARGE: 'IMAGE_TOO_LARGE',
   /** A store / worker / team account needs the store, worker or brigade it speaks for. */
@@ -96,6 +98,8 @@ export const API_ERRORS = {
   PLAN_PROJECT_LIMIT: 'PLAN_PROJECT_LIMIT',
   /** A lower plan while a higher one is paid for. */
   PLAN_LOWER: 'PLAN_LOWER',
+  /** The plan changed between the quote and the purchase (another tab bought it): nothing was bought, look again. */
+  PLAN_CHANGED: 'PLAN_CHANGED',
   /** A floor plan over its limit. */
   PLAN_TOO_LARGE: 'PLAN_TOO_LARGE',
   /** Not an image the app takes (PNG, JPEG, WebP, and GIF where a GIF may be). */

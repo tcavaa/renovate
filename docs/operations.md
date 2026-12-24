@@ -95,6 +95,10 @@ built during the test — [Deploying](#deploying)):
 | `NEXT_PUBLIC_APP_URL` | `https://renovatege.vercel.app` | baked in at build: Flitt's callback, mail links |
 | `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_ENVIRONMENT`, `SENTRY_AUTH_TOKEN` | the Sentry project's; environment `vercel` | [below](#errors-go-to-sentry) |
 
+`AI_DAILY_LIMIT_USER` (20) and `AI_DAILY_LIMIT_TOTAL` (300) — the AI generations started in 24 hours
+by one account and by everyone ([design-studio/decor.md](design-studio/decor.md#the-ai-designer)) —
+are worth setting only to change them; `0` stops the designer (the engine lays flats out).
+
 Not set, on purpose: `AUTH_URL` (Auth.js trusts the host on Vercel and takes the origin from the
 request; set it only to pin one domain), `MAIL_DRIVER` (`log` — [Mail](#mail)), `ANTHROPIC_API_KEY`
 (the plan reader falls back to the CV parser), `GOOGLE_*` / `FACEBOOK_*` (their consoles need the

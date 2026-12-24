@@ -17,7 +17,7 @@ import { randomSeed } from '@/lib/design/random';
 import { ensureWalls } from '@/lib/design/walls';
 import type { DesignProgress, DesignScene, FloorPlan } from '@/lib/design/types';
 import type { SelectedProduct } from '@/lib/calculator/types';
-import type { UserRole } from '@/lib/auth/roles';
+import { STAFF_ROLES, type UserRole } from '@/lib/auth/roles';
 import { calculatorPickIds, refusedSceneChange } from '@/lib/plans/sceneGuard';
 
 /**
@@ -114,7 +114,7 @@ async function planRefusesStart(project: Project, account: { id: number; role?: 
 
 export type StartResult =
   | { ok: true; job: DesignJob; started: boolean }
-  | { ok: false; error: 'PROJECT_NOT_FOUND' | 'PROJECT_CHANGED' | 'AI_LIMIT' | 'AI_PAUSED' | 'PLAN_REQUIRED' | 'NO_ROOMS'; status: number; feature?: string; plan?: string | null };
+  | { ok: false; error: 'PROJECT_NOT_FOUND' | 'PROJECT_CHANGED' | 'AI_LIMIT' | 'AI_PAUSED' | 'AI_DAILY_LIMIT' | 'AI_BUSY' | 'PLAN_REQUIRED' | 'NO_ROOMS'; status: number; feature?: string; plan?: string | null };
 
 /**
  * The safety stop on what the designer may be asked for one design in a short time, whatever came
@@ -124,13 +124,19 @@ export type StartResult =
  */
 const DESIGNER_CALLS = RATE_RULES.aiGenerate;
 
+/** The window of the daily caps (`AI_DAILY_LIMIT_USER`, `AI_DAILY_LIMIT_TOTAL`): the last 24 hours, not a calendar day. */
+const DAY_MS = 24 * 60 * 60_000;
+
 /**
  * Starts a generation for one of the account's projects, or hands back the one already running
  * (two clicks, two tabs: one job, one bill). The design must be at `baseRev` — what the page saved
  * just before — and under the per-design cap of AI runs (`MAX_AI_GENERATIONS`: the runs that wrote
  * the designer's flat, `wroteDesignersFlat`, counted from the jobs here so a repeat cannot bill past
  * it), and under the safety stop on the designer's calls (`DESIGNER_CALLS`: the jobs that asked it,
- * `calledDesigner`, within its window). Laying out a flat already laid out is the studio's
+ * `calledDesigner`, within its window), and under the daily caps — both the counts above go with
+ * their project when it is deleted, so an account's generations are also counted on their own
+ * (`plan_usage`), as is everyone's together, against a bill nobody meant. Staff are held by the
+ * total only: they generate for customers. Laying out a flat already laid out is the studio's
  * catalogue on the plan's locks, as in the save route.
  */
 export async function startDesignJob(account: { id: number; role?: UserRole | null }, input: { projectId: number; baseRev: number; locale: Locale }): Promise<StartResult> {
@@ -146,13 +152,19 @@ export async function startDesignJob(account: { id: number; role?: UserRole | nu
   const refused = await planRefusesStart(owned, account);
   if (refused) return { ok: false, error: 'PLAN_REQUIRED', status: 402, feature: refused.feature, plan: refused.plan };
 
-  return withJobLock(input.projectId, async ({ latest, designRev, jobs, insert }): Promise<StartResult> => {
+  return withJobLock(input.projectId, async ({ latest, designRev, jobs, generationsSince, insert }): Promise<StartResult> => {
     if (latest && isLive(latest.stage) && !isStale(latest)) return { ok: true, job: latest, started: false };
     if (designRev !== input.baseRev) return { ok: false, error: 'PROJECT_CHANGED', status: 409 };
     const done = Math.max(scene.generation?.aiCount ?? 0, jobs.filter(wroteDesignersFlat).length);
     if (done >= MAX_AI_GENERATIONS) return { ok: false, error: 'AI_LIMIT', status: 429 };
     const since = Date.now() - DESIGNER_CALLS.windowMs;
     if (jobs.filter((j) => new Date(j.createdAt).getTime() > since && calledDesigner(j)).length >= DESIGNER_CALLS.limit) return { ok: false, error: 'AI_PAUSED', status: 429 };
+    const today = await generationsSince(account.id, new Date(Date.now() - DAY_MS));
+    if (today.user >= env.AI_DAILY_LIMIT_USER && !(account.role && STAFF_ROLES.includes(account.role))) return { ok: false, error: 'AI_DAILY_LIMIT', status: 429 };
+    if (today.everyone >= env.AI_DAILY_LIMIT_TOTAL) {
+      log.error('the AI designer reached everyone’s daily cap (AI_DAILY_LIMIT_TOTAL)', { started: today.everyone });
+      return { ok: false, error: 'AI_BUSY', status: 429 };
+    }
     const job = await insert({ projectId: input.projectId, userId: account.id, locale: input.locale, baseRev: input.baseRev, seed: randomSeed(), aiCount: done + 1 });
     return { ok: true, job, started: true };
   });

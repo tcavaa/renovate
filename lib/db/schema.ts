@@ -57,8 +57,8 @@ export const paymentPurpose = pgEnum('payment_purpose', ['calculator', 'design',
 /** The paid plans (docs/subscriptions.md). Free is the absence of a subscription. */
 export const subscriptionPlan = pgEnum('subscription_plan', ['premium', 'professional']);
 export const billingPeriod = pgEnum('billing_period', ['month', 'year']);
-/** What a plan counts: a project made, a render asked for. */
-export const planUsageKind = pgEnum('plan_usage_kind', ['project', 'render']);
+/** What is counted per person: a project made, a render asked for, an AI generation started (the daily caps — docs/design-studio/decor.md). */
+export const planUsageKind = pgEnum('plan_usage_kind', ['project', 'render', 'generation']);
 export const paymentStatus = pgEnum('payment_status', ['created', 'processing', 'approved', 'declined', 'expired', 'reversed']);
 export const paymentEventSource = pgEnum('payment_event_source', ['callback', 'status']);
 export const partnerType = pgEnum('partner_type', ['store', 'worker', 'team']);
@@ -634,6 +634,7 @@ export const checkouts = pgTable('checkouts', {
 }, (t) => ({
   createdIdx: index('checkouts_created_idx').on(t.createdAt),
   userIdx: index('checkouts_user_idx').on(t.userId),
+  projectIdx: index('checkouts_project_idx').on(t.projectId),
 })).enableRLS();
 
 /**
@@ -726,6 +727,12 @@ export const payments = pgTable('payments', {
   /** A subscription's plan and period, as quoted when it was started. */
   plan: subscriptionPlan('plan'),
   billingPeriod: billingPeriod('billing_period'),
+  /**
+   * An upgrade's credit as it was quoted: the unused part of the lower plan taken off the price,
+   * so `amount + planCredit` is the period's price. The credit itself is spent when the payment
+   * settles, once (`settlePurchase`). Null on a payment that is no subscription's.
+   */
+  planCredit: numeric('plan_credit', { precision: 12, scale: 2 }),
   createdAt: ts('created_at').defaultNow().notNull(),
   updatedAt: ts('updated_at').defaultNow().$onUpdate(() => new Date()).notNull(),
 }, (t) => ({
@@ -774,6 +781,7 @@ export const planUsage = pgTable('plan_usage', {
   createdAt: ts('created_at').defaultNow().notNull(),
 }, (t) => ({
   userKindIdx: index('plan_usage_user_kind_idx').on(t.userId, t.kind, t.createdAt),
+  kindCreatedIdx: index('plan_usage_kind_created_idx').on(t.kind, t.createdAt),
 })).enableRLS();
 
 /**
@@ -855,6 +863,7 @@ export const orders = pgTable('orders', {
   statusIdx: index('orders_status_idx').on(t.status),
   createdIdx: index('orders_created_idx').on(t.createdAt),
   checkoutIdx: index('orders_checkout_idx').on(t.checkoutId),
+  projectIdx: index('orders_project_idx').on(t.projectId),
 })).enableRLS();
 
 /**

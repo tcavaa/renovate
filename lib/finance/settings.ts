@@ -44,11 +44,16 @@ function fromRow(row: PlatformSettingsRow): PlatformSettingsWithMeta {
   };
 }
 
+/** The row as it is, or the defaults when there is none yet. A read that fails throws: whatever is to be saved again is read through this one. */
+export async function readPlatformSettings(): Promise<PlatformSettingsWithMeta> {
+  const rows = await db.select().from(platformSettings).orderBy(asc(platformSettings.id)).limit(1);
+  return rows[0] ? fromRow(rows[0]) : { ...DEFAULT_PLATFORM_SETTINGS, materialsStoreId: null, planConfig: DEFAULT_PLAN_CONFIG, updatedAt: null };
+}
+
+/** The same, with the defaults for a read that failed too: for a page or a figure, never for a save or the form that makes one. */
 export async function loadPlatformSettings(): Promise<PlatformSettingsWithMeta> {
   try {
-    const rows = await db.select().from(platformSettings).orderBy(asc(platformSettings.id)).limit(1);
-    if (!rows[0]) return { ...DEFAULT_PLATFORM_SETTINGS, materialsStoreId: null, planConfig: DEFAULT_PLAN_CONFIG, updatedAt: null };
-    return fromRow(rows[0]);
+    return await readPlatformSettings();
   } catch (e) {
     log.warn('platform settings unavailable, using defaults', { err: e });
     return { ...DEFAULT_PLATFORM_SETTINGS, materialsStoreId: null, planConfig: DEFAULT_PLAN_CONFIG, updatedAt: null };
@@ -60,45 +65,28 @@ export async function loadPlatformSettings(): Promise<PlatformSettingsWithMeta> 
  * materials go to it — whoever had them before; unticked on the store that has them, to nobody.
  */
 export async function setMaterialsSupplier(storeId: number, supplies: boolean): Promise<void> {
-  const current = await loadPlatformSettings();
+  const current = await readPlatformSettings();
   if (supplies && current.materialsStoreId !== storeId) await savePlatformSettings({ materialsStoreId: storeId });
   else if (!supplies && current.materialsStoreId === storeId) await savePlatformSettings({ materialsStoreId: null });
 }
 
+/** The settings that are figures; each is a decimal column of the same name. */
+const FIGURES = Object.keys(DEFAULT_PLATFORM_SETTINGS) as Array<keyof PlatformSettings>;
+
+/** Writes the settings given and no others: what the patch leaves out is not read and written back, so it cannot change. */
 export async function savePlatformSettings(patch: PlatformSettingsPatch): Promise<PlatformSettingsWithMeta> {
-  const current = await loadPlatformSettings();
-  const next: PlatformSettings = {
-    calculatorFeePerM2: patch.calculatorFeePerM2 ?? current.calculatorFeePerM2,
-    designFeePerM2: patch.designFeePerM2 ?? current.designFeePerM2,
-    storeCommissionPct: patch.storeCommissionPct ?? current.storeCommissionPct,
-    workerCommissionPct: patch.workerCommissionPct ?? current.workerCommissionPct,
-    ownItemPrice: patch.ownItemPrice ?? current.ownItemPrice,
-    bankFeePct: patch.bankFeePct ?? current.bankFeePct,
-    premiumMonthPrice: patch.premiumMonthPrice ?? current.premiumMonthPrice,
-    premiumYearPrice: patch.premiumYearPrice ?? current.premiumYearPrice,
-    professionalMonthPrice: patch.professionalMonthPrice ?? current.professionalMonthPrice,
-    professionalYearPrice: patch.professionalYearPrice ?? current.professionalYearPrice,
-    renderPrice: patch.renderPrice ?? current.renderPrice,
-  };
-  const materialsStoreId = patch.materialsStoreId !== undefined ? patch.materialsStoreId : current.materialsStoreId;
-  const planConfig = patch.planConfig ? normalizePlanConfig(patch.planConfig) : current.planConfig;
-  const values = {
-    calculatorFeePerM2: String(next.calculatorFeePerM2),
-    designFeePerM2: String(next.designFeePerM2),
-    storeCommissionPct: String(next.storeCommissionPct),
-    workerCommissionPct: String(next.workerCommissionPct),
-    ownItemPrice: String(next.ownItemPrice),
-    bankFeePct: String(next.bankFeePct),
-    premiumMonthPrice: String(next.premiumMonthPrice),
-    premiumYearPrice: String(next.premiumYearPrice),
-    professionalMonthPrice: String(next.professionalMonthPrice),
-    professionalYearPrice: String(next.professionalYearPrice),
-    renderPrice: String(next.renderPrice),
-    materialsStoreId,
-    planConfig,
-  };
+  const values: Partial<typeof platformSettings.$inferInsert> = {};
+  for (const key of FIGURES) {
+    const figure = patch[key];
+    if (figure != null) values[key] = String(figure);
+  }
+  if (patch.materialsStoreId !== undefined) values.materialsStoreId = patch.materialsStoreId;
+  if (patch.planConfig) values.planConfig = normalizePlanConfig(patch.planConfig);
+  if (Object.keys(values).length === 0) return readPlatformSettings();
+
   const existing = await db.select({ id: platformSettings.id }).from(platformSettings).orderBy(asc(platformSettings.id)).limit(1);
-  if (existing[0]) await db.update(platformSettings).set(values).where(eq(platformSettings.id, existing[0].id));
-  else await db.insert(platformSettings).values(values);
-  return { ...next, materialsStoreId, planConfig, updatedAt: new Date() };
+  const [row] = existing[0]
+    ? await db.update(platformSettings).set(values).where(eq(platformSettings.id, existing[0].id)).returning()
+    : await db.insert(platformSettings).values(values).returning();
+  return fromRow(row);
 }

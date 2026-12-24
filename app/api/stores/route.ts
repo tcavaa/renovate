@@ -4,6 +4,7 @@ import { auth } from '@/auth';
 import { db } from '@/lib/db';
 import { stores } from '@/lib/db/schema';
 import { storeSchema, toStoreRow } from '@/lib/validations/store.schema';
+import { readJson } from '@/lib/api/body';
 import { fail, handle, ok, requireStaff } from '@/lib/api/route';
 import { invalidateDesignCatalog } from '@/lib/api/designCatalog';
 import { publicStore } from '@/lib/api/publicPartners';
@@ -36,7 +37,7 @@ export const POST = handle('POST /api/stores', 'Failed to create store', async (
   const admin = await requireStaff('stores');
   if (admin.response) return admin.response;
 
-  const parsed = storeSchema.safeParse(await req.json());
+  const parsed = storeSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
   // The commission is money, and money is admin's: a catalogue agent's new store gets the
   // default rate, whatever the form sent.

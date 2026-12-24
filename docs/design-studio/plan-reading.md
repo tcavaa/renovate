@@ -21,7 +21,7 @@ same upload card).
 | `app/api/design/upload-plan/route.ts` | claims a plan the browser sent straight to storage and publishes it under `plans/` (Premium's and Professional's — `PLAN_REQUIRED` otherwise, [subscriptions.md](../subscriptions.md), as is `parse-plan`; 20 MB, bytes sniffed, never the declared type, GIF refused; `RATE_RULES.uploadPlan` when the place is asked for — [uploads.md](../uploads.md)) |
 | `lib/uploads/browserImage.ts` (`optimizePlanForUpload`) | browser: a plan goes as it came unless its longest side is over 4096 px or it is over 20 MB — then scaled down, aspect kept, a PNG staying PNG |
 | `lib/design/samplePlan.ts` | the sample flat behind "სანიმუშო გეგმის მოსინჯვა" on step 1 of both halves: about 150 m² laid out like an apartment — a hallway with the entrance and, off it, two bedrooms, a bathroom, a toilet, an office and the living room, the kitchen open to the living room, a balcony off the living room and one off the first bedroom (ten rooms; about 144 m² of floor once the walls stand) — with every door, archway, window and railing (each balcony stands out from the facade, so its front and both ends are railings); handed over by `PlanUploadCard` at once (drawn as `SamplePlanDrawing`), nothing read, the same with or without a key. The doors are cut in one room and their twins found on the board (`withOpeningTwins`). `public/samples/plan-2br.png` stays as the parser's and the reader's test drawing |
-| `app/api/design/parse-plan/route.ts` | the Claude reader (`readPlanWithClaudeDetailed`, model `PLAN_MODEL`): reads only stored plan keys (from storage) or the bundled sample (`public/samples`, traced into the function by `outputFileTracingIncludes`), prepares them with `planVision`, builds the plan with the ink; answers 503 with `fallback: 'cv'` when no `ANTHROPIC_API_KEY` is configured; `RATE_RULES.parsePlan`; may run 300 s (`maxDuration`) |
+| `app/api/design/parse-plan/route.ts` | the Claude reader (`readPlanWithClaudeDetailed`, model `PLAN_MODEL`): reads only stored plan keys (from storage) or the bundled sample (`public/samples`, traced into the function by `outputFileTracingIncludes`), prepares them with `planVision`, builds the plan with the ink; answers 503 with `fallback: 'cv'` when no `ANTHROPIC_API_KEY` is configured; `RATE_RULES.parsePlan`; may run 300 s (`maxDuration`), and every call to Claude ends inside 280 s of them (below) |
 | `lib/design/planVision.ts` | Node only (sharp): `prepareForVision` — the image within the API's limits, a small one enlarged (`fitForVision`), with a coordinate ruler drawn on for the model, and the same image without it as ink for the geometry; `withReadingDrawn` — a reading drawn over that image for the second look |
 | `lib/design/rulerDigits.ts` | the ruler's numbers as stroked SVG paths (`rulerLabel`) — a Vercel function has no fonts, so `<text>` drew nothing there |
 | `lib/design/planPdf.ts` | browser: page 1 of a PDF rasterised through pdf.js to a PNG `File` |
@@ -307,6 +307,15 @@ most five times). A 227 × 420 px copy off a messenger had its ruler's numbers r
 other and walls two pixels thick: the model put the flat's left wall a twentieth of the image
 out. Enlarged, the same file is read with its rectangles on the walls.
 
+**Deadlines, and who read it.** Vercel kills the function at 300 s, so every call to Claude is
+given up inside `ROUTE_BUDGET_MS` (280 s, SDK retries included): the glance after 20 s (it fails
+open), the read and the second look at what is left. A read that runs out is answered 504
+`PLAN_READ_TIMEOUT`. The answer says who read the plan: `reader: 'claude'` with `secondLook`
+(`taken` / `kept_first` / `skipped` / `failed`), or `fallback: 'cv'` with a `reason` (`timeout`,
+`unavailable`, `empty`, `failed`) — the card then parses the plan in the browser and says so above
+the wall's length (`aiReadFallback`; `aiReadTimeout` when Claude ran out of time: rooms may be
+missing).
+
 **The second look** (`reviewPlanReading`, `planVision.withReadingDrawn`). A person redrawing a
 plan holds the drawing against the original and corrects it; one read cannot. So the route draws
 the first reading over the image the model was sent — room rectangles in violet, numbered, blocks
@@ -316,9 +325,9 @@ second is taken only when its plan is no further from what the drawing prints th
 (`planMismatch`: rooms against their areas, the inside and the total against the table, the worst
 printed length) — a "correction" once split a bedroom into slivers and gave the balcony 14 m², and
 the numbers on the drawing said so. With nothing printed there is nothing to judge by, and the
-second is taken. The check runs only with two minutes of the route's time left
-(`CHECK_NEEDS_MS`) and is given up before the route's end; a failure or a late answer leaves the
-first reading. It about doubles a read's time and cost (logged as `checked`). `plan:ai` does the
+second is taken. The check runs only with two minutes of the route's time left, and with a fifth
+more than the first read took (`CHECK_NEEDS_MS`, `CHECK_OVER_FIRST`), and is given up before the
+route's end; a failure or a late answer leaves the first reading. It about doubles a read's time and cost (logged as `checked`). `plan:ai` does the
 same (`--no-check` for one read; `--save` also writes the first reading and the drawn-over image).
 
 **No size at all.** When nothing printed could be read (`scaleKnown: false` on the result and the

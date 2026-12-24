@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { workers } from '@/lib/db/schema';
 import { workerSchema } from '@/lib/validations/worker.schema';
+import { readJson } from '@/lib/api/body';
 import { fail, handle, ok, requireAdmin } from '@/lib/api/route';
 
 export const runtime = 'nodejs';
@@ -11,7 +12,7 @@ export const POST = handle('POST /api/workers', 'Failed to create worker', async
   const admin = await requireAdmin();
   if (admin.response) return admin.response;
 
-  const parsed = workerSchema.safeParse(await req.json());
+  const parsed = workerSchema.safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
 
   const d = parsed.data;
