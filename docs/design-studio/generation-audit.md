@@ -1622,14 +1622,14 @@ past a wall's end.
   792 flats — rooms that had no TV now have one to measure (43 on the first draw), units moved off a
   line onto the far wall, and three-seats where the area rule gave a corner sofa (further from the
   wall). The matcher takes the screen the distance asks for (`tvInchesFor`).
-- [ ] **RL2 (high) — The 1.5 m minimum is really 1.62 m.** The wall ahead passes at 1.5 m clear
+- [x] **RL2 (high) — The 1.5 m minimum is really 1.62 m.** The wall ahead passes at 1.5 m clear
   (`:1035`), but the unit must keep 60 cm from a coffee table already standing 42 cm off the sofa
   (`:989`): 1.5–1.62 m always fails (#373 r5 has 1.60 m: no unit on 32 of 32). Without the 60 cm
   rule 64 of the 120 come back; with the unit laid before the table all 120, and 56 tables go.
   *Since stage 3 (Nini's decisions 1, 2 and 3.3, the living room):* the rule is kept for the first try; the fourth fallback keeps 45 cm
   (`TV_UNIT_CLEAR_MIN_M`, the minimum then 1.35 m) — Nini's order puts it after the narrower unit,
   the two-seat and the side wall.
-- [ ] **RL3 (high) — The unit is tried at five offsets from the sofa's axis** (0, ±0.45, ±0.9 m,
+- [x] **RL3 (high) — The unit is tried at five offsets from the sofa's axis** (0, ±0.45, ±0.9 m,
   `:1026`), never looked for along the wall: #412 r2 has 1.89 m free between two door zones and gets
   a 1.8 m unit on 12 of 32 runs. Searching the wall every 3 cm recovers 24.
   *Since stage 3 (Nini's decisions 1, 2 and 3.3, the living room):* the first try keeps the five offsets; the third fallback searches every
