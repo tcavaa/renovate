@@ -42,8 +42,6 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 ### Structure and duplication
 - [ ] **A47** Rules stated twice with different numbers: dining to sofa 1.0 and 1.2 m. (Door width,
   railing and ceiling have one number each now: `openingDefaults.ts`, `DEFAULT_CEILING_M`.)
-- [ ] **A48** Copied UI:
-  `OrderEditor`/`PartnerOrderView`, `StoreForm`/`WorkerForm`. (`round2` is one function in `lib/round.ts`; the unused exports are gone.)
 - [ ] **A49** `lib/design` is one folder of 104 files (39k lines): plan, layout, ai, technical, rules,
   finishes, pricing. `lib/` imports stores and components; `lib/design` and `lib/calculator` import each other.
 
@@ -223,3 +221,4 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 | The upload card and the room list say what the reader was not sure of, a plan with no sizes is sized by its rooms; saves, pages and the job read a project without its versions | A16, A18 | `f04628af` |
 | The plan reader, the designer and the reviewer ask through one `askClaude` (`lib/ai/claude.ts`); the plan check shares its client | A46 | `001aba2c` |
 | A bay's sides and cut corners are read as slants and cut out of the room's corners; an overall size written as text is two dimension lines | A36 | `ebf12c19` |
+| One product card and drawer, one catalogue header and filters, one customer card on orders, one round2, unused exports removed; the store and worker forms hold different fields and stay two | A48 | `99429f2a` |
