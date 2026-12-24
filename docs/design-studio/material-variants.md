@@ -20,7 +20,7 @@ lines) · [../subscriptions.md](../subscriptions.md) (the catalogue lock) ·
 | `lib/design3d/variantMaterials.ts` | `createVariantMaterials()`: puts a look on a model's meshes by material name, caches the copies; shared by the studio and the form's turntable |
 | `lib/design3d/buildScene.ts` | `buildPlacedItem` applies `item.product.variant` once the GLB is in; `itemKey` includes `variantSignature`, so a change of look rebuilds the piece; `releaseVariantMaterials` |
 | `components/design/SwapPanel.tsx` → `VariantSwatches` | the swatches on the item card; `ItemCard.tsx` shows the variant's name under the product's |
-| `store/designStore.ts` → `setItemVariant` | one undoable step (`commit`) |
+| `store/design/items.ts` → `setItemVariant` | one undoable step (`commit`) |
 | `lib/uploads/glbLooks.ts` | pure: a GLB's materials as they look, read from the file (`readGlbLooks`: factors, and the colour, normal and metallic-roughness textures as the embedded bytes), paired with another file's (`matchLooks`: by name, else by order), `factorsDiffer`, `sameImage` |
 | `lib/uploads/variantFromModel.ts` | browser: a variant read off a second model of the same product — compared with the main model, the differing parts' textures uploaded |
 | `components/admin/VariantsEditor.tsx` | the form's editor (and its "variant from another model" button); `ModelUploader.tsx` reports the model's materials (`onMaterials`), shows a look (`look`) and takes a photo of it (`controlRef.photo`) |

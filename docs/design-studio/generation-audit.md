@@ -978,7 +978,7 @@ pieces a room has, the kitchen, the joinery, taps, lamps on the wiring, radiator
   `decor/wcBox.ts` and `housing.ts`. Generation uses the first of each, the studio the second.
   *Fixed:* one set of builders for both (W10).
 - [x] **D4 — "A product takes a slot", four ways**: the matcher (`matcher.ts:281-302`), the AI
-  check (`aiProposal.ts:385-392`), the studio's swap (`store/designStore.ts`), the calculator's picks
+  check (`aiProposal.ts:385-392`), the studio's swap (`store/design/carry.ts`), the calculator's picks
   (`fromCalculator.ts:109-116`, with no fit and no height) *(the last two not re-checked)*.
   *Fixed:* two ways now, for two questions. A slot's product is fitted by the matcher's own test
   (`placeFitting`) — the matcher's and the calculator's picks (Q1: a pick as its own box, the
@@ -1149,11 +1149,11 @@ running the repo's own functions.
   end or through the furniture beside it — which room takes a cupboard the hall has no wall for
   is the owner's.
 - [ ] **T8 (medium) — One edited fitting freezes a room's wiring.** Any edit, a product swap
-  included, marks the point the person's (`store/designStore.ts:1247`); `wiredByHand` then skips the
+  included, marks the point the person's (`setElectricalProduct` in `store/design/electrical.ts`); `wiredByHand` then skips the
   whole room (`electrical.ts:181-184`): generating again moves the furniture and keeps every old
   socket and light in that room (12 of 12 plans).
 - [x] **T9 (medium) — The studio's own "wire it" does not pass the decor**
-  (`store/designStore.ts:1180`): a switch or a socket inside built joinery in 42 of 129 bedrooms
+  (`suggestElectrical` in `store/design/electrical.ts`): a switch or a socket inside built joinery in 42 of 129 bedrooms
   with a cabinet (none when the decor is passed). *Fixed:* it passes the decor, as generation does.
 - [x] **T10 (medium) — A washing machine gets no socket**, in any room (`furnitureFor` has no
   washer), and one the layout sent to the hall gets cold water and no drain (84 of 108 halls;
@@ -1961,7 +1961,7 @@ Read, and replayed with the rows in memory (no AI call); each item was then put 
   automatically" and why — the runs used up and what to do, too many asked, the design changed, a failure
   (`aiFallback`, `startRefusal`; ka, en, ru) — and waits for a press.
 - [x] **J5 (medium) — The browser's fallback flat is another draw, from a seed kept nowhere**
-  (`store/designStore.ts:1397`; the record holds who, when and the count): two draws of one plan
+  (`generate` in `store/design/generation.ts`; the record holds who, when and the count): two draws of one plan
   share 26 % of their pieces. A flat cannot be reproduced to be explained.
   *Fixed:* `generateScene` records the seed it was given (`GenerationRecord.seed`, kept by
   `generationRecordSchema`) — the browser's drawn one and the job's row's — and

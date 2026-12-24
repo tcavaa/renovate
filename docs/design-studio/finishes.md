@@ -7,7 +7,7 @@ person browses them (the shelf's style and colour filters, the finishes catalogu
 partner adds one — and how each is priced: only where it shows.
 Read this before touching `lib/design/finishes/surfaces.ts`, `paint.ts`, `zones.ts`, `trims.ts`,
 `finishQuantity.ts`, `finishBrowser.ts`, `components/design/FinishPanel.tsx`, the
-`FinishesTray`, `FinishCatalog`, or the finish actions of `store/designStore.ts`.
+`FinishesTray`, `FinishCatalog`, or the finish actions of the design store (`store/design/finishes.ts`).
 
 Related: [studio.md](studio.md) (the tray and the brush in the page) ·
 [3d-engine.md](3d-engine.md) (wall geometry, spans, materials) ·
@@ -33,7 +33,7 @@ per-room floor and wall picks, carried into 3D).
 | `lib/uploads/textureColors.ts`, `scripts/texture-colors.ts` | a finish's colours read off its texture (`colorsOfImage` → `specs.colors`); `pnpm textures:colors` for the finishes a database already holds |
 | `components/admin/ProductForm.tsx` | the "finish for the studio" and "skirting or cornice" sections a partner fills in ([../catalog.md](../catalog.md#managing-the-catalogue)) |
 | `components/design/FinishPanel.tsx` | the picker shown under the inspector for a selected floor zone |
-| `store/designStore.ts` | `setFinish`, `setWallFinish`, `paintSurface`, `clearPartialFinishes`, zone actions, `ensureFinishProducts`, `defaultFinishes` / `keepChosen`, `fitToPlan` (refits and re-measures) |
+| `store/design/finishes.ts`, `generation.ts`, `reconcile.ts` | `setFinish`, `setWallFinish`, `paintSurface`, `clearPartialFinishes`, zone actions, `ensureFinishProducts`, `defaultFinishes` / `keepChosen`, `fitToPlan` (refits and re-measures) |
 | `components/design/DesignFinishProducts.tsx` | in the design layout: keeps a generated design's floors and walls the style's products (`ensureFinishProducts`) |
 | `scripts/stock-textures.ts`, `scripts/lib/trimProducts.ts` | the finish products and the moulding range |
 

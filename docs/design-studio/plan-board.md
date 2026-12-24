@@ -4,7 +4,7 @@ The plan's model (walls are lines, rooms are the faces they enclose), room separ
 divide an open space into rooms, the partition walls a black frame builds, studio rooms split in
 two, and the 2D drawing board both products use. Read this before touching
 `lib/design/plan/walls.ts`, `separators.ts`, `partitions.ts`, `drawing.ts`, `studio.ts`,
-`components/plan/` or the plan actions of `store/designStore.ts`.
+`components/plan/` or the plan actions of the design store (`store/design/plan.ts`, `rooms.ts`, `openings.ts`).
 
 Related: [overview.md](overview.md) · [plan-reading.md](plan-reading.md) (where uploaded rooms
 come from) · [technical-and-fittings.md](technical-and-fittings.md) (doors and windows on the

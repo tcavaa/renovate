@@ -4,7 +4,7 @@ Steps 5 and 6 of the design (`app/(main)/design/[id]/studio/page.tsx`): a full-w
 2D) view with a category rail, a tray per category, cards on the right, and every way a person
 adds, carries, swaps, drags, turns and hangs furniture. Read this before touching the studio
 page, `components/studio/`, the item/fitting/opening cards, `lib/design/layout/manipulate.ts`, the
-carry and swap actions of `store/designStore.ts`, or the catalogue modal.
+carry and swap actions of the design store (`store/design/carry.ts`, `items.ts`), or the catalogue modal.
 
 Related: [overview.md](overview.md) · [3d-engine.md](3d-engine.md) (the viewer and scene
 underneath) · [layout-and-matching.md](layout-and-matching.md) (where the first furniture comes
@@ -48,7 +48,7 @@ doors and windows) · [plan-board.md](plan-board.md) (the 2D view) ·
 | `components/ui/scroll-row.tsx` | rows that scroll without a scrollbar |
 | `lib/design/layout/manipulate.ts` | snapping, collision, rotation, hanging on walls, swaps that must fit, the walk-through's start spot |
 | `lib/design/layout/clearance.ts` | tight-passage warnings |
-| `store/designStore.ts` | `beginAdd`, `placeItem`, `finishCarry`, `cancelCarry`, `swapProduct`, copy/paste/duplicate, lock, `clearDesign`, versions |
+| `store/design/carry.ts`, `items.ts`, `generation.ts`, `versions.ts` | `beginAdd`, `placeItem`, `finishCarry`, `cancelCarry`, `swapProduct`, copy/paste/duplicate, lock, `clearDesign`, versions |
 | `app/api/design/renders/**` | photos: POST (queue), GET, DELETE |
 
 ## The studio's build mode (`app/(main)/design/[id]/studio/page.tsx`)

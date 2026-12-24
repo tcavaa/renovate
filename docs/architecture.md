@@ -167,7 +167,8 @@ lib/
                (images, GLB), a texture's colours, GLB optimization (browser + server)
   validations/ zod schemas per payload
   env.ts log.ts email.ts features.ts utils.ts
-store/         calculatorStore.ts designStore.ts projectScope.ts, and what reads and writes them for a
+store/         calculatorStore.ts designStore.ts (put together from the slices in design/)
+              projectScope.ts, and what reads and writes them for a
               whole project: openProject, projectSync, saveProject, saveDesign (lib/ imports no store, a lint rule)
 hooks/         useAutosave useCalculatorPlan useDesignCatalog usePickStores
                useProjectPayments useAccountContact useProducts (+ useCategories) useRateBook
@@ -206,7 +207,12 @@ instrumentation.ts instrumentation-client.ts sentry.server.config.ts   (Sentry �
   [project-flow.md](project-flow.md) §7–§10.
 - `store/designStore.ts` is a factory over its storage key; the same factory makes the
   calculator's board. It owns the plan, the scene (furniture, finishes, fittings), history
-  and versions, and the carry state. `store/calculatorStore.ts` owns rooms, home state, picks,
+  and versions, and the carry state. The file itself is the assembly — `commit` and the undo
+  grouping, the persist options, `keepCeiling`, the two boards and their hooks; what it holds is
+  `store/design/state.ts`, what it does `store/design/actions.ts` (an interface per slice), and
+  each slice of actions is a file beside them, listed in
+  [design-studio/overview.md](design-studio/overview.md#where-the-state-lives). Import from
+  `@/store/designStore`, never from `store/design/`. `store/calculatorStore.ts` owns rooms, home state, picks,
   edits and progress.
 - Catalogue-wide data is fetched once per page load and cached at module scope
   (`hooks/useDesignCatalog.ts`, `hooks/useRateBook.ts`).

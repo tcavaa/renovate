@@ -4,7 +4,7 @@ The 3D design product (`/design`): one guided eight-step journey from a floor pl
 furnished, priced flat built from real products, and the team to build it. This document is the
 map of the studio — the steps, the modes, the pipeline, what state lives where — and points to
 the detailed documents. Read it first for any task under `app/(main)/design/`, `lib/design/`,
-`lib/design3d/` or `store/designStore.ts`.
+`lib/design3d/`, `store/designStore.ts` or `store/design/`.
 
 | Detailed document | Covers |
 |---|---|
@@ -50,7 +50,22 @@ calculation in). The strip is `components/design/DesignSteps.tsx`; step URLs com
   (`FloorPlan`: rooms, walls, columns, beams, technical), the scene (`DesignScene`: items,
   finishes, electrical, style profile, excluded/quantities), versions, undo history, progress
   (`step`, `at`, `generated`, `modeChosen`, …) and the carry state. The same factory makes the
-  calculator's drawing board.
+  calculator's drawing board. The file puts the store together (`commit`, persistence, the hooks);
+  its parts are in `store/design/`:
+
+  | File | What it holds |
+  |---|---|
+  | `state.ts`, `actions.ts` | the state's shape and what it starts as; every action's signature, an interface per slice |
+  | `journey.ts` | the mode and the empty start, the project, opening a saved one, `step` / `at`, `reset`, `scene()` |
+  | `generation.ts` | the style, `generate`, `startEmpty`, `clearDesign`, `startFromCalculator`, `applyPendingPicks` |
+  | `plan.ts`, `rooms.ts`, `openings.ts` | the plan taken in or edited, walls, columns, beams; rooms; doors, windows, railings |
+  | `technical.ts`, `electrical.ts` | technical points, radiators, equipment, works; fittings and the placement by the standards |
+  | `items.ts`, `carry.ts`, `kitchen.ts`, `decor.ts` | furniture in place; the piece on the pointer and swaps; the made-to-measure kitchen; wall decor and fitted joinery |
+  | `finishes.ts`, `budget.ts`, `selection.ts`, `versions.ts` | finishes and zones; ticks and quantities; what is picked out; undo, redo, kept versions |
+  | `reconcile.ts`, `carryState.ts`, `joinery.ts`, `context.ts`, `persisted.ts` | shared by the slices: a plan edit carried through to what stands on it, the flat without the carried piece, joinery's face and links, what a slice is given (`set`, `get`, `commit`) and `uid`, the browser copy's schema |
+
+  A slice is a function of the context that returns its actions. It goes through `commit` for
+  anything undo should take back, and never imports `store/designStore.ts` (that would be a cycle).
 - Domain types are plain JSON in `lib/design/types.ts` and round-trip into `projects.plan` /
   `projects.scene` / `projects.versions` ([data-model.md](../data-model.md)).
 - The catalogue is fetched once a page (`hooks/useDesignCatalog.ts` ← `GET /api/design/catalog`,

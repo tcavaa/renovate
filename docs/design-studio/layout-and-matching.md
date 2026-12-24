@@ -29,7 +29,7 @@ as products).
 | `lib/design/layout/footprintMasks.ts` | a model's real footprint when it is not its box (filled by `lib/design3d/modelLoader.ts`) |
 | `lib/design/styles.ts`, `styleQuiz.ts` | the style a design is matched to |
 | `lib/design/fromCalculator.ts` → `placeFurniturePicks`, `lib/design/layout/pickFit.ts` | the calculation's furniture picks put into the flat in Nini's order for a pick that does not fit (decision 13): `pickPoses` (every other place in the room), `yieldsToPick` / `pickKeeps` (what gives way to a pick), `PickOutcome`, `unplacedPicksOf`, `pickStatuses` (what the studio's picks list shows) — see "A calculator pick that fits nowhere" below |
-| `store/designStore.ts` → `generate` | layout + matching + fittings + openings' products, the hinge of the journey ([overview.md](overview.md)) |
+| `store/design/generation.ts` → `generate` | layout + matching + fittings + openings' products, the hinge of the journey ([overview.md](overview.md)) |
 
 ## Flow
 
