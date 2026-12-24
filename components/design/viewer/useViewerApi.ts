@@ -172,5 +172,5 @@ export function useViewerApi({ onApi, view, targets, drags, preview, callbacks, 
     };
     onApi(api);
     return () => onApi(null);
-  }, [onApi, camera, gl, threeScene, plan, focusRoomId, floorPoint, fixtureSpotAt, electricalAt, materials, clearPreview, invalidate, orbitRef, planRef, callbacks, carryRef, carryUpdateRef, previewRef, previewSpot]);
+  }, [onApi, camera, gl, threeScene, plan, scene.decor, focusRoomId, floorPoint, fixtureSpotAt, electricalAt, materials, clearPreview, invalidate, moveFrame, orbitRef, planRef, callbacks, carryRef, carryUpdateRef, previewRef, previewSpot]);
 }

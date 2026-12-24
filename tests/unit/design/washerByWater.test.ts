@@ -3,7 +3,9 @@ import { layoutPlan, roomsForPiece } from '@/lib/design/layout/autoLayout';
 import { box } from '@/lib/design/layout/composition';
 import { partAt, studioParts } from '@/lib/design/plan/studio';
 import { STYLE_IDS } from '@/lib/design/styles';
-import type { FloorPlan, PlacedItem } from '@/lib/design/types';
+import { roomsFromWalls } from '@/lib/design/plan/walls';
+import { pointInPolygon, roomEdges } from '@/lib/design/plan/planGeometry';
+import type { FloorPlan, PlacedItem, PlanRoom, Wall } from '@/lib/design/types';
 import { generatedFlat } from '../../helpers/generationAudit';
 import { fixtureCatalog, fixturePlans } from '../../helpers/generationFixtures';
 
@@ -54,5 +56,26 @@ describe('a washing machine no bathroom took', () => {
     expect(living).toBeGreaterThan(Math.max(types.lastIndexOf('hallway'), types.lastIndexOf('kitchen'), types.lastIndexOf('balcony')));
     expect(roomsForPiece('bed_double', rooms)[0].type).toBe('bedroom');
     expect(roomsForPiece('washer', rooms)).toHaveLength(rooms.length);
+  });
+
+  it('leaves a hall wide enough to walk through, and goes to the kitchen before a narrow one', () => {
+    const wall = (id: string, ax: number, az: number, bx: number, bz: number) => ({ id, a: { x: ax, z: az }, b: { x: bx, z: bz }, thicknessM: 0.12, heightM: 2.7 }) as Wall;
+    const flat = (hall: number): PlanRoom[] => {
+      const rooms = roomsFromWalls([
+        wall('n', 0, 0, 6, 0), wall('e', 6, 0, 6, 6 + hall), wall('s', 6, 6 + hall, 0, 6 + hall), wall('w', 0, 6 + hall, 0, 0),
+        wall('m', 0, 4, 6, 4), wall('k', 0, 4 + hall, 6, 4 + hall), wall('b', 1.7, 4 + hall, 1.7, 6 + hall),
+      ]);
+      const at = (z: number, x: number) => rooms.findIndex((r) => pointInPolygon({ x, z }, r.polygon));
+      const types = new Map([[at(2, 3), 'kitchen'], [at(4 + hall / 2, 3), 'hallway'], [at(5 + hall, 0.8), 'bathroom'], [at(5 + hall, 4), 'bedroom']]);
+      // The hall has a door in the middle of each end: it is walked through from one to the other.
+      return rooms.map((r, i) => {
+        const type = types.get(i) as PlanRoom['type'];
+        const ends = type === 'hallway' ? roomEdges(r.polygon).filter((e) => e.length < 3) : [];
+        return { ...r, type, openings: ends.map((e) => ({ id: `d${e.index}`, kind: 'door' as const, wallIndex: e.index, t: 0.5, widthM: 0.8, heightM: 2.05, sillM: 0 })) as PlanRoom['openings'] };
+      });
+    };
+    const where = (rooms: PlanRoom[]) => rooms.find((r) => r.id === layoutPlan(rooms).find((i) => i.slot === 'washer')?.roomId)?.type;
+    expect(where(flat(1.8))).toBe('hallway');
+    expect(where(flat(1.2))).toBe('kitchen');
   });
 });

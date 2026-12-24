@@ -143,13 +143,29 @@ function walkedFloor(room: Pick<PlanRoom, 'polygon' | 'openings' | 'type' | 'ope
 /**
  * Whether a room's doors still work with a piece of `DOOR_FLOOR_LAST_RESORT` (its WC, its bed) on
  * their clear floor — decision 12's last clause, the three checked apart: no door's swing nor the
- * floor stepped onto taken (`doorLeastFloor`); a way in through every door and archway, and on from
- * each to every other and to the piece (`walkedFloor`, 60 cm of way); and before a WC the
+ * floor stepped onto taken, a way in and on (`doorsUsable`); and before a WC the
  * `BATH_PASSAGE_MIN_M` a person stands on, clear of `others`. `built`: the floor the piece takes as
  * built, where it is more than its own box (a WC still against its wall, its cistern's box to come).
  */
 export function doorStillWorks(item: PlacedItem, room: PlanRoom, others: readonly PlacedItem[], built: Footprint = box(item)): boolean {
   if (!DOOR_FLOOR_LAST_RESORT.has(item.slot)) return false;
+  if (item.slot === 'toilet') {
+    const f = { x: Math.sin(item.rotation), z: Math.cos(item.rotation) };
+    const front = floorAhead(built, f, BATH_PASSAGE_MIN_M);
+    if (!footprintInRoom(front, room.polygon)) return false;
+    // A shower is the floor it takes, its tray and glass.
+    const standing = others.filter((o) => o.id !== item.id && o.roomId === room.id).map((o) => ({ ...o, ...floorTaken(o) }));
+    if (standing.some((o) => o.elevationM < 0.05 && !LIES_FLAT.has(o.slot) && footprintsOverlap(front, box(o)))) return false;
+  }
+  return doorsUsable(item, room, others, built);
+}
+
+/**
+ * Whether every door of a room can be used with a piece where it stands, whatever the piece: no
+ * door's swing nor the floor stepped onto taken (`doorLeastFloor`), and a way in through every door
+ * and archway, on from each to every other and to the piece (`walkedFloor`, 60 cm of way).
+ */
+export function doorsUsable(item: PlacedItem, room: PlanRoom, others: readonly PlacedItem[], built: Footprint = box(item)): boolean {
   const passages = room.openings.filter((o) => isPassage(o) && !o.reachesIn);
   const edges = roomEdges(room.polygon);
   const asBuilt: PlacedItem = { ...item, rotation: 0, position: { x: (built.minX + built.maxX) / 2, z: (built.minZ + built.maxZ) / 2 }, size: { ...item.size, width: built.maxX - built.minX, depth: built.maxZ - built.minZ } };
@@ -162,12 +178,6 @@ export function doorStillWorks(item: PlacedItem, room: PlanRoom, others: readonl
   }
   // A shower is the floor it takes, its tray and glass.
   const standing = others.filter((o) => o.id !== item.id && o.roomId === room.id).map((o) => ({ ...o, ...floorTaken(o) }));
-  if (item.slot === 'toilet') {
-    const f = { x: Math.sin(item.rotation), z: Math.cos(item.rotation) };
-    const front = floorAhead(built, f, BATH_PASSAGE_MIN_M);
-    if (!footprintInRoom(front, room.polygon)) return false;
-    if (standing.some((o) => o.elevationM < 0.05 && !LIES_FLAT.has(o.slot) && footprintsOverlap(front, box(o)))) return false;
-  }
   const floor = walkedFloor(room, [...standing, asBuilt], passages.slice(0, 1));
   return !floor.shut && passages.every((door) => floor.inside(door)) && floor.near(built, REACH_M);
 }

@@ -474,6 +474,8 @@ function matchOnce(
         const { chosen, ranked, roomKey, used } = offer;
         // The designer's pick gives way to what must be kept clear, not to a preference.
         if (pass.front && options.picks?.[roomKey] != null) continue;
+        // A room does without a lamp or a plant sooner than have one stand in its door.
+        if (!pass.keepClear && SPARED.has(item.slot)) continue;
         const piece = spot ? { ...offer.piece, position: spot.position, rotation: spot.rotation } : offer.piece;
         const placed = room ? placeFitting(piece, chosen, ranked, room, others, slots, settled, pass.keepClear, pass.asBuilt, within, { front: pass.front, offScreens: pass.offScreens }) : { product: chosen, position: piece.position };
         if (!placed) continue;
@@ -702,7 +704,7 @@ export function pairsAlike(items: PlacedItem[], catalog: CatalogProduct[], rooms
 }
 
 /** Slots the layout engine sizes itself, or that float above the floor — size is not a fit question there. */
-function fitMatters(item: PlacedItem): boolean {
+export function fitMatters(item: PlacedItem): boolean {
   if (SIZED_BY_LAYOUT.has(item.slot)) return false;
   if (getArchetype(item.kind)?.ghost) return false;
   return item.elevationM < 0.05;
@@ -960,6 +962,9 @@ function keptRound(item: PlacedItem): Footprint | null {
 /** Whether a piece on the floor before another is in the way of whoever uses it: not a chair or a stool, moved aside, nor a coffee table. */
 const standsBefore = (item: PlacedItem): boolean => !MOVED_ASIDE.has(item.slot);
 const MOVED_ASIDE: ReadonlySet<string> = new Set(['dining_chair', 'office_chair', 'stool', 'coffee_table']);
+
+/** What no room needs: given only where it keeps the doors and the kept-clear floor clear. */
+const SPARED: ReadonlySet<string> = new Set(['floor_lamp', 'plant']);
 
 /** Whether the floor before a piece is a test of its slot: it has one, or another in its room does. */
 function frontMatters(item: PlacedItem, others: readonly PlacedItem[]): boolean {

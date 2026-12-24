@@ -54,6 +54,7 @@ import { pickNearBest, streamRng, weightedOrder, type RoomRng, type Rng } from '
 import { LAID_TO_ANOTHER } from '@/lib/design/products/kinds';
 import { hangPendantSlots } from '@/lib/design/technical/ceilingLights';
 import { doorStillWorks, frontFloor, livingScore } from './composition';
+import { WASHER_COLUMN_DEPTH_M } from '@/lib/design/decor/joinery';
 import {
   ARMCHAIR_DINING_GAP_M,
   BASIN_COMPACT_M,
@@ -657,6 +658,9 @@ export function layoutPlan(rooms: PlanRoom[], given: LayoutOptions = {}): Placed
   // kitchen for this, as it is for everything else that is laid out — else the balcony's (Nini,
   // decision 3.6).
   if (!placed.some((p) => p.slot === 'washer') && rooms.some((r) => r.type === 'bathroom')) {
+    // A hall its column would leave too narrow to walk through is asked last, after the balcony: the
+    // flat keeps its machine there where nowhere else has room for one.
+    let narrowHall: PlacedItem | null = null;
     for (const type of WASHER_FALLBACK_ROOMS) {
       const area = areasOfType(rooms, type, options).sort((a, b) => b.room.areaM2 - a.room.areaM2)[0];
       if (!area) continue;
@@ -680,18 +684,24 @@ export function layoutPlan(rooms: PlanRoom[], given: LayoutOptions = {}): Placed
       const water = washerWater(area.room, placed, options);
       // A kitchen no run was laid in, with no pipe marked, has no water for it: the balcony's then.
       if (type === 'kitchen' && water.length === 0) continue;
-      const washer =
+      const washer: PlacedItem | null =
         // By its water, off the floor the fridge's door opens onto besides, where there is such a wall;
         // else not drawn to it — by the run it would stand in that door.
         additionalPiece(area.room, 'washer', placed, undefined, [...area.obstacles, ...corner, ...fridgeFronts(placed)], false, water) ??
         (corner.length > 0 ? additionalPiece(area.room, 'washer', placed, undefined, [...area.obstacles, ...corner], false) : null) ??
         additionalPiece(area.room, 'washer', placed, undefined, [...area.obstacles, ...fridgeFronts(placed)], false, water) ??
-        placeAdditional(area.room, 'washer', placed, undefined, area.obstacles);
-      if (washer) {
-        placed.push({ ...washer, id: `${area.room.id}-${area.idPrefix}washer-0` });
-        break;
+        // On any free floor, in the way — but not of a kitchen while a hall has a wall for it.
+        (narrowHall ? null : placeAdditional(area.room, 'washer', placed, undefined, area.obstacles));
+      if (!washer) continue;
+      const machine: PlacedItem = { ...washer, id: `${area.room.id}-${area.idPrefix}washer-0` };
+      if (type === 'hallway' && passageBefore(machine, area.room) < HALL_WASHER_PASSAGE_M) {
+        narrowHall = machine;
+        continue;
       }
+      placed.push(machine);
+      break;
     }
+    if (narrowHall && !placed.some((p) => p.slot === 'washer')) placed.push(narrowHall);
   }
   return placed;
 }
@@ -751,6 +761,17 @@ const LAID_FRONT_SHARE = 0.8;
 /** The floor before the fridges among `placed` that their doors open onto (`frontFloor`). */
 function fridgeFronts(placed: readonly PlacedItem[]): Box[] {
   return placed.flatMap((p) => (p.slot === 'fridge' ? (frontFloor(p) ?? []) : []));
+}
+
+/** What a hall keeps to walk through past the washing machine's column: a doorway's width. */
+const HALL_WASHER_PASSAGE_M = 0.7;
+
+/** The way left before a washing machine once its column is built round it (`WASHER_COLUMN_DEPTH_M` from the wall behind it). */
+function passageBefore(machine: PlacedItem, room: PlanRoom): number {
+  const forward = { x: Math.sin(machine.rotation), z: Math.cos(machine.rotation) };
+  const across = rayToPolygon(machine.position, forward, room.polygon);
+  const behind = rayToPolygon(machine.position, { x: -forward.x, z: -forward.z }, room.polygon);
+  return across == null || behind == null ? Infinity : across + behind - WASHER_COLUMN_DEPTH_M;
 }
 
 /** Where the washing machine goes when no bathroom has room for it, in this order (Nini, decision 3.6). */

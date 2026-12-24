@@ -60,6 +60,19 @@ describe('another place in its room', () => {
   });
 });
 
+describe('a pick only the door’s floor has room for', () => {
+  // A 2.4 × 1.8 m room and a 2.2 × 1.2 m desk: wherever it stands, the door cannot open.
+  const desk = furniture(3, 'desk', 220, 120, 75);
+  const study = (doors: PlanRoom['openings']): PlanRoom => ({ ...room('o', 'office', 0, 2.4, 1.8), openings: doors });
+  const door = { id: 'd', kind: 'door', wallIndex: 0, t: 0.5, widthM: 0.8, heightM: 2.05, sillM: 0, hinge: 'left', swing: 'in' } as PlanRoom['openings'][number];
+  const put = (doors: PlanRoom['openings']) => placeFurniturePicks([], planOf(study(doors)), { furniture: [{ roomId: 'o', productId: 3 }], productIds: [] }, [desk], { keepClear: {} });
+
+  it('is left out and listed rather than stood where the door cannot open', () => {
+    expect(put([]).items).toHaveLength(1);
+    expect(put([door])).toMatchObject({ items: [], outcomes: [{ step: 'unplaced' }] });
+  });
+});
+
 describe('a pick that fits nowhere as it is', () => {
   /**
    * A living room 3 × 3 m. Wall 0 (z = 0): the style's sofa (2 m) and a bookshelf in the corner;

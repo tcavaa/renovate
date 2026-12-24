@@ -367,7 +367,8 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   Industrial or a small studio.
 - **The washing machine** is the bathroom's (from 4.5 m²); when no bathroom has room for it, the
   hall's, else the kitchen's, else the balcony's (`layoutPlan`, `WASHER_FALLBACK_ROOMS`; Nini's
-  decision 3.6) — the largest of the type,
+  decision 3.6) — a hall only where 70 cm is left to walk past the machine's 65 cm column
+  (`HALL_WASHER_PASSAGE_M`), else it is asked last, after the balcony — the largest of the type,
   and a studio's half of that type counts as a room of it (`areasOfType`: the half as a room of
   its own, the whole studio's door approaches kept clear), so a studio flat with a small bathroom
   has its machine in the kitchen half. It is placed as a piece a person adds (`placeAdditional`):
@@ -777,7 +778,8 @@ none does, by the room, the windows and the pieces alone; and when none does eit
 again as the matcher had them, each piece its own box and nothing kept round a WC or an island —
 what the layout kept clear first, then the room and the pieces alone — so that no room loses a
 piece for it, and one none of whose products keeps out of a tray still keeps a door's way where it
-did. **Every piece is the floor it takes once generation has built round it** (`builtFloor`) in
+did. A floor lamp and a plant (`SPARED`) are never given by the tries that leave the door out: the
+room goes without. **Every piece is the floor it takes once generation has built round it** (`builtFloor`) in
 the first two: a shower its tray and glass
 (`floorTaken`), not the column at its back — both a shower in a product's way and a shower product
 tested itself — and a WC with its back on a wall the box of its concealed cistern behind it too
@@ -876,7 +878,8 @@ the corner kitchens, in her order, each step tried only when the one before has 
 
 Steps 0–2 keep a door's way and the kept-clear floor clear first in the pick's room, then in the
 others of its type, and only then all of it again by the room and the pieces alone — a door's way
-is part of where a piece can go. Whole-flat fixtures picked in the catalogue (a WC, a pendant) go
+is part of where a piece can go. Even then every door still opens and the room is walked through
+(`doorsUsable`: decision 12's swing, way in and way on), else the pick is left out and listed. Whole-flat fixtures picked in the catalogue (a WC, a pendant) go
 into every slot of their kind through steps 0–2 in that slot's room; a room with no place keeps the
 style's piece, and one no slot in the flat could take is left out (`roomId` null). Picks applied
 to a flat already laid out (`applyPendingPicks` in the studio) keep the floor `generateScene` keeps

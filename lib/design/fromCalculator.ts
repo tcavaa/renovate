@@ -15,8 +15,9 @@ import { calculatorSurfaceFinishes, type LaidFinish } from '@/lib/design/finishe
 import { placeAdditional } from '@/lib/design/layout/autoLayout';
 import { getArchetype, isKitchenMaterial } from '@/lib/design/products/catalog';
 import type { CatalogProduct } from '@/lib/design/products/matcher';
-import { builtFloor, placeFitting, quantityFor, rehung, sizeFromProduct, toSceneProduct } from '@/lib/design/products/matcher';
-import { floorFootprint, footprintInRoom, footprintOf, footprintsOverlap, PIECE_TOUCH_M, type Footprint } from '@/lib/design/layout/manipulate';
+import { builtFloor, fitMatters, placeFitting, quantityFor, rehung, sizeFromProduct, toSceneProduct } from '@/lib/design/products/matcher';
+import { floorFootprint, footprintInRoom, footprintOf, footprintsOverlap, inDoorway, PIECE_TOUCH_M, type Footprint } from '@/lib/design/layout/manipulate';
+import { doorsUsable } from '@/lib/design/layout/composition';
 import { hangFault } from '@/lib/design/layout/hanging';
 import { asPlacedKitchen } from '@/lib/design/layout/kitchen';
 import { finishFromProduct, isSurfaceProduct, isWetRoomType, surfaceSpecs } from '@/lib/design/finishes/surfaces';
@@ -588,6 +589,12 @@ function fitPick(piece: PlacedItem, product: CatalogProduct, room: PlanRoom, oth
   // island (decision 13: never in another object).
   const fit = placeFitting(tested, product, [], room, others, slots, settled, keepClear, true);
   if (!fit) return null;
+  // The last try leaves a door's clear floor out of it, not the door: it still opens, and the room is
+  // still walked into and through (decision 12) — a 2 m desk stood across a kitchen's door.
+  if (!keepClear && fitMatters(tested)) {
+    const stood = { ...tested, position: fit.position, size: sizeFromProduct(product, piece) };
+    if (inDoorway(stood, room) && !doorsUsable(stood, room, settled)) return null;
+  }
   // A door mat or a hanging lamp is in no piece's way, but lies or hangs within its room: the matcher
   // keeps the one drawn where none does; a pick that does not is not stood out of the room.
   const size = sizeFromProduct(product, piece);
