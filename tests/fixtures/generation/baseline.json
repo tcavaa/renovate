@@ -14,9 +14,9 @@
     "closet": 20
   },
   "counts": {
-    "clustered": 15,
+    "clustered": 13,
     "curtain_into_piece": 2,
-    "door_zone": 6,
+    "door_zone": 5,
     "missing:bathroom:mirror": 4,
     "missing:bathroom:shower/bathtub": 20,
     "missing:bathroom:sink": 4,
@@ -27,7 +27,7 @@
     "missing:kitchen:fridge": 4,
     "rule:basin_height": 25,
     "rule:bed_side_tight": 56,
-    "rule:door_swing_blocked": 13,
+    "rule:door_swing_blocked": 11,
     "rule:kitchen_faces_entrance": 4,
     "rule:radiator_blocked": 2,
     "rule:shower_too_small": 8,

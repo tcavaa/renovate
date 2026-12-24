@@ -101,6 +101,13 @@ describe('the whole-flat check', () => {
     expect(count([cabinets, { ...run, position: { x: 2, z: 2.7 } }])).toBe(1);
   });
 
+  it('counts a TV hung over a tall unit', () => {
+    const tv = piece('tv', 'tv', 'l', 2.5, [1.4, 0.08, 0.8], { elevationM: 0.65 });
+    const high = (item: PlacedItem) => auditScene({ plan: flat([rect('l', 'living_room', 5, 5)]), items: [item] }).some((i) => i.code === 'tv_too_high');
+    expect(high(tv)).toBe(false);
+    expect(high({ ...tv, elevationM: 1.6 })).toBe(true);
+  });
+
   it('tells a TV unit on a wall from one on a room separator’s line and one standing free', () => {
     const unit = piece('tv', 'tv_unit', 'l', 2.5, [1.8, 0.4, 0.5]);
     const codes = (room: PlanRoom, item: PlacedItem) => auditScene({ plan: flat([room]), items: [item] }).map((i) => i.code).filter((c) => c === 'on_open_line' || c === 'tv_unit_off_wall');

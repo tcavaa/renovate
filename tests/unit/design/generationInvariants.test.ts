@@ -52,6 +52,10 @@ describe('generating whole flats', () => {
       // Nothing hangs past its wall's end, through the ceiling or across a door or a window (`hangFault`).
       'hung_past_wall',
       'hung_across_opening',
+      // Nor into what stands below it (a lamp's shade before the TV).
+      'hung_into_floor',
+      // A TV hangs at seated eye level, over a low unit (`TV_CENTRE_M`).
+      'tv_too_high',
       // Wall cabinets hang over a run, never on a bare wall.
       'cabinets_no_run',
       'missing:living_room:sofa',

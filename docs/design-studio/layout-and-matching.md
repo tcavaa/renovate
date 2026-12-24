@@ -475,7 +475,7 @@ rooms a fix never touched. What still reads another room is not a draw, and is m
   range cookers and coffee machines under the same kind). In the 792 fixture flats 27 of 858 runs
   are a shop's, of seven products ([generation-audit.md](generation-audit.md), P1).
 - **Products that cannot be their kind** are never generated (`kindPool` → `isPlausibleForGeneration`:
-  a 30 cm floor lamp, a 2 m door mat, a vase as a print — [catalog.md](../catalog.md#what-generation-refuses)). **The wall cabinets**
+  a 30 cm floor lamp, a 2 m door mat, a vase as a print, a TV unit over 90 cm tall, which put the TV at 2 m (the whole-flat check's `tv_too_high`: its middle over 1.45 m) — [catalog.md](../catalog.md#what-generation-refuses)). **The wall cabinets**
   (`kitchen_wall`, in the kitchen's program after the run and the fridge) hang over it: `placeAbove` puts them on
   the run's wall, as long as the run, shortened (to three quarters or half of it, no shorter than
   60 cm) and slid along it to keep a window or a door clear — so a wide window over the middle of

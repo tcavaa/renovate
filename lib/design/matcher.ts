@@ -374,7 +374,7 @@ export function matchProducts(
     // laid against, or a cabinet that would stand in the doorway, is not placed at that size:
     // the next-best product that fits takes the slot, and when nothing fits — of the slot's own
     // products, then of its ways out — the slot stays empty rather than poke through the wall.
-    // Four times over (`fitPasses`): first only a product that also keeps clear what the layout
+    // Pass by pass (`fitPasses`): first only a product that also keeps clear what the layout
     // kept clear — a door's way, the floor before a radiator, a column, the working floor of a
     // kitchen run, what it keeps round a WC or an island — through every step, each piece as the
     // floor it takes once generation has built round it (`builtFloor`: a shower its tray, a WC its
@@ -395,7 +395,7 @@ export function matchProducts(
         if (!offer) continue;
         const { chosen, ranked, roomKey, used } = offer;
         const piece = spot ? { ...offer.piece, position: spot.position, rotation: spot.rotation } : offer.piece;
-        const placed = room ? placeFitting(piece, chosen, ranked, room, others, slots, settled, pass.keepClear, pass.asBuilt, within) : { product: chosen, position: piece.position };
+        const placed = room ? placeFitting(piece, chosen, ranked, room, others, slots, settled, pass.keepClear, pass.asBuilt, within, pass.offScreens) : { product: chosen, position: piece.position };
         if (!placed) continue;
         if (spot) seating!.taken.add(spot.index);
         if (piece.slot === 'dining_chair') setStarted.add(roomKey);
@@ -421,13 +421,15 @@ export function matchProducts(
 
 /**
  * The tests a slot's products are put through, in turn (`placeFitting`): each piece as built
- * (`builtFloor`) with what the layout kept clear and what it keeps round a piece (`keptRound`), then
+ * (`builtFloor`) with what the layout kept clear and what it keeps round a piece (`keptRound`), first
+ * off the TV hung beside it too, then
  * as built alone; then the matcher's two passes as they were — each piece its own box, with what
  * the layout kept clear, then alone — so a slot none of whose products keeps clear of a shower's
  * tray or a WC's box is fitted as it was before, keeping a door's way where it did.
  */
-function fitPasses(keepClear: readonly KeepClear[]): Array<{ keepClear: readonly KeepClear[] | null; asBuilt: boolean }> {
+function fitPasses(keepClear: readonly KeepClear[]): Array<{ keepClear: readonly KeepClear[] | null; asBuilt: boolean; offScreens?: boolean }> {
   return [
+    { keepClear, asBuilt: true, offScreens: true },
     { keepClear, asBuilt: true },
     { keepClear: null, asBuilt: true },
     { keepClear, asBuilt: false },
@@ -728,7 +730,8 @@ export function placeFitting(
   settled: PlacedItem[] = [],
   keepClear: readonly KeepClear[] | null = null,
   asBuilt = true,
-  within: PlanRoom = room
+  within: PlanRoom = room,
+  offScreens = false
 ): { product: CatalogProduct; position: Vec2 } | null {
   if (!fitMatters(item)) {
     if (hangsOnWall(item)) return hangFitting(item, [preferred, ...ranked.filter((other) => other.id !== preferred.id)], room, others, settled);
@@ -759,6 +762,7 @@ export function placeFitting(
     round: clear && asBuilt ? keptRound(other) : null,
     chair: tuckedChair(item, other, slots),
   }));
+  const screens = settled.filter((other) => other.roomId === room.id && other.slot === 'tv' && other.elevationM >= 0.05);
   const fits = (position: Vec2, size: PlacedItem['size']): boolean => {
     const footprint = footprintOf(position, size, item.rotation);
     if (!footprintInRoom(footprint, within.polygon)) return false;
@@ -777,6 +781,8 @@ export function placeFitting(
       const round = keptRound({ ...item, position, size });
       if (round && (!footprintInRoom(round, within.polygon) || blockers.some(({ box }) => footprintsOverlap(round, box, 0)))) return false;
       if (blockers.some(({ round }) => round && footprintsOverlap(floor, round, 0))) return false;
+      // Nor, on the first pass, up into the TV on the wall beside it: a lamp's real shade reached in front of the screen.
+      if (offScreens && screens.some((tv) => size.height > tv.elevationM + 0.02 && footprintsOverlap(footprint, footprintOf(tv.position, tv.size, tv.rotation), 0))) return false;
     }
     return true;
   };
