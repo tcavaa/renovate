@@ -729,7 +729,7 @@ export const ROOM_PROGRAMS: Record<RoomType, ProgramEntry[]> = {
     { kind: 'kitchen_wall', count: 1 },
     // The table and its four chairs before the island (the rulebook, K-10): an island only where
     // it still has its 1.2 m round it. A kitchen under 10 m², or one no table for four fits, takes a
-    // two-seat table where one fits (Nini's kitchen fallbacks, `kitchenLayout` in autoLayout).
+    // two-seat table where one fits (Nini's kitchen fallbacks, `kitchenLayout` in layout/engine/kitchenLadder).
     { kind: 'dining_table', count: 1, minAreaM2: 10 },
     { kind: 'dining_chair', count: 'fill', minAreaM2: 10 },
     { kind: 'kitchen_island', count: 1, minAreaM2: 17 },
@@ -739,7 +739,7 @@ export const ROOM_PROGRAMS: Record<RoomType, ProgramEntry[]> = {
   // In the order a bathroom must have them (Nini, 23 Nov 2026, decision 3.1): the WC, the basin (with
   // its mirror) and the shower, the washing machine, and a bath only in a larger room — a bath has its
   // own shower, and a separate shower goes in beside it only where there is room for one. The engine
-  // tries the fixtures in a few orders and keeps the best room (`wetOrders` in autoLayout), and where
+  // tries the fixtures in a few orders and keeps the best room (`wetOrders` in layout/engine/wetRoom), and where
   // that room goes without an essential, a small bathroom's fallbacks ranked by this order
   // (`wetLayout`, `wetRank`); the order here is the shelf's.
   bathroom: [
@@ -784,7 +784,7 @@ export const ROOM_PROGRAMS: Record<RoomType, ProgramEntry[]> = {
     { kind: 'storage_shelf', count: 2 },
   ],
   // What the shelf lists for a balcony (and the starting catalogue's studio room made from it). The
-  // layout furnishes a balcony by a program of its own (`BALCONY_PROGRAM` in autoLayout: a compact
+  // layout furnishes a balcony by a program of its own (`BALCONY_PROGRAM` in layout/engine/program: a compact
   // table, its chairs and planters — Nini, decision 3.6): the armchair here is arranged off a sofa and
   // is never laid.
   balcony: [

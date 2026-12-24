@@ -318,7 +318,7 @@ export function fitKitchenCorners(rooms: readonly PlanRoom[], itemsIn: PlacedIte
  * is laid out and not yet matched: each run (taken as made to measure) stretched into the corner it
  * would turn with the longest leg it would get there (`turnableCorners`, the pass's own search), or
  * as it stands where it turns none — the longest of the room's runs, 0 in a room with none. What the
- * layout's kitchen fallbacks measure a run by against `KITCHEN_RUN_M` (`kitchenLayout` in autoLayout).
+ * layout's kitchen fallbacks measure a run by against `KITCHEN_RUN_M` (`kitchenLayout` in engine/kitchenLadder).
  */
 export function kitchenWorktopM(room: PlanRoom, items: readonly PlacedItem[]): number {
   let best = 0;

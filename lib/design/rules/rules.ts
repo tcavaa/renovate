@@ -444,7 +444,7 @@ export const SHOWER_SIZES_M: Array<{ width: number; depth: number }> = [
 export const SHOWER_ROOMY_M2 = 5;
 /**
  * A small bathroom's fallbacks when it would go without an essential (Nini, 23 Nov 2026, decision
- * 3.1 — tried in her order, each only when the room lacks a piece, `wetFallbacks` in autoLayout):
+ * 3.1 — tried in her order, each only when the room lacks a piece, `WET_FALLBACKS` in layout/engine/wetRoom):
  * after the door's smaller clear floor (`doorClearFloor`), a shower across the end of a narrow
  * bathroom, wall to wall with glass in front — on an end wall this long at most, 90 then 80 cm deep.
  */
@@ -492,7 +492,7 @@ export const KITCHEN_CIRCULATION_M = 1.2;
  * short run turns round its corner (`fitKitchenCorners`): 1.8 m the preferred minimum of a kitchen;
  * 1.5 m accepted in a very small one where its essentials then fit; 1.2 m only in a compact studio's
  * kitchen, as the last resort. Her fallbacks never make a run shorter than the room's least
- * (`kitchenLayout` in autoLayout); a run the room had shorter than that it keeps — a kitchen keeps its run.
+ * (`kitchenLayout` in layout/engine/kitchenLadder); a run the room had shorter than that it keeps — a kitchen keeps its run.
  */
 export const KITCHEN_RUN_M = { preferred: 1.8, small: 1.5, studio: 1.2 } as const;
 /**
@@ -511,7 +511,7 @@ export const COMPACT_TABLE_SLACK_M = 0.05;
  * planters in its corners, off the door's way and off the windows.
  */
 export const BALCONY_TWO_SEATS_M = 1.5;
-/** A balcony's chair: a café chair, not a lounge chair, a bench or a bar stool — 60 × 55 cm at most (the floor its table keeps it, `COMPACT_SEAT_M` in autoLayout), 1 m high at most. */
+/** A balcony's chair: a café chair, not a lounge chair, a bench or a bar stool — 60 × 55 cm at most (the floor its table keeps it, `COMPACT_SEAT_M` in layout/engine/tables), 1 m high at most. */
 export const BALCONY_CHAIR_MAX_M = { width: 0.6, depth: 0.55, height: 1.0 } as const;
 /** Clear floor between the TV unit and the coffee table; less, and no TV unit — but for the living room's fourth fallback (`TV_UNIT_CLEAR_MIN_M`). */
 export const TV_UNIT_CLEAR_M = 0.6;
@@ -554,7 +554,7 @@ export function tvInchesFor(distanceM: number): number {
 
 /**
  * The living room's fallbacks when its TV would not stand on a wall (decision 3.3, in her order —
- * `loungeRungs` in autoLayout): a 1.2 m TV unit; a two-seat sofa (the slot of a three-seat laid this
+ * `loungeRungs` in layout/engine/lounge): a 1.2 m TV unit; a two-seat sofa (the slot of a three-seat laid this
  * wide — the catalogue files its loveseats as three-seats — then narrower); the unit on another wall
  * in front of the sofa, a side wall too; this much floor between the coffee table and the unit
  * (60 cm before); a TV on the wall with no unit; and last no coffee table, a console table behind the

@@ -3,7 +3,7 @@
  * person can walk from the door to each of its zones (`zonesReached`), whether its TV has a real wall
  * behind it (`screenOnWall`), and how a living room with a dining table is laid out as two functions
  * apart (`livingScore`). Pure; the studio's own composition is `lib/design/studioLayout`, the living
- * room's dining zone `diningZones` in `autoLayout`. Tested in tests/unit/design/studioLayout.test.ts.
+ * room's dining zone `diningZones` in `engine/diningZones`. Tested in tests/unit/design/studioLayout.test.ts.
  */
 
 import { LIES_FLAT } from '@/lib/design/products/kinds';

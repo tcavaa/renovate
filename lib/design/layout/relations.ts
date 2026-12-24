@@ -7,7 +7,7 @@
  * machine, the bath's mixer). Every reader that asks what goes with what asks here.
  *
  * The source is the archetypes' placement rules (`lib/design/catalog`): the rule the engine lays a
- * piece out by (`resolvePose` in `lib/design/autoLayout`) says what it goes with. The relations
+ * piece out by (`resolvePose` in `./engine/resolve`) says what it goes with. The relations
  * below are different questions, and they give different answers on purpose:
  *
  * - **Arranged off** (`arrangedOff`, `withoutOrphans`): what a piece cannot stand without — laid

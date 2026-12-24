@@ -179,6 +179,9 @@ floor for, and one room 36 cm wide.
 
 ## How it was audited
 
+`autoLayout.ts:<line>` below is the file as it was then; the engine's parts are in
+`lib/design/layout/engine/` now ([layout-and-matching.md](layout-and-matching.md#key-files)).
+
 - **Read**: `generateScene.ts`, `autoLayout.ts`, `catalog.ts`, `matcher.ts`, `rules.ts`,
   `ruleChecks.ts`, `bathroom.ts`, `hall.ts`, `bedroom.ts`, `kitchenCorner.ts`, `productRoles.ts`,
   `aiDesign.ts`, `aiProposal.ts`, `aiReview.ts`, `lib/api/designJob.ts`, the parts of
@@ -283,7 +286,7 @@ Nothing after stage 4 re-runs the layout, and no stage verifies the flat as a wh
 |---|---|
 | `catalog.ts` → `ARCHETYPES` | 42 kinds: size, placement rule with its numbers (18 clearances, 8 hanging heights, the coffee table's 0.42, the TV's 1.05), a minimum room area, `ghost` |
 | `catalog.ts` → `ROOM_PROGRAMS` | per room type: which kinds, in which order, how many, a second minimum area |
-| `autoLayout.ts` | the scoring of every wall spot (about 30 bonuses and penalties written inline), the wet-room orders and weights, optional-decor odds, table sizes, the island's ring, the door zone, TV-unit distances |
+| `autoLayout.ts` (since split: `lib/design/layout/engine/`) | the scoring of every wall spot (about 30 bonuses and penalties written inline), the wet-room orders and weights, optional-decor odds, table sizes, the island's ring, the door zone, TV-unit distances |
 | `matcher.ts`, `matching/` | strict-style kinds, what a slot can hold (`slotPool`: basin, bath, shower, island, towel shelf, TV, pendant, mirror), hanging heights, the weights of the draw |
 | `bathroom.ts`, `hall.ts`, `bedroom.ts`, `kitchenCorner.ts`, `decor/joinery.ts`, `decor/housing.ts` | what is built round the furniture and its sizes |
 | `rules.ts` | the owner's numbers — meant to be the one place; about 95 constants, three of them unused |

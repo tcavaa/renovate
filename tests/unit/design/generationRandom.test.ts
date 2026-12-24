@@ -339,7 +339,7 @@ describe('wall cabinets over the kitchen run', () => {
 
   // A wide window in the middle of every wall (wall 0's at x 1.40–2.60) leaves the 3.2 m run
   // (x 0.02–3.22) 1.38 m clear left of it and 0.62 m right of it, but no cabinets are hung: the
-  // layout (autoLayout.ts placeAbove) tries only 1, 0.75 and 0.5 of the run's length (3.2, 2.4 and
+  // layout (placeAbove in layout/engine/hung.ts) tries only 1, 0.75 and 0.5 of the run's length (3.2, 2.4 and
   // 1.6 m), each of which crosses the window, never the clear stretch beside it. A limit of the
   // search, not a rule — open until the layout tries the stretch (lib/, not this lane's).
   it.skip('hang beside a wide window over the run, on the clear stretch it leaves (placeAbove tries only fixed shares of the run)', () => {

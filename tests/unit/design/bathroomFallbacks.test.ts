@@ -1,5 +1,5 @@
 /**
- * A small bathroom's fallbacks (Nini, 23 Nov 2026, decision 3.1 — `wetLayout` in autoLayout): each
+ * A small bathroom's fallbacks (Nini, 23 Nov 2026, decision 3.1 — `wetLayout` in layout/engine/wetRoom): each
  * tried only when the room would go without an essential, in her order — the shower across the end
  * of a narrow room, a shower instead of the bath, a smaller WC and a compact basin, the mirror near
  * the basin, a 70 × 90 shower — and the must-haves ranked as she put them (`wetRank`).

@@ -3,7 +3,8 @@
 How a generated design gets its furniture: the archetypes and room programs, the rule-based
 layout engine, matching every slot to a real product in the chosen style and budget, the fit
 check, and the tight-passage warnings. Read this before touching `lib/design/products/catalog.ts`,
-`lib/design/layout/autoLayout.ts`, `lib/design/products/matcher.ts`, `lib/design/layout/clearance.ts` or
+`lib/design/layout/autoLayout.ts`, `lib/design/layout/engine/`, `lib/design/products/matcher.ts`,
+`lib/design/layout/clearance.ts` or
 `designStore.generate`.
 
 Related: [overview.md](overview.md) (step 4 generates) · [studio.md](studio.md) (what a person
@@ -18,7 +19,14 @@ as products).
 | `lib/design/products/catalog.ts` | `ARCHETYPES` (every placeable kind: real size, category, placement rule, labels in three languages), `ROOM_PROGRAMS` (which slots each room type gets), `SHELF_ROOMS` / `kindsForRoom` / `unroomedKinds` (which kinds belong in which room — the studio rooms' starting point; the shelf itself is admin's, [../categories.md](../categories.md)) |
 | `lib/design/layout/studioLayout.ts` | a studio laid out as one space (stage 6): `splitCandidates`, `compositionScore`, `bestComposition`, `composeStudios` (the line chosen and written onto the plan, `RoomSplit.chosen`) |
 | `lib/design/layout/composition.ts` | what a room laid out as one space is judged by: `zonesReached` (a way from the door to each zone), `screenOnWall`, `sofaFacesScreen` (the sofa and its screen each within 30° of the other — the whole-flat check's `sofa_tv_off_axis`), `diningCluster` (no clustering — the whole-flat check's `clustered`), `livingScore` (a living room with a dining table) |
-| `lib/design/layout/autoLayout.ts` | `layoutPlan` / `layoutRoom` (rule-based placement, collision-checked; a studio half by half — `partRoom`, the kitchen half first; a living room's dining zone — `diningZones`, `bestDiningZone`; `LayoutOptions.anchors` from technical points, `obstacles` for columns and the strip in front of every radiator — `radiatorKeepouts`, [design-rules.md](design-rules.md); an obstacle with a `bottom`, the strip under a towel rail, is in the way only of what reaches up to it — `KeepClear`, `clearsUnder`), `placeAdditional` (a free spot for one more piece), `FURNISHABLE_ROOM_TYPES` |
+| `lib/design/layout/autoLayout.ts` | the way in and the flow — `layoutPlan` → `layoutRoom` → `layoutArea` → `layoutProgram` (rule-based placement, collision-checked; a studio half by half — `partRoom`, the kitchen half first; a living room's dining zone — `diningZones`, `bestDiningZone`; `LayoutOptions.anchors` from technical points, `obstacles` for columns and the strip in front of every radiator — `radiatorKeepouts`, [design-rules.md](design-rules.md); an obstacle with a `bottom`, the strip under a towel rail, is in the way only of what reaches up to it — `KeepClear`, `clearsUnder`), `FURNISHABLE_ROOM_TYPES`; it re-exports what the rest of the app uses of `engine/` (`placeAdditional`, `seatSlots`, `programPiece`, `diningZones`…), so import from here outside the layout |
+| `lib/design/layout/engine/` | the layout engine's parts, a file a concern. None imports `autoLayout.ts` or another in a circle: what lays a room out several ways and keeps the best is handed `layoutArea` (`LayoutArea`) |
+| … `types.ts`, `geometry.ts`, `openings.ts`, `trials.ts` | what the parts share: `Box`, `Pose`, `LayoutOptions`, `RuleContext`, `LayoutRelax`; boxes, overlaps and the spots along a wall (`boxFor`, `clearanceBox`, `sampleAlong`, `fitsInRoom`); the doors' clear floor and what stands across an opening (`doorKeepouts`, `onDoorFloor`, `coversOpening`); tries compared (`copyState`, `rngTape`, `ranksAbove`) |
+| … `program.ts` | the piece a program's entry gives a room (`programPiece`, `roomPiece`), the optional decor's odds (`OPTIONAL_DECOR`), a balcony's program |
+| … `wetRoom.ts`, `kitchenLadder.ts`, `bedroom.ts`, `lounge.ts` | a kind of room laid out with its fallbacks: `wetLayout` / `wetRank`, `kitchenLayout` / `kitchenRank`, `layoutBedroom` / `bedRungs`, `layoutLounge` / `loungeRungs` |
+| … `diningZones.ts`, `washer.ts`, `additional.ts` | a living room's dining zone (`bestDiningZone`, `bestZone`, `kitchenSides`); the rooms a washing machine is tried in (`roomsForPiece`); one more piece in a room (`placeAdditional`, `placeAnywhere`) |
+| … `resolve.ts` | `resolvePose`: a piece's placement rule → the placement below it asks for |
+| … `againstWall.ts`, `wallRun.ts`, `corner.ts`, `tables.ts`, `relative.ts`, `hung.ts`, `screen.ts` | the placements: along the walls, every spot scored (`bestAlongWalls`); the kitchen run; corners and showers; tables, islands and seats (`seatSlots`); off another piece and the rug under it; on a wall, the ceiling, a window or at the front door; the TV's wall and the floor before it (`standingWall`) |
 | `lib/design/products/matcher.ts` | the main flow — `matchProducts` (client-side; held to the budget as a whole) and `matchOnce` (every slot filled once: its steps, its draw, its passes) — and `applySwap`; everything else public in `matching/` is exported again from here, so the rest of the app imports the matcher |
 | `lib/design/products/matching/types.ts` | `CatalogProduct`, `BudgetLevel`, `MatchOptions` |
 | `lib/design/products/matching/sceneProduct.ts` | a product as the scene holds it: `toSceneProduct`, `quantityFor`, `sizeFromProduct`. What the layout engine itself runs on (`layout/kitchen.ts`, `plan/openings.ts`, `technical/radiators.ts`, `decor/resolve.ts`) imports it from here, never through `matcher.ts`: the matcher runs on the engine, and that would be a cycle |
@@ -217,7 +225,7 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   larger the farther it is (below). Only generating runs the dry run: a sofa a person adds
   (`placeAdditional`) is placed as it was.
 - **The living room's lounge is laid out together, by Nini's ladder** (decisions 2 and 3.3,
-  `layoutLounge` in autoLayout.ts, the numbers in rules.ts). The first try is the room as it was
+  `layoutLounge` in `engine/lounge.ts`, the numbers in rules.ts). The first try is the room as it was
   always laid out, with its draw. Where its TV does not then stand on a unit with its back on a
   wall, or hang on one ("good"), the sofa may **stand free with its back to the open side**
   (`freeSofaSpots`): square to a room separator's open line (or a studio's dividing line), its back
@@ -545,7 +553,7 @@ rooms a fix never touched. What still reads another room is not a draw, and is m
 The seed is kept in the generation record (`GenerationRecord.seed`) — how a flat is drawn again
 from it is in [overview.md](overview.md#generation-versions-and-undo).
 
-## Layout fallbacks that keep rooms furnished (`autoLayout.ts`, `matcher.ts`)
+## Layout fallbacks that keep rooms furnished (`layout/engine/`, `matcher.ts`)
 
 - **A kitchen's fallbacks** (`kitchenLayout`, Nini's decision 3.5 —
   [design-rules.md](design-rules.md#the-fourth-round-generation-decisions-nini-23-nov-2026)). The

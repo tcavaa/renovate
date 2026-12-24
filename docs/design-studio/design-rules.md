@@ -379,7 +379,7 @@ How stage 4 built it — **bedrooms**:
   clear (the chest of drawers then stays), else a shallow one, else the shop's wardrobe stays
   (`wallOfWardrobeFit` — [decor.md](decor.md)).
 - **The bed, its nightstands and the wardrobe, together** (the fourth round's decision 3.2, built in
-  its stage 2; `layoutBedroom` in `autoLayout.ts`, the numbers in `rules.ts`): a bedroom under 11 m²
+  its stage 2; `layoutBedroom` in `layout/engine/bedroom.ts`, the numbers in `rules.ts`): a bedroom under 11 m²
   takes a single bed (`SINGLE_BED_UNDER_M2`). A larger one tries, in Nini's order, the 1.6 m double
   head on a wall, the 1.4 m double (`NARROW_DOUBLE_BED_M`), each with its long side on a wall — one
   side reachable, the one nightstand on the free side, the mattress under a sill

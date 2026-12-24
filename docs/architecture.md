@@ -132,7 +132,7 @@ lib/
                styles, the history, what comes from a calculation)
     plan/        walls ⇄ rooms, openings, separators, partitions, studio halves, the board's drawing
     reading/     a plan's picture or PDF: the CV parser, the Claude reader, the solver, slanted walls
-    layout/      automatic layout, bathrooms, halls, kitchens, moving and fitting pieces, the whole-flat check
+    layout/      automatic layout (autoLayout the flow, engine/ its parts), bathrooms, halls, kitchens, moving and fitting pieces, the whole-flat check
     products/    kinds, archetypes, the matcher (its parts in matching/), looks, colours, the catalogue's wire shape and shelf
     designer/    the AI designer and its check, the generated scene, the style guide
     technical/   technical points, sockets and lights, radiators, equipment, ceilings
