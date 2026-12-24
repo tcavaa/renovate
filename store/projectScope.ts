@@ -23,7 +23,7 @@
  */
 
 import { create, type StoreApi, type UseBoundStore } from 'zustand';
-import { safeLocalStorage } from '@/lib/flow/storage';
+import { onProjectForgotten, safeLocalStorage } from '@/lib/flow/storage';
 
 interface ActiveProjectState {
   id: number | null;
@@ -76,6 +76,7 @@ export function projectScopedStore<S extends AnyStore>(prefix: string, make: (st
     const store = forId(id);
     return selector ? store(selector) : store();
   }) as unknown as S;
+  onProjectForgotten((id) => void stores.delete(id));
   return Object.assign(hook, {
     getState: () => active().getState(),
     getInitialState: () => active().getInitialState(),

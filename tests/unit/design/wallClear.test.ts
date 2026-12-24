@@ -229,8 +229,11 @@ describe('the technical points and the fittings', () => {
     const moved = furnished.find((p) => p.kind === 'socket')!;
     const behind = moved.wallIndex === 0 && moved.t! * 4 > 0.45;
     expect(behind).toBe(false);
-    // The same number of fittings either way.
-    expect(furnished.map((p) => p.kind).sort()).toEqual(bare.map((p) => p.kind).sort());
+    // The same lights and switches either way; the bare room also has the sockets its furniture would bring.
+    const rest = (points: typeof bare) => points.map((p) => p.kind).filter((k) => k !== 'socket').sort();
+    expect(rest(furnished)).toEqual(rest(bare));
+    expect(bare.filter((p) => p.kind === 'socket')).toHaveLength(3);
+    expect(furnished.filter((p) => p.kind === 'socket')).toHaveLength(1);
     // The switch by the door goes to the door's other side when a wardrobe stands on the handle side.
     const sw = bare.find((p) => p.kind === 'switch')!;
     const s = sw.t! * 4;

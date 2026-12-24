@@ -415,6 +415,13 @@ fallbacks (Nini's decision 3.5) measure a kitchen's worktop with the leg the pas
 worktop too: more generated kitchens are L-shaped (248 of 432 in the audit's flats, 180 before), each
 leg its own `kitchen:` line as above — no new kind of line.
 
+## What the budget says it leaves out
+
+A renovation's technical points are set in the studio, not on a step of its own walk, so a design
+can reach the budget with none. `missingTechnical` (`lib/design/pricing.ts`) names the works its
+phases do with no point on the plan — heating, plumbing, the panel, the boiler — and the budget page
+shows them over the sheet with a link to the technical setup. Nothing is added to the total.
+
 ## Known gaps
 
 - **The calculation's floor labour is by room type**: a kitchen or balcony floor picked in

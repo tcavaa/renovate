@@ -1009,14 +1009,18 @@ function SceneContent({
 
   /** The ghost fitting shown while an electrical tile is dragged over the view. */
   const previewRef = useRef<THREE.Group | null>(null);
+  /** Where the ghost stands (kind, room and spot to the centimetre): built again only when that changes. */
+  const previewSpot = useRef<string | null>(null);
+  // Frames of a move, as a dragged piece's: the shadow map waits for the drop.
   const clearPreview = useCallback(() => {
     const ghost = previewRef.current;
+    previewSpot.current = null;
     if (!ghost) return;
     previewRef.current = null;
     threeScene.remove(ghost);
     disposeOwnedGeometry(ghost);
-    invalidate();
-  }, [threeScene, invalidate]);
+    moveFrame();
+  }, [threeScene, moveFrame]);
   useEffect(() => () => clearPreview(), [clearPreview]);
 
   // -------------------------------------------------------------------------
@@ -1097,6 +1101,8 @@ function SceneContent({
           clearPreview();
           return false;
         }
+        const at = `${kind}:${room.id}:${Math.round(spot.position.x * 100)}:${Math.round(spot.position.z * 100)}`;
+        if (previewRef.current && previewSpot.current === at) return true;
         const placed = placeElectrical(underCeiling(room, plan), kind, spot.position, 'preview');
         const ghost = buildFitting(underCeiling(room, plan), placed, materials, { preview: true, decor: scene.decor });
         clearPreview();
@@ -1104,7 +1110,8 @@ function SceneContent({
         ghost.renderOrder = 6;
         threeScene.add(ghost);
         previewRef.current = ghost;
-        invalidate();
+        previewSpot.current = at;
+        moveFrame();
         return true;
       },
       clearElectricalPreview: clearPreview,

@@ -168,7 +168,8 @@ The server layout hands the owner's row (`savedProjectInput`, `lib/projects/save
 `ProjectGate` (client; nothing under it renders until it is done):
 
 1. **`claimBrowser(userId)`** (`lib/flow/owner.ts`): another account's caches are wiped
-   (`forgetAllProjects`).
+   (`forgetStoredProjects` in `lib/flow/storage`, which imports no store: the guard is on every
+   page, and `projectSync` would bring the design engine to the sign-in page).
    `releaseBrowser()` — signing out — forgets nothing. `components/providers/StoreOwnerGuard.tsx`
    (mounted in the root layout) claims or releases the browser on every session change.
 2. **`openProjectStores(journey, project)`** (`lib/flow/openProject.ts`):

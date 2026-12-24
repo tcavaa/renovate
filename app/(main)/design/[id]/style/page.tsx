@@ -32,7 +32,7 @@ import { fill } from '@/lib/admin/list';
 
 import { totalFloorAreaM2 } from '@/lib/design/planGeometry';
 import { scoreQuiz } from '@/lib/design/styleQuiz';
-import { designStepHref, designStepCount, designStepPosition, previousStepHref } from '@/lib/design/steps';
+import { designStepHref, designStepCount, designStepPosition, previousStepHref, technicalComesFirst } from '@/lib/design/steps';
 import { saveDesign } from '@/lib/design/saveDesign';
 
 /**
@@ -325,7 +325,7 @@ export default function StylePage() {
         }}
       />
       {hinge && (
-        <HingeDialog open onOpenChange={setHinge} kind="design" save={saveBeforeGenerating} onConfirm={generateNow} />
+        <HingeDialog open onOpenChange={setHinge} kind="design" technical={technicalComesFirst(homeState, mode)} save={saveBeforeGenerating} onConfirm={generateNow} />
       )}
       <GenerationOverlay
         open={generating}

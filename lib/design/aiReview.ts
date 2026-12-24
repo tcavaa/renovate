@@ -359,7 +359,7 @@ Walk through every room as a designer would and fix what is wrong:
 - a piece on the wrong wall (a wardrobe blocking a passage) — move it to a better wall, unless it "stays on its wall";
 - a piece that clashes with the style or the room's other pieces, or a set that does not belong together;
 - a piece the room is better without (a second storage piece blocking a passage, a plant crowding a small bathroom);
-- what breaks the owner's design rules — the PROBLEMS name the rule (a WC the door opens onto, a kitchen facing the entrance, a squeezed bed, the TV too near or too far): move the piece to a better wall where it may move, or swap it for one that fits;
+- what breaks the owner's design rules — the PROBLEMS name the rule (a WC the door opens onto, a kitchen facing the entrance, a squeezed bed, the TV too near or too far): move the piece to a better wall where it may move, or swap it for one of its alternatives that fits. A sofa and a TV that "stay on their wall" are never moved: a TV too far or too near is swapped for one of a size for the distance, and with no such alternative it is left as it is;
 - built-in decor in the wrong place: a niche wall behind a bath or a washing machine, a backsplash away from the kitchen run, decor a piece stands in — move it to another wall or take it out;
 - the owner's layout rules: in a bathroom every fixture keeps free floor in front of it (never a basin facing the WC across a narrow room), the basin is what the door opens onto and the mirror hangs over the basin only; a wardrobe stands beside the bed, never facing it from its foot; the sofa faces the TV, not a window; a bookcase stands beside or behind the sofa, not on the TV's wall; the kitchen's fridge stands at the end of the run and ${KITCHEN_CIRCULATION_M} m in front of the run stays clear of the table and chairs.
 
@@ -374,7 +374,7 @@ product is 0 and wall is -1 where an action does not use them.
 
 Rules:
 - Fix only what is wrong; most pieces should stay. A room with nothing wrong gets no fixes. At most ${inWords(MAX_FIXES_PER_ROOM)} fixes a room.
-- A problem you cannot fix with these actions: leave it (the person will).
+- A problem you cannot fix with these actions: leave it, and say nothing of it in the note — never tell the person to move, swap or fix anything themselves.
 - reason: one short sentence the person reads, saying what was wrong. note: one sentence per room on how it reads now.`;
 
 /** The answer: per room, its note and fixes. No unions or nullables (structured outputs' limits): product 0 and wall -1 = none. */

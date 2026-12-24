@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FREE_DELIVERY_THRESHOLD_GEL, openingEstimate, openingEstimateKey, priceOpenings, priceScene } from '@/lib/design/pricing';
+import { FREE_DELIVERY_THRESHOLD_GEL, missingTechnical, openingEstimate, openingEstimateKey, priceOpenings, priceScene } from '@/lib/design/pricing';
 import { ENTRANCE_DOOR_GEL, OPENING_ESTIMATE_GEL, OPENING_MATERIAL_FACTOR } from '@/lib/design/technicalRates';
 import { tickFor } from '@/lib/design/ticks';
 import type { RateBook } from '@/lib/calculator/rates';
@@ -272,5 +272,18 @@ describe('an outside door with nothing chosen (decision 7)', () => {
     expect(lines.map((l) => l.key).sort()).toEqual(['balcony_door', 'entrance_door']);
     expect(lines.find((l) => l.key === 'balcony_door')).toMatchObject({ unit: 'm2', qty: 1.89, estimated: true });
     expect(lines.find((l) => l.key === 'entrance_door')).toMatchObject({ unit: 'piece', total: ENTRANCE_DOOR_GEL });
+  });
+});
+
+describe('what the budget leaves out for want of a point (A19)', () => {
+  const at = (kind: 'radiator' | 'boiler' | 'water_supply' | 'electrical_panel') => ({ id: kind, kind, roomId: plan.rooms[0].id, position: { x: 1, z: 1 }, origin: 'user' as const });
+  it('names the works a renovation does with nothing on the plan', () => {
+    expect(missingTechnical(plan, { mode: 'full', homeState: 'black_frame' })).toEqual(['heating', 'plumbing', 'electrical_panel', 'boiler']);
+    const set = { ...plan, technical: { ...plan.technical, points: [at('radiator'), at('boiler'), at('water_supply'), at('electrical_panel')] } } as FloorPlan;
+    expect(missingTechnical(set, { mode: 'full', homeState: 'black_frame' })).toEqual([]);
+  });
+  it('says nothing in a design-only project, or of what the flat already has', () => {
+    expect(missingTechnical(plan, { mode: 'design_only', homeState: 'black_frame' })).toEqual([]);
+    expect(missingTechnical(plan, { mode: 'full', homeState: 'black_frame', existing: ['heating', 'plumbing'] })).toEqual(['electrical_panel']);
   });
 });

@@ -44,7 +44,7 @@ import type { RoomSplit } from '@/lib/calculator/types';
 import type { ElementSelection } from '@/store/designStore';
 import type { ElectricalKind, ElectricalPoint, FloorPlan, Opening, OpeningKind, PlacedItem, PlanRoom, SurfaceFinish, TechnicalKind, Vec2, Wall } from '@/lib/design/types';
 import { cellAt, cellPolygon, patchAt, patchSpans, stripAt, wallSpotAt, type PaintTarget } from '@/lib/design/paint';
-import { drawBaseFinishes, drawBeam, drawRadiatorBody, drawColumn, drawDraftRect, drawDraftWall, drawElectrical, drawFurniture, drawShowerGlass, drawGhostPoint, drawGrid, drawGuides, drawMeasure, drawNodeHandles, drawOpening, drawOuterDimensions, drawPaintedCell, drawRoom, drawRoomGhost, drawTechnical, drawWall, drawWallBand, drawWallGhost, drawWallLength, drawZone, drawOpeningOffsets, isInteriorWall, outerDimensionChains, toWorld, wallEndExtensions, type Transform } from './draw';
+import { drawBaseFinishes, drawBeam, drawRadiatorBody, drawColumn, drawDraftRect, drawDraftWall, drawElectrical, drawFurniture, drawShowerGlass, drawGhostPoint, drawGrid, drawGuides, drawMeasure, drawNodeHandles, drawOpening, drawOuterDimensions, drawPaintedCell, drawRoom, drawRoomGhost, drawTechnical, drawWall, drawWallBand, drawWallGhost, drawWallLength, drawZone, drawOpeningOffsets, isInteriorWall, LabelSpace, outerDimensionChains, roomLabelBoxes, toWorld, wallEndExtensions, wallLengthPlace, type LabelBox, type Transform } from './draw';
 import { EDITOR, ELECTRICAL_COLOR, TECHNICAL_COLOR } from './palette';
 
 /**
@@ -706,6 +706,13 @@ export function PlanEditor(props: PlanEditorProps) {
     drawGrid(ctx, tr, width, height);
     const gesture = gestureRef.current;
 
+    // Where the labels go, decided before anything is drawn: the rooms' names keep their middles,
+    // the inner walls' lengths keep off them, and the rooms' edges keep off both.
+    const space = new LabelSpace();
+    if (layers.rooms && layers.labels) for (const room of plan.rooms) for (const box of roomLabelBoxes(ctx, tr, room, { unitM2: t.units.m2, typeLabel: (type) => roomTypeLabel(t, type) })) space.take(box);
+    const innerLengths = new Map<string, LabelBox | null>();
+    if (layers.walls && layers.dimensions && !gesture) for (const wall of walls) if (!wall.separator && isInteriorWall(wall, plan.rooms)) innerLengths.set(wall.id, wallLengthPlace(ctx, tr, wall, t.units.m, space));
+
     // Rooms.
     if (layers.rooms) {
       for (const planRoom of plan.rooms) {
@@ -717,6 +724,8 @@ export function PlanEditor(props: PlanEditorProps) {
           hovered: (hover.kind === 'room' || hover.kind === 'divider') && hover.id === room.id,
           labels: layers.labels,
           dimensions: layers.dimensions,
+          unitM: t.units.m,
+          space,
           unitM2: t.units.m2,
           activePart: selected ? selectedRoomPart : null,
           typeLabel: (type) => roomTypeLabel(t, type),
@@ -806,9 +815,12 @@ export function PlanEditor(props: PlanEditorProps) {
         else if (gesture?.kind === 'node-drag' && live !== wall) measured.push({ wall: live });
         else if (!gesture && layers.dimensions && (isSelected || (hover.kind === 'wall' && hover.id === wall.id))) measured.push({ wall: live });
         // A wall inside the flat always shows its length — the outside chains measure only the outline (the rulebook, P-1).
-        else if (!gesture && layers.dimensions && !wall.separator && isInteriorWall(wall, plan.rooms)) inner.push(wall);
+        else if (innerLengths.get(wall.id)) inner.push(wall);
       }
-      for (const wall of inner) drawWallLength(ctx, tr, wall, t.units.m, undefined, EDITOR.label);
+      for (const wall of inner) {
+        const at = innerLengths.get(wall.id)!;
+        drawMeasure(ctx, at.x, at.y, `${Math.hypot(wall.b.x - wall.a.x, wall.b.z - wall.a.z).toFixed(2)} ${t.units.m}`, EDITOR.label);
+      }
       if (selection?.kind === 'wall' && !locked) {
         const wall = walls.find((w) => w.id === selection.id);
         if (wall) drawNodeHandles(ctx, tr, wall);

@@ -70,6 +70,26 @@ export function removeStoredProject(id: number): void {
   for (const half of ['calculator', 'design'] as const) safeLocalStorage.removeItem(`${SYNC_PREFIX}:${half}:${id}`);
 }
 
+/** The stores in memory that hold a project (`store/projectScope` puts its own here as it makes them). */
+const holders = new Set<(id: number) => void>();
+
+/** `drop` is called with every project forgotten by `forgetStoredProjects`. */
+export function onProjectForgotten(drop: (id: number) => void): void {
+  holders.add(drop);
+}
+
+/**
+ * Everything the projects left in this browser, storage and memory — on a change of account.
+ * Here rather than in `projectSync`, which imports the stores and with them the design engine:
+ * this runs on every page (`StoreOwnerGuard`), where no store may have been loaded at all.
+ */
+export function forgetStoredProjects(): void {
+  for (const id of storedProjectIds()) {
+    for (const drop of holders) drop(id);
+    removeStoredProject(id);
+  }
+}
+
 /** The projects whose caches hold nothing unsaved, opened longest ago first. */
 export function cleanProjectsOldestFirst(except: number | null): number[] {
   return storedProjectIds()

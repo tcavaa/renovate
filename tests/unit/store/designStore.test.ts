@@ -577,8 +577,9 @@ describe('wiring the flat from the studio', () => {
   it('reads the joinery: no socket is put inside a wall of wardrobe', () => {
     useDesignStore.getState().suggestElectrical();
     const bare = useDesignStore.getState().electrical.filter((p) => p.kind === 'socket');
-    // A general socket in the middle of each 4 m wall.
-    expect(bare.map((p) => Math.round(p.t! * 4 * 100) / 100)).toEqual([2, 2]);
+    // Four in a bare living room, no two within a metre.
+    expect(bare).toHaveLength(4);
+    for (const p of bare) for (const q of bare) if (p !== q) expect(Math.hypot(p.position.x - q.position.x, p.position.z - q.position.z)).toBeGreaterThan(0.9);
     const wallIndex = bare[0].wallIndex!;
     // A wardrobe built across the middle of that wall, 1–3 m along it, floor to ceiling.
     const wardrobe = { id: 'w', roomId: room().id, family: 'cabinet' as const, wallIndex, span: { from: 1, to: 3 }, height: { from: 0, to: 2.8 }, params: { sections: [{ kind: 'doors' as const, widthMm: 2000, heightMm: 2800, depthMm: 600 }] }, materials: {} };

@@ -50,4 +50,17 @@ describe('whose work the browser holds', () => {
     owner.claimBrowser(8);
     expect(memory.has('renovate-design:6')).toBe(false);
   });
+
+  it('empties the stores in memory too, and brings none of them onto every page (A17)', async () => {
+    const { projectScopedStore } = await import('@/store/projectScope');
+    const { create } = await import('zustand');
+    const store = projectScopedStore('renovate-design', () => create<{ n: number }>()(() => ({ n: 0 })));
+    store.for(5).setState({ n: 7 });
+    memory.set('renovate-owner', 'user:1');
+    memory.set('renovate-design:5', '{}');
+    owner.claimBrowser(2);
+    expect(store.for(5).getState().n).toBe(0);
+    const { readFileSync } = await import('node:fs');
+    for (const file of ['lib/flow/owner.ts', 'lib/flow/storage.ts']) expect(readFileSync(file, 'utf8')).not.toMatch(/^import (?!type).*(projectSync|@\/store)/m);
+  });
 });

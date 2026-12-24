@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isInteriorWall } from '@/components/plan/draw';
+import { isInteriorWall, LabelSpace } from '@/components/plan/draw';
 import { alignAcross } from '@/lib/design/openings';
 import { refreshRoom, roomEdges } from '@/lib/design/planGeometry';
 import { roomTypeName, isAutoRoomName } from '@/lib/design/roomNames';
@@ -33,5 +33,17 @@ describe('the plan board', () => {
     expect(roomTypeName('hallway')).toBe('დერეფანი / ჰოლი');
     expect(isAutoRoomName('დერეფანი')).toBe(true);
     expect(isAutoRoomName('დერეფანი / ჰოლი 2')).toBe(true);
+  });
+});
+
+describe('the labels on the board (A37)', () => {
+  it('gives a place to the first to claim it, and moves or leaves out the next', () => {
+    const space = new LabelSpace();
+    const box = (x: number) => ({ x, y: 0, w: 40, h: 18 });
+    space.take(box(0));
+    expect(space.claim([box(10), box(60)])).toEqual(box(60));
+    expect(space.claim([box(5), box(50)])).toBeNull();
+    // Side by side, touching, is not over one another.
+    expect(space.claim([box(-40)])).toEqual(box(-40));
   });
 });

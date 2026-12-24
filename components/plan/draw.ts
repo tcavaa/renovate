@@ -28,6 +28,38 @@ export interface Transform {
 export const toScreen = (t: Transform, p: Vec2) => ({ x: p.x * t.scale + t.offsetX, y: p.z * t.scale + t.offsetY });
 export const toWorld = (t: Transform, x: number, y: number): Vec2 => ({ x: (x - t.offsetX) / t.scale, z: (y - t.offsetY) / t.scale });
 
+/** A label's box on the sheet, in screen pixels: its middle and its size. */
+export interface LabelBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * What is written on the sheet so far, so that no label lies over another: the first to claim a
+ * place has it (the rooms' names, then the inner walls' lengths, then the rooms' own edges), and
+ * one that finds its place taken moves along its wall or is left out.
+ */
+export class LabelSpace {
+  private boxes: LabelBox[] = [];
+  free(b: LabelBox): boolean {
+    return this.boxes.every((o) => Math.abs(o.x - b.x) * 2 >= o.w + b.w || Math.abs(o.y - b.y) * 2 >= o.h + b.h);
+  }
+  take(b: LabelBox): void {
+    this.boxes.push(b);
+  }
+  /** Takes the first of these places that is free; null when none is. */
+  claim<T extends LabelBox>(places: readonly T[]): T | null {
+    const place = places.find((p) => this.free(p));
+    if (place) this.take(place);
+    return place ?? null;
+  }
+}
+
+/** Where along a wall its length may be written: its middle first, then either side of it. */
+const ALONG_WALL = [0.5, 0.35, 0.65, 0.22, 0.78];
+
 export function drawGrid(ctx: CanvasRenderingContext2D, t: Transform, width: number, height: number): void {
   ctx.fillStyle = EDITOR.paper;
   ctx.fillRect(0, 0, width, height);
@@ -63,6 +95,10 @@ export interface RoomDrawOptions {
   unitM2: string;
   /** Draw the room's edge lengths (inner faces). */
   dimensions: boolean;
+  /** The unit the edges' lengths are written in. */
+  unitM?: string;
+  /** What is already written on the sheet: an edge's length keeps off it. */
+  space?: LabelSpace;
   wetLabel?: string;
   /** Print scale: the labels' type and offsets are multiplied by it (the PDF draws at 200 dpi). */
   ui?: number;
@@ -120,7 +156,7 @@ export function drawRoom(ctx: CanvasRenderingContext2D, t: Transform, room: Plan
   if (options.dimensions && t.scale >= 22) {
     for (const edge of roomEdges(room.polygon)) {
       if (edge.length < 0.6) continue;
-      drawDimension(ctx, t, edge, room);
+      drawDimension(ctx, t, edge, options.unitM ?? 'm', options.space);
     }
   }
 }
@@ -220,10 +256,21 @@ export function drawDivider(ctx: CanvasRenderingContext2D, t: Transform, room: P
 }
 
 /** The length of a room's edge, written just inside the room along the wall. */
-function drawDimension(ctx: CanvasRenderingContext2D, t: Transform, edge: PlanEdge, _room: PlanRoom): void {
-  const mid = pointOnEdge(edge, 0.5);
+function drawDimension(ctx: CanvasRenderingContext2D, t: Transform, edge: PlanEdge, unitM: string, space?: LabelSpace): void {
   const inset = 0.18;
-  const p = toScreen(t, { x: mid.x + edge.inward.x * inset, z: mid.z + edge.inward.z * inset });
+  const text = `${edge.length.toFixed(2)} ${unitM}`;
+  ctx.save();
+  ctx.font = `500 10px system-ui, sans-serif`;
+  const w = ctx.measureText(text).width + 6;
+  ctx.restore();
+  const places = ALONG_WALL.map((along) => {
+    const at = pointOnEdge(edge, along);
+    const s = toScreen(t, { x: at.x + edge.inward.x * inset, z: at.z + edge.inward.z * inset });
+    // The box round the text as it is turned along its wall.
+    return { ...s, w: Math.abs(edge.dir.x) * w + Math.abs(edge.dir.z) * 14, h: Math.abs(edge.dir.z) * w + Math.abs(edge.dir.x) * 14 };
+  });
+  const p = space ? space.claim(places) : places[0];
+  if (!p) return;
   const angle = Math.atan2(edge.dir.z, edge.dir.x);
   ctx.save();
   ctx.translate(p.x, p.y);
@@ -234,8 +281,6 @@ function drawDimension(ctx: CanvasRenderingContext2D, t: Transform, edge: PlanEd
   ctx.textBaseline = 'middle';
   ctx.font = `500 10px system-ui, sans-serif`;
   ctx.fillStyle = EDITOR.dimension;
-  const text = `${edge.length.toFixed(2)} m`;
-  const w = ctx.measureText(text).width + 6;
   ctx.fillStyle = 'rgba(255,255,255,0.75)';
   ctx.fillRect(-w / 2, -7, w, 14);
   ctx.fillStyle = EDITOR.dimension;
@@ -890,6 +935,34 @@ export function drawMeasure(ctx: CanvasRenderingContext2D, x: number, y: number,
   ctx.textBaseline = 'middle';
   ctx.fillText(text, x, y);
   ctx.restore();
+}
+
+/** The boxes a room's name and area are written in (a studio has one per part); none where they do not fit. */
+export function roomLabelBoxes(ctx: CanvasRenderingContext2D, t: Transform, room: PlanRoom, options: RoomLabelOptions): LabelBox[] {
+  const label = options.typeLabel ?? ((type: RoomType) => ROOM_TYPES[type]?.labelKa ?? type);
+  const parts = studioParts(room)?.map((part) => ({ polygon: part.polygon, title: label(part.type) })) ?? [{ polygon: room.polygon, title: room.name }];
+  return parts.flatMap(({ polygon, title }) => {
+    const bounds = polygonBounds(polygon);
+    if (bounds.width * t.scale <= 70 || bounds.depth * t.scale <= 40) return [];
+    const namePx = Math.round(Math.max(11, Math.min(14, t.scale * 0.32)));
+    ctx.save();
+    ctx.font = `600 ${namePx}px system-ui, sans-serif`;
+    const w = Math.max(ctx.measureText(truncate(title, 22)).width, 44) + 6;
+    ctx.restore();
+    const centre = toScreen(t, polygonCentroid(polygon));
+    return [{ x: centre.x, y: centre.y, w, h: 34 }];
+  });
+}
+
+/** Where an inner wall's length is written: on the wall, as near its middle as nothing else is written. Null when there is no such place. */
+export function wallLengthPlace(ctx: CanvasRenderingContext2D, t: Transform, wall: Pick<Wall, 'a' | 'b'>, unitM: string, space: LabelSpace): LabelBox | null {
+  const length = Math.hypot(wall.b.x - wall.a.x, wall.b.z - wall.a.z);
+  if (length < 0.05) return null;
+  ctx.save();
+  ctx.font = '600 11px system-ui, sans-serif';
+  const w = ctx.measureText(`${length.toFixed(2)} ${unitM}`).width + 10;
+  ctx.restore();
+  return space.claim(ALONG_WALL.map((f) => ({ ...toScreen(t, { x: wall.a.x + (wall.b.x - wall.a.x) * f, z: wall.a.z + (wall.b.z - wall.a.z) * f }), w, h: 18 })));
 }
 
 /** One wall's length, on a plate at its middle — the live ruler while it is being edited. */

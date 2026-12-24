@@ -159,10 +159,11 @@ describe('a fitting that falls on a door or a window', () => {
   });
 
   it('slides beside a floor-length window in the middle of a bare room’s wall', () => {
-    // A living room: a general socket on each of its two long walls, one of which is glass to the floor in its middle.
+    // A living room's four general sockets, one of its long walls glass to the floor in its middle.
     const living = room('l', 'living_room', 5, 3.4, [door(1, 0.5), { kind: 'window', wallIndex: 0, t: 0.5, widthM: 1.2, heightM: 2.2, sillM: 0, exterior: true }]);
     const sockets = standardElectrical(plan([living])).filter((p) => p.kind === 'socket');
-    expect(sockets.map((p) => p.wallIndex).sort()).toEqual([0, 2]);
+    expect(sockets).toHaveLength(4);
+    expect(sockets.map((p) => p.wallIndex)).toEqual(expect.arrayContaining([0, 2]));
     expect(sockets.filter((p) => inOpening(living, p))).toEqual([]);
   });
 

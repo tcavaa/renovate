@@ -444,6 +444,9 @@ How stage 5 built it — **the whole flat**:
 
 How stage 6 built it — **the plan board**:
 
+- **Labels never cover each other** (`LabelSpace` in `components/plan/draw.ts`): the rooms' names have
+  their places first, then the inner walls' lengths, then the rooms' edges; one that finds its place
+  taken moves along its wall, or is left out (hovering the wall shows its length).
 - **Inner walls** (P-1): with the dimensions layer on, every wall with a room on both faces (or one
   room round it) shows its length on a plate (`isInteriorWall` in `components/plan/draw.ts`); the
   outline keeps its outside chains; room separators are not measured.

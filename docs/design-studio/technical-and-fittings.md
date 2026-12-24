@@ -153,6 +153,11 @@ alike.
 Sockets, switches and lights are `scene.electrical` (`ElectricalPoint`: kind, wall +
 position, height, outlets, on/off, a lighting `category`), in two parts, at the heights of the
 design rules (`lib/design/rules.ts`, [design-rules.md](design-rules.md)).
+**A bare room's sockets.** A room with nothing in it but a hanging lamp gets about the general
+sockets its furniture would bring (`BARE_ROOM_SOCKETS`: living room 4, bedroom and office 3, kitchen
+5, studio 7, hallway 1), no two within a metre — what the calculator's board places. A furnished
+room gets one general socket (a living room or a studio two) and the rest from its furniture.
+
 **The standard fittings** (`standardElectrical`, decided by the room alone): one main light per
 room, in the middle of its floor (`roomMiddle`: the area's own centre, `polygonCentroid` — where the
 furniture's hanging lamp is hung too — not the mean of the outline's corners; where that centre

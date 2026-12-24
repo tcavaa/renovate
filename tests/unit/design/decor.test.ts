@@ -336,6 +336,9 @@ describe('checking the designer\'s answer', () => {
 
   it('refuses an answer with nothing usable', () => {
     expect(() => validateProposal({ rooms: [] }, plan, offer, 'm')).toThrow();
+    // Rooms named, every choice in them made up (A24).
+    const made = { rooms: [{ roomId: r.id, note: 'A calm room', furniture: [{ kind: 'bed_double', productId: 987654 }], floor: 987654, wall: 987654, decor: [] }] } as never;
+    expect(() => validateProposal(made, plan, offer, 'm')).toThrow('no usable');
   });
 
   it('builds one decor piece in a hall, a kitchen or a bathroom, as the prompt says — the first asked that can be built — and three elsewhere (A7)', () => {

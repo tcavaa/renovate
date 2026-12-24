@@ -1231,9 +1231,9 @@ export default function StudioPage() {
         )}
 
         {/* ---- left: the categories, the rooms beside them ---- */}
-        <div data-board-edge="left" className="pointer-events-auto absolute left-4 top-20 z-20 hidden items-start gap-2 md:flex">
+        <div data-board-edge="left" className={cn('pointer-events-none absolute left-4 top-20 z-20 hidden items-start gap-2 md:flex [&>*]:pointer-events-auto', trayShown ? 'bottom-[10.5rem]' : 'bottom-4')}>
           <CategoryRail category={category} trayOpen={trayShown} onCategory={pickCategory} badge={cost ? { budget: formatGEL(cost.grandTotal) } : undefined} />
-          <div className="flex w-[188px] flex-col gap-1 rounded-2xl bg-bg-surface/95 p-2 shadow-glass backdrop-blur-xl" data-tour="rooms">
+          <div className="flex max-h-full w-[188px] flex-col gap-1 overflow-y-auto overscroll-contain rounded-2xl bg-bg-surface/95 p-2 shadow-glass backdrop-blur-xl" data-tour="rooms">
             <p className="px-2 pb-1 pt-1 text-[10px] font-bold uppercase tracking-wide text-ink-muted">{t.build.roomsInPlan}</p>
             <RoomRow label={t.design.wholeFlat} count={items.length} active={focusRoomId === null} onClick={() => store.setFocusRoom(null)} />
             {plan.rooms.map((room) => (

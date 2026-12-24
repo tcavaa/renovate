@@ -7,7 +7,8 @@
  * next person never finds the previous one's plans.
  */
 
-import { forgetAllProjects } from '@/lib/flow/projectSync';
+// From `storage`, never `projectSync`: this is on every page, and `projectSync` brings the design engine.
+import { forgetStoredProjects } from '@/lib/flow/storage';
 
 const OWNER_KEY = 'renovate-owner';
 
@@ -34,7 +35,7 @@ function setOwner(owner: string): void {
 export function claimBrowser(userId: number | string): void {
   const owner = `user:${userId}`;
   const previous = previousOwner();
-  if (previous && previous !== owner) forgetAllProjects();
+  if (previous && previous !== owner) forgetStoredProjects();
   setOwner(owner);
 }
 

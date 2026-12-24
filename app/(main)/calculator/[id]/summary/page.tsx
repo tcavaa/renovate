@@ -230,7 +230,7 @@ export default function SummaryPage() {
           subtitle={ka.summary.subtitle}
           meta={
             <>
-              <span>{rooms.length} × {ka.summary.rooms}</span>
+              <span>{fill(ka.build.roomCount, { n: rooms.length })}</span>
               <span className="text-ink-faint">·</span>
               <span>{homeStateLabel(ka, homeState)}</span>
             </>

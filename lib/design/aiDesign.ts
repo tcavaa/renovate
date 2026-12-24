@@ -751,12 +751,13 @@ const text = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v
  * references for this style — the first `MAX_DECOR_PER_ROOM` asked. Whether a piece fits its wall,
  * and how many a room keeps (`maxDecor`), is the flat's as built (`proposalDecor`): the designer's
  * picks change the products' sizes from the engine's flat the brief described.
- * Throws when nothing usable is left — the caller falls back.
+ * Throws when not one usable choice is left — the caller falls back to the engine and logs it.
  */
 export function validateProposal(raw: { rooms?: RawRoom[] }, plan: FloorPlan, offer: Offer, model: string, styleId?: StyleId): AiProposal {
   const roomIds = new Set(plan.rooms.map((r) => r.id));
   const wet = new Set(plan.rooms.filter((r) => isWetRoomType(r.type)).map((r) => r.id));
   const rooms: AiRoomProposal[] = [];
+  let usable = 0;
   for (const room of raw.rooms ?? []) {
     if (!room || !roomIds.has(room.roomId)) continue;
     const kinds = offer.furniture.get(room.roomId) ?? new Map<string, Set<number>>();
@@ -800,8 +801,10 @@ export function validateProposal(raw: { rooms?: RawRoom[] }, plan: FloorPlan, of
       });
     }
     rooms.push({ roomId: room.roomId, note: text(room.note, 1200), furniture, floor, wall, decor });
+    usable += furniture.length + decor.length + (floor ? 1 : 0) + (wall ? 1 : 0);
   }
-  if (rooms.length === 0) throw new Error('The designer returned no usable room');
+  // Rooms with every choice refused are no design: the flat would be the engine's under the designer's name.
+  if (usable === 0) throw new Error('The designer returned no usable room');
   return { model, rooms };
 }
 

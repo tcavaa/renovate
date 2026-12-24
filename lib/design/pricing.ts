@@ -699,6 +699,29 @@ function withoutExisting(phases: number[], have: AlreadyHave): number[] {
   return phases.filter((phase) => !done.has(phase));
 }
 
+/** The technical works a renovation's budget can be missing without a word (`missingTechnical`). */
+export type TechnicalGap = 'heating' | 'plumbing' | 'electrical_panel' | 'boiler';
+
+/**
+ * What a renovation does but its plan holds no point of, so the budget has no line for it. The
+ * technical points are set in the studio, not on a step of a renovation's own walk
+ * (`designStepOrder`), and nothing asked for them: the budget says what it leaves out. Nothing in
+ * a design-only project, for what the flat already has, or for a phase that does not run.
+ */
+export function missingTechnical(plan: FloorPlan, options: Pick<PriceOptions, 'homeState' | 'works' | 'existing'> & { mode: DesignScene['mode'] }): TechnicalGap[] {
+  if (options.mode !== 'full') return [];
+  const homeState = options.homeState ?? 'white_frame';
+  const have = alreadyHave(options.existing ?? plan.technical?.existing ?? defaultExistingForHomeState(homeState));
+  const phases = withoutExisting(effectivePhases(homeState, options.works ?? plan.technical?.works ?? null), have);
+  const kinds = new Set((plan.technical?.points ?? []).map((p) => p.kind));
+  const gaps: TechnicalGap[] = [];
+  if (phases.includes(HEATING_PHASE) && !kinds.has('radiator')) gaps.push('heating');
+  if (phases.includes(PLUMBING_PHASE) && !['water_supply', 'water_hot', 'sewer'].some((k) => kinds.has(k as never))) gaps.push('plumbing');
+  if (phases.includes(ELECTRICAL_PHASE) && !kinds.has('electrical_panel')) gaps.push('electrical_panel');
+  if (phases.includes(HEATING_PHASE) && !kinds.has('boiler')) gaps.push('boiler');
+  return gaps;
+}
+
 /**
  * The points' own lines, and the points the renovation's phases count instead. A point's
  * labour — and the pipes of a plumbing point — belong to exactly one of the two: to the phase

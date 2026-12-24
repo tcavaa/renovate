@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Check, FileDown, HardHat, Loader2, Printer, Save, ShoppingBag } from 'lucide-react';
+import { AlertTriangle, Check, FileDown, HardHat, Loader2, Printer, Save, ShoppingBag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DesignSteps } from '@/components/design/DesignSteps';
 import { StepHeader } from '@/components/flow/StepHeader';
@@ -17,7 +17,7 @@ import { problemOf, useSaveProblems } from '@/lib/flow/saveQueue';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { formatM2L, basketLabels, localizedName, styleLabel, unitLabel } from '@/lib/i18n/labels';
 import { archetypeLabel } from '@/lib/design/catalog';
-import { budgetSummary, priceScene } from '@/lib/design/pricing';
+import { budgetSummary, missingTechnical, priceScene } from '@/lib/design/pricing';
 import { useRateBook } from '@/hooks/useRateBook';
 import { useProjectPayments } from '@/hooks/useProjectPayments';
 import { CheckoutDialog, type CheckoutPart } from '@/components/checkout/CheckoutDialog';
@@ -113,6 +113,8 @@ export default function BudgetPage() {
     }
   };
 
+  // The works a renovation does with no point on its plan: the total leaves them out, and says so.
+  const gaps = missingTechnical(plan, { mode, homeState: homeState ?? undefined });
   const style = getStyle(styleId);
   const areaM2 = totalFloorAreaM2(plan);
   // From the budget on this page, not from the scene: the dialogue lists the product lines
@@ -245,6 +247,18 @@ export default function BudgetPage() {
           <Figure label={cost.contingencyTotal > 0 ? t.summary.grandTotalWithMargin : t.build.budgetTotal} value={formatGEL(summary.total + cost.contingencyTotal)} emphasis />
         </div>
         <p className="mt-3 text-xs text-ink-muted">{t.build.budgetEstimatedNote}</p>
+        {gaps.length > 0 && (
+          <div className="no-print mt-4 flex flex-wrap items-start gap-3 rounded-xl bg-sun-soft px-4 py-3 text-sm">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
+            <div className="min-w-0 flex-1">
+              <p className="font-bold text-ink">{fill(t.build.budgetMissingTitle, { what: gaps.map((gap) => ({ heating: t.build.secHeating, plumbing: t.build.secPlumbing, electrical_panel: t.build.tkPanel, boiler: t.build.tkBoiler })[gap]).join(', ') })}</p>
+              <p className="mt-1 text-ink-muted">{t.build.budgetMissingBody}</p>
+            </div>
+            <Link href={designStepHref(projectId, 3)} className="font-semibold text-ink underline underline-offset-4">
+              {t.build.budgetMissingAdd}
+            </Link>
+          </div>
+        )}
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-5">

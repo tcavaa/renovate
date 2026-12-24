@@ -20,12 +20,15 @@ export function HingeDialog({
   open,
   onOpenChange,
   kind,
+  technical = false,
   save,
   onConfirm,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   kind: CheckoutKind;
+  /** The design walks the technical step before this: its points are among what to check. */
+  technical?: boolean;
   /** Saves the half before it goes through the hinge. */
   save: () => Promise<unknown>;
   onConfirm: () => void;
@@ -35,7 +38,7 @@ export function HingeDialog({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const checks = kind === 'design' ? [p.checkRooms, p.checkWalls, p.checkTechnical] : [p.checkHomeState, p.checkRooms, p.checkWalls, p.checkTechnical];
+  const checks = kind === 'design' ? [p.checkRooms, p.checkWalls, ...(technical ? [p.checkTechnical] : [])] : [p.checkHomeState, p.checkRooms, p.checkWalls, p.checkTechnical];
 
   const confirm = async () => {
     setSaving(true);

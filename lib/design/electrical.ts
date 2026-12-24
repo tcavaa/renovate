@@ -380,9 +380,10 @@ export function isLampOutlet(point: Pick<ElectricalPoint, 'kind' | 'roomId' | 'p
 }
 
 /**
- * One room's standard fittings. Decided by the room alone — never by the furniture — so the
- * calculator, which has none, places exactly what the design does before its furniture adds
- * its own: the general sockets keep off the walls the switches are on, and nothing else.
+ * One room's standard fittings: the lights and the switches decided by the room alone, so the
+ * calculator, which has no furniture, places what the design does. The general sockets of a
+ * furnished room are the ones its furniture does not bring; a bare room gets about what the
+ * furniture would (`bareRoomSockets`).
  */
 function standardFor(b: Builder, room: PlanRoom, items: readonly PlacedItem[] = [], decor: readonly DecorPiece[] = []): void {
   const edges = wallEdges(room);
@@ -450,6 +451,11 @@ function standardFor(b: Builder, room: PlanRoom, items: readonly PlacedItem[] = 
     const used = new Set(b.points.slice(before).filter((p) => p.wallIndex != null).map((p) => p.wallIndex));
     const free = edges.filter((e) => e.length >= 1.6 && !used.has(e.index)).sort((p, q) => q.length - p.length);
     const wanted = room.type === 'living_room' || room.type === 'studio' ? 2 : 1;
+    // A lamp on the ceiling asks for no socket: the room is as bare as without it.
+    if (!decor.some((d) => d.roomId === room.id) && !items.some((i) => i.roomId === room.id && i.slot !== 'pendant')) {
+      bareRoomSockets(b, room, edges, free);
+      return;
+    }
     const socketM = ELECTRICAL_KINDS.socket.defaultElevationM;
     let made = 0;
     for (const edge of free) {
@@ -457,11 +463,37 @@ function standardFor(b: Builder, room: PlanRoom, items: readonly PlacedItem[] = 
       // The middle of the wall, or the nearest spot along it that nothing tall stands in front of —
       // and from there off a radiator hanging on it (`makeOnWall`).
       const hidden = blocksOf(edge);
-      const clear = furnished ? nearestClear(clearOf([[0.15, edge.length - 0.15]], hidden, { bottom: socketM - CLEAR_BAND_M, top: socketM + CLEAR_BAND_M }, false), edge.length / 2, 0.2) : edge.length / 2;
+      const clear = nearestClear(clearOf([[0.15, edge.length - 0.15]], hidden, { bottom: socketM - CLEAR_BAND_M, top: socketM + CLEAR_BAND_M }, false), edge.length / 2, 0.2);
       if (clear == null) continue;
       if (makeOnWall(b, room, 'socket', edge, clear / edge.length, {}, hidden)) made++;
-      else if (!furnished) made++;
     }
+  }
+}
+
+/**
+ * The general sockets of a room with nothing in it: what the furniture would bring (the bed's two,
+ * the television's, the worktop's) is not there to ask for them, so the room gets about as many as
+ * it will need — one a room left a 144 m² flat with six, and its estimate as short.
+ */
+export const BARE_ROOM_SOCKETS: Partial<Record<PlanRoom['type'], number>> = { living_room: 4, bedroom: 3, office: 3, kitchen: 5, studio: 7, hallway: 1 };
+/** Two general sockets of a bare room stand at least this far apart. */
+const BARE_SOCKET_APART_M = 1;
+
+function bareRoomSockets(b: Builder, room: PlanRoom, edges: PlanEdge[], free: PlanEdge[]): void {
+  const wanted = BARE_ROOM_SOCKETS[room.type] ?? 1;
+  const long = edges.filter((e) => e.length >= 1.6).sort((p, q) => q.length - p.length);
+  // The middles of the walls no switch is on, then towards the ends of every long wall, then the rest's middles.
+  const spots = [
+    ...free.map((edge) => ({ edge, t: 0.5 })),
+    ...long.filter((e) => e.length >= 2.4).flatMap((edge) => [{ edge, t: 0.2 }, { edge, t: 0.8 }]),
+    ...long.map((edge) => ({ edge, t: 0.5 })),
+  ];
+  const made: Vec2[] = [];
+  for (const { edge, t } of spots) {
+    if (made.length >= wanted) return;
+    const at = pointOnEdge(edge, t);
+    if (made.some((p) => Math.hypot(p.x - at.x, p.z - at.z) < BARE_SOCKET_APART_M)) continue;
+    if (makeOnWall(b, room, 'socket', edge, t)) made.push(b.points[b.points.length - 1].position);
   }
 }
 

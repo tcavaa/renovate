@@ -117,11 +117,6 @@ export function cachedProjectIds(): number[] {
   return storedProjectIds();
 }
 
-/** Everything the projects left in this browser — on a change of account. */
-export function forgetAllProjects(): void {
-  for (const id of cachedProjectIds()) forgetProject(id);
-}
-
 /**
  * Keeps the caches from filling the browser: the clean caches of projects other than
  * `openId` are dropped beyond the few opened most recently. A dirty one is never dropped —
