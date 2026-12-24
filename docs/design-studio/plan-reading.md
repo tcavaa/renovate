@@ -502,7 +502,8 @@ A bay window's sides and cut-off corners are read on their own (`AiPlanReading.s
 because the grid the plan is laid out on knows only walls across and down. The room's rectangles keep
 their corners square and `cutCorners` (`lib/design/slants.ts`) then cuts them: the two walls meeting at
 the corner are shortened to the slant's ends, or go when the slant takes all of one, and the slant is a
-wall between them. It is done inside the area fit, so a room with a bay still measures what is printed
+wall between them, as thick as most of the plan's walls (the ink beside it is of a wall drawn square
+that is not there). It is done inside the area fit, so a room with a bay still measures what is printed
 in it. Only a corner of two walls is cut. An opening drawn at a slant goes into a slanted wall; the ink
 is not read along one, so its width is the reader's own.
 

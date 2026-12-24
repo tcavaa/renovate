@@ -47,9 +47,20 @@ function cornerFor(walls: Wall[], from: Vec2, to: Vec2): { corner: Vec2; across:
   return best;
 }
 
+/** The thickness most of the walls' length has. */
+function usualThickness(walls: Wall[]): number | null {
+  const solid = walls.filter((w) => !w.separator).map((w) => ({ t: w.thicknessM, l: Math.hypot(w.b.x - w.a.x, w.b.z - w.a.z) })).sort((p, q) => p.t - q.t);
+  let left = solid.reduce((sum, w) => sum + w.l, 0) / 2;
+  return solid.find((w) => (left -= w.l) <= 0)?.t ?? null;
+}
+
 /** `walls` with each slant's corner cut; a slant across no corner is left out. */
 export function cutCorners(walls: Wall[], slants: Array<{ from: Vec2; to: Vec2 }>): Wall[] {
   let out = walls;
+  // The thickness measured beside a slant is of a wall drawn square that is not there: the slant,
+  // and a wall between two of them (a bay's front), are as thick as the plan's walls are.
+  const usual = usualThickness(walls);
+  const ends: Vec2[] = [];
   slants.forEach(({ from, to }, n) => {
     if (!runsAtSlant(from, to)) return;
     const at = cornerFor(out, from, to);
@@ -71,8 +82,10 @@ export function cutCorners(walls: Wall[], slants: Array<{ from: Vec2; to: Vec2 }
     const shortened = (w: Wall, end: Vec2): Wall[] => (same(farEnd(w, corner), end) ? [] : [same(w.a, corner) ? { ...w, a: end } : { ...w, b: end }]);
     out = [
       ...out.flatMap((w) => (w === across ? shortened(w, a) : w === down ? shortened(w, b) : [w])),
-      { id: `slant-${n + 1}`, a, b, thicknessM: Math.min(across.thicknessM, down.thicknessM), origin: across.origin },
+      { id: `slant-${n + 1}`, a, b, thicknessM: usual ?? across.thicknessM, origin: across.origin },
     ];
+    ends.push(a, b);
   });
-  return out;
+  const cut = (p: Vec2) => ends.some((e) => same(e, p));
+  return out.map((w) => (usual != null && !w.id.startsWith('slant-') && cut(w.a) && cut(w.b) ? { ...w, thicknessM: usual } : w));
 }

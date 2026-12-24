@@ -22,6 +22,13 @@ describe('cutCorners (A36)', () => {
     expect(out.find((w) => w.id === 'slant-1')!.b).toEqual({ x: 4, z: 0 });
   });
 
+  it('is as thick as the plan’s walls, and so is the front of a bay between two of them', () => {
+    const measured = box.map((w) => (w.id === 'right' ? { ...w, thicknessM: 0.08 } : w.id === 'bottom' ? { ...w, thicknessM: 0.3 } : w));
+    const out = cutCorners(measured, [{ from: { x: 3, z: 3 }, to: { x: 4, z: 2 } }, { from: { x: 1, z: 3 }, to: { x: 0, z: 2 } }]);
+    expect(out.filter((w) => w.id.startsWith('slant-') || w.id === 'bottom').map((w) => w.thicknessM)).toEqual([0.2, 0.2, 0.2]);
+    expect(out.find((w) => w.id === 'right')!.thicknessM).toBe(0.08);
+  });
+
   it('leaves a corner a third wall joins, a slant across nothing, and a wall drawn a little off', () => {
     const joined = [...box, wall('inner', 4, 3, 6, 3)];
     expect(cutCorners(joined, [{ from: { x: 3, z: 3 }, to: { x: 4, z: 2 } }])).toEqual(joined);
