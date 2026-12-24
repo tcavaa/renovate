@@ -1231,6 +1231,10 @@ whole. `lib/design/products/matcher.ts` is in the coverage gate.
 - **Floor still short before a piece** (792 audit flats): 75 basins under 45 cm (small bathrooms, the
   WC opposite), 51 fridges under 60 cm (#407's 6.4 m² kitchen and #385's studio in every draw), 41
   shop wardrobes at 35–50 cm from the bed.
+- **A TV to the side of its sofa in a shallow room** (72 of 396 audit flats, `sofa_tv_off_axis`): where no
+  spot faces a TV at a fit distance — a living half 3.1 m deep with a radiator on the sofa's wall — the
+  unit goes on a side wall, or further along the wall ahead, before a TV on the wall straight ahead with
+  no unit is tried. That is Nini's order (decision 3.3, `loungeRungs`); turning the two round is hers to decide.
 - **A studio's washing machine by the table**: with no wall nearer its run it stands up to 2.6 m from
   it (#386, #393).
 - **A small bathroom whose door leaves no floor for a shower stays without one**: #381 r8, #384 r1
