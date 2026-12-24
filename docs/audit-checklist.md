@@ -29,45 +29,16 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 - [ ] **A12 (seen)** No standing room after matching: 105 of 792 basins under 45 cm, 122 of 648 fridges
   under 60 cm.
 - [ ] **A13 (seen)** Kitchens 1.6–1.8 m wide have no fridge (36 of 36).
-- [ ] **A14 (read)** One paid plan's credit can be used by several payments at once
-  (`app/api/payments/flitt/route.ts:42`, `lib/plans/server.ts:309`).
-- [ ] **A15 (read)** Deleting and remaking a project resets its generation cap; no daily or global cap
-  (`designJob.ts:152`, `rateLimit.ts:106`).
-- [ ] **A16 (seen)** The plan reader's doubts never reach the person: `lowConfidence`, its notes and its
-  disagreement with the printed sizes are dropped in `PlanUploadCard.tsx`; plans with no sizes come
-  out far too small (4 m² bedrooms).
-- [ ] **A17 (seen)** Every page, sign-in too, downloads the design engine (about 160 KB gzipped:
-  `StoreOwnerGuard` → `projectSync` → the stores).
-- [ ] **A18 (seen)** Every autosave reads the whole project row, versions too, up to about 1.9 MB
-  (`projectSave.ts:112`, `loadForSteps.ts:21`, `designJobRows.ts:27`).
 
 ### Medium
-- [ ] **A19 (seen)** With no technical step the budget leaves out heating, plumbing, the boiler and the
-  panel and says nothing; the calculator's board gives a 144 m² flat 6 sockets.
 - [ ] **A20 (seen)** Curtains run through wardrobes and bookcases (about 20 cm, three places in #427);
   curtains are never tested against furniture.
 - [ ] **A21 (seen)** A washing machine boxed in the living room beside the table, away from any water (#427).
 - [ ] **A22 (seen)** Wall cabinets on a wall with no kitchen run (`kitchen_wall` has no `onlyAbove`).
 - [ ] **A23 (seen)** A TV hung at 1.83–2.01 m over a tall unit (the rule is 1.05 m).
-- [ ] **A24 (seen)** An AI answer whose every choice is invalid is accepted and recorded as the AI's,
-  with no log (`aiDesign.ts:804`).
-- [ ] **A25 (read)** The room check is told to move a sofa or TV it is not allowed to move
-  (`aiReview.ts:350`); its note then tells the person to fix it by hand (#428: 4.9 m from a 50" TV).
-- [ ] **A29 (read)** A deleted product blocks saving every project that uses it.
-- [ ] **A30 (read)** A customer can delete a project a brigade is working on (`projects/[id]/route.ts:55`).
-- [ ] **A32 (read)** A failed settings read can put default prices back (`settings.ts:52,68`).
-- [ ] **A33 (read)** A plan upgrade can lose paid value (about 81 ₾, `planPurchase`).
-- [ ] **A34 (read)** `parse-plan`'s first read has no deadline (killed at 300 s, then the weaker reader
-  with no word), the second look can start with no time to finish, and the route skips `handle()`.
-- [ ] **A35 (read)** Dragging a fitting rebuilds its ghost and the shadow map on every move.
 - [ ] **A36 (seen)** Bay and diagonal walls are read as rectangles; the size table ("13.8 x 7.0m") is unused.
 
 ### Low, visual and wording
-- [ ] **A37 (seen)** The 2D board's dimension labels cover each other and the rooms' names; "მ" and "m" mixed.
-- [ ] **A39 (seen)** With ten rooms the studio's room list runs under the tray: the last cannot be seen.
-- [ ] **A41 (seen)** The dialogue before generation lists technical points in a flow with no technical step.
-- [ ] **A45 (read)** Partner registration not in a transaction; reset tokens usable twice at once; bad
-  JSON answers 500; no index on `orders.project_id` and `checkouts.project_id`.
 
 ### Structure and duplication
 - [ ] **A46** Four copies of the Claude call (`aiPlan`, `planCheck`, `aiDesign`, `aiReview`): one
@@ -250,3 +221,6 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 | Deploys on Vercel: immutable deployments with instant rollback, logs in Vercel's runtime logs (no files to rotate), the migrator and drizzle-kit on `DATABASE_SSL` / `DATABASE_SSL_CA` (`lib/db/ssl.ts`) | 5.3 | `3e59d74b` |
 | Sanitary picks bought by what they are; a trade's estimate kept until every room has its points; plan lines grouped within the snap; a scale bar read; the AI's check keeps what a room is for; checkout and order edits under a lock; edited quantities let go with their pick; Claude calls on Opus 5.6 | A1–A4, A6, A7, A9, A31 | `4d5d6a02` |
 | A pick the style had laid itself is the person's; works switched off are free; one front door; partitions less their doors; whole curtains and electrician's points; one delivery rule for the sheet and the product page, none on nothing; units and room counts in the reader's words | A26, A27, A28, A38, A40, A42, A43, A44 | `f2d5e46e` |
+| Plain pages load without the design engine; the budget names the works it leaves out and a bare room gets its sockets; an empty AI answer and a review that only advises are refused; the placing preview is not rebuilt every frame; board labels do not cover each other; the room list scrolls; the dialogue before generation follows the flow | A17, A19, A24, A25, A35, A37, A39, A41 | `6e2383b2` |
+| Payments: an upgrade's credit is spent once and the settings read failing does not default the price; AI routes have daily caps; saves say which products are gone; deadlines inside the functions; partner registration and reset links in one transaction; bad JSON answers 400; indexes | A14, A15, A29, A30, A32, A33, A34, A45 | `b7a040ec` |
+| The upload card and the room list say what the reader was not sure of, a plan with no sizes is sized by its rooms; saves, pages and the job read a project without its versions | A16, A18 | `f04628af` |
