@@ -886,13 +886,17 @@ items alone) puts each pick into the laid-out flat after the bathroom, hall and 
 the corner kitchens, in her order, each step tried only when the one before has no place:
 
 A dining table picked for a **living room** with no slot of its own for one can end up against the
-sofa (`diningCluster`) or nowhere. The lounge is then laid out again round a place kept for it
+sofa (`diningCluster`), between it and the TV (`inTheView`) or nowhere. The lounge is then laid out again round a place kept for it
 (`tablePlaces` in `generateScene.ts`: along the walls, off the doors' ways, the sofa, the TV, its unit
-and the coffee table all still laid, the table out of the sitting group), up to eight places
+and the coffee table all still laid, the table out of the sitting group and the view), up to eight places
 furnished whole and the best kept: only pieces that make way for a pick (`yieldsToPick`) may go,
 the fewest, and no piece put in a door's way nor the TV off the sofa where another place avoids it.
 The place is chosen with the engine's own products, so the AI designer's slots stay those it was
 briefed with. The pick then tries that place first (`PickOptions.reserved`).
+  The table is tried hard in a corner first. "Crowds" (`crowds`) means nearer the sofa than a 73 cm way
+  past it, or before the screen: the 1.2 m a laid table keeps is more than a small room has beside a
+  3 m one, so the audit still notes `clustered` there. No other pick, nor what moves for one, takes the
+  kept floor (`ReservedPlace.floor`); a picture or a rug may be lost to it, at a dearer cost than a lamp.
 
 0. **Its slot, else its kind's spot** — the room's slot of its kind (or its slot kind) through the
    matcher's fit test (`fitPick` → `placeFitting` as built), else the spot its kind's rule gives it

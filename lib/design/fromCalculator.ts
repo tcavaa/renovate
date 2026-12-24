@@ -82,6 +82,8 @@ export interface PickOptions {
 
 /** The place kept for a pick: the product and how it stands. */
 export interface ReservedPlace extends PickPose {
+  /** The table's floor and the way past it: no other pick takes it. */
+  floor: Footprint;
   productId: number;
 }
 
@@ -157,11 +159,14 @@ export function placeFurniturePicks(items: PlacedItem[], plan: FloorPlan, picks:
     else next.push(placed);
     taken.add(placed.id);
     cabinetsOver(next, placed, found.slotItem).forEach((id) => dropped.add(id));
-    reseatPlacedOff(next, placed, found.room, byId, keepClear[found.room.id] ?? []);
+    // What moves for this pick keeps off the floor kept for a picked table too.
+    const kept = options.reserved?.[found.room.id];
+    const clear = [...(keepClear[found.room.id] ?? []), ...(kept && kept.productId !== product.id ? [kept.floor] : [])];
+    reseatPlacedOff(next, placed, found.room, byId, clear);
     rehangOver(next, placed, found.slotItem, byId, found.room).forEach((id) => dropped.add(id));
     // Step 2's pieces, and what was placed off the piece the pick replaced that does not stand beside
     // it: moved, made smaller or taken out.
-    const way = makeWay(next, placed, found.room, found.blockers, catalog, byId, keepClear[found.room.id] ?? [], solidIn(built, found.room, null), rearrange);
+    const way = makeWay(next, placed, found.room, found.blockers, catalog, byId, clear, solidIn(built, found.room, null), rearrange);
     next = way.items;
     return { placed, moved: way.moved, swapped: way.swapped, removed: way.removed };
   };
@@ -288,7 +293,9 @@ function findPlace(room: PlanRoom, kind: string, product: CatalogProduct, contex
   const others = index >= 0 ? items.filter((_, i) => i !== index) : items;
   const clear = careful ? (context.keepClear[room.id] ?? []) : null;
   // The joinery in the room, but what was built for the piece the pick replaces (its vanity, its column).
-  const solid = solidIn(context.built, room, slotItem);
+  // And the floor kept for a picked table, for every other pick.
+  const kept = context.reserved?.[room.id];
+  const solid = [...solidIn(context.built, room, slotItem), ...(kept && kept.productId !== product.id ? [kept.floor] : [])];
   const fit = (piece: PlacedItem, among: PlacedItem[], careful: readonly Footprint[] | null) => {
     const laid = fitPick(piece, product, room, among, careful);
     return laid && clearOfSolid(laid, solid, room) ? laid : null;
@@ -312,7 +319,6 @@ function findPlace(room: PlanRoom, kind: string, product: CatalogProduct, contex
   const poses = floor ? pickPoses(room, base.slot, sizeFromProduct(product, base), slotItem?.position ?? polygonCentroid(room.polygon)) : [];
   const at = (pose: PickPose): PlacedItem => ({ ...base, position: pose.position, rotation: pose.rotation, elevationM: 0 });
   // The place the room was laid out round for it.
-  const kept = context.reserved?.[room.id];
   const atKept = kept && kept.productId === product.id ? fit(at(kept), others, clear) : null;
   if (atKept) return found(atKept, 'spot');
   // At its slot, else at the spot its kind's rule gives it, at its own size.

@@ -21,7 +21,9 @@ import { hangPendants } from '@/lib/design/technical/ceilingLights';
 import { suggestElectrical, withFixtureProducts } from '@/lib/design/technical/electrical';
 import { applyBoardPicks, applyFinishPicks, ownSize, placeFurniturePicks, type CalculatorPicks, type ReservedPlace } from '@/lib/design/fromCalculator';
 import { pickPoses, unplacedPicksOf, yieldsToPick, type PickOutcome } from '@/lib/design/layout/pickFit';
-import { polygonCentroid } from '@/lib/design/plan/planGeometry';
+import { polygonBounds, polygonCentroid } from '@/lib/design/plan/planGeometry';
+import { viewingQuad } from '@/lib/design/layout/engine/screen';
+import { QUAD_TOUCH_M } from '@/lib/design/layout/pieceGeometry';
 import { LIES_FLAT } from '@/lib/design/products/kinds';
 import { diningCluster, sofaFacesScreen } from '@/lib/design/layout/composition';
 import { dressWindows } from '@/lib/design/layout/curtains';
@@ -40,7 +42,7 @@ import { columnFootprints } from '@/lib/design/plan/walls';
 import { withGeneratedPartitions } from '@/lib/design/plan/autoPartitions';
 import { radiatorKeepouts } from '@/lib/design/rules/ruleChecks';
 import { radiatorBodies } from '@/lib/design/technical/radiators';
-import { entranceSightBands, underCeiling, type Quad } from '@/lib/design/rules/rules';
+import { entranceSightBands, footprintQuad, quadsOverlap, underCeiling, type Quad } from '@/lib/design/rules/rules';
 import { footprintInRoom, footprintOf, footprintsOverlap, inDoorway, type Footprint, type KeepClear } from '@/lib/design/layout/manipulate';
 import { isBaseFinish } from '@/lib/design/finishes/zones';
 import type { DecorPiece, ElectricalPoint, FloorPlan, GenerationRecord, PlacedItem, PlanRoom, StyleId, SurfaceFinish } from '@/lib/design/types';
@@ -205,8 +207,7 @@ export function layOutFlat(input: Pick<GenerateSceneInput, 'plan' | 'styleId' | 
   let reserved: Record<string, ReservedTable> = {};
   for (const room of crowdedByPick(flat, catalog)) {
     let best: { flat: LaidOutFlat; place: ReservedTable; cost: number } | null = null;
-    const draws = () => roomStreams(rngStreams(input.seed), 'layout');
-    const layAgain = (box: KeepClear) => layoutRoom(room, { anchors, obstacles: { ...obstacles, [room.id]: [...(obstacles[room.id] ?? []), box] }, roomRng: draws(), entranceSight, styleId, sofaFree: composed.sofaFree });
+    const layAgain = (box: KeepClear) => layoutRoom(room, { anchors, obstacles: { ...obstacles, [room.id]: [...(obstacles[room.id] ?? []), box] }, roomRng: roomStreams(rngStreams(input.seed), 'layout'), entranceSight, styleId, sofaFree: composed.sofaFree });
     for (const place of tablePlaces(flat, room, catalog, obstacles[room.id] ?? [], layAgain)) {
       const tried = furnish(budgetGel, { ...reserved, [room.id]: place }, null);
       const lost = lostToPick(tried.items, flat.items, room);
@@ -238,6 +239,15 @@ type ReservedTable = ReservedPlace & { box: KeepClear };
 
 /** How many places for a picked table the flat is furnished with at most. */
 const TABLE_TRIES = 8;
+/** The way past a picked table the lounge is laid out clear of, metres: the wider first. */
+const TABLE_WAYS_M = [0.9, 0.75];
+/** The least way past it once real products stand there, whose sizes differ a little from the laid ones. */
+const LEAST_WAY_M = 0.73;
+
+function widened(box: KeepClear, by: number): KeepClear {
+  return { minX: box.minX - by, maxX: box.maxX + by, minZ: box.minZ - by, maxZ: box.maxZ + by };
+}
+
 /** The places along a wall tried, metres apart. */
 const TABLE_STEP_M = 0.3;
 
@@ -253,15 +263,34 @@ function pickedTable(flat: LaidOutFlat, room: PlanRoom, catalog: readonly Catalo
   return null;
 }
 
-/** The rooms whose picked dining table stands in the sitting group (`diningCluster`), or nowhere. */
+/** Whether a table stands between a room's sofa and its screen. */
+function inTheView(table: PlacedItem, items: readonly PlacedItem[], room: PlanRoom): boolean {
+  const own = items.filter((i) => i.roomId === room.id);
+  const sofa = own.find((i) => i.slot === 'sofa');
+  const screen = own.find((i) => i.slot === 'tv_unit') ?? own.find((i) => i.slot === 'tv');
+  if (!sofa || !screen) return false;
+  const distance = Math.hypot(screen.position.x - sofa.position.x, screen.position.z - sofa.position.z);
+  return quadsOverlap(viewingQuad(sofa.position, sofa.rotation, sofa.size.width, sofa.size.depth, distance), footprintQuad(table), QUAD_TOUCH_M);
+}
+
+/**
+ * Whether a picked table stands against the sofa or before its screen: nearer than a way past it. (The
+ * 1.2 m a laid table keeps, `diningCluster`, is more than a small room has beside a 3 m table.)
+ */
+function crowds(table: PlacedItem, items: readonly PlacedItem[], room: PlanRoom): boolean {
+  const cluster = diningCluster(room, items.some((i) => i.id === table.id) ? items : [...items, table]);
+  return (!!cluster && cluster.gap < LEAST_WAY_M) || inTheView(table, items, room);
+}
+
+/** The rooms whose picked dining table crowds the lounge, or stands nowhere. */
 function crowdedByPick(flat: LaidOutFlat, catalog: readonly CatalogProduct[]): PlanRoom[] {
   return flat.rooms.filter((room) => {
     const picked = pickedTable(flat, room, catalog);
-    return !!picked && (!picked.item || !!diningCluster(room, flat.items)?.clustered);
+    return !!picked && (!picked.item || crowds(picked.item, flat.items, room));
   });
 }
 
-/** How many of a room's pieces a flat laid out round a pick has lost — null where one is not a piece that makes way for a pick (`yieldsToPick`, decision 13). */
+/** How many of a room's pieces a flat laid out round a pick has lost — null where one is no piece that makes way for a pick (`yieldsToPick`, decision 13). A picture or a rug is dearer than a lamp or a plant, not a reason to leave the table against the sofa. */
 function lostToPick(items: readonly PlacedItem[], before: readonly PlacedItem[], room: PlanRoom): number | null {
   const own = (list: readonly PlacedItem[], slot: string) => list.filter((i) => i.roomId === room.id && i.product && i.slot === slot);
   let lost = 0;
@@ -269,8 +298,9 @@ function lostToPick(items: readonly PlacedItem[], before: readonly PlacedItem[],
     const had = own(before, slot);
     const gone = had.length - own(items, slot).length;
     if (gone <= 0) continue;
-    if (had.filter((i) => yieldsToPick(i, room, [...before])).length < gone) return null;
-    lost += gone;
+    const dressing = slot === 'artwork' || slot === 'rug';
+    if (!dressing && had.filter((i) => yieldsToPick(i, room, [...before])).length < gone) return null;
+    lost += dressing ? 3 * gone : gone;
   }
   return lost;
 }
@@ -297,17 +327,29 @@ function tablePlaces(flat: LaidOutFlat, room: PlanRoom, catalog: readonly Catalo
   const count = (items: readonly PlacedItem[], slot: string) => items.filter((i) => i.roomId === room.id && i.slot === slot).length;
   const lounge = ['sofa', 'tv_unit', 'tv', 'coffee_table'];
   const had = flat.placed.filter((i) => i.roomId === room.id).length;
-  const seen: PlacedItem[] = [];
+  // Hard in a corner first, then along a wall: that leaves the lounge the most floor.
+  const bounds = polygonBounds(room.polygon);
+  const all = pickPoses(room, 'dining_table', table.size, table.position).map((pose) => {
+    const box = footprintOf(pose.position, table.size, pose.rotation);
+    const against = [box.minX - bounds.minX, bounds.maxX - box.maxX, box.minZ - bounds.minZ, bounds.maxZ - box.maxZ].filter((gap) => gap < 0.03).length;
+    return { pose, box, against };
+  });
+  const spots: typeof all = [];
+  for (const spot of all.sort((a, b) => b.against - a.against)) {
+    const { pose, box } = spot;
+    if (spots.some(({ pose: p }) => Math.abs(Math.sin(p.rotation - pose.rotation)) < 0.1 && Math.hypot(p.position.x - pose.position.x, p.position.z - pose.position.z) < TABLE_STEP_M - 1e-6)) continue;
+    if (!footprintInRoom(box, room.polygon) || inDoorway({ ...table, ...pose }, room) || clear.some((k) => footprintsOverlap(box, k))) continue;
+    spots.push(spot);
+  }
   const found: Array<{ place: ReservedTable; lost: number }> = [];
-  for (const pose of pickPoses(room, 'dining_table', table.size, table.position)) {
-    const item: PlacedItem = { ...table, ...pose };
-    if (seen.some((s) => Math.abs(Math.sin(s.rotation - item.rotation)) < 0.1 && Math.hypot(s.position.x - item.position.x, s.position.z - item.position.z) < TABLE_STEP_M - 1e-6)) continue;
-    seen.push(item);
-    const box = footprintOf(item.position, item.size, item.rotation);
-    if (!footprintInRoom(box, room.polygon) || inDoorway(item, room) || clear.some((k) => footprintsOverlap(box, k))) continue;
-    const laid = layAgain(box);
-    if (lounge.some((slot) => count(laid, slot) < count(flat.placed, slot)) || diningCluster(room, [...laid, item])?.clustered) continue;
-    found.push({ place: { ...pose, productId: picked.product.id, box }, lost: had - laid.length });
+  for (const { pose, box } of spots) {
+    for (const [rank, way] of TABLE_WAYS_M.entries()) {
+      const kept = widened(box, way);
+      const laid = layAgain(kept);
+      if (lounge.some((slot) => count(laid, slot) < count(flat.placed, slot)) || crowds({ ...table, ...pose }, laid, room)) continue;
+      found.push({ place: { ...pose, productId: picked.product.id, box: kept, floor: widened(box, LEAST_WAY_M) }, lost: had - laid.length + rank + (roomFaults(laid, room) > 0 ? 20 : 0) });
+      break;
+    }
   }
   return found.sort((a, b) => a.lost - b.lost).slice(0, TABLE_TRIES).map((f) => f.place);
 }
