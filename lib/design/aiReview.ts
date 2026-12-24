@@ -14,6 +14,7 @@
 
 import { ARCHETYPES, getArchetype, kindsOfSlot } from './catalog';
 import { CUSTOM_KITCHEN_KINDS, LAID_TO_ANOTHER } from './kinds';
+import { furnitureCost, withinBudget } from './budget';
 import { generationWeight, type CatalogProduct } from './matcher';
 import { fitsRoom, pickPool, productLine, side, DESIGN_MODEL, type AiDesignUsage } from './aiDesign';
 import { blocksWindow, floorFootprint, footprintInRoom, footprintOf, footprintsOverlap, pieceWall, PIECE_TOUCH_M } from './manipulate';
@@ -58,6 +59,8 @@ export interface AiReviewRequest {
   items: PlacedItem[];
   decor?: DecorPiece[];
   styleId: StyleId;
+  /** The flat's furniture budget, GEL; the alternatives keep within it. */
+  budgetGel?: number | null;
   locale: 'ka' | 'en' | 'ru';
   catalog: CatalogProduct[];
   seed?: number;
@@ -264,6 +267,10 @@ export function buildReviewBrief(request: AiReviewRequest): { text: string; offe
   const seed = request.seed ?? randomSeed();
   const rng = seededRng(seed);
   const byId = new Map(catalog.map((p) => [p.id, p]));
+  // What the flat leaves of its budget: an alternative is no dearer than the piece it replaces and that.
+  const cost = Math.round(furnitureCost(items));
+  const spare = request.budgetGel ? request.budgetGel - cost : null;
+  const afford = (set: PlacedItem[]) => (pool: CatalogProduct[]) => (spare == null ? pool : withinBudget(pool, set[0].product!.pricePerUnit, spare / set.length));
   const findings = reviewFindings(plan, items, request.decor ?? []);
   const built = builtFor(items, request.decor ?? [], plan.rooms);
   const alternatives = new Map<string, Set<number>>();
@@ -313,9 +320,9 @@ export function buildReviewBrief(request: AiReviewRequest): { text: string; offe
       // the big pieces, a countertop basin on a vanity, a flat bathroom mirror, a pendant that clears a
       // head) that fits the room: the style's own likelier; when the piece is in trouble, the ones no
       // bigger than it far likelier — the fix for a piece that does not fit.
-      const pool = pickPool(first, room, catalog, styleId, items.filter((i) => i.id !== first.id)).filter((p) => p.id !== current && fitsRoom(p, room));
+      const pool = afford(set)(pickPool(first, room, catalog, styleId, items.filter((i) => i.id !== first.id)).filter((p) => p.id !== current && fitsRoom(p, room)));
       const smaller = (p: CatalogProduct) => !!p.widthCm && !!p.depthCm && p.widthCm / 100 <= first.size.width + 0.02 && p.depthCm / 100 <= first.size.depth + 0.02;
-      const picks = weightedOrder(pool, (p) => generationWeight(p, styleId, 'balanced', first, false) * (troubled && smaller(p) ? 6 : 1), rng).slice(0, ALTERNATIVES);
+      const picks = weightedOrder(pool, (p) => generationWeight(p, styleId, spare != null && spare <= 0 ? 'value' : 'balanced', first, false) * (troubled && smaller(p) ? 6 : 1), rng).slice(0, ALTERNATIVES);
       if (picks.length === 0) continue;
       for (const item of set) alternatives.set(item.id, new Set(picks.map((p) => p.id)));
       for (const p of picks) offered.set(p.id, p);
@@ -338,6 +345,7 @@ export function buildReviewBrief(request: AiReviewRequest): { text: string; offe
 
   const text = [
     `Style: ${styleId} — ${STYLE_GUIDES[styleId].look}; palette ${STYLE_GUIDES[styleId].palette}; materials ${STYLE_GUIDES[styleId].materials}. Write every reason and note in ${request.locale === 'ka' ? 'Georgian' : request.locale === 'ru' ? 'Russian' : 'English'}.`,
+    ...(request.budgetGel ? [`Furniture budget: ${request.budgetGel} GEL for the whole flat; the pieces now come to ${cost} GEL. Do not replace a piece with a dearer one that takes the total over it.`] : []),
     `\n# The furnished flat${lines.join('\n')}`,
     `\n# Alternative products (id | name | width×depth×height | price | style tags | colour)\n${[...offered.values()].map(productLine).join('\n')}`,
   ].join('\n');

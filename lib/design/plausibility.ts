@@ -61,6 +61,9 @@ export const KIND_BOUNDS: Readonly<Record<string, KindBounds>> = {
   // 1.97 m × 85 cm day bed is modelled sideways (RB5); the three left (90 × 200, a bunk, a child's
   // house bed) are what a bedroom under 11 m² is given (decision 3.2), any style's when its own has none.
   bed_single: { refuse: { width: { min: 0.8 }, depth: { min: 1.8 } } },
+  // A TV unit is low, a TV's height over a sofa's seat: a wall unit as tall as a person's chest (one is
+  // 1.48 m, the others 71 cm at most) is not something to hang a TV over — the TV went to 1.8–2 m.
+  tv_unit: { refuse: { height: { max: 0.9 } } },
   // A door mat is under 1.2 m either way (five of six are filed 2.03 × 1.27 m, K2). No least size
   // refused: the one left is filed 15 × 11 cm, and with a least size no hall would have a mat.
   door_mat: { refuse: { longSide: { max: 1.2 } }, list: { longSide: { min: 0.3 } } },

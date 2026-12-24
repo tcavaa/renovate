@@ -65,6 +65,7 @@ import {
   BLIND_LOWERED,
   BLIND_OVER_HEAD_M,
   BLIND_OVERLAP_M,
+  CURTAIN_OVERLAP_M,
   COMPACT_TABLE_SIDES_M,
   DINING_LOUNGE_GAP_M,
   CURTAIN_UNDER_CEILING_M,
@@ -3108,7 +3109,7 @@ function placeAbove(
   if (!wall) {
     // A TV unit standing free in the room (its back to no wall, facing a sofa across a big room): a
     // TV on its stand on its top, in the middle — the matcher gives such a slot only a TV on a stand.
-    if (!rule.onlyAbove) return null;
+    if (!rule.onlyAbove || rule.stretch) return null;
     return { position: { ...under.position }, rotation: under.rotation, size: { ...archetype.size, width: Math.min(archetype.size.width, under.size.width) }, elevationM: under.size.height };
   }
   const { edge, t: centre } = wall;
@@ -3250,7 +3251,7 @@ function placeAtWindow(
     },
     rotation: edge.facing,
     size: {
-      width: opening.widthM + 0.45,
+      width: opening.widthM + 2 * CURTAIN_OVERLAP_M,
       depth: archetype.size.depth,
       // From just under the ceiling to the floor: it makes the room look taller.
       height: room.heightM - CURTAIN_UNDER_CEILING_M,

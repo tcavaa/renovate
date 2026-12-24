@@ -12,19 +12,21 @@
 
 import { isBidet, isBuiltInBath, isRectangularBath, isShowerDoor } from './productRoles';
 import { blockingItems, blocksWindow, clampInsideRoom, clearsUnder, floorFootprint, footprintInRoom, footprintOf, footprintsOverlap, inDoorway, isPlacementValid, pieceWall, PIECE_TOUCH_M, type Footprint, type KeepClear } from './manipulate';
+import { hangFault, hangingWall } from './hanging';
 import { followsWhenMatched, isTuckingChair, measuredRule, seatedTogether, tucksUnder } from './relations';
 import { getArchetype, isKitchenMaterial, type Archetype } from './catalog';
 import { isPlausibleForGeneration } from './plausibility';
 import { roomEdges } from './planGeometry';
 import { ISLAND_CLEAR_M, seatSlots } from './autoLayout';
 import { doorStillWorks, frontFloor } from './composition';
-import { asPlacedKitchen, kitchenMaterialCandidates } from './kitchen';
+import { asPlacedKitchen, itemCostGel, kitchenMaterialCandidates } from './kitchen';
 import { isCustomKitchenSlot, LAID_TO_ANOTHER, SIZED_BY_LAYOUT } from './kinds';
 import { BALCONY_CHAIR_MAX_M, BASIN_TOP_M, BASIN_TOP_TOLERANCE_M, COMPACT_TABLE_SIDES_M, COMPACT_TABLE_SLACK_M, DOOR_FLOOR_LAST_RESORT, FRONT_FLOOR_M, KITCHEN_CIRCULATION_M, MATCHED_ABOVE_GAP_M, PENDANT_BOTTOM_M, PENDANT_OVER_TABLE_BOTTOM_M, TV_WIDTH_PER_INCH_M, WC_BOX_DEPTH_M, WC_SIDE_M, tvInchesFor } from './rules';
 import { wallBehind } from './pieceGeometry';
 import { round2 } from '@/lib/round';
 import { styleAffinity } from './styles';
 import { guideFit, styleRejects } from './styleGuide';
+import { cheapest, furnitureCost, replayed, shareOf, withoutDecor, type Frugality } from './budget';
 import { seededRng, weightedOrder, weightedPick, type RoomRng, type Rng } from './random';
 import { isStudio, partAt, partName, partOfId, partRoom, studioParts } from './studio';
 import { hangPendants, isLampClone, pendantRehung, pendantSizing } from './ceilingLights';
@@ -92,6 +94,8 @@ export interface MatchOptions {
   styleId: StyleId;
   /** Total furniture budget in GEL, or null for "no limit". */
   budgetGel?: number | null;
+  /** Generating: decor may be given up when the cheapest flat is still over the budget (`withoutDecor`). */
+  giveUpDecor?: boolean;
   /** Bias towards cheaper or dearer options within the matching set. */
   level?: BudgetLevel;
   /**
@@ -160,19 +164,68 @@ export function generationWeight(product: CatalogProduct, styleId: StyleId, leve
   return weight;
 }
 
+/** How many times the cap on prices is halved towards the budget: within a thirty-second of its range. */
+const BUDGET_STEPS = 5;
+
 /**
  * Fills every unpinned slot in `items` with a product.
  *
  * Pinned items — anything the user has chosen by hand — are left exactly as they are, so
  * re-running the matcher after a budget change never undoes someone's decision.
+ *
+ * With a budget (`budgetGel`) the flat is held to it as a whole. Matched as it would be without
+ * one, it stays so when it costs no more. Over it, every slot is drawn from the cheaper part of its
+ * products — the largest part the budget allows (`Frugality.share`), decor from less of it; when the
+ * style's cheapest are still too dear, another style's product takes the slots where it saves the
+ * most, as few as it takes; and, generating (`giveUpDecor`), decor is given up last
+ * (`withoutDecor`). No budget reaches further: the flat is then as cheap as it can be. Every try
+ * draws the same numbers (`replayed`).
  */
-export function matchProducts(
+export function matchProducts(items: PlacedItem[], catalog: CatalogProduct[], options: MatchOptions): PlacedItem[] {
+  const pools = new Map<string, KindPool>();
+  const budget = options.budgetGel;
+  if (!budget || budget <= 0) return matchOnce(items, catalog, options, null, pools);
+  const level = options.level ?? inferLevel(items, catalog, options);
+  const streams = replayed(options);
+  const run = (frugal: Frugality | null) => matchOnce(items, catalog, { ...options, level, ...streams() }, frugal, pools);
+  const within = (flat: PlacedItem[]) => furnitureCost(flat) <= budget;
+  // The dearest flat within the budget between one that is (at 0) and one that is not (at 1).
+  const closest = (least: PlacedItem[], at: (t: number) => Frugality) => {
+    let best = least;
+    let [low, high] = [0, 1];
+    for (let step = 0; step < BUDGET_STEPS; step++) {
+      const mid = (low + high) / 2;
+      const flat = run(at(mid));
+      if (within(flat)) {
+        low = mid;
+        if (furnitureCost(flat) >= furnitureCost(best)) best = flat;
+      } else high = mid;
+    }
+    return best;
+  };
+  const asDrawn = run(null);
+  if (within(asDrawn)) return asDrawn;
+  const own = run({ share: 0, saving: null });
+  if (within(own)) return closest(own, (share) => ({ share, saving: null }));
+  const any = run({ share: 0, saving: 0 });
+  if (within(any)) return closest(any, (t) => ({ share: 0, saving: t * MOST_SAVED_GEL }));
+  const least = furnitureCost(any) < furnitureCost(own) ? any : own;
+  const roomsById = new Map((options.rooms ?? []).map((r) => [r.id, r]));
+  return options.giveUpDecor ? withoutDecor(least, budget, (id) => roomsById.get(id)?.type === 'balcony') : least;
+}
+
+/** The most another style's product is asked to save before it takes a slot, GEL (`Frugality.saving`). */
+const MOST_SAVED_GEL = 4000;
+
+/** Every slot filled once (`matchProducts`): as drawn, or — `frugal` — from the cheaper part of its products. */
+function matchOnce(
   items: PlacedItem[],
   catalog: CatalogProduct[],
-  options: MatchOptions
+  options: MatchOptions,
+  frugal: Frugality | null,
+  pools: Map<string, KindPool>
 ): PlacedItem[] {
   const level = options.level ?? inferLevel(items, catalog, options);
-  const pools = new Map<string, KindPool>();
   const poolOf = (kind: string): KindPool => {
     let pool = pools.get(kind);
     if (!pool) {
@@ -260,7 +313,11 @@ export function matchProducts(
     }
 
     if (item.slot === 'kitchen_run') {
-      const materials = styleMaterials(kitchenMaterialCandidates(catalog, options.styleId, item.slot).filter((m) => !m.model3dKind || m.model3dKind === item.slot), options.styleId);
+      const all = styleMaterials(kitchenMaterialCandidates(catalog, options.styleId, item.slot).filter((m) => !m.model3dKind || m.model3dKind === item.slot), options.styleId);
+      const materials = frugal ? all.filter((m) => cheapest(all, frugal.share).includes(m)) : all;
+      const madeFor = (m: CatalogProduct) => itemCostGel(asPlacedKitchen({ ...item, product: toSceneProduct(m, quantityFor(item)) }, m));
+      // Held to a budget, a shop's unit costs no more than the run made in the dearest material it allows.
+      const affords = (p: CatalogProduct) => !frugal || materials.length === 0 || p.pricePerUnit * quantityFor(item) <= Math.max(...materials.map(madeFor));
       // Only what is a run — floor-standing, worktop-high or more, wider than deep: the library files
       // hobs, coffee machines and a wall cabinet under the same kind.
       const runRoom = roomsById.get(item.roomId);
@@ -270,7 +327,7 @@ export function matchProducts(
       // shape — at least 1.8 m long, a cabinet's depth, worktop-high, not tall units alone
       // (`KIND_BOUNDS`, already held by the pool: a range cooker of 166 × 67 × 80 cm was once taken
       // for the whole kitchen) — and is 90–100 % of the run's length.
-      const units = candidates.filter((p) => !!p.widthCm && !!p.depthCm && !!p.heightCm && p.widthCm / 100 <= item.size.width + 0.01 && p.widthCm / 100 >= item.size.width * 0.9 && !(runRoom && blocksWindow({ ...item, size: sizeFromProduct(p, item) }, runRoom)));
+      const units = candidates.filter((p) => affords(p) && !!p.widthCm && !!p.depthCm && !!p.heightCm && p.widthCm / 100 <= item.size.width + 0.01 && p.widthCm / 100 >= item.size.width * 0.9 && !(runRoom && blocksWindow({ ...item, size: sizeFromProduct(p, item) }, runRoom)));
       if (materials.length > 0 && !(rng && units.length > 0 && rng() < STORE_KITCHEN_SHARE)) {
         const material = rng ? (weightedPick(materials, (m) => STYLE_WEIGHT[styleAffinity(options.styleId, m.styleTags, m.tags)] ?? 1, rng) ?? materials[0]) : materials[0];
         return finish(asPlacedKitchen({ ...item, product: toSceneProduct(material, quantityFor(item)), origin: 'style' as const }, material));
@@ -366,6 +423,23 @@ export function matchProducts(
         ranked = wayOut ? weightedOrder(candidates, weigh, wayOut) : scored.map((s) => s.product);
         chosen = ranked[0];
       }
+      // Over the budget: the cheaper part of the style's own products first, as drawn, then the rest by
+      // price — a set of chairs keeps to its chair — and, before them, another style's that saves enough.
+      if (frugal && !(piece.slot === 'dining_chair' && setStarted.has(roomKey))) {
+        const { saving } = frugal;
+        const ofStyle = (p: CatalogProduct) => styleAffinity(options.styleId, p.styleTags, p.tags) === 2;
+        const right = saving == null ? candidates.filter((p) => !offSize(p)) : [];
+        const sizes = right.length > 0 ? right : candidates;
+        const own = sizes.some(ofStyle) ? sizes.filter(ofStyle) : sizes;
+        const inReach = new Set(cheapest(own, shareOf(piece.kind, frugal.share)));
+        const least = Math.min(...own.map((p) => p.pricePerUnit));
+        const otherStyles = saving != null && step === 0 ? poolOf(piece.kind).others.flat() : [];
+        const elsewhere = new Set(otherStyles.length > 0 ? slotPool(piece, otherStyles, room, settled, options.styleId, level, others).filter((p) => p.pricePerUnit < least && p.pricePerUnit <= least - saving!) : []);
+        const byPrice = (list: CatalogProduct[]) => [...list].sort((a, b) => (saving == null ? Number(offSize(a)) - Number(offSize(b)) : 0) || a.pricePerUnit - b.pricePerUnit);
+        const drawn = [chosen, ...ranked.filter((p) => p !== chosen)].filter((p) => !elsewhere.has(p));
+        ranked = [...byPrice([...elsewhere]), ...drawn.filter((p) => inReach.has(p)), ...byPrice(drawn.filter((p) => !inReach.has(p)))];
+        chosen = ranked[0];
+      }
       const offer = { piece, chosen, ranked, roomKey, used };
       offers.set(step, offer);
       return offer;
@@ -375,7 +449,7 @@ export function matchProducts(
     // laid against, or a cabinet that would stand in the doorway, is not placed at that size:
     // the next-best product that fits takes the slot, and when nothing fits — of the slot's own
     // products, then of its ways out — the slot stays empty rather than poke through the wall.
-    // Four times over (`fitPasses`): first only a product that also keeps clear what the layout
+    // Pass by pass (`fitPasses`): first only a product that also keeps clear what the layout
     // kept clear — a door's way, the floor before a radiator, a column, the working floor of a
     // kitchen run, what it keeps round a WC or an island — through every step, each piece as the
     // floor it takes once generation has built round it (`builtFloor`: a shower its tray, a WC its
@@ -401,7 +475,7 @@ export function matchProducts(
         // The designer's pick gives way to what must be kept clear, not to a preference.
         if (pass.front && options.picks?.[roomKey] != null) continue;
         const piece = spot ? { ...offer.piece, position: spot.position, rotation: spot.rotation } : offer.piece;
-        const placed = room ? placeFitting(piece, chosen, ranked, room, others, slots, settled, pass.keepClear, pass.asBuilt, within, pass.front) : { product: chosen, position: piece.position };
+        const placed = room ? placeFitting(piece, chosen, ranked, room, others, slots, settled, pass.keepClear, pass.asBuilt, within, { front: pass.front, offScreens: pass.offScreens }) : { product: chosen, position: piece.position };
         if (!placed) continue;
         if (spot) seating!.taken.add(spot.index);
         if (piece.slot === 'dining_chair') setStarted.add(roomKey);
@@ -425,19 +499,27 @@ export function matchProducts(
   return options.rooms ? hangPendants(paired, options.rooms) : paired;
 }
 
+/** What a product is asked besides fitting, on the first passes: `front`, the share of the floor before a piece kept free (`FRONT_SHARES`); `offScreens`, off the TV hung beside it. */
+interface FitWishes {
+  front?: number;
+  offScreens?: boolean;
+}
+
 /** How much of the floor before a basin, a fridge or a wardrobe (`FRONT_FLOOR_M`) a product is asked to keep, in turn, before the passes that ask none: where nothing keeps it all, what keeps most of it. */
 const FRONT_SHARES = [1, 0.75, 0.5];
 
 /**
  * The tests a slot's products are put through, in turn (`placeFitting`): each piece as built
- * (`builtFloor`) with what the layout kept clear and what it keeps round a piece (`keptRound`), then
+ * (`builtFloor`) with what the layout kept clear and what it keeps round a piece (`keptRound`), first
+ * off the TV hung beside it too, then
  * as built alone; then the matcher's two passes as they were — each piece its own box, with what
  * the layout kept clear, then alone — so a slot none of whose products keeps clear of a shower's
  * tray or a WC's box is fitted as it was before, keeping a door's way where it did.
  */
-function fitPasses(keepClear: readonly KeepClear[], front = false): Array<{ keepClear: readonly KeepClear[] | null; asBuilt: boolean; front?: number }> {
+function fitPasses(keepClear: readonly KeepClear[], front = false): Array<{ keepClear: readonly KeepClear[] | null; asBuilt: boolean } & FitWishes> {
   return [
-    ...(front ? FRONT_SHARES.map((share) => ({ keepClear, asBuilt: true, front: share })) : []),
+    ...(front ? FRONT_SHARES.map((share) => ({ keepClear, asBuilt: true, offScreens: true, front: share })) : []),
+    { keepClear, asBuilt: true, offScreens: true },
     { keepClear, asBuilt: true },
     { keepClear: null, asBuilt: true },
     { keepClear, asBuilt: false },
@@ -452,10 +534,12 @@ function fitPasses(keepClear: readonly KeepClear[], front = false): Array<{ keep
  */
 function placedWith(piece: PlacedItem, placed: { product: CatalogProduct; position: Vec2 }, settled: PlacedItem[], room: PlanRoom | undefined): PlacedItem {
   const size = sizeFromProduct(placed.product, piece);
-  const elevationM = hungClearOfHung(piece, size, settledElevation(piece, size, placed.product, settled), settled, room);
+  // What hangs is hung from where it was found to fit: its slot's place, or along the wall from it (`hangFitting`).
+  const at = hangsOnWall(piece) ? { ...piece, position: placed.position } : piece;
+  const elevationM = hungClearOfHung(at, size, settledElevation(at, size, placed.product, settled), settled, room);
   return {
     ...piece,
-    position: hungPosition(piece, size, elevationM, settled) ?? placed.position,
+    position: hungPosition(at, size, elevationM, settled) ?? placed.position,
     product: toSceneProduct(placed.product, quantityFor(piece)),
     size,
     elevationM,
@@ -633,6 +717,66 @@ function liesWithinRoom(item: PlacedItem): boolean {
   return item.slot === 'door_mat' || getArchetype(item.kind)?.placement.type === 'ceiling';
 }
 
+/** A piece hung on a wall at its product's own size — a print, a mirror: not the TV over its unit nor the cabinets over a run, which the layout and `slotPool` size. */
+function hangsOnWall(item: PlacedItem): boolean {
+  const rule = getArchetype(item.kind)?.placement;
+  return rule?.type === 'wall-mounted' && !rule.stretch && !rule.onlyAbove && item.elevationM >= 0.05;
+}
+
+/** How far a hung piece is moved along its wall at a time to find where it fits, metres. */
+const HANG_STEP_M = 0.05;
+/** How far off the middle of what it hangs over a piece may be moved, metres: a print still over its bed, a mirror over its basin. */
+const HANG_OFF_ANCHOR_M = 0.3;
+
+/**
+ * The first of `products` that hangs right in a wall slot, and where: between its wall's ends,
+ * under the ceiling and across no door, window or archway (`hangFault`), in nothing that hangs or
+ * stands there. Over a piece (a print over the bed, a mirror over the basin) every product is tried
+ * in the slot's place first and only then moved along, up to `HANG_OFF_ANCHOR_M`, and a print none of
+ * which hangs there (over a four-poster) goes to the nearest free place on that wall; on a free wall
+ * each is moved along to the nearest place it fits before the next is tried. Moved, it keeps clear of
+ * the room's slots still to be matched as well. Null when none fits anywhere: nothing hangs there —
+ * but a mirror over a piece none clears stays, where the wall itself takes it.
+ */
+function hangFitting(item: PlacedItem, products: CatalogProduct[], room: PlanRoom, others: PlacedItem[], settled: PlacedItem[]): { product: CatalogProduct; position: Vec2 } | null {
+  const wall = hangingWall(item, room);
+  const inRoom = others.filter((other) => other.roomId === room.id && other.id !== item.id && !LAID_TO_ANOTHER.has(other.slot) && !getArchetype(other.kind)?.ghost);
+  const standing = inRoom.filter((other) => settled.includes(other));
+  const hangsAt = (product: CatalogProduct, off: number): Vec2 | null => {
+    const position = off === 0 || !wall ? item.position : { x: item.position.x + wall.edge.dir.x * off, z: item.position.z + wall.edge.dir.z * off };
+    const size = sizeFromProduct(product, item);
+    const at = { ...item, position };
+    const elevationM = hungClearOfHung(at, size, settledElevation(at, size, product, settled), settled, room);
+    const hung = { ...at, size, elevationM, position: hungPosition(at, size, elevationM, settled) ?? position };
+    // Slid past the wall's end it is on no wall at all.
+    if (hangFault(hung, room) || (off !== 0 && !hangingWall(hung, room))) return null;
+    const box = footprintOf(hung.position, { ...size, depth: Math.max(size.depth, 0.05) }, hung.rotation);
+    const into = (off === 0 ? standing : inRoom).some(
+      (other) => other.elevationM + other.size.height > elevationM + 0.02 && other.elevationM < elevationM + size.height - 0.02 && footprintsOverlap(box, footprintOf(other.position, { ...other.size, depth: Math.max(other.size.depth, 0.05) }, other.rotation), 0.01)
+    );
+    return into ? null : position;
+  };
+  const rule = getArchetype(item.kind)?.placement;
+  const over = rule?.type === 'wall-mounted' && rule.above ? (Array.isArray(rule.above) ? rule.above : [rule.above]) : [];
+  const anchored = standingBelow(item, item.size, settled).some((piece) => over.includes(piece.slot));
+  if (anchored || !wall) for (const product of products) if (hangsAt(product, 0)) return { product, position: item.position };
+  if (!wall) return null;
+  const along = wall.to - wall.from;
+  // A mirror over a basin or a console is that piece's: it hangs over it or not at all.
+  const reaches = !anchored ? [along] : item.slot === 'mirror' ? [HANG_OFF_ANCHOR_M] : [HANG_OFF_ANCHOR_M, along];
+  for (const reach of reaches) for (const product of products) {
+    for (let step = anchored ? 1 : 0; step * HANG_STEP_M <= reach; step++) {
+      for (const off of step === 0 ? [0] : [step * HANG_STEP_M, -step * HANG_STEP_M]) {
+        const position = hangsAt(product, off);
+        if (position) return { product, position };
+      }
+    }
+  }
+  // A catalogue with no mirror that clears the console keeps the one it has, as long as the wall takes it.
+  const kept = anchored && item.slot === 'mirror' ? products.find((p) => !hangFault({ ...item, size: sizeFromProduct(p, item), elevationM: settledElevation(item, sizeFromProduct(p, item), p, settled) }, room)) : undefined;
+  return kept ? { product: kept, position: item.position } : null;
+}
+
 /** The kitchen's own pieces: the run, what hangs over it and what stands at its end or before it. */
 export function isKitchenFurniture(item: Pick<PlacedItem, 'slot'>): boolean {
   return item.slot === 'fridge' || isCustomKitchenSlot(item.slot);
@@ -677,9 +821,10 @@ export function placeFitting(
   keepClear: readonly KeepClear[] | null = null,
   asBuilt = true,
   within: PlanRoom = room,
-  front = 0
+  { front = 0, offScreens = false }: FitWishes = {}
 ): { product: CatalogProduct; position: Vec2 } | null {
   if (!fitMatters(item)) {
+    if (hangsOnWall(item)) return hangFitting(item, [preferred, ...ranked.filter((other) => other.id !== preferred.id)], room, others, settled);
     if (!liesWithinRoom(item)) return { product: preferred, position: item.position };
     // A door mat lies inside its room — its edge by the door, eased in like any piece — and a
     // hanging lamp hangs within it, where it was hung: the first product that does takes the slot.
@@ -711,6 +856,7 @@ export function placeFitting(
   // (`DOOR_FLOOR_LAST_RESORT`) — is held to what the door needs instead, by every test: its swing,
   // the way in and the way on (`doorStillWorks`).
   const atDoor = DOOR_FLOOR_LAST_RESORT.has(item.slot) && inDoorway({ ...boxPose(builtFloor(item, room)), elevationM: item.elevationM }, room);
+  const screens = settled.filter((other) => other.roomId === room.id && other.slot === 'tv' && other.elevationM >= 0.05);
   const fits = (position: Vec2, size: PlacedItem['size']): boolean => {
     const footprint = footprintOf(position, size, item.rotation);
     if (!footprintInRoom(footprint, within.polygon)) return false;
@@ -730,6 +876,8 @@ export function placeFitting(
       const round = keptRound({ ...item, position, size });
       if (round && (!footprintInRoom(round, within.polygon) || blockers.some(({ box }) => footprintsOverlap(round, box, 0)))) return false;
       if (blockers.some(({ round }) => round && footprintsOverlap(floor, round, 0))) return false;
+      // Nor, on the first pass, up into the TV on the wall beside it: a lamp's real shade reached in front of the screen.
+      if (offScreens && screens.some((tv) => size.height > tv.elevationM + 0.02 && footprintsOverlap(footprint, footprintOf(tv.position, tv.size, tv.rotation), 0))) return false;
     }
     if (front) {
       const ahead = frontFloor({ ...item, position, size }, front);

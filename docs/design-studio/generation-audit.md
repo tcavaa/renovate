@@ -666,8 +666,8 @@ Severity: **high** = seen by anyone who generates; **medium** = wrong in some ro
 - [ ] **O6 (low)** — A pendant, a door mat, a rug and curtains are never fit-tested (`fitMatters`,
   `matcher.ts:353`): a 3.16 × 3.96 m pendant cluster in a bedroom, a 2.03 × 1.27 m door mat in a hall.
   *Partly:* a door mat and a hanging lamp take the first product that lies within the room
-  (`liesWithinRoom`), and only with none the one drawn (a rug and a curtain are sized to the room
-  by the layout): door mats through a wall 103 → 21 in 360 flats, hanging lamps 5 → 0. *Left:* 21
+  (`liesWithinRoom`), and only with none the one drawn (a rug is sized to the room by the layout, a
+  curtain to its window and to what is free beside it, `dressWindows`): door mats through a wall 103 → 21 in 360 flats, hanging lamps 5 → 0. *Left:* 21
   door mats still lie through a wall — Scandinavian halls, which keep the one mat that fits out as
   black — and the mat that lies inside most halls (87 of them) does so only because it is filed
   15 × 11 cm; the other five are filed 2.03 × 1.27 m (the catalogue's sizes, K2).

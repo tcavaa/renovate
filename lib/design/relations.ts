@@ -76,8 +76,8 @@ export interface ArrangedOff {
 /**
  * The pieces a kind is arranged off, in a room of this type — or null for a kind that stands on its
  * own, and for one that merely prefers a spot by another piece and takes a wall without it: a print
- * over the bed, else on a wall; a hall's mirror over the console, else on a wall; the wall cabinets
- * over the run; the fridge at the run's end. Those stay when the other piece goes.
+ * over the bed, else on a wall; a hall's mirror over the console, else on a wall; the fridge at the
+ * run's end. Those stay when the other piece goes.
  *
  * - `relative` (off its `to`): the coffee table, the TV unit and the armchair off the sofa, the
  *   nightstands off the bed, the chairs off their table or desk, the bath's mixer off the bath —
@@ -85,8 +85,8 @@ export interface ArrangedOff {
  * - `under` (its `to`): the rug under the coffee table, the bedroom's under the bed — and, in a
  *   room without that piece, under the one the room is laid out round (`mainSlot`: the sofa, the
  *   office's desk); laid nowhere with neither (`placeUnder`).
- * - `wall-mounted` with `onlyAbove`: the TV over its unit, the tap over the basin, the dryer on the
- *   machine — laid nowhere without it. A bathroom's or a toilet's mirror likewise: it hangs over
+ * - `wall-mounted` with `onlyAbove`: the TV over its unit, the wall cabinets over the run, the tap
+ *   over the basin, the dryer on the machine — laid nowhere without it. A bathroom's or a toilet's mirror likewise: it hangs over
  *   the basin and nowhere else.
  */
 export function arrangedOff(kind: string, roomType?: RoomType): ArrangedOff | null {

@@ -339,6 +339,7 @@ more than the product does:
 |---|---|---|
 | `floor_lamp` | under 1.2 m or over 2.4 m tall | a name saying table or desk lamp |
 | `wardrobe` | under 1.6 m or over 3 m tall; under 0.4 m or over 4 m wide | — |
+| `tv_unit` | over 0.9 m tall (a TV would hang at 2 m) | — |
 | `door_mat` | longer side over 1.2 m | longer side under 0.3 m (the one mat left is filed 15 × 11 cm; refusing it leaves no hall a mat) |
 | `rug` | longer side under 0.6 m or over 4 m | — |
 | `pendant` | — | under 0.15 m or over 1.5 m across; a ceiling fan (refused, real pendants hang into canopy beds — P5) |

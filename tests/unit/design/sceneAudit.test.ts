@@ -76,9 +76,9 @@ describe('the whole-flat check', () => {
 
   it('does not take for an orphan what the engine stands on its own when the other piece was never laid', () => {
     const orphans = (room: PlanRoom, items: PlacedItem[]) => auditScene({ plan: flat([room]), items }).filter((i) => i.code === 'orphan');
-    // A fridge and wall cabinets in a kitchen with no run: a missing run.
+    // A fridge in a kitchen with no run: a missing run.
     const kitchen = rect('k', 'kitchen', 4, 3);
-    expect(orphans(kitchen, [piece('f', 'fridge', 'k', 0.4, [0.7, 0.7, 1.9]), piece('w', 'kitchen_wall', 'k', 2, [2, 0.35, 0.7], { elevationM: 1.45 })])).toEqual([]);
+    expect(orphans(kitchen, [piece('f', 'fridge', 'k', 0.4, [0.7, 0.7, 1.9])])).toEqual([]);
     // A print hangs on a wall of a living room with no sofa; an office's rug lies under its desk.
     const living = rect('l', 'living_room', 5, 5);
     const rug = piece('rug', 'rug', 'l', 2.5, [2, 3, 0.02], { position: { x: 2.5, z: 2.5 } });
@@ -88,6 +88,24 @@ describe('the whole-flat check', () => {
     expect(orphans(living, [rug, piece('b', 'bookshelf', 'l', 2.5, [1, 0.35, 2])]).map((i) => i.key)).toEqual(['rug:no_coffee_table']);
     // …and one under the coffee table's place of a room whose sofa stands is no orphan.
     expect(orphans(living, [rug, piece('s', 'sofa', 'l', 2.5, [2.2, 0.9, 0.8])])).toEqual([]);
+  });
+
+  it('counts wall cabinets with no run under them', () => {
+    const kitchen = rect('k', 'kitchen', 4, 3);
+    const cabinets = piece('w', 'kitchen_wall', 'k', 2, [2, 0.35, 0.7], { elevationM: 1.45 });
+    const run = piece('run', 'kitchen_run', 'k', 2, [2, 0.6, 0.9]);
+    const count = (items: PlacedItem[]) => auditScene({ plan: flat([kitchen]), items }).filter((i) => i.code === 'cabinets_no_run').length;
+    expect(count([cabinets, run])).toBe(0);
+    expect(count([cabinets])).toBe(1);
+    // A run on the wall across is not under them.
+    expect(count([cabinets, { ...run, position: { x: 2, z: 2.7 } }])).toBe(1);
+  });
+
+  it('counts a TV hung over a tall unit', () => {
+    const tv = piece('tv', 'tv', 'l', 2.5, [1.4, 0.08, 0.8], { elevationM: 0.65 });
+    const high = (item: PlacedItem) => auditScene({ plan: flat([rect('l', 'living_room', 5, 5)]), items: [item] }).some((i) => i.code === 'tv_too_high');
+    expect(high(tv)).toBe(false);
+    expect(high({ ...tv, elevationM: 1.6 })).toBe(true);
   });
 
   it('tells a TV unit on a wall from one on a room separator’s line and one standing free', () => {

@@ -563,7 +563,10 @@ the project opens furnished afterwards.
    clear, only the products that fit it so too, `placeFitting` with the floor kept clear and every
    piece as built: there a pick that does not loses to one that does) that fits the room
    (`fitsRoom`) — the style's own and the well-priced more likely
-   (`generationWeight`, weighted sampling without replacement), any of them possible — and so are
+   (`generationWeight` at the flat's budget level, weighted sampling without replacement), any of them
+   possible — on a budget, none dearer than the engine's own piece and what the flat leaves of the
+   budget, or one of the three cheapest (`withinBudget`); the brief states the budget and what the
+   engine's flat comes to, and the picks are held to it by the matcher — and so are
    the finishes; the decor materials and each
    reference's concepts come in a random order; and the run gets a **direction**, a palette and
    mood within the style drawn from `DIRECTIONS` (six per style). The brief also carries the
@@ -668,7 +671,9 @@ the project opens furnished afterwards.
    of its box — is no problem (`builtFor`: the link `housedIds`, or where it stands for a piece from
    before the link, `adoptHoused`, and what rides on the piece, `companionsOf`), and the brief says
    which pieces stand in what was built for them. The brief names the style's look, palette and materials. Each piece is offered five
-   alternatives from the same pool as the designer's offer (`pickPool`, for its slot as it stands)
+   alternatives from the same pool as the designer's offer (`pickPool`, for its slot as it stands),
+   on a budget none that would take the flat over it (`withinBudget`; the brief states the budget
+   and what the pieces come to, and `applyReviewFixes` drops a dearer swap that passes it),
    that fit the room, the style's own likelier and — when the piece is in
    trouble — the ones no bigger than it six times likelier. One call (same model and settings as the
    proposal, `REVIEW_SCHEMA`, let go after `REVIEW_DEADLINE_MS` — 200 s) answers per room a note and fixes: `replace` with one of that piece's

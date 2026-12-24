@@ -17,6 +17,9 @@ describe('what a product of a kind can be (decision 9)', () => {
     expect(isPlausibleForGeneration(product('wardrobe', 688, 49, 199))).toBe(false);
     expect(isPlausibleForGeneration(product('wardrobe', 100, 60, 210))).toBe(true);
     expect(isPlausibleForGeneration(product('wardrobe', 80, 38, 198))).toBe(true);
+    // A TV wall unit of 1.48 m, over which a TV would hang at 2 m; a low one.
+    expect(isPlausibleForGeneration(product('tv_unit', 257, 50, 148))).toBe(false);
+    expect(isPlausibleForGeneration(product('tv_unit', 180, 40, 50))).toBe(true);
     // A door mat of 2 m; one of 80 cm.
     expect(isPlausibleForGeneration(product('door_mat', 203, 127, 1))).toBe(false);
     expect(isPlausibleForGeneration(product('door_mat', 80, 50, 1))).toBe(true);

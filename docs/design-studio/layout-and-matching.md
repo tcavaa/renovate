@@ -20,6 +20,7 @@ as products).
 | `lib/design/composition.ts` | what a room laid out as one space is judged by: `zonesReached` (a way from the door to each zone), `screenOnWall`, `sofaFacesScreen` (the sofa and its screen each within 30° of the other — the whole-flat check's `sofa_tv_off_axis`), `diningCluster` (no clustering — the whole-flat check's `clustered`), `livingScore` (a living room with a dining table) |
 | `lib/design/autoLayout.ts` | `layoutPlan` / `layoutRoom` (rule-based placement, collision-checked; a studio half by half — `partRoom`, the kitchen half first; a living room's dining zone — `diningZones`, `bestDiningZone`; `LayoutOptions.anchors` from technical points, `obstacles` for columns and the strip in front of every radiator — `radiatorKeepouts`, [design-rules.md](design-rules.md); an obstacle with a `bottom`, the strip under a towel rail, is in the way only of what reaches up to it — `KeepClear`, `clearsUnder`), `placeAdditional` (a free spot for one more piece), `FURNISHABLE_ROOM_TYPES` |
 | `lib/design/matcher.ts` | `matchProducts` (client-side; drops products without `model3dUrl`, scores style tag + budget tier, checks the fit), `candidatesFor` (the swap list), `toSceneProduct`, `applySwap` |
+| `lib/design/budget.ts` | the furniture budget as the matcher holds a flat to it: `furnitureCost`, `Frugality`, `withoutDecor` (the decor given up), `replayed` (the same draws on every try), `withinBudget` (what the AI designer and its check are offered) |
 | `lib/design/kinds.ts` | the named sets of slots and kinds — each list that means one thing, once: `LAID_TO_ANOTHER` (the rug and the curtain, laid to another thing), `SIZED_BY_LAYOUT` (those and the run), `LIES_FLAT` (those and the door mat), `NOT_IN_THE_WAY` (those and the pendant: before no wall), `CUSTOM_KITCHEN_SLOTS` / `CUSTOM_KITCHEN_KINDS` / `isCustomKitchenSlot`, `COMPANION_SLOTS`, `BATH_OR_SHOWER` |
 | `lib/design/relations.ts` | who belongs to whom, every relation between two pieces from one source (the archetypes' rules): `arrangedOff` (which piece a kind is arranged off), `withoutOrphans` (a piece that is gone takes what was arranged off it), `laidOffSlots`, `measuredOff` / `placedOff` / `inFrontOf` (what is stood again off, moved with, its anchor), `seatedAt` (the table a dining chair is seated round), `tucksUnder` (a chair and the top it slides under) — which chairs are seated or tuck is written there, the piece each goes with read off the chair's own rule, the bathroom pass's companions (`companionId`, `companionsOf`, `hostOf`) |
 | `lib/design/random.ts` | seeded randomness for generating (`seededRng`, `randomSeed`, a stream per key — `streamRng`, `rngStreams`, `roomStreams` — `weightedPick`, `weightedOrder`, `pickNearBest`) |
@@ -416,6 +417,18 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   (`fitToItem` measures a curtain's slot per axis). A room with no window draws nothing for either.
   The AI designer is asked about the window dressing the engine laid (`laidSlots`). The blinds are
   code-built models (`pnpm models:blinds`, [../3d-assets.md](../3d-assets.md)).
+  **Once everything stands, the windows are dressed clear of the furniture** (`dressWindows`,
+  `lib/design/curtains.ts`, last in `generateScene` and after the AI check): a curtain laid
+  22.5 cm past its window each side (`CURTAIN_OVERLAP_M`) is drawn in on a side where a wardrobe, a
+  bookcase, joinery or the wall's end leaves less, never short of the window itself. What still
+  stands in one — a corner lamp, a plant, a bed (its nightstands and rug with it), an armchair, a bookcase — is moved
+  about 15 cm off the window's wall so the curtain falls behind it, else to the nearest free place
+  on its wall (a lamp or a plant: any wall), with no doorway, kept-clear floor or piece taken; a
+  calculation's pick and a locked piece stay. A chest, a sofa or a TV unit no taller than the sill
+  stands before the curtain, as does a bed along the wall that is no bunk. The whole-flat check counts
+  `curtain_into_piece`. *Left:* 12 in 792 flats (2 in the baseline): a wardrobe in the
+  corner in front of the window (#389), a bunk along a narrow room's window (#375, #381) and one
+  armchair have no free floor to move to, and the window stays covered.
 - **A Scandinavian flat has nothing whose main colour is black** (`styleRejects`, `styleGuide.ts`):
   the matcher draws from the rest of a kind (all of it if every candidate is black), the AI designer
   is not offered it; the swap list still is.
@@ -452,7 +465,8 @@ rooms a fix never touched. What still reads another room is not a draw, and is m
 - the matcher's "a product already placed in another room is drawn a third as often"
   (`usedByKind`) reads the rooms matched before, in the plan's order — a balcony's products are not
   counted;
-- with a budget, the budget level is estimated over the whole flat (`budgetLevel`);
+- with a budget, the budget level is estimated over the whole flat (`budgetLevel`) and the flat is
+  held to it as a whole (below);
 - the one floor and wall through the flat are the lead room's draw (`withFlatFinish`,
   `flatFinishRoom`: the largest living room or studio);
 - the washing machine goes to the hall, the kitchen or the balcony only when no bathroom laid one out
@@ -462,6 +476,20 @@ rooms a fix never touched. What still reads another room is not a draw, and is m
   (`withOpeningProducts`), and the partitions the app adds, the entrance's sight and the wiring
   read the plan as a whole.
 
+- **The budget is the whole flat's** (`matchProducts` with `budgetGel`, `lib/design/budget.ts`;
+  what the pieces cost is `furnitureCost`, a made-to-measure kitchen by its façade). A flat that
+  costs no more as drawn stays as drawn, and no budget changes nothing. Over it, the same draws are
+  made again (`replayed`) under a cap, in this order: (1) each slot from the cheaper part of the
+  style's own products, the largest part that lands within the budget (`Frugality.share`, found by
+  halving), decor from less of it than a room's own pieces; (2) the style's cheapest still too dear,
+  another style's product in the slots where it saves the most, as few as it takes
+  (`Frugality.saving`), a TV then of any size; (3) in generation alone (`giveUpDecor`), decor given
+  up, the least missed first — prints, stools, plants, the bed's rug, floor lamps, armchairs, rugs,
+  dressers, bookcases — and what still fits taken back (`withoutDecor`); never a curtain, a lamp or
+  what a room is for. A budget no flat reaches gets the cheapest one. What is bought after the
+  matcher (taps, a bath's mixer, a kitchen's leg, the hall's mirror, the calculation's picks) is
+  taken off what the matcher may spend and the flat furnished again (`layOutFlat`, `BUDGET_TRIES`).
+  Joinery and wall decor are not furniture lines and are not counted.
 - **Placement** (`LayoutOptions.rng` / `roomRng`): a piece against a wall goes to any spot scoring within
   `SPOT_SPREAD` (10) of the best — another wall of similar merit, another stretch of the same
   wall — the better the likelier (`pickNearBest`); a fixture's pull to its pipe (up to +40) is
@@ -496,7 +524,7 @@ rooms a fix never touched. What still reads another room is not a draw, and is m
   range cookers and coffee machines under the same kind). In the 792 fixture flats 27 of 858 runs
   are a shop's, of seven products ([generation-audit.md](generation-audit.md), P1).
 - **Products that cannot be their kind** are never generated (`kindPool` → `isPlausibleForGeneration`:
-  a 30 cm floor lamp, a 2 m door mat, a vase as a print — [catalog.md](../catalog.md#what-generation-refuses)). **The wall cabinets**
+  a 30 cm floor lamp, a 2 m door mat, a vase as a print, a TV unit over 90 cm tall, which put the TV at 2 m (the whole-flat check's `tv_too_high`: its middle over 1.45 m) — [catalog.md](../catalog.md#what-generation-refuses)). **The wall cabinets**
   (`kitchen_wall`, in the kitchen's program after the run and the fridge) hang over it: `placeAbove` puts them on
   the run's wall, as long as the run, shortened (to three quarters or half of it, no shorter than
   60 cm) and slid along it to keep a window or a door clear — so a wide window over the middle of
@@ -710,10 +738,10 @@ engine applies them:
 | Rule | Pieces | With the other piece gone |
 |---|---|---|
 | `relative` (off its `to`) | coffee table, TV unit, armchair (sofa) · nightstand (bed) · dining chair (table) · desk chair (desk) · bath mixer (bath) | goes — the engine lays it nowhere without it |
-| `wall-mounted` with `onlyAbove` | TV (TV unit) · tap (basin) · dryer (washing machine) | goes |
+| `wall-mounted` with `onlyAbove` | TV (TV unit) · wall cabinets (run) · tap (basin) · dryer (washing machine) | goes |
 | a bathroom's or a toilet's mirror | over the basin, else near it (`mirrorNearBasin`), nowhere else | goes |
 | `under` (its `to`, else the room's main piece) | rug (coffee table, else the piece the room is laid out round — `mainSlot`: the sofa, an office's desk) · the bedroom's rug (bed) | stays while either stands, goes with both — the engine lays a rug nowhere in a room with neither (never under whatever stands first: a wardrobe, a bookcase) |
-| `wall-mounted` with `above`, no `onlyAbove` | a print (bed, sofa) · a hall's mirror (console) · wall cabinets (run) | stays — without the piece the engine hangs it on a wall anyway |
+| `wall-mounted` with `above`, no `onlyAbove` | a print (bed, sofa) · a hall's mirror (console) | stays — without the piece the engine hangs it on a wall anyway |
 | `wall` with `beside` | fridge (run) | stays — without a run it stands on a wall |
 
 Only what was arranged off a piece that **stood and is gone** goes (the nearest of that slot in the
@@ -775,6 +803,18 @@ in 360 flats (the 25: kitchen runs and their legs, and chairs seated round a tab
 other place to stand). With the door's clear floor by room (23 Nov) it is 51 in 792 flats, all
 dining chairs and a few nightstands: a chair re-seated round a smaller real table where none of
 its table's seats keeps clear stands in the way in the last passes (`fitPasses`).
+
+**What hangs on a wall at its own size** (`hangFitting`: a print, a mirror) is tested too, by the
+wall (`hangFault`, `lib/design/hanging.ts`): between the wall's two ends (edges in line are one
+wall), under the ceiling, across no door, window or archway, and in nothing that hangs or stands
+there. Over a bed, a sofa, a basin or a console every product is tried centred first, then moved
+along up to 30 cm (`HANG_OFF_ANCHOR_M`); a print none of which hangs there (a four-poster) goes to
+the nearest free place on that wall, a mirror stays with its basin or console. On a free wall each
+is moved along to the nearest place it fits. When none fits, nothing hangs. The bathroom pass
+holds a wall tap and a bath's wall mixer to the same test (a 78 cm waterfall panel beside a window
+gives way to a narrower one, else to one moved along inside the basin's or the bath's width), the hall's full-height mirror is no wider than its stretch, and the AI check's
+swap of a hung piece is dropped where it would fail it. The whole-flat check counts
+`hung_past_wall` (through the next wall or the ceiling) and `hung_across_opening`.
 
 **The other pieces are the ones that stand**: those already matched at the size they got, those
 still to be matched at their archetype's. A slot that got no product is not there — it is in no
@@ -936,7 +976,9 @@ own. The matcher re-measures every piece from the product it got, so the room st
   (`leaveFor: 'fridge'` — the fridge's width and 8 cm, clear of openings and door swings), and only
   then runs the whole wall as before; the fridge (placed next, `beside: 'kitchen_run'`) scores +40
   hard against an end of the run on its wall, backs in line, 2 cm off it; the wall cabinets come
-  after the fridge in the program, so they hang over the run alone. The matcher keeps a real fridge
+  after the fridge in the program, so they hang over the run alone — and only over a run: where a
+  window or a door leaves no place over it there are none (`onlyAbove`), never cupboards on a bare
+  wall across the room (the whole-flat check's `cabinets_no_run`). The matcher keeps a real fridge
   of another width against the run's end (`settledPosition`). The cabinets used to be placed before
   the fridge, which then stood at the run's end under them.
 - **A TV over the TV unit** (`tv`, after the unit in the living room's program; `onlyAbove`, so

@@ -14,8 +14,9 @@
     "closet": 20
   },
   "counts": {
-    "clustered": 12,
-    "door_zone": 6,
+    "clustered": 10,
+    "curtain_into_piece": 2,
+    "door_zone": 5,
     "missing:bathroom:mirror": 4,
     "missing:bathroom:shower/bathtub": 20,
     "missing:bathroom:sink": 4,
@@ -25,11 +26,11 @@
     "missing:kitchen:dining_table/kitchen_island": 4,
     "rule:basin_height": 6,
     "rule:bed_side_tight": 32,
-    "rule:door_swing_blocked": 13,
+    "rule:door_swing_blocked": 11,
     "rule:kitchen_faces_entrance": 4,
     "rule:radiator_blocked": 2,
     "rule:shower_too_small": 8,
-    "rule:sofa_tv_distance": 51,
+    "rule:sofa_tv_distance": 52,
     "rule:wc_faces_door": 28,
     "sofa_tv_off_axis": 24
   }

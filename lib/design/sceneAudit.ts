@@ -8,6 +8,8 @@
  * Pure: it reads a scene and returns what it found.
  */
 
+import { curtainRunsInto } from './curtains';
+import { hangFault } from './hanging';
 import { arrangedOff, tucksUnder } from './relations';
 import { LIES_FLAT } from './kinds';
 import { getArchetype } from './catalog';
@@ -22,11 +24,14 @@ import { blocksWindow, clearsUnder, footprintInRoom, footprintOf, inDoorway, pie
 import { isOpenEdge, roomEdges } from './planGeometry';
 import { DEFAULT_SECTION_WIDTH_M, radiatorPoints, radiatorSections, radiatorWallSpot } from './radiators';
 import { RADIATOR_HEIGHT_M, radiatorKeepouts, ruleViolations, type RuleCode } from './ruleChecks';
-import { footprintQuad, quadsOverlap, RADIATOR_FLOOR_GAP_M, rayToPolygon, TOWEL_RAIL_BOTTOM_M, TOWEL_RAIL_HEIGHT_M, TOWEL_RAIL_WIDTH_M } from './rules';
+import { footprintQuad, quadsOverlap, RADIATOR_FLOOR_GAP_M, rayToPolygon, TOWEL_RAIL_BOTTOM_M, TOWEL_RAIL_HEIGHT_M, TOWEL_RAIL_WIDTH_M, TV_CENTRE_M, underCeiling } from './rules';
 import { showerArea } from './shower';
 import type { DecorPiece, ElectricalPoint, FloorPlan, PlacedItem, PlanRoom, SlotKind, Vec2 } from './types';
 import { columnFootprints } from './walls';
 import { decorPieceSchema, electricalPointSchema, floorPlanSchema, placedItemSchema } from '../validations/design.schema';
+
+/** How far over `TV_CENTRE_M` a TV's middle may be before the check counts it, metres: a large one over its unit hangs somewhat higher. */
+const TV_TOO_HIGH_M = 0.4;
 
 export type SceneIssueCode =
   /** A piece arranged off a piece the room does not have: a coffee table with no sofa, nightstands with no bed. */
@@ -59,6 +64,16 @@ export type SceneIssueCode =
   | 'hung_clash'
   /** A hung piece into what stands below it: a mirror into the console, a pendant into a canopy bed. */
   | 'hung_into_floor'
+  /** A piece on a wall past the wall's end — through the next one — or through the ceiling (`hangFault`). */
+  | 'hung_past_wall'
+  /** A piece on a wall across a door, a window or an archway in it (`hangFault`). */
+  | 'hung_across_opening'
+  /** A curtain or a blind through what stands beside its window, or through the wall's end (`curtainRunsInto`). */
+  | 'curtain_into_piece'
+  /** A TV hung with its middle well over seated eye level (`TV_CENTRE_M`): over a tall unit. */
+  | 'tv_too_high'
+  /** Wall cabinets with no run under them: cupboards on a bare wall. */
+  | 'cabinets_no_run'
   /** A socket inside a radiator's body. */
   | 'socket_in_radiator'
   /** A hanging lamp and a ceiling point that is a light of its own (not the lamp's outlet) at one spot: two main lights. */
@@ -312,6 +327,29 @@ export function auditScene(scene: AuditedScene): SceneIssue[] {
       if (!getArchetype(item.kind)?.ghost && !footprintInRoom(box(item), room.polygon)) say('out_of_room', item.kind, item.id);
       if (blocksWindow(item, room)) say('across_window', item.kind, item.id);
       if (keepClear.some((k) => !clearsUnder(k, item.size.height) && depthIn(k, box(item)) > TOUCH_M * 2)) say('on_keep_clear', item.kind, item.id);
+    }
+
+    // --- pieces on a wall: past its end, through the ceiling, across an opening in it
+    const underIt = underCeiling(room, plan);
+    for (const item of inRoom) {
+      const fault = hangFault(item, underIt);
+      if (fault) say(fault === 'across_opening' ? 'hung_across_opening' : 'hung_past_wall', `${item.kind} ${cm(item.size.width)} × ${cm(item.size.height)}, ${fault.replace('_', ' ')}`, item.id);
+    }
+
+    // --- curtains and blinds: through a wardrobe beside the window, through the side wall
+    for (const curtain of inRoom.filter((i) => i.slot === 'curtain')) {
+      const into = curtainRunsInto(curtain, room, inRoom, roomDecor);
+      if (into) say('curtain_into_piece', `${curtain.kind} into ${into}`, curtain.id);
+    }
+
+    // --- a TV hangs at seated eye level
+    for (const tv of inRoom.filter((i) => i.slot === 'tv')) {
+      if (tv.elevationM + tv.size.height / 2 > TV_CENTRE_M + TV_TOO_HIGH_M) say('tv_too_high', tv.kind, tv.id);
+    }
+
+    // --- wall cabinets hang over a run, or over its leg round the corner
+    for (const cabinets of inRoom.filter((i) => i.slot === 'kitchen_wall')) {
+      if (!inRoom.some((i) => i.slot === 'kitchen_run' && depthIn(box(i), box(cabinets)) > TOUCH_M)) say('cabinets_no_run', cabinets.kind, cabinets.id);
     }
 
     // --- hung pieces: into each other, into what stands under them
