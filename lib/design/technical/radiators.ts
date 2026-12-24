@@ -87,6 +87,9 @@ export function radiatorSpecs(product: CatalogProduct): RadiatorSpecs {
   return specs && typeof specs === 'object' && !Array.isArray(specs) ? (specs as RadiatorSpecs) : {};
 }
 
+/** A room smaller than this is given no radiator of its own (`suggestRadiators`). */
+export const MIN_HEATED_ROOM_M2 = 3.5;
+
 /** The catalogue's radiators: the style's own first, then the cheapest per section. */
 export function radiatorCandidates(catalog: CatalogProduct[], styleId: StyleId): CatalogProduct[] {
   const affinity = (p: CatalogProduct) => {
@@ -227,7 +230,7 @@ export function suggestRadiators(plan: FloorPlan, nextId: () => string, catalog:
   const existing = radiatorPoints(plan);
   const out: TechnicalPoint[] = [];
   for (const room of plan.rooms) {
-    if (!isHeatedRoom(room) || room.areaM2 < 3.5) continue;
+    if (!isHeatedRoom(room) || room.areaM2 < MIN_HEATED_ROOM_M2) continue;
     if (existing.some((p) => radiatorRoom(plan, p)?.id === room.id)) continue;
     const wanted = radiatorsNeeded(plan, room, candidates[0] ? radiatorFacts(candidates[0]).wattsPerSection : DEFAULT_WATTS_PER_SECTION);
     if (wanted === 0) continue;

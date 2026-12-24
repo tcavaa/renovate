@@ -44,7 +44,7 @@ const POINT_HEIGHT_M = 0.75;
 /** How far inside the room a wall-mounted point stands, so it reads as *on* that wall. */
 const OFF_WALL_M = 0.08;
 /** A room smaller than this is a cupboard, not a room to service. */
-const MIN_ROOM_M2 = 1.2;
+export const MIN_ROOM_M2 = 1.2;
 
 /** What a room of this type gets, in the order it is placed. */
 const BY_ROOM: Partial<Record<PlanRoom['type'], TechnicalKind[]>> = {

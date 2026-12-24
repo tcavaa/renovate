@@ -132,7 +132,8 @@ export function snapPoint(raw: Vec2, options: SnapOptions): SnapResult {
   return { point: roundCm(gridded), snappedTo: axis ? 'axis' : 'grid', guides };
 }
 
-function roundCm(p: Vec2): Vec2 {
+/** A point to the centimetre. */
+export function roundCm(p: Vec2): Vec2 {
   return { x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100 };
 }
 

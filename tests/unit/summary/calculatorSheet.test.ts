@@ -258,4 +258,16 @@ describe('a trade placed only in part', () => {
     const one = { ...empty, board: { ...empty.board!, technical: { points: [radiator] } } };
     for (const key of ['electric_point', 'plumbing_install', 'radiator_mount']) expect(labour(one, key)).toBe(labour(empty, key));
   });
+
+  it('does not wait for a room too small to hold the trade once the rest is placed', () => {
+    const { plan } = standardFlat();
+    const placed = plan.technical!.points.filter((p) => p.kind === 'radiator' && p.roomId === 'liv');
+    // A 3 m² bathroom: the app hangs no radiator there, so the living room's own are the count.
+    const small: FloorPlan = { ...plan, rooms: plan.rooms.map((r) => (r.id === 'bath' ? { ...r, areaM2: 3 } : r)), technical: { points: placed } };
+    const given = input({ board: small, rooms: calculatorRoomsFromPlan(small), picks: { selectedProducts: {}, selectedFurniture: {} } });
+    expect(given.rooms.find((r) => r.id === 'bath')!.floorM2).toBe(3);
+    expect(labour(given, 'radiator_mount')).toBe(placed.length);
+    // With none placed anywhere it is still estimated from the rooms.
+    expect(labour({ ...given, board: { ...small, technical: { points: [] } } }, 'radiator_mount')).toBe(2);
+  });
 });

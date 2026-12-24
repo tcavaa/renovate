@@ -1,10 +1,9 @@
 /** The press and the hover of the tools that draw lines and rectangles or set a point down. */
 
-import { pointElementAt } from '@/lib/design/plan/drawing';
+import { pointElementAt, roundCm } from '@/lib/design/plan/drawing';
 import { roomAtPoint } from '@/lib/design/layout/manipulate';
 import type { Vec2 } from '@/lib/design/types';
 import type { Board } from './board';
-import { roundCm } from './geometry';
 import { metresPerPx, snapOnBoard } from './snap';
 
 /** Walls and room separators: a separator is drawn exactly as a wall is, in runs, corner by corner. */

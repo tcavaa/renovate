@@ -29,6 +29,8 @@ import { roomIdFromKey } from '@/lib/calculator/quantities';
 import { orderedLines, priceScene, renovationEstimate, type BudgetLine, type ProductLabels, type ProductLine, type SurfaceLabels } from '@/lib/design/budget/pricing';
 import { boardPartitionCounts } from '@/lib/design/plan/partitions';
 import { FIXTURE_PRODUCT_KIND } from '@/lib/design/technical/electrical';
+import { MIN_ROOM_M2 } from '@/lib/design/technical/autoTechnical';
+import { MIN_HEATED_ROOM_M2 } from '@/lib/design/technical/radiators';
 import { ELECTRICAL_LABOUR, electricPointsOf, TECHNICAL_RATES } from '@/lib/design/technical/technicalRates';
 import { dressBoard, pickTarget, type DressedBoard } from '@/lib/design/plan/boardPicks';
 import { planFromCalculatorRooms } from '@/lib/design/plan/planGeometry';
@@ -190,15 +192,16 @@ function missingCounts(plan: FloorPlan, electrical: ElectricalPoint[], rooms: Ro
 }
 
 const POINT_TRADES = [
-  { count: 'electricPoints', field: 'electrical', labour: 'electric_point' },
-  { count: 'plumbingPoints', field: 'plumbing', labour: 'plumbing_install' },
-  { count: 'radiators', field: 'radiators', labour: 'radiator_mount' },
+  { count: 'electricPoints', field: 'electrical', labour: 'electric_point', fromM2: 0 },
+  { count: 'plumbingPoints', field: 'plumbing', labour: 'plumbing_install', fromM2: MIN_ROOM_M2 },
+  { count: 'radiators', field: 'radiators', labour: 'radiator_mount', fromM2: MIN_HEATED_ROOM_M2 },
 ] as const;
 
 /**
  * Each trade's points where the board holds none of it, or only some rooms' worth: every room at
  * its usual points (`ROOM_POINTS`) or at what is placed in it, whichever is more. A trade placed in
- * every room that takes it is laid out, and counted as the design counts it (left out here). One
+ * every room that takes it is laid out, and counted as the design counts it (left out here); a room
+ * too small for the app to place that trade in (`fromM2`) does not hold the others back. One
  * socket or radiator placed by hand used to stand for the whole flat's.
  */
 function pointsStillNeeded(plan: FloorPlan, electrical: ElectricalPoint[], rooms: Room[]): Partial<EstimateCounts> {
@@ -217,7 +220,8 @@ function pointsStillNeeded(plan: FloorPlan, electrical: ElectricalPoint[], rooms
     }
     const there = new Map<string, number>();
     for (const p of placed) if (p.labour === trade.labour) there.set(p.roomId, (there.get(p.roomId) ?? 0) + p.units);
-    if (![...usual].some(([id, n]) => n > 0 && !there.has(id))) continue;
+    const tooSmall = new Set(there.size > 0 ? rooms.filter((r) => r.floorM2 < trade.fromM2).map((r) => r.id) : []);
+    if (![...usual].some(([id, n]) => n > 0 && !there.has(id) && !tooSmall.has(id))) continue;
     const ids = new Set([...usual.keys(), ...there.keys()]);
     const sum = [...ids].reduce((n, id) => n + Math.max(usual.get(id) ?? 0, there.get(id) ?? 0), 0);
     const washer = trade.field === 'plumbing' && parts.some((r) => r.type === 'bathroom' || r.type === 'kitchen') ? WASHING_MACHINE_POINTS : 0;

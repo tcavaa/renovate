@@ -50,7 +50,3 @@ export function normaliseRect(a: Vec2, b: Vec2): { x: number; z: number; width: 
   const z = Math.min(a.z, b.z);
   return { x: round2(x), z: round2(z), width: round2(Math.abs(b.x - a.x)), depth: round2(Math.abs(b.z - a.z)) };
 }
-
-export function roundCm(p: Vec2): Vec2 {
-  return { x: round2(p.x), z: round2(p.z) };
-}

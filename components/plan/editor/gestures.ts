@@ -1,13 +1,13 @@
 /** A press held: what each gesture does as the pointer moves, and what it leaves behind when it is let go. */
 
-import { roomUnderRect, snapRectangle, snapRoomMove, snapWallOffset } from '@/lib/design/plan/drawing';
+import { roomUnderRect, roundCm, snapRectangle, snapRoomMove, snapWallOffset } from '@/lib/design/plan/drawing';
 import { alignAcross, cornerMargin, projectToEdge, railingClash } from '@/lib/design/plan/openings';
 import { roomAtPoint, snapPlacement } from '@/lib/design/layout/manipulate';
 import { clampT, tAtCoordinate } from '@/lib/design/plan/studio';
 import { wallNormal, wallsClash } from '@/lib/design/plan/walls';
 import type { Vec2 } from '@/lib/design/types';
 import { DRAG_THRESHOLD_PX, MOVE_STEP_M, SNAP_PX, type Board, type Gesture } from './board';
-import { normaliseRect, roomsWouldOverlap, roundCm } from './geometry';
+import { normaliseRect, roomsWouldOverlap } from './geometry';
 import { wallTargetFor } from './openingTools';
 import { paintKey, paintTargetFor } from './paintTool';
 import { metresPerPx, snapOnBoard } from './snap';

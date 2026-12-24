@@ -324,7 +324,7 @@ export function PlanEditor(props: PlanEditorProps) {
       tool, wallThicknessM, technicalKind, carried, carryPose, t, locale,
       gesture: gestureRef.current, hover, pointerWorld, guides, draftWall, draftBeam, draftRailing, ghostOpening, paintHover,
     });
-  }, [plan, items, electrical, finishes, walls, columns, beams, technical, layers, selection, selectedRoomId, selectedItemId, hover, ghostOpening, draftRailing, paintHover, draftWall, draftBeam, guides, pointerWorld, tool, wallThicknessM, technicalKind, locked, builtWalls, toBuildWalls, t, locale, gestureVersion, carried, carryPose, wallExtensions, dimensionChains]);
+  }, [plan, items, electrical, finishes, walls, columns, beams, technical, layers, selection, selectedRoomId, selectedItemId, selectedRoomPart, hover, ghostOpening, draftRailing, paintHover, draftWall, draftBeam, guides, pointerWorld, tool, wallThicknessM, technicalKind, locked, builtWalls, toBuildWalls, t, locale, gestureVersion, carried, carryPose, wallExtensions, dimensionChains]);
 
   useEffect(() => {
     draw();

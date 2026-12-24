@@ -395,7 +395,8 @@ where it cannot (`missingCounts` in `calculatorSheet.ts`; the same rules as `boa
   eight, where the rooms would say five. The estimate itself hangs no window; they are what a
   window for the whole flat is bought for;
 - the points, trade by trade (the electrician's, the plumber's, the radiators), until every room that
-  takes that trade has some of it (`pointsStillNeeded`): each room at its usual points
+  takes that trade has some of it (`pointsStillNeeded`; a room too small for the app to place it in —
+  pipes under 1.2 m², a radiator under 3.5 m² — is not waited for once the trade is placed elsewhere): each room at its usual points
   (`ROOM_POINTS`) or at what is placed in it, whichever is more. One socket placed by hand takes
   nothing off the rest of the wiring; once every room has its points, they are counted as placed —
   the start dialog above offers to place them first.
