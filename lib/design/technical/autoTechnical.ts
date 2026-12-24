@@ -478,6 +478,27 @@ function bestWall(room: PlanRoom, edges: PlanEdge[], kind: TechnicalKind): PlanE
   return [...edges].sort((a, b) => score(b) - score(a))[0] ?? null;
 }
 
+/**
+ * The plan with every kitchen's cooker hood over the hob of the run that stands there. The hood is
+ * often marked before there is a kitchen (the calculator's board, the technical step), and a run
+ * laid out afterwards has its hob elsewhere: up to 4 m away on the test flats. Its water, drain
+ * and gas are the building's and stay where they were marked — the run is laid out by them. A
+ * kitchen without a run keeps its hood, and one over its hob already is left as it is.
+ */
+export function hoodsOverHobs(plan: FloorPlan, items: PlacedItem[]): FloorPlan {
+  const points = plan.technical?.points ?? [];
+  const next = points.map((point) => {
+    const room = plan.rooms.find((r) => r.id === point.roomId);
+    if (!room || !isHood(room, point.kind)) return point;
+    const run = items.find((i) => i.roomId === room.id && i.slot === 'kitchen_run' && !i.legOf);
+    const zones = run ? kitchenRunZones(room, run, points, items) : null;
+    if (!zones) return point;
+    const position = offInto(zones.edge, zones.hobS / zones.edge.length);
+    return Math.hypot(position.x - point.position.x, position.z - point.position.z) < 0.01 ? point : { ...point, position };
+  });
+  return next.some((p, i) => p !== points[i]) ? { ...plan, technical: { ...plan.technical!, points: next } } : plan;
+}
+
 /** An extractor in a kitchen (or a studio's kitchen half) is a cooker hood. */
 function isHood(room: PlanRoom, kind: TechnicalKind): boolean {
   return kind === 'extractor' && HOOD_ROOM_TYPES.includes(room.type);

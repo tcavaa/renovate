@@ -12,6 +12,7 @@ import { reviewWithClaude, type AiReview, type AiReviewUsage } from '@/lib/desig
 import { MAX_AI_GENERATIONS, type AiProposal } from '@/lib/design/designer/aiProposal';
 import { getArchetype } from '@/lib/design/products/catalog';
 import { picksFromCalculator } from '@/lib/design/fromCalculator';
+import { hoodsOverHobs } from '@/lib/design/technical/autoTechnical';
 import { generateScene, layOutFlat, reviewedScene } from '@/lib/design/designer/generateScene';
 import { DESIGN_DEADLINE_MS, REVIEW_DEADLINE_MS, REVIEW_START_MS, calledDesigner, isLive, isStale, jobError, wroteDesignersFlat, type GenerationJobView, type GenerationStage, type GenerationStatus, type JobErrorCode, type PlanRefusal } from '@/lib/design/designer/generationJob';
 import { randomSeed } from '@/lib/design/layout/random';
@@ -445,7 +446,8 @@ async function layOutJobsFlat(job: DesignJob, project: ProjectRow | null, answer
   }
   const write = (with_: typeof fixed, why: string | null) => {
     const now = new Date();
-    return writeFlat(job, project, plan, { ...saved, ...(with_ ?? {}), progress: laidOutProgress(saved.progress) }, { expectRev: project.designRev, stage: 'review', jobUpdate: { stage: 'done', review: kept(with_?.generation.reviewed ?? 0), error: why, stageAt: now, finishedAt: now } });
+    // A kitchen the check moved takes its hood with it.
+    return writeFlat(job, project, with_ ? hoodsOverHobs(plan, with_.items) : plan, { ...saved, ...(with_ ?? {}), progress: laidOutProgress(saved.progress) }, { expectRev: project.designRev, stage: 'review', jobUpdate: { stage: 'done', review: kept(with_?.generation.reviewed ?? 0), error: why, stageAt: now, finishedAt: now } });
   };
   let written = await write(fixed, reason);
   // Fixes the write refuses (the plan's locks, the save's own checks): the flat as written, unchecked.

@@ -1059,7 +1059,9 @@ running the repo's own functions.
   4 styles the hood ended more than 60 cm from the run's hob on every seed in 9 kitchens (up to
   4.1 m) and the sewer more than 60 cm from its sink in 13; in every bare kitchen the sewer and the
   gas share one spot. The boiler's cupboard, placed first, had the hall's wardrobe built over it on
-  11–29 of 30 seeds in four plans.
+  11–29 of 30 seeds in four plans. *Partly:* the hood is hung over the run's hob once the flat is
+  furnished (`hoodsOverHobs`; it was over 60 cm off in nine of ten test flats). Left: the gas and the
+  drain, which stay where they were marked.
 - [ ] **T2 (high) — Sockets and radiators do not read each other.** `standardFor` never reads
   `plan.technical`, and `wallBlocks` has no radiators (`electrical.ts:232-280`,
   `radiators.ts:249-254`): over 240 generated flats **435 of 1,115 general sockets are inside a

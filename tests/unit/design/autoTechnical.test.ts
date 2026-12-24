@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { suggestTechnical } from '@/lib/design/technical/autoTechnical';
+import { hoodsOverHobs, suggestTechnical } from '@/lib/design/technical/autoTechnical';
 import { refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
+import { kitchenRunZones } from '@/lib/design/rules/rules';
 import { ruleViolations } from '@/lib/design/rules/ruleChecks';
 import type { FloorPlan, PlacedItem, PlanRoom, TechnicalKind, TechnicalPoint, Vec2 } from '@/lib/design/types';
 import type { CatalogProduct } from '@/lib/design/products/matcher';
@@ -61,6 +62,24 @@ describe('placing the technical points by the rules', () => {
     expect(hot.position.z).toBeLessThan(cold.position.z);
     // The waste sits under the basin itself.
     expect(points.find((p) => p.kind === 'sewer')!.position).toEqual({ x: 2.6, z: 1 });
+  });
+
+  it('brings a hood marked before the kitchen over the hob of the run laid out since, and moves no pipe', () => {
+    const bare = planOf([room('kit', 'kitchen', 0, 0, 4, 3), room('bath', 'bathroom', 5, 0, 2, 2)]);
+    const plan = { ...bare, technical: { points: suggestTechnical(bare, [], ids).points } };
+    const run: PlacedItem = { id: 'k1', slot: 'kitchen_run', kind: 'kitchen_run', roomId: 'kit', position: P(3.69, 1.6), rotation: -Math.PI / 2, size: { width: 2.4, depth: 0.62, height: 0.92 }, elevationM: 0, product: null, origin: 'style' };
+    const { hob } = kitchenRunZones(plan.rooms[0], run, plan.technical.points, [run])!;
+    const away = (p: { position: Vec2 }) => Math.hypot(p.position.x - hob.x, p.position.z - hob.z);
+    const hoodOf = (of: FloorPlan) => of.technical!.points.find((p) => p.kind === 'extractor' && p.roomId === 'kit')!;
+    expect(away(hoodOf(plan))).toBeGreaterThan(0.6);
+    const hung = hoodsOverHobs(plan, [run]);
+    expect(away(hoodOf(hung))).toBeLessThan(0.15);
+    // The pipes, and the bathroom's fan, stay where they were marked.
+    const others = (of: FloorPlan) => of.technical!.points.filter((p) => p.id !== hoodOf(of).id);
+    expect(others(hung)).toEqual(others(plan));
+    // Over its hob already, or with no run to go over: the same plan.
+    expect(hoodsOverHobs(hung, [run])).toBe(hung);
+    expect(hoodsOverHobs(plan, [])).toBe(plan);
   });
 
   it('hangs a kitchen’s extractor — a cooker hood — over the run, and never over a window', () => {

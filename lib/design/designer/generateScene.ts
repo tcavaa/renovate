@@ -16,6 +16,7 @@ import type { AiReview } from './aiReview';
 import { layoutPlan } from '@/lib/design/layout/autoLayout';
 import { composeStudios } from '@/lib/design/layout/studioLayout';
 import { furnitureCost } from '@/lib/design/budget/budget';
+import { hoodsOverHobs } from '@/lib/design/technical/autoTechnical';
 import { hangPendants } from '@/lib/design/technical/ceilingLights';
 import { suggestElectrical, withFixtureProducts } from '@/lib/design/technical/electrical';
 import { applyBoardPicks, applyFinishPicks, placeFurniturePicks, type CalculatorPicks } from '@/lib/design/fromCalculator';
@@ -253,7 +254,8 @@ export function generateScene(input: GenerateSceneInput): GeneratedScene {
   const generation: GenerationRecord = proposal
     ? { by: 'ai', model: proposal.model, at: input.at, notes: proposalNotes(proposal), aiCount: input.aiCount, seed: input.seed, ...(unplacedPicks ? { unplacedPicks } : {}) }
     : { by: 'engine', at: input.at, aiCount: input.aiCount, seed: input.seed, ...(unplacedPicks ? { unplacedPicks } : {}) };
-  return { plan: dressed.plan, items: ceiled.items, finishes, decor, electrical: ceiled.electrical, generation, picks };
+  // The hood over the hob of the kitchen as it now stands: it may have been marked before there was one.
+  return { plan: hoodsOverHobs(dressed.plan, ceiled.items), items: ceiled.items, finishes, decor, electrical: ceiled.electrical, generation, picks };
 }
 
 /**

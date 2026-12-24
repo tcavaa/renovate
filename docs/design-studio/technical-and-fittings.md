@@ -618,7 +618,9 @@ studio (`HOOD_ROOM_TYPES`) and as a fan anywhere else, so the room decides
   outside wall with the window, where the duct goes; a kitchen's hood over the kitchen run, on
   the wall behind it — the hob is on the run — and, with no run placed yet, on the longest wall
   without a window or door (it used to go to the middle of the window wall, and a hood hung
-  over the glass).
+  over the glass). A hood marked before the kitchen was laid out — the calculator's board, the
+  technical step — is hung over the run's hob when the flat is generated, and again after the AI
+  designer's check (`hoodsOverHobs`); the water, the drain and the gas stay where they were marked.
 - **A cooker hood's bottom hangs under the wall cabinets** (`buildEquipment`): left at its usual
   height (`COOKER_HOOD_ELEVATION_M`), it is drawn with its bottom 10 cm below the wall cabinets'
   (`WALL_UNIT_BOTTOM_M`; a hood slimmer than that wholly under them) — at 1.55 m it stood in front
