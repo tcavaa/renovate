@@ -9,7 +9,7 @@
 import { LIES_FLAT } from './kinds';
 import { footprintInRoom, footprintOf, footprintsOverlap, pieceWall, type Footprint } from './manipulate';
 import { isOpenEdge, isPassage, pointInPolygon, pointOnEdge, polygonBounds, roomEdges, type PlanEdge } from './planGeometry';
-import { BATH_PASSAGE_MIN_M, DOOR_FLOOR_LAST_RESORT, SOFA_TV_M, doorLeastFloor, footprintQuad, isFrontDoor, quadsOverlap } from './rules';
+import { BATH_PASSAGE_MIN_M, DOOR_FLOOR_LAST_RESORT, FRONT_FLOOR_M, SOFA_TV_M, doorLeastFloor, footprintQuad, isFrontDoor, quadsOverlap } from './rules';
 import { QUAD_TOUCH_M, doorFloor } from './pieceGeometry';
 import { floorTaken } from './shower';
 import { blockedDoorSwings } from './ruleChecks';
@@ -170,6 +170,17 @@ export function doorStillWorks(item: PlacedItem, room: PlanRoom, others: readonl
   }
   const floor = walkedFloor(room, [...standing, asBuilt], passages.slice(0, 1));
   return !floor.shut && passages.every((door) => floor.inside(door)) && floor.near(built, REACH_M);
+}
+
+/**
+ * The floor before a piece a person stands on to use it (`FRONT_FLOOR_M`), or `share` of its depth:
+ * before its middle — the outer fifth at each side may be short of it. Null for a piece with none.
+ */
+export function frontFloor(item: Pick<PlacedItem, 'slot' | 'position' | 'rotation' | 'size'>, share = 1): Footprint | null {
+  const deep = (FRONT_FLOOR_M[item.slot] ?? 0) * share;
+  if (deep <= 0) return null;
+  const ahead = (item.size.depth + deep) / 2;
+  return footprintOf({ x: item.position.x + Math.sin(item.rotation) * ahead, z: item.position.z + Math.cos(item.rotation) * ahead }, { width: item.size.width * 0.6, depth: deep }, item.rotation);
 }
 
 /** The strip `deep` metres in front of a box, the way `f` (a unit vector along an axis) points. */

@@ -53,7 +53,7 @@ import { anchorsFor, type TechnicalAnchor } from './technical';
 import { pickNearBest, streamRng, weightedOrder, type RoomRng, type Rng } from './random';
 import { LAID_TO_ANOTHER } from './kinds';
 import { hangPendantSlots } from './ceilingLights';
-import { doorStillWorks, livingScore } from './composition';
+import { doorStillWorks, frontFloor, livingScore } from './composition';
 import {
   ARMCHAIR_DINING_GAP_M,
   BASIN_COMPACT_M,
@@ -676,6 +676,8 @@ export function layoutPlan(rooms: PlanRoom[], given: LayoutOptions = {}): Placed
       const whole = rooms.find((r) => r.id === area.room.id);
       const corner = whole ? kitchenCornerFloor(whole, placed) : [];
       const washer =
+        // Off the floor the fridge's door opens onto besides, where there is such a wall.
+        additionalPiece(area.room, 'washer', placed, undefined, [...area.obstacles, ...corner, ...fridgeFronts(placed)], false) ??
         (corner.length > 0 ? additionalPiece(area.room, 'washer', placed, undefined, [...area.obstacles, ...corner], false) : null) ??
         placeAdditional(area.room, 'washer', placed, undefined, area.obstacles);
       if (washer) {
@@ -721,6 +723,11 @@ function areasOfType(rooms: PlanRoom[], type: RoomType, options: LayoutOptions):
     const keepouts = options.respectDoorSwing === false ? [] : doorKeepouts(room, roomEdges(room.polygon));
     return parts.filter((part) => part.type === type).map((part) => ({ room: partRoom(room, part), obstacles: [...obstacles, ...keepouts], idPrefix: `${partName(part)}-` }));
   });
+}
+
+/** The floor before the fridges among `placed` that their doors open onto (`frontFloor`). */
+function fridgeFronts(placed: readonly PlacedItem[]): Box[] {
+  return placed.flatMap((p) => (p.slot === 'fridge' ? (frontFloor(p) ?? []) : []));
 }
 
 /** Where the washing machine goes when no bathroom has room for it, in this order (Nini, decision 3.6). */
@@ -1035,7 +1042,10 @@ function layoutProgram(room: PlanRoom, options: LayoutOptions, idPrefix: string,
         const dining = archetype.slot === 'dining_table' || archetype.slot === 'dining_chair';
         const open = relax.onDoorFloor && archetype.slot === 'toilet' ? onDoorFloor(into.occupied, room) : into.occupied;
         const taken = dining ? open.filter((b) => !b.zone) : open;
-        const pose = resolvePose(archetype, i, room, edges, into.placed, inTheWay(taken, archetype.size.height), { anchors: anchorsFor(kind, anchors), rng, rules, relax });
+        const lay = (floor: Box[]) => resolvePose(archetype, i, room, edges, into.placed, inTheWay(floor, archetype.size.height), { anchors: anchorsFor(kind, anchors), rng, rules, relax });
+        // The table off the floor a fridge's door opens onto where it has another spot.
+        const fronts = archetype.slot === 'dining_table' ? fridgeFronts(into.placed) : [];
+        const pose = (fronts.length > 0 ? lay([...taken, ...fronts]) : null) ?? lay(taken);
         // A ring of seats keeps going past a slot that hits a wall; anything else stops at the
         // first failure, because its second copy has no better chance than its first.
         if (!pose && entry.count === 'fill') continue;

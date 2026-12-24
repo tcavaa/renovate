@@ -17,10 +17,10 @@ import { getArchetype, isKitchenMaterial, type Archetype } from './catalog';
 import { isPlausibleForGeneration } from './plausibility';
 import { roomEdges } from './planGeometry';
 import { ISLAND_CLEAR_M, seatSlots } from './autoLayout';
-import { doorStillWorks } from './composition';
+import { doorStillWorks, frontFloor } from './composition';
 import { asPlacedKitchen, kitchenMaterialCandidates } from './kitchen';
 import { isCustomKitchenSlot, LAID_TO_ANOTHER, SIZED_BY_LAYOUT } from './kinds';
-import { BALCONY_CHAIR_MAX_M, BASIN_TOP_M, COMPACT_TABLE_SIDES_M, COMPACT_TABLE_SLACK_M, DOOR_FLOOR_LAST_RESORT, KITCHEN_CIRCULATION_M, MATCHED_ABOVE_GAP_M, PENDANT_BOTTOM_M, PENDANT_OVER_TABLE_BOTTOM_M, TV_WIDTH_PER_INCH_M, WC_BOX_DEPTH_M, WC_SIDE_M, tvInchesFor } from './rules';
+import { BALCONY_CHAIR_MAX_M, BASIN_TOP_M, BASIN_TOP_TOLERANCE_M, COMPACT_TABLE_SIDES_M, COMPACT_TABLE_SLACK_M, DOOR_FLOOR_LAST_RESORT, FRONT_FLOOR_M, KITCHEN_CIRCULATION_M, MATCHED_ABOVE_GAP_M, PENDANT_BOTTOM_M, PENDANT_OVER_TABLE_BOTTOM_M, TV_WIDTH_PER_INCH_M, WC_BOX_DEPTH_M, WC_SIDE_M, tvInchesFor } from './rules';
 import { round2, wallBehind } from './pieceGeometry';
 import { styleAffinity } from './styles';
 import { guideFit, styleRejects } from './styleGuide';
@@ -381,7 +381,7 @@ export function matchProducts(
     // cistern's box); when none does, by the room, the windows and the other pieces alone, as
     // built; and when none does either, the two as they were, each piece its own box, so the room
     // keeps the piece it would have had where it would have had it.
-    const passes = fitPasses(room ? (options.keepClear?.[room.id] ?? []) : []);
+    const passes = fitPasses(room ? (options.keepClear?.[room.id] ?? []) : [], !!room && frontMatters(item, others));
     // A dining chair goes through all of that at each seat it may take in turn — its own, and only
     // when it does not fit there the ones that are no chair's; anything else, where it was laid.
     const spots = seating && room ? seating.seats : [null];
@@ -391,11 +391,14 @@ export function matchProducts(
     const halves = room ? [...(studioHalf(room, item) ? [studioHalf(room, item)!] : []), room] : [undefined];
     for (const within of halves) for (const spot of spots) {
       for (const pass of passes) for (let step = 0; step < steps.length; step++) {
+        // The floor before a piece never changes what the piece is, nor — for the piece in another's
+        // way — whose style it is.
+        if (pass.front && (steps[step].kind !== item.kind || (step > 0 && !FRONT_FLOOR_M[item.slot]))) continue;
         const offer = offerAt(step);
         if (!offer) continue;
         const { chosen, ranked, roomKey, used } = offer;
         const piece = spot ? { ...offer.piece, position: spot.position, rotation: spot.rotation } : offer.piece;
-        const placed = room ? placeFitting(piece, chosen, ranked, room, others, slots, settled, pass.keepClear, pass.asBuilt, within) : { product: chosen, position: piece.position };
+        const placed = room ? placeFitting(piece, chosen, ranked, room, others, slots, settled, pass.keepClear, pass.asBuilt, within, pass.front) : { product: chosen, position: piece.position };
         if (!placed) continue;
         if (spot) seating!.taken.add(spot.index);
         if (piece.slot === 'dining_chair') setStarted.add(roomKey);
@@ -419,6 +422,9 @@ export function matchProducts(
   return options.rooms ? hangPendants(paired, options.rooms) : paired;
 }
 
+/** How much of the floor before a basin, a fridge or a wardrobe (`FRONT_FLOOR_M`) a product is asked to keep, in turn, before the passes that ask none: where nothing keeps it all, what keeps most of it. */
+const FRONT_SHARES = [1, 0.75, 0.5];
+
 /**
  * The tests a slot's products are put through, in turn (`placeFitting`): each piece as built
  * (`builtFloor`) with what the layout kept clear and what it keeps round a piece (`keptRound`), then
@@ -426,8 +432,9 @@ export function matchProducts(
  * the layout kept clear, then alone — so a slot none of whose products keeps clear of a shower's
  * tray or a WC's box is fitted as it was before, keeping a door's way where it did.
  */
-function fitPasses(keepClear: readonly KeepClear[]): Array<{ keepClear: readonly KeepClear[] | null; asBuilt: boolean }> {
+function fitPasses(keepClear: readonly KeepClear[], front = false): Array<{ keepClear: readonly KeepClear[] | null; asBuilt: boolean; front?: number }> {
   return [
+    ...(front ? FRONT_SHARES.map((share) => ({ keepClear, asBuilt: true, front: share })) : []),
     { keepClear, asBuilt: true },
     { keepClear: null, asBuilt: true },
     { keepClear, asBuilt: false },
@@ -666,7 +673,8 @@ export function placeFitting(
   settled: PlacedItem[] = [],
   keepClear: readonly KeepClear[] | null = null,
   asBuilt = true,
-  within: PlanRoom = room
+  within: PlanRoom = room,
+  front = 0
 ): { product: CatalogProduct; position: Vec2 } | null {
   if (!fitMatters(item)) {
     if (!liesWithinRoom(item)) return { product: preferred, position: item.position };
@@ -720,10 +728,19 @@ export function placeFitting(
       if (round && (!footprintInRoom(round, within.polygon) || blockers.some(({ box }) => footprintsOverlap(round, box, 0)))) return false;
       if (blockers.some(({ round }) => round && footprintsOverlap(floor, round, 0))) return false;
     }
+    if (front) {
+      const ahead = frontFloor({ ...item, position, size }, front);
+      if (ahead && (!footprintInRoom(ahead, within.polygon) || blockers.some(({ other, box }) => standsBefore(other) && footprintsOverlap(ahead, box)))) return false;
+      if (standsBefore(item) && blockers.some(({ other }) => { const theirs = frontFloor(other, front); return !!theirs && footprintsOverlap(floor, theirs); })) return false;
+    }
     return true;
   };
   const tryProduct = (product: CatalogProduct): Vec2 | null => {
     const size = sizeFromProduct(product, item);
+    // Not for a basin at the wrong height (`basin_height`): the floor before it is not worth that.
+    if (front && item.slot === 'sink' && Math.abs(settledElevation(item, size, product, settled) + size.height - BASIN_TOP_M) > BASIN_TOP_TOLERANCE_M) return null;
+    // Nor for a WC wider than its slot, which was laid out of the door's sight as wide as it is.
+    if (front && item.slot === 'toilet' && size.width > item.size.width + 0.005) return null;
     // Where the real product belongs (its back on the wall the slot's back was on, a nightstand
     // beside the real bed), then where the slot was — each kept inside the room.
     for (const spot of [settledPosition(item, size, room, settled), item.position]) {
@@ -787,6 +804,15 @@ function keptRound(item: PlacedItem): Footprint | null {
   if (item.slot !== 'kitchen_island') return null;
   const box = footprintOf(item.position, item.size, item.rotation);
   return { minX: box.minX - ISLAND_CLEAR_M, maxX: box.maxX + ISLAND_CLEAR_M, minZ: box.minZ - ISLAND_CLEAR_M, maxZ: box.maxZ + ISLAND_CLEAR_M };
+}
+
+/** Whether a piece on the floor before another is in the way of whoever uses it: not a chair or a stool, moved aside, nor a coffee table. */
+const standsBefore = (item: PlacedItem): boolean => !MOVED_ASIDE.has(item.slot);
+const MOVED_ASIDE: ReadonlySet<string> = new Set(['dining_chair', 'office_chair', 'stool', 'coffee_table']);
+
+/** Whether the floor before a piece is a test of its slot: it has one, or another in its room does. */
+function frontMatters(item: PlacedItem, others: readonly PlacedItem[]): boolean {
+  return fitMatters(item) && (!!FRONT_FLOOR_M[item.slot] || (standsBefore(item) && others.some((o) => o.roomId === item.roomId && !!FRONT_FLOOR_M[o.slot])));
 }
 
 /** An axis box as a piece standing square on it: what the tests of a piece (`inDoorway`) take. */
