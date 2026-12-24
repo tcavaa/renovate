@@ -496,6 +496,12 @@ neither counts as sealed in; windows go on walls only, never on a separator's op
   windows and railings back onto the drawing through the solve's mapping — the quickest way to
   see a wall off the drawing's wall.
 
+## What the reader was not sure of
+
+The upload card says so whether or not the plan has a size: the rooms marked `lowConfidence` by name,
+or, with none marked, that printed sizes disagree (`lowConfidence` of the whole plan, or a residual
+over 15 cm). The board's room list repeats it on each marked room.
+
 ## Known gaps
 
 - PDF plans: only the first page is rasterised; a multi-page set has to be split by hand.
@@ -535,7 +541,7 @@ neither counts as sealed in; windows go on walls only, never on a separator's op
   printed dimensions are measured to, so it is not done.
 - A double door is read as one door of a single leaf's width (the CAD plan's front door).
 - Dimensions the model cannot parse (hand-lettered "55-14\"") count as nothing printed: the plan
-  is at the assumed scale of about 12 m across and the person is asked for a size.
+  is sized by its rooms (`assumedScale`: about 10 m² a room, a flat of 20–100 m²) and the person is asked for a size.
 - The ink helpers find dark walls on a light ground (a dark ground is inverted first); walls drawn only as two thin
   outlines are found as thin bands, and their doorways are not snapped (`gapsAlong` needs a
   solid band). A photographed plan is read without deskewing on this path.

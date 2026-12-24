@@ -1,4 +1,4 @@
-import type { Project } from '@/lib/db/schema';
+import type { ProjectRow } from '@/lib/db/projectRow';
 import type { KnownPrice } from '@/lib/api/productPrices';
 import type { GoneProduct } from '@/lib/projects/goneProducts';
 import type { SceneVariant } from '@/lib/design/variants';
@@ -55,7 +55,7 @@ function lastKnown(stored: Snapshot[]): KnownPrice {
   };
 }
 
-type StoredHalves = Pick<Project, 'plan' | 'scene' | 'calculatorBoard' | 'selectedProducts' | 'selectedFurniture'>;
+type StoredHalves = Pick<ProjectRow, 'plan' | 'scene' | 'calculatorBoard' | 'selectedProducts' | 'selectedFurniture'>;
 
 /**
  * `known` with every product `sent` names and the catalogue has not, as the project's row last had

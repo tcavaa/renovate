@@ -320,6 +320,18 @@ describe('buildPlanFromReading from areas alone, without the image', () => {
     expect(ratio(wide.plan) / ratio(square.plan)).toBeGreaterThan(1.7);
   });
 
+  it('sizes a plan with nothing printed by its rooms, wherever they stand in the picture (A16)', () => {
+    const inCorner = reading(false);
+    const shrink = (v: number) => v * 0.4;
+    inCorner.rooms = inCorner.rooms.map((r) => ({ ...r, parts: r.parts.map((p) => ({ ...p, box: { x0: shrink(p.box.x0), y0: shrink(p.box.y0), x1: shrink(p.box.x1), y1: shrink(p.box.y1) } })) }));
+    const floor = (r: AiPlanReading) => buildPlanFromReading(normaliseReading(r)).plan.rooms.reduce((sum, room) => sum + room.areaM2, 0);
+    // About 10 m² a room, a flat of 20 at least — with the picture's margins or without.
+    for (const area of [floor(reading(false)), floor(inCorner)]) {
+      expect(area).toBeGreaterThan(14);
+      expect(area).toBeLessThan(45);
+    }
+  });
+
   it('does not hold a room to an area far from what is drawn', () => {
     const off = reading(true);
     off.rooms[1].areaLabel = '40 m²';

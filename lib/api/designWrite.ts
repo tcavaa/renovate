@@ -1,5 +1,6 @@
 import { isDesignPending, projectKind } from '@/lib/projects/saved';
-import { projects, type Project } from '@/lib/db/schema';
+import type { ProjectRow } from '@/lib/db/projectRow';
+import { projects } from '@/lib/db/schema';
 import { planToCalculatorRooms, totalFloorAreaM2 } from '@/lib/design/planGeometry';
 import { decorProductIds } from '@/lib/design/decor/quantities';
 import { isDecorUnit } from '@/lib/design/decor/materials';
@@ -51,7 +52,7 @@ export type DesignWrite = { ok: true; set: Partial<typeof projects.$inferInsert>
  * plan's snapshots as much as the scene's: a door, a socket and a radiator are order lines a store
  * is sent, exactly as a sofa is.
  */
-export async function designWriteColumns(existing: Project, input: DesignWriteInput): Promise<DesignWrite> {
+export async function designWriteColumns(existing: ProjectRow, input: DesignWriteInput): Promise<DesignWrite> {
   // The home's condition belongs to the calculation when the project has one; the studio's own
   // choice counts only in a project designed first.
   const calculatorOwns = existing.selectedProducts != null;
@@ -185,7 +186,7 @@ export async function designWriteColumns(existing: Project, input: DesignWriteIn
  * the account's plan does not allow, or null. What happens by itself on every plan (a generation,
  * the designer's check, the calculator's picks, a wall moved) passes (`refusedSceneChange`).
  */
-export async function refusedDesignChange(existing: Project, next: { plan: FloorPlan; scene: DesignScene }, account: PlanAccount): Promise<{ feature: PlanFeature; plan: PlanId | null } | null> {
+export async function refusedDesignChange(existing: ProjectRow, next: { plan: FloorPlan; scene: DesignScene }, account: PlanAccount): Promise<{ feature: PlanFeature; plan: PlanId | null } | null> {
   const access = await featureAccess(account);
   const catalog = access.has('catalog');
   const moveFurniture = access.has('moveFurniture');

@@ -1,7 +1,8 @@
 import { and, eq, gte, sql } from 'drizzle-orm';
 import { desc } from '@/lib/db/order';
 import { db } from '@/lib/db';
-import { designJobs, planUsage, projects, users, type DesignJob, type Project } from '@/lib/db/schema';
+import { designJobs, planUsage, projects, users, type DesignJob } from '@/lib/db/schema';
+import { projectColumns, type ProjectRow } from '@/lib/db/projectRow';
 import type { UserRole } from '@/lib/auth/roles';
 
 /**
@@ -23,14 +24,14 @@ export async function latestJob(projectId: number): Promise<DesignJob | null> {
   return job ?? null;
 }
 
-export async function loadProject(projectId: number): Promise<Project | null> {
-  const [row] = await db.select().from(projects).where(eq(projects.id, projectId)).limit(1);
+export async function loadProject(projectId: number): Promise<ProjectRow | null> {
+  const [row] = await db.select(projectColumns).from(projects).where(eq(projects.id, projectId)).limit(1);
   return row ?? null;
 }
 
 /** The account's own project, whole — or null. */
-export async function ownedProject(projectId: number, userId: number): Promise<Project | null> {
-  const [row] = await db.select().from(projects).where(and(eq(projects.id, projectId), eq(projects.userId, userId))).limit(1);
+export async function ownedProject(projectId: number, userId: number): Promise<ProjectRow | null> {
+  const [row] = await db.select(projectColumns).from(projects).where(and(eq(projects.id, projectId), eq(projects.userId, userId))).limit(1);
   return row ?? null;
 }
 

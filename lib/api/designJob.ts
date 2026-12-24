@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { DesignJob, Project } from '@/lib/db/schema';
+import type { ProjectRow } from '@/lib/db/projectRow';
+import type { DesignJob } from '@/lib/db/schema';
 import { env } from '@/lib/env';
 import { log } from '@/lib/log';
 import { RATE_RULES } from '@/lib/api/rateLimit';
@@ -94,7 +95,7 @@ function laidOutProgress(progress: DesignProgress | undefined): DesignProgress {
 }
 
 /** A flat carried in from the calculator applies the calculation's picks, as the browser's store does (`loadDesignHalf`). */
-function calculatorPicksOf(project: Project, scene: DesignScene) {
+function calculatorPicksOf(project: ProjectRow, scene: DesignScene) {
   if (!scene.progress?.planFromCalculator || project.selectedProducts == null) return null;
   return picksFromCalculator(project.selectedProducts as Record<string, SelectedProduct>, (project.selectedFurniture ?? {}) as Record<string, SelectedProduct[]>);
 }
@@ -104,7 +105,7 @@ function calculatorPicksOf(project: Project, scene: DesignScene) {
  * laying a laid-out flat out again without the catalogue, as the save route would) — the start's
  * check, and what the style page is told before the generation (`GenerationStatus.planRefused`).
  */
-async function planRefusesStart(project: Project, account: { id: number; role?: UserRole | null }): Promise<PlanRefusal | null> {
+async function planRefusesStart(project: ProjectRow, account: { id: number; role?: UserRole | null }): Promise<PlanRefusal | null> {
   const plan = project.plan as FloorPlan | null;
   const scene = project.scene as DesignScene | null;
   if (!plan || plan.rooms.length === 0 || !scene) return null;
@@ -175,7 +176,7 @@ export async function startDesignJob(account: { id: number; role?: UserRole | nu
  * on in the same transaction. The plan's locks hold: a generation over a flat not laid out passes
  * on every plan (checked with none of the studio's features), anything else on the account's own.
  */
-async function writeFlat(job: DesignJob, project: Project, plan: FloorPlan, scene: DesignScene, options: { expectRev: number; stage: 'design' | 'review'; jobUpdate: JobUpdate; versions?: [] }): Promise<{ ok: true } | { ok: false; code: JobErrorCode; detail: string | null }> {
+async function writeFlat(job: DesignJob, project: ProjectRow, plan: FloorPlan, scene: DesignScene, options: { expectRev: number; stage: 'design' | 'review'; jobUpdate: JobUpdate; versions?: [] }): Promise<{ ok: true } | { ok: false; code: JobErrorCode; detail: string | null }> {
   const stored = { plan: project.plan as FloorPlan | null, scene: project.scene as DesignScene | null };
   if (refusedSceneChange(stored, { plan, scene }, { catalog: false, moveFurniture: false, picks: calculatorPickIds(project.selectedProducts, project.selectedFurniture) })) {
     const role = job.userId ? await userRole(job.userId) : null;
@@ -417,7 +418,7 @@ function keptReview(answer: AiReview | null, usage: AiReviewUsage | undefined, a
  * the row may still hold the job's flat (the caller reads it again and tries over it); otherwise
  * the job has ended (`done`), written or not.
  */
-async function layOutJobsFlat(job: DesignJob, project: Project | null, answer: AiReview | null, error: string | null, usage?: AiReviewUsage): Promise<'ended' | 'raced'> {
+async function layOutJobsFlat(job: DesignJob, project: ProjectRow | null, answer: AiReview | null, error: string | null, usage?: AiReviewUsage): Promise<'ended' | 'raced'> {
   const kept = (applied: number) => keptReview(answer, usage, applied);
   const review = answer;
   if (!project?.plan || !project.scene) {

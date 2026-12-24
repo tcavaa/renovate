@@ -747,9 +747,6 @@ Each of these was a real bug found in review or by hand; don't undo the fix.
 
 ## 18. Known gaps
 
-- The calculation's save answers which of its products are no longer sold (`gone`), and
-  `lib/calculator/saveProject.ts` does not pass that to the banner (`reportGone`): in the
-  calculator only the checkout's "no partner store" count says so.
 - Two tabs on one project do not update each other live; the second to save gets the conflict
   banner. The calculator's summary reads the design as it was when the calculator was opened.
 - Projects saved before September 2026 by the old autosave ("one draft per flat") are still in

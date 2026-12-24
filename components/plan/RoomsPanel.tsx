@@ -103,6 +103,7 @@ function RoomCard({ room, plan, active, onSelect, actions, locked, roomPart }: {
           <span className="block truncate text-[11px] text-ink-muted">
             {roomTypeLabel(t, room.type)} · {formatM2L(t, room.areaM2)}
           </span>
+          {room.lowConfidence && !locked && <span className="block text-[11px] font-semibold text-warning">{t.design.lowConfidence}</span>}
         </span>
         {!locked && (
           <span

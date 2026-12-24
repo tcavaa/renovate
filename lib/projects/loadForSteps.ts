@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import { and, eq } from 'drizzle-orm';
 import { auth } from '@/auth';
 import { db } from '@/lib/db';
+import { projectColumns } from '@/lib/db/projectRow';
 import { projects } from '@/lib/db/schema';
 import { savedProjectInput, type SavedProjectInput } from '@/lib/projects/saved';
 
@@ -18,13 +19,12 @@ export async function loadProjectForSteps(rawId: string, journey: 'calculator' |
   const session = await auth();
   if (!session?.user?.id) redirect(`/login?callbackUrl=${encodeURIComponent(`${hub}/${id}`)}`);
   const rows = await db
-    .select()
+    .select(projectColumns)
     .from(projects)
     .where(and(eq(projects.id, id), eq(projects.userId, Number(session.user.id))))
     .limit(1);
   if (!rows[0]) notFound();
-  const project = savedProjectInput(rows[0]);
-  // The kept versions run to megabytes and are not part of the page: the studio fetches them
+  // The kept versions are not part of the page (`projectColumns`): the studio fetches them
   // (`GET /api/projects/[id]/versions`); the calculator never opens them.
-  return { project: { ...project, versions: [] }, userId: Number(session.user.id) };
+  return { project: savedProjectInput(rows[0]), userId: Number(session.user.id) };
 }

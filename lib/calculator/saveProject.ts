@@ -20,6 +20,7 @@ import { activeProjectId } from '@/store/projectScope';
 import { markClean } from '@/lib/flow/projectSync';
 import { enqueueSave, newSaveId, ProjectChangedError, useSaveProblems } from '@/lib/flow/saveQueue';
 import { jsonBody } from '@/lib/flow/jsonBody';
+import type { GoneProduct } from '@/lib/projects/goneProducts';
 
 export interface SavedRow {
   id: number;
@@ -60,13 +61,14 @@ export function saveCalculatorProject(options: { draft: boolean; projectId?: num
         draft: options.draft,
     });
     const res = await fetch('/api/projects', { method: 'POST', headers, body });
-    const json = (await res.json().catch(() => null)) as { data: { id: number; rev: number } | null; error: string | null } | null;
+    const json = (await res.json().catch(() => null)) as { data: { id: number; rev: number; gone?: GoneProduct[] } | null; error: string | null } | null;
     if (res.status === 409 && json?.error === 'PROJECT_CHANGED') throw new ProjectChangedError();
     if (!res.ok || !json || json.error || !json.data) throw new Error(json?.error ?? 'save-failed');
     // Nothing touched the calculation while this was being written: the server has all of it.
     const unchanged = calcStore.getState() === s && boardStore.getState() === board;
     calcStore.setState({ baseRev: json.data.rev, pendingSaveId: null });
     useSaveProblems.getState().report('calculator', id, null);
+    useSaveProblems.getState().reportGone('calculator', id, json.data.gone ?? []);
     if (unchanged) markClean('calculator', id);
     return { id: json.data.id, rev: json.data.rev };
   });

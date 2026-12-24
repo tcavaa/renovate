@@ -935,13 +935,16 @@ function createDesignStore(storageName: string | null): DesignStoreBound {
               };
               if (Math.abs(dx) > 0.001) moveSide((p) => Math.abs(p.x - bounds.maxX) < 1e-6, dx, 'x');
               if (Math.abs(dz) > 0.001) moveSide((p) => Math.abs(p.z - bounds.maxZ) < 1e-6, dz, 'z');
-              return withWalls(s, walls);
+              // Its size is the person's now, not the reader's doubt.
+              const rooms = s.plan.rooms.map((r) => (r.id === roomId ? { ...r, lowConfidence: undefined } : r));
+              return withWalls({ ...s, plan: { ...s.plan, rooms } }, walls);
             }
 
             const scaleX = bounds.width > 0.01 ? widthM / bounds.width : 1;
             const scaleZ = bounds.depth > 0.01 ? depthM / bounds.depth : 1;
             const resized = refreshRoom({
               ...room,
+              lowConfidence: undefined,
               polygon: room.polygon.map((p) => ({
                 x: bounds.minX + (p.x - bounds.minX) * scaleX,
                 z: bounds.minZ + (p.z - bounds.minZ) * scaleZ,

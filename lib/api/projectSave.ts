@@ -6,6 +6,7 @@ import type { ElectricalPoint, FloorPlan } from '@/lib/design/types';
 import { placedQuantity } from '@/lib/summary/calculatorSheet';
 import { and, eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
+import { projectColumns } from '@/lib/db/projectRow';
 import { projects } from '@/lib/db/schema';
 import { loadProductPrices, repriceSnapshot } from '@/lib/api/productPrices';
 import { withGoneProducts } from '@/lib/api/goneProducts';
@@ -116,6 +117,6 @@ export function isUnknownProduct(result: RepricedPicks | { unknownProductId: num
  */
 export async function ownProject(projectId: number | undefined, userId: number | null) {
   if (!projectId || !userId) return null;
-  const rows = await db.select().from(projects).where(and(eq(projects.id, projectId), eq(projects.userId, userId))).limit(1);
+  const rows = await db.select(projectColumns).from(projects).where(and(eq(projects.id, projectId), eq(projects.userId, userId))).limit(1);
   return rows[0] ?? null;
 }

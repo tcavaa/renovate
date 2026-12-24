@@ -100,6 +100,8 @@ export interface SolveOptions {
    * drawing with no length printed at all.
    */
   areaScale?: { x: number; y: number } | null;
+  /** With nothing printed at all: the scale that makes the rooms a flat of their number (`assumedScale`); filled in by `solvePlan`. */
+  assumed?: { x: number; y: number };
 }
 
 export interface SolvedRoom {
@@ -206,6 +208,7 @@ export function solvePlan(rooms: RoughRoom[], options: SolveOptions = {}): Solve
   const dimensions = (options.dimensions ?? []).filter((d) => Number.isFinite(d.metres) && d.metres > 0 && Math.abs(d.to - d.from) > 1e-3);
 
   // --- 0. a rough scale from the boxes as given, to size the default wall in image units --
+  options = { ...options, assumed: assumedScale(rooms, options.aspect) };
   const rough = roughScale(rooms, dimensions, options);
   const defaultT = { x: DEFAULT_WALL_M / rough.x, y: DEFAULT_WALL_M / rough.y };
 
@@ -590,15 +593,33 @@ function roughScale(rooms: RoughRoom[], dimensions: PrintedDimension[], options:
   return axisScales(median(xs), median(ys), options);
 }
 
+/** What a plan with nothing printed is taken for: this much floor a room, within a flat's limits, m². */
+const ASSUMED_ROOM_M2 = 10;
+const ASSUMED_FLAT_M2 = { min: 20, max: 100 };
+
+/**
+ * The scale of a plan with no size and no area printed: the rooms' own floor made an ordinary
+ * flat's. By the rooms, not the picture: a drawing with wide margins, or beside a legend, has its
+ * rooms in a corner of it, and a picture taken as 12 m across gave bedrooms of 4 m².
+ */
+function assumedScale(rooms: RoughRoom[], aspect?: number): { x: number; y: number } | undefined {
+  const floor = rooms.reduce((sum, r) => sum + Math.max(0, r.box.x1 - r.box.x0) * Math.max(0, r.box.y1 - r.box.y0), 0);
+  if (floor < 1e-6) return undefined;
+  const target = Math.min(ASSUMED_FLAT_M2.max, Math.max(ASSUMED_FLAT_M2.min, rooms.length * ASSUMED_ROOM_M2));
+  const shape = aspect && aspect > 0 ? aspect : 1;
+  const x = Math.sqrt((target * shape) / floor);
+  return { x, y: x / shape };
+}
+
 /**
  * Metres per normalised unit on both axes from what each axis has printed. An axis with nothing
  * takes the other's through the image's shape — a pixel is as wide as it is tall — or, with the
  * shape unknown, the other's as it is. With no length on either: the scale the printed areas
- * give, else a flat assumed about 12 m across.
+ * give, else the one that makes the rooms a flat of ordinary size (`assumedScale`).
  */
 function axisScales(x: number | null, y: number | null, options: SolveOptions): { x: number; y: number } {
   const aspect = options.aspect && options.aspect > 0 ? options.aspect : 1;
-  if (x == null && y == null) return options.areaScale ?? { x: 12, y: 12 / aspect };
+  if (x == null && y == null) return options.areaScale ?? options.assumed ?? { x: 12, y: 12 / aspect };
   return { x: x ?? (y as number) * aspect, y: y ?? (x as number) / aspect };
 }
 

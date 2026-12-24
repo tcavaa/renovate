@@ -42,6 +42,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useT } from '@/lib/i18n/client';
+import { fill } from '@/lib/admin/list';
 import { cn } from '@/lib/utils';
 import { loadPlanImage, uploadPlanImage } from '@/lib/design/planImage';
 import { isPdfFile, rasterizePdfPlan } from '@/lib/design/planPdf';
@@ -78,8 +79,16 @@ const ASSUMED_AREA_M2 = 70;
 /** What the person gives a plan its size by: one wall's length, one room's area, the whole flat's area. */
 type ScaleBy = 'wall' | 'room' | 'flat';
 
+/** What the reader was not sure of: the rooms it names, or (none named) the plan's sizes as a whole. */
+interface Doubts {
+  rooms: string[];
+}
+
+/** Printed sizes the plan could not be laid out to within this are worth a look, metres. */
+const DOUBT_RESIDUAL_M = 0.15;
+
 /** Claude's plan; or the picture is no plan; or Claude did not read it (`timedOut`: it ran out of time) and the browser's own parser does. */
-type DrawingRead = { plan: FloorPlan; scaleKnown: boolean } | { notPlan: true } | { fallback: true; timedOut: boolean };
+type DrawingRead = { plan: FloorPlan; scaleKnown: boolean; doubts: Doubts | null } | { notPlan: true } | { fallback: true; timedOut: boolean };
 
 async function readPlanFromDrawing(imageUrl: string): Promise<DrawingRead> {
   try {
@@ -91,7 +100,10 @@ async function readPlanFromDrawing(imageUrl: string): Promise<DrawingRead> {
     const json = await res.json();
     if (json?.notPlan) return { notPlan: true };
     if (!res.ok || !json.data?.plan) return { fallback: true, timedOut: json?.reason === 'timeout' };
-    return { plan: json.data.plan as FloorPlan, scaleKnown: json.data.scaleKnown !== false };
+    const plan = json.data.plan as FloorPlan;
+    const rooms = plan.rooms.filter((r) => r.lowConfidence).map((r) => r.name);
+    const unsure = rooms.length > 0 || json.data.lowConfidence === true || Number(json.data.worstResidualM) > DOUBT_RESIDUAL_M;
+    return { plan, scaleKnown: json.data.scaleKnown !== false, doubts: unsure ? { rooms } : null };
   } catch {
     return { fallback: true, timedOut: false };
   }
@@ -113,6 +125,7 @@ export function PlanUploadCard({ onPlan, onReset, showSample = false, showContin
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [readNotice, setReadNotice] = useState<'fallback' | 'timeout' | null>(null);
+  const [doubts, setDoubts] = useState<Doubts | null>(null);
   /** The sample flat is what was handed over (`samplePlan`): drawn here instead of a picture. */
   const [sample, setSample] = useState<FloorPlan | null>(null);
   // The game while the plan is read: `ready` once it is (rooms found, or null for the CV path).
@@ -149,6 +162,7 @@ export function PlanUploadCard({ onPlan, onReset, showSample = false, showContin
   const handleFile = useCallback(async (picked: File) => {
     setError(null);
     setReadNotice(null);
+    setDoubts(null);
     setUnsized(null);
     setSample(null);
     onResetRef.current?.();
@@ -200,6 +214,7 @@ export function PlanUploadCard({ onPlan, onReset, showSample = false, showContin
         timedOut = read.timedOut;
       } else {
         settleGame({ rooms: read.plan.rooms.length });
+        setDoubts(read.doubts);
         if (read.scaleKnown) {
           setPhase('idle');
           onPlanRef.current(read.plan, url);
@@ -270,6 +285,7 @@ export function PlanUploadCard({ onPlan, onReset, showSample = false, showContin
   const trySample = () => {
     setError(null);
     setReadNotice(null);
+    setDoubts(null);
     setUnsized(null);
     setGame(null);
     setUploadedUrl(null);
@@ -382,6 +398,16 @@ export function PlanUploadCard({ onPlan, onReset, showSample = false, showContin
         <p className="mt-4 rounded-xl bg-mist-light px-4 py-3 text-sm text-ink-muted">
           {readNotice === 'timeout' ? t.design.aiReadTimeout : t.design.aiReadFallback}
         </p>
+      )}
+
+      {doubts && (phase === 'idle' || phase === 'scale') && (
+        <div role="status" className="mt-4 flex items-start gap-3 rounded-xl bg-sun-soft px-4 py-3 text-sm">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
+          <div>
+            <p className="font-bold text-ink">{t.design.readDoubtsTitle}</p>
+            <p className="mt-1 text-ink-muted">{doubts.rooms.length > 0 ? fill(t.design.readDoubtsRooms, { rooms: doubts.rooms.join(', ') }) : t.design.readDoubtsSizes}</p>
+          </div>
+        </div>
       )}
 
       {phase === 'failed' && (

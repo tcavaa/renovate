@@ -1,4 +1,4 @@
-import type { Project } from '@/lib/db/schema';
+import type { ProjectRow } from '@/lib/db/projectRow';
 import { selectionKey } from '@/lib/calculator/quantities';
 import { isBaseFinish } from '@/lib/design/zones';
 import type { HomeState, Room, SelectedProduct } from '@/lib/calculator/types';
@@ -22,7 +22,7 @@ export interface CalculatorBoard {
 }
 
 /** The plan on a project's calculator board, or null — what the calculation is priced on (`calculationCost`). */
-export function calculatorBoardPlan(project: Pick<Project, 'calculatorBoard'>): FloorPlan | null {
+export function calculatorBoardPlan(project: Pick<ProjectRow, 'calculatorBoard'>): FloorPlan | null {
   return ((project.calculatorBoard as Partial<CalculatorBoard> | null)?.plan ?? null) as FloorPlan | null;
 }
 
@@ -45,7 +45,7 @@ export function calculationInput(
 }
 
 /** The fittings on a project's calculator board. */
-export function calculatorBoardElectrical(project: Pick<Project, 'calculatorBoard'>): ElectricalPoint[] {
+export function calculatorBoardElectrical(project: Pick<ProjectRow, 'calculatorBoard'>): ElectricalPoint[] {
   const electrical = (project.calculatorBoard as Partial<CalculatorBoard> | null)?.electrical;
   return Array.isArray(electrical) ? electrical : [];
 }
@@ -99,7 +99,7 @@ export interface SavedProjectInput {
   designProgress: DesignProgress;
 }
 
-export function savedProjectInput(p: Project): SavedProjectInput {
+export function savedProjectInput(p: ProjectRow & { versions?: unknown }): SavedProjectInput {
   const board = p.calculatorBoard as Partial<CalculatorBoard> | null;
   return {
     id: p.id,
@@ -143,7 +143,7 @@ export interface ProjectKind {
   designPending: boolean;
 }
 
-type KindInput = Pick<Project, 'plan' | 'selectedProducts' | 'mode'> & Partial<Pick<Project, 'calculatorEdits' | 'scene' | 'status' | 'selectedFurniture'>>;
+type KindInput = Pick<ProjectRow, 'plan' | 'selectedProducts' | 'mode'> & Partial<Pick<ProjectRow, 'calculatorEdits' | 'scene' | 'status' | 'selectedFurniture'>>;
 
 export function projectKind(p: KindInput): ProjectKind {
   // A renovation + design project priced materials and labour against a home state in the
