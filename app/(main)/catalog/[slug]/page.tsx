@@ -194,7 +194,7 @@ export default async function ProductDetailPage(props: { params: Promise<{ slug:
             <div className="mt-8">
               <p className="eyebrow">{t.catalog.specs}</p>
               <dl className="mt-3 overflow-hidden rounded-2xl border border-line bg-bg-surface px-4 text-sm">
-                {hasDims && <Spec label={t.catalog.dimensions} value={`${dims.map((d) => (d != null ? d : '—')).join(' × ')} cm`} />}
+                {hasDims && <Spec label={t.catalog.dimensions} value={`${dims.map((d) => (d != null ? d : '—')).join(' × ')} ${t.units.cm}`} />}
                 {styleTags.length > 0 && <Spec label={t.catalog.styles} value={styleTags.map((s) => styleLabel(t, s)).join(', ')} />}
                 {product.sku && <Spec label={t.catalog.sku} value={product.sku} />}
                 {specEntries.map(([k, v]) => (
