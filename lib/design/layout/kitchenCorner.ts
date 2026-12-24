@@ -21,6 +21,7 @@
  * Pure: no React, no three.js.
  */
 
+import { round3 } from '@/lib/round';
 import { backWall } from '@/lib/design/decor/housing';
 import { freeStretch } from '@/lib/design/decor/joinery';
 import { footprintInRoom, footprintOf, footprintsOverlap, type Footprint } from './manipulate';
@@ -48,7 +49,6 @@ const IN_LINE_M = 0.16;
 /** How far short of its corner a run may stand and still count as in it. */
 const IN_CORNER_M = 0.03;
 
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 /**
  * The flat's radiators as things a leg (and a run stretched into its corner) may not be built over,

@@ -12,6 +12,7 @@
  * Pure: no DOM, no React. The editor converts pointer positions to metres and calls in.
  */
 
+import { round3 } from '@/lib/round';
 import type { Beam, Column, ElectricalPoint, TechnicalPoint, Vec2, Wall } from '@/lib/design/types';
 import { closestOnSegment, nearestWallTo, wallNodes, wallNormal, NODE_TOL_M, WALL_CLEARANCE_M } from './walls';
 import { clipPolygon } from '@/lib/design/finishes/zones';
@@ -548,6 +549,3 @@ export function pressMoves(target: { kind: BoardTarget; locked?: boolean }, boar
   }
 }
 
-function round3(n: number): number {
-  return Math.round(n * 1000) / 1000;
-}

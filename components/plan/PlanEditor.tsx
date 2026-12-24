@@ -34,7 +34,8 @@ import { beamAt, columnAt, pointElementAt, polygonsOverlap, pressMoves, roomUnde
 import { DEFAULT_SECTION_WIDTH_M, radiatorSections, radiatorWallSpot } from '@/lib/design/technical/radiators';
 import { isLight } from '@/lib/design/technical/electrical';
 import { OPENING_DEFAULTS } from '@/lib/design/plan/openingDefaults';
-import { MIN_RAILING_M, alignAcross, cornerMargin, distanceToSegment, holdsRailings, nearestWall, openingWorldPoint, projectToEdge, railingClash, railingFits, type WallTarget } from '@/lib/design/plan/openings';
+import { distanceToSegment } from '@/lib/design/layout/pieceGeometry';
+import { MIN_RAILING_M, alignAcross, cornerMargin, holdsRailings, nearestWall, openingWorldPoint, projectToEdge, railingClash, railingFits, type WallTarget } from '@/lib/design/plan/openings';
 import { wallsToBuild } from '@/lib/design/plan/partitions';
 import { pointInPolygon, pointOnEdge, roomEdges, type PlanEdge } from '@/lib/design/plan/planGeometry';
 import { roomAtPoint, snapPlacement } from '@/lib/design/layout/manipulate';

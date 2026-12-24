@@ -47,7 +47,7 @@ import {
 import type { Opening, PlacedItem, PlanRoom, SlotKind, StyleId, Vec2 } from '@/lib/design/types';
 import { isLargeSize, isTightPassage, longSideGaps } from './clearance';
 import { blocksWindow, clearsUnder, footprintInRoom, pieceWall, type KeepClear } from './manipulate';
-import { axisBox, backMiddle, boxesOverlap, doorFloor, QUAD_TOUCH_M, wallBehind } from './pieceGeometry';
+import { QUAD_TOUCH_M, axisBox, backMiddle, boxesOverlap, distanceToEdge, doorFloor, wallBehind } from './pieceGeometry';
 import { kitchenCornerFloor, kitchenWorktopM } from './kitchenCorner';
 import { anchorsFor, type TechnicalAnchor } from '@/lib/design/technical/technical';
 import { pickNearBest, streamRng, weightedOrder, type RoomRng, type Rng } from './random';
@@ -3454,11 +3454,6 @@ function minDistance(point: Vec2, others: Vec2[]): number {
 }
 
 /** How far a point is from an edge (its segment). */
-function distanceToEdge(point: Vec2, edge: PlanEdge): number {
-  const along = Math.max(0, Math.min(edge.length, alongEdge(edge, point)));
-  return Math.hypot(point.x - (edge.a.x + edge.dir.x * along), point.z - (edge.a.z + edge.dir.z * along));
-}
-
 function distanceToBox(point: Vec2, box: Box): number {
   const dx = Math.max(box.minX - point.x, 0, point.x - box.maxX);
   const dz = Math.max(box.minZ - point.z, 0, point.z - box.maxZ);

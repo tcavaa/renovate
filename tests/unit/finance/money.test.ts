@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { deliveryFeeFor } from '@/lib/design/budget/pricing';
 import {
   buildStoreOrders,
   calculationLinesByStore,
   commissionFor,
   costLinesByStore,
-  deliveryFeeFor,
   eachDay,
   effectiveCommissionPct,
   feeAreaM2,

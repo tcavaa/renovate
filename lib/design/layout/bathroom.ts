@@ -20,6 +20,7 @@
  * Pure and isomorphic: the generation (`generateScene`) runs it, and it adds items and decor.
  */
 
+import { round3, toMm } from '@/lib/round';
 import { cheapest } from '@/lib/design/budget/budget';
 import { hangFault } from './hanging';
 import { candidatesFor, MATCHED_ABOVE_GAP_M, matchProducts, settledElevation, toSceneProduct, type BudgetLevel, type CatalogProduct } from '@/lib/design/products/matcher';
@@ -63,7 +64,6 @@ export interface BathroomInput {
 /** The ceiling a dryer needs over the machine (two machines and the column's top). */
 const DRYER_CEILING_M = 2.2;
 
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 export function fitBathrooms(input: BathroomInput): { items: PlacedItem[]; decor: DecorPiece[] } {
   const { rooms, catalog, styleId, level, rng, keepClear } = input;
@@ -169,11 +169,11 @@ export function fitBathrooms(input: BathroomInput): { items: PlacedItem[]; decor
             const colFrom = side === 'right' ? stretch[1] - columnW : stretch[0];
             const fillFrom = side === 'right' ? v.to : colFrom + columnW;
             const fillTo = side === 'right' ? colFrom : v.from;
-            const vanityH = mm(v.height);
-            const basin: CabinetSection = { kind: 'basin', widthMm: mm(v.to - v.from), heightMm: vanityH, depthMm: mm(VANITY_DEPTH_M), itemId: sinkId };
+            const vanityH = toMm(v.height);
+            const basin: CabinetSection = { kind: 'basin', widthMm: toMm(v.to - v.from), heightMm: vanityH, depthMm: toMm(VANITY_DEPTH_M), itemId: sinkId };
             // The gap between: a cupboard of its own, or — narrower than one — the vanity's (`cabinetPiece`
             // folds it in), so the column stays at the stretch's end, round the machine moved there.
-            const fill: CabinetSection[] = fillTo - fillFrom > 0.0005 ? [{ kind: 'doors', widthMm: mm(fillTo - fillFrom), heightMm: vanityH, depthMm: mm(VANITY_DEPTH_M) }] : [];
+            const fill: CabinetSection[] = fillTo - fillFrom > 0.0005 ? [{ kind: 'doors', widthMm: toMm(fillTo - fillFrom), heightMm: vanityH, depthMm: toMm(VANITY_DEPTH_M) }] : [];
             const sections = side === 'right' ? [basin, ...fill, column] : [column, ...fill, basin];
             const start = side === 'right' ? v.from : colFrom;
             const mid = colFrom + columnW / 2;
@@ -191,7 +191,7 @@ export function fitBathrooms(input: BathroomInput): { items: PlacedItem[]; decor
       // the walls round it (round a corner a basin's vanity reaches past where the column would
       // start; one on its own wall gives way to the column, `clearOfBuilt`).
       const wall = wallOf(washer, room);
-      const planned = [...vanities].filter(([, v]) => v.edge.index !== wall?.edge.index).map(([sinkId, v]) => cabinetPiece(`decor-${room.id}-joinery-${sinkId}`, room, v.edge, v.from, [{ kind: 'basin', widthMm: mm(v.to - v.from), heightMm: mm(v.height), depthMm: mm(VANITY_DEPTH_M), itemId: sinkId }], face));
+      const planned = [...vanities].filter(([, v]) => v.edge.index !== wall?.edge.index).map(([sinkId, v]) => cabinetPiece(`decor-${room.id}-joinery-${sinkId}`, room, v.edge, v.from, [{ kind: 'basin', widthMm: toMm(v.to - v.from), heightMm: toMm(v.height), depthMm: toMm(VANITY_DEPTH_M), itemId: sinkId }], face));
       const stretch = wall && freeStretch(room, wall.edge, wall.along, items, [washer.id], WASHER_COLUMN_DEPTH_M, planned, [], { radiators, strict: true });
       // Round the machine, at the end of the wall when that is a sliver away (BA-14).
       const from = wall && stretch ? columnStart(stretch, wall.along, columnW) : null;
@@ -233,7 +233,7 @@ export function fitBathrooms(input: BathroomInput): { items: PlacedItem[]; decor
     for (const [sinkId, planned] of vanities) {
       const basin = items.find((i) => i.id === sinkId);
       const v = basin ? clearOfBuilt(planned, basin, room, decor) : planned;
-      decor.push(cabinetPiece(`decor-${room.id}-joinery-${sinkId}`, room, v.edge, v.from, [{ kind: 'basin', widthMm: mm(v.to - v.from), heightMm: mm(v.height), depthMm: mm(VANITY_DEPTH_M), itemId: sinkId }], face));
+      decor.push(cabinetPiece(`decor-${room.id}-joinery-${sinkId}`, room, v.edge, v.from, [{ kind: 'basin', widthMm: toMm(v.to - v.from), heightMm: toMm(v.height), depthMm: toMm(VANITY_DEPTH_M), itemId: sinkId }], face));
     }
 
     // --- the bath: boxed and tiled when built in, Vintage's enclosure; its mixer at its head ---
@@ -269,7 +269,6 @@ export function fitBathrooms(input: BathroomInput): { items: PlacedItem[]; decor
   return { items, decor };
 }
 
-const mm = (m: number) => Math.round(m * 1000);
 
 /**
  * Whether a piece the pass stands on the floor or moves fits where it is put: inside its room and

@@ -1,7 +1,7 @@
 import { round2 } from '@/lib/round';
 import type { HomeState, ProjectSummary, Room, SelectedProduct } from '@/lib/calculator/types';
 import type { DesignCost, DesignScene, FloorPlan } from '@/lib/design/types';
-import { FREE_DELIVERY_THRESHOLD_GEL, orderedLines, priceScene } from '@/lib/design/budget/pricing';
+import { deliveryFeeFor, orderedLines, priceScene } from '@/lib/design/budget/pricing';
 import { totalFloorAreaM2 } from '@/lib/design/plan/planGeometry';
 import { namesWithVariant } from '@/lib/design/products/variants';
 import { calculationCost, type CalculationInput } from '@/lib/summary/calculatorSheet';
@@ -354,14 +354,6 @@ export interface StoreOrderDraft {
   deliveryFee: number;
   commissionPct: number;
   commissionAmount: number;
-}
-
-/** Same rule as the design summary: one fee per store, waived above the threshold. */
-export function deliveryFeeFor(store: Pick<StoreLike, 'deliveryFeeGel'> | null | undefined, subtotal: number): number {
-  if (!store || subtotal <= 0) return 0;
-  if (subtotal >= FREE_DELIVERY_THRESHOLD_GEL) return 0;
-  const fee = store.deliveryFeeGel == null ? 50 : Number(store.deliveryFeeGel);
-  return Number.isFinite(fee) ? fee : 50;
 }
 
 /** One order per store: subtotal, delivery and the commission at that store's rate. */

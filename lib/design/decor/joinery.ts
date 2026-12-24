@@ -12,6 +12,7 @@
  * section's front and the two ends' sides (`decorUses`). Pure.
  */
 
+import { round3, toMm } from '@/lib/round';
 import { isKitchenMaterial } from '@/lib/design/products/catalog';
 import type { CatalogProduct } from '@/lib/design/products/matcher';
 import { isPassage, ONTO_WINDOW_M, roomEdges, type PlanEdge } from '@/lib/design/plan/planGeometry';
@@ -36,7 +37,6 @@ export const VANITY_DEPTH_M = 0.5;
 /** A sliver of wall left beside joinery under this is joined to it — no 10–20 cm gaps. */
 export const JOINERY_SLIVER_M = 0.3;
 
-const mm = (m: number) => Math.round(m * 1000);
 
 /** The joiner's material for the flat: the kitchen run's (the flat's joinery is one design), else the style's, else the cheapest. */
 export function joineryMaterial(catalog: CatalogProduct[], styleId: StyleId, items: PlacedItem[] = []): CatalogProduct | null {
@@ -109,13 +109,12 @@ export function cabinetPiece(id: string, room: PlanRoom, edge: PlanEdge, from: n
   };
 }
 
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 /** The sections of a piece, or one plain section filling it when it has none (a piece drawn by hand). */
 export function cabinetSections(piece: Pick<DecorPiece, 'params' | 'span' | 'height'>): CabinetSection[] {
   const sections = piece.params.sections;
   if (sections && sections.length > 0) return sections;
-  return [{ kind: 'doors', widthMm: mm(Math.abs(piece.span.to - piece.span.from)), heightMm: mm(Math.abs(piece.height.to - piece.height.from)), depthMm: piece.params.depthMm ?? 600 }];
+  return [{ kind: 'doors', widthMm: toMm(Math.abs(piece.span.to - piece.span.from)), heightMm: toMm(Math.abs(piece.height.to - piece.height.from)), depthMm: piece.params.depthMm ?? 600 }];
 }
 
 /**

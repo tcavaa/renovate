@@ -14,6 +14,7 @@
  * Pure: no React, no three.js.
  */
 
+import { round3, clamp } from '@/lib/round';
 import { roomEdges } from '@/lib/design/plan/planGeometry';
 import type { DecorPiece, PlanRoom } from '../types';
 import { decorWall } from './layout';
@@ -27,8 +28,6 @@ export type DecorHandle = 'left' | 'right' | 'top' | 'bottom';
 
 export type DecorExtent = Pick<DecorPiece, 'span' | 'height'>;
 
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
-const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
 /** Whether a piece's sides move together: one centred on a piece of furniture grows from its middle. */
 export function resizesFromMiddle(piece: Pick<DecorPiece, 'anchor'>): boolean {

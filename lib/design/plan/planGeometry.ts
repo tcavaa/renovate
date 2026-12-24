@@ -10,7 +10,7 @@
 
 import { OPENING_DEFAULTS } from './openingDefaults';
 import { doorWidthFor } from '@/lib/design/rules/rules';
-import { round2 } from '@/lib/round';
+import { clamp01, round2 } from '@/lib/round';
 import type { Room, RoomPart, RoomType } from '@/lib/calculator/types';
 import { DEFAULT_CEILING_M, WATER_ROOM_TYPES } from '@/lib/calculator/constants';
 import { effectiveSplit, partAt, roomPartsFor } from './studio';
@@ -1012,6 +1012,3 @@ export function totalFloorAreaM2(plan: FloorPlan): number {
   return round2(plan.rooms.reduce((s, r) => s + r.areaM2, 0));
 }
 
-function clamp01(n: number): number {
-  return Math.max(0, Math.min(1, n));
-}

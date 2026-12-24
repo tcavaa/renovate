@@ -7,6 +7,7 @@
  * from the catalogue for every slot. An intent that cannot be realised is dropped, never forced.
  */
 
+import { round3, clamp } from '@/lib/round';
 import { WALL_UNIT_BOTTOM_M } from '@/lib/design/rules/rules';
 import { wallEdges, type PlanEdge } from '@/lib/design/plan/planGeometry';
 import { wallBehind as pieceWallBehind } from '@/lib/design/layout/pieceGeometry';
@@ -85,7 +86,6 @@ export const ANCHOR_SLOT: Partial<Record<DecorAnchor, SlotKind>> = { bed: 'bed',
 const ANCHOR_MARGIN: Partial<Record<DecorAnchor, number>> = { bed: 0.75, tv: 0.6, sofa: 0.35, desk: 0.3, dining: 0.4, kitchen: 0, toilet: 0.3 };
 
 const HEX = /^#[0-9a-f]{6}$/i;
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 /**
@@ -478,7 +478,6 @@ export function resolveDecor(intent: DecorIntent, room: PlanRoom, items: PlacedI
   };
 }
 
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 /** Whether two pieces would stand on the same stretch of the same wall at the same height. */
 export function overlaps(a: DecorPiece, b: DecorPiece): boolean {

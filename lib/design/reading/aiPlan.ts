@@ -21,7 +21,7 @@
  * talks to the network.
  */
 
-import { round2 } from '@/lib/round';
+import { clamp01, round2 } from '@/lib/round';
 import type Anthropic from '@anthropic-ai/sdk';
 import type { RoomType } from '@/lib/calculator/types';
 import { DEFAULT_CEILING_M, ROOM_TYPES } from '@/lib/calculator/constants';
@@ -1551,10 +1551,6 @@ function inferMissingOpenings(rooms: PlanRoom[], reading: AiPlanReading, walls: 
   if (!reading.openings.some((o) => o.kind === 'window')) {
     for (const room of rooms) for (const o of inferredOf(room)) if (o.kind === 'window') add(room, o);
   }
-}
-
-function clamp01(value: number): number {
-  return Math.max(0, Math.min(1, value));
 }
 
 export { detectUnitSystem };

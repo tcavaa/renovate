@@ -23,7 +23,7 @@
  * Pure functions; the store, the pages, the loader and the save call them.
  */
 
-import { round2 } from '@/lib/round';
+import { clamp01, round2 } from '@/lib/round';
 import type { Category } from '@/lib/db/schema';
 import type { CatalogProduct } from '@/lib/design/products/matcher';
 import { finishFromProduct } from '@/lib/design/finishes/surfaces';
@@ -40,7 +40,6 @@ type Picks = Record<string, SelectedProduct>;
 /** A pick with its selection key. */
 export type FinishEntry = [key: string, pick: SelectedProduct];
 
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 /** The key part of a floor's second product. */
 const SECOND_FLOOR = 'floor2';

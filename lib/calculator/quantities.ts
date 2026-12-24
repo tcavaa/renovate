@@ -1,3 +1,4 @@
+import { clamp01 } from '@/lib/round';
 import type { aggregateRoomTotals } from './materials';
 import type { Room, SelectedProduct } from './types';
 
@@ -165,7 +166,6 @@ export function roomWallAreasM2(room: Pick<Room, 'width' | 'length' | 'height' |
   return walls.map((length) => Math.round(length * room.height * 100) / 100);
 }
 
-const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
 
 /**
  * The area a room's finish covers: the whole surface, the pick's share of the floor when two

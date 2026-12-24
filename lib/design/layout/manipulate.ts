@@ -28,7 +28,7 @@ import { footprintMaskFor } from './footprintMasks';
 import { floorTaken } from './shower';
 import { tucksUnder } from './relations';
 import { LAID_TO_ANOTHER, LIES_FLAT } from '@/lib/design/products/kinds';
-import { axisBox, boxesOverlap, rightAngleTrig, wallBehind, type Box } from './pieceGeometry';
+import { type Box, axisBox, boxesOverlap, distanceToEdge, rightAngleTrig, wallBehind } from './pieceGeometry';
 import type { PlacedItem, PlanRoom, Vec2 } from '@/lib/design/types';
 import { doorZones } from '@/lib/design/rules/rules';
 
@@ -387,11 +387,6 @@ export function turnOnWall(room: PlanRoom, item: PlacedItem, steps: number, othe
 function nearestOnEdge(point: Vec2, edge: PlanEdge): Vec2 {
   const along = clamp((point.x - edge.a.x) * edge.dir.x + (point.z - edge.a.z) * edge.dir.z, 0, edge.length);
   return { x: edge.a.x + edge.dir.x * along, z: edge.a.z + edge.dir.z * along };
-}
-
-function distanceToEdge(point: Vec2, edge: PlanEdge): number {
-  const on = nearestOnEdge(point, edge);
-  return Math.hypot(point.x - on.x, point.z - on.z);
 }
 
 /** Squares a rotation up to the nearest wall direction when it is already close to one. */

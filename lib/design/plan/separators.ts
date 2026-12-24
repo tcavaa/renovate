@@ -22,11 +22,12 @@
  * Pure; tested in `tests/unit/design/separators.test.ts`.
  */
 
+import { round3 } from '@/lib/round';
 import type { RoomType } from '@/lib/calculator/types';
 import { pointInPolygon, roomEdges } from './planGeometry';
 import { nextRoomName } from './roomNames';
 import { clampT, dividerSegments, tAtCoordinate } from './studio';
-import { addWalls, closestOnSegment, NODE_TOL_M, orphanWallSegments, rebuildRooms, splitAtJunctions, wallsBoundingRoom } from './walls';
+import { NODE_TOL_M, addWalls, closestOnSegment, distanceToOutline, orphanWallSegments, rebuildRooms, splitAtJunctions, wallsBoundingRoom } from './walls';
 import type { FloorPlan, PlanRoom, Vec2, Wall } from '@/lib/design/types';
 
 /** A partial wall shorter than this is a pilaster or a return, not a division. */
@@ -50,12 +51,6 @@ export interface PartialWall {
 }
 
 type Piece = { wall: Wall; a: Vec2; b: Vec2 };
-
-function distanceToOutline(p: Vec2, polygon: Vec2[]): number {
-  let best = Infinity;
-  for (let i = 0; i < polygon.length; i++) best = Math.min(best, closestOnSegment(p, polygon[i], polygon[(i + 1) % polygon.length]).distance);
-  return best;
-}
 
 /**
  * The partial wall standing in a room — the longest, when there are several — or null. It must
@@ -108,7 +103,6 @@ function farSide(room: PlanRoom, axis: 'x' | 'z', coordinate: number, attached: 
   return axis === 'z' ? { x: end, z: coordinate } : { x: coordinate, z: end };
 }
 
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 /**
  * The separator a partial wall carries on into: from its free end straight across to the far

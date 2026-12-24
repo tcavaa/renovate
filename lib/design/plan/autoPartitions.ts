@@ -33,6 +33,7 @@
  * Pure: no React, no DOM.
  */
 
+import { round3 } from '@/lib/round';
 import { isOpenEdge, isPassage, ONTO_WINDOW_M, pointInPolygon, roomEdges, type PlanEdge } from './planGeometry';
 import { addWalls, rebuildRooms, splitAtJunctions } from './walls';
 import type { FloorPlan, Opening, PlanRoom, Vec2, Wall, StyleId } from '@/lib/design/types';
@@ -76,7 +77,6 @@ export interface PartitionResult {
 }
 
 const at = (edge: PlanEdge, along: number, inward: number): Vec2 => ({ x: edge.a.x + edge.dir.x * along + edge.inward.x * inward, z: edge.a.z + edge.dir.z * along + edge.inward.z * inward });
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 /** How far the room's floor runs straight in from a point on the edge (to the first other edge crossed). */
 function depthInto(room: PlanRoom, edge: PlanEdge, along: number): number {

@@ -22,6 +22,7 @@
  * Pure: `generateScene` runs it after the bathroom pass.
  */
 
+import { toMm } from '@/lib/round';
 import { cheapest } from '@/lib/design/budget/budget';
 import { candidatesFor, isFullHeightMirror, quantityFor, toSceneProduct, type BudgetLevel, type CatalogProduct } from '@/lib/design/products/matcher';
 import { pointInPolygon, pointOnEdge, wallEdges, type PlanEdge } from '@/lib/design/plan/planGeometry';
@@ -168,7 +169,6 @@ export function housedBoilerSpot(rooms: readonly PlanRoom[], decor: readonly Dec
   return null;
 }
 
-const mm = (m: number) => Math.round(m * 1000);
 
 function hasEntrance(room: PlanRoom): boolean {
   return room.openings.some((o) => o.kind === 'door' && o.exterior);
@@ -254,7 +254,7 @@ function storage(hall: PlanRoom, depth: number, coats: number, shoes: number): C
 }
 
 function section(hall: PlanRoom, depth: number, kind: CabinetSection['kind'], width: number): CabinetSection {
-  return { kind, widthMm: mm(width), heightMm: Math.round(hall.heightM * 1000), depthMm: Math.round(depth * 1000) };
+  return { kind, widthMm: toMm(width), heightMm: Math.round(hall.heightM * 1000), depthMm: Math.round(depth * 1000) };
 }
 
 /** The boiler's width and depth: its product's, else a wall-hung combi's. */

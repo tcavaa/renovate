@@ -26,6 +26,11 @@ export function distanceToSegment(p: Vec2, a: Vec2, b: Vec2): number {
   return Math.hypot(p.x - (a.x + dx * t), p.z - (a.z + dz * t));
 }
 
+/** How far a point is from an edge of a room, its ends included. */
+export function distanceToEdge(p: Vec2, edge: Pick<PlanEdge, 'a' | 'b'>): number {
+  return distanceToSegment(p, edge.a, edge.b);
+}
+
 /** The middle of a piece's back, on the floor. */
 export function backMiddle(item: Pick<PlacedItem, 'position' | 'rotation' | 'size'>): Vec2 {
   const forward = { x: Math.sin(item.rotation), z: Math.cos(item.rotation) };

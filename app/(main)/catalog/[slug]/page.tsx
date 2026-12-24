@@ -1,5 +1,5 @@
 import { shownSpecs } from '@/lib/catalog/shownSpecs';
-import { deliveryFeeFor } from '@/lib/finance/money';
+import { deliveryFeeFor } from '@/lib/design/budget/pricing';
 import { Fragment, cache } from 'react';
 import { notFound } from 'next/navigation';
 import { auth } from '@/auth';

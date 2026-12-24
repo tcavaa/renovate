@@ -52,7 +52,6 @@ import type {
   FloorPlan,
   Opening,
   SceneProduct,
-  SceneStore,
   StoreBasket,
   SurfaceFinish,
   TechnicalPoint,
@@ -896,11 +895,12 @@ function engineEstimate(plan: FloorPlan, homeState: HomeState, phases: number[],
  */
 export const FREE_DELIVERY_THRESHOLD_GEL = 2000;
 
-function deliveryFeeFor(store: SceneStore | null, subtotal: number): number {
+export function deliveryFeeFor(store: { deliveryFeeGel?: number | string | null } | null | undefined, subtotal: number): number {
   // Nothing to bring (a floor share of 0 %) is no delivery.
   if (!store || subtotal <= 0) return 0;
   if (subtotal >= FREE_DELIVERY_THRESHOLD_GEL) return 0;
-  return store.deliveryFeeGel ?? 50;
+  const fee = store.deliveryFeeGel == null ? 50 : Number(store.deliveryFeeGel);
+  return Number.isFinite(fee) ? fee : 50;
 }
 
 /** Totals per section, for the budget page's header figures. */

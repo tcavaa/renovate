@@ -26,6 +26,7 @@
  * Pure: no THREE, no React, no I/O.
  */
 
+import { round3 } from '@/lib/round';
 import type { Vec2, Wall } from '@/lib/design/types';
 
 /** A room as cells of the grid: each part a box of line indices, `[x0, x1)` × `[y0, y1)`. */
@@ -370,6 +371,3 @@ function round(p: Vec2): Vec2 {
   return { x: round3(p.x), z: round3(p.z) };
 }
 
-function round3(v: number): number {
-  return Math.round(v * 1000) / 1000;
-}

@@ -22,6 +22,7 @@
  * Pure: no React, no three.js.
  */
 
+import { round3, clamp, toMm } from '@/lib/round';
 import { isPlacementValid } from '@/lib/design/layout/manipulate';
 import { roomEdges, type PlanEdge } from '@/lib/design/plan/planGeometry';
 import { wallBehind } from '@/lib/design/layout/pieceGeometry';
@@ -44,9 +45,6 @@ const VANITY_ELBOW_M = 0.4;
 const SECTION_MIN_WIDTH_M = 0.2;
 const SECTION_MIN_HEIGHT_M = 0.3;
 
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
-const mm = (m: number) => Math.round(m * 1000);
-const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const alongOf = (edge: PlanEdge, p: { x: number; z: number }) => (p.x - edge.a.x) * edge.dir.x + (p.z - edge.a.z) * edge.dir.z;
 const offOf = (edge: PlanEdge, p: { x: number; z: number }) => (p.x - edge.a.x) * edge.inward.x + (p.z - edge.a.z) * edge.inward.z;
 const onEdge = (edge: PlanEdge, along: number, off: number) => ({ x: round3(edge.a.x + edge.dir.x * along + edge.inward.x * off), z: round3(edge.a.z + edge.dir.z * along + edge.inward.z * off) });
@@ -232,11 +230,11 @@ function withoutSection(piece: DecorPiece, index: number): DecorPiece | null {
   // The middle of a run: plain doors in its place at the lower neighbour's height, so the run stays one piece.
   if (index > 0 && index < spans.length - 1) {
     const height = Math.min(spans[index - 1].section.heightMm, spans[index + 1].section.heightMm);
-    const sections = spans.map((s, i) => (i === index ? { kind: 'doors' as const, widthMm: mm(s.x1 - s.x0), heightMm: height, depthMm: Math.min(spans[index - 1].section.depthMm, spans[index + 1].section.depthMm) } : { ...s.section, widthMm: mm(s.x1 - s.x0) }));
+    const sections = spans.map((s, i) => (i === index ? { kind: 'doors' as const, widthMm: toMm(s.x1 - s.x0), heightMm: height, depthMm: Math.min(spans[index - 1].section.depthMm, spans[index + 1].section.depthMm) } : { ...s.section, widthMm: toMm(s.x1 - s.x0) }));
     return { ...piece, params: { ...piece.params, sections }, height: { from: 0, to: Math.max(...sections.map((s) => s.heightMm)) / 1000 } };
   }
   const kept = spans.filter((_, i) => i !== index);
-  const sections = kept.map((s) => ({ ...s.section, widthMm: mm(s.x1 - s.x0) }));
+  const sections = kept.map((s) => ({ ...s.section, widthMm: toMm(s.x1 - s.x0) }));
   const start = index === 0 ? gone.x1 : from;
   return {
     ...piece,
@@ -280,7 +278,7 @@ export function columnSection(washer: Pick<PlacedItem, 'id' | 'size'>, dryerHeig
   const width = round3(Math.max(least.width, like ? like.widthMm / 1000 : 0));
   const height = round3(Math.min(roomHeight, Math.max(least.height, like ? like.heightMm / 1000 : 0)));
   const depth = like ? like.depthMm / 1000 : WASHER_COLUMN_DEPTH_M;
-  return { kind: 'washer', widthMm: mm(width), heightMm: mm(height), depthMm: mm(depth), ...(dryerHeight != null ? { dryer: true } : {}), itemId: washer.id };
+  return { kind: 'washer', widthMm: toMm(width), heightMm: toMm(height), depthMm: toMm(depth), ...(dryerHeight != null ? { dryer: true } : {}), itemId: washer.id };
 }
 
 /**
@@ -353,7 +351,7 @@ export function bathBoxFor(bath: PlacedItem, room: PlanRoom, wall: { edge: PlanE
     span: { from: round3(from), to: round3(to) },
     // A built-in bath's rim just shows over its box; Vintage's surround stands 6 cm over the rim.
     height: { from: 0, to: round3(bath.size.height + (surround ? 0.06 : -0.01)) },
-    params: { depthMm: mm(bath.size.depth + (surround ? 0.12 : 0.03)), full: false },
+    params: { depthMm: toMm(bath.size.depth + (surround ? 0.12 : 0.03)), full: false },
     materials,
     anchor: 'bath',
     itemId: bath.id,
@@ -403,7 +401,7 @@ function vanityFor(sink: PlacedItem, room: PlanRoom, items: readonly PlacedItem[
   const span = stretch ? vanitySpan(stretch, wall.along, sink.size.width, like) : null;
   if (!span) return null;
   const [from, to] = span;
-  const section: CabinetSection = { kind: 'basin', widthMm: mm(to - from), heightMm: mm(height), depthMm: mm(depth), itemId: sink.id };
+  const section: CabinetSection = { kind: 'basin', widthMm: toMm(to - from), heightMm: toMm(height), depthMm: toMm(depth), itemId: sink.id };
   const along = clamp(wall.along, from + sink.size.width / 2, to - sink.size.width / 2);
   return {
     piece: { id, roomId: room.id, family: 'cabinet', wallIndex: wall.edge.index, span: { from: round3(from), to: round3(to) }, height: { from: 0, to: height }, params: { sections: [section], depthMm: section.depthMm }, materials: face, anchor: 'joinery', origin: 'studio' },
@@ -569,7 +567,7 @@ export function followHoused(decorIn: DecorPiece[], itemsIn: PlacedItem[], rooms
     // It left its section: the section goes with it, as a piece of its own.
     const rest = withoutSection(piece, housing.section);
     const others = decor.flatMap((d) => (d.id === piece.id ? (rest ? [rest] : []) : [d]));
-    const like = span ? { ...span.section, widthMm: mm(span.x1 - span.x0) } : undefined;
+    const like = span ? { ...span.section, widthMm: toMm(span.x1 - span.x0) } : undefined;
     // The old piece keeps its id when it has sections left; alone, the new one takes it over.
     const newId = rest ? housingId(item) : piece.id;
     const built = kind === 'column' ? columnFor(item, room, items, others, piece.materials, like, newId) : vanityFor(item, room, items, others, piece.materials, like, newId);
@@ -665,7 +663,7 @@ export function cabinetAtExtent(piece: DecorPiece, extent: DecorExtent, items: r
   const sections = spans.map(({ section }, i) => {
     const h = section.heightMm / 1000;
     const height = section.kind === 'kitchen' ? h : Math.max(least[i].height, Math.abs(h - oldTop) < 0.011 ? top : Math.min(h, top));
-    return { ...section, widthMm: mm(widths[i]), heightMm: mm(height) };
+    return { ...section, widthMm: toMm(widths[i]), heightMm: toMm(height) };
   });
   const width = sectionsWidth(sections);
   // Where a section would not give, the side that was not dragged stays where it is.

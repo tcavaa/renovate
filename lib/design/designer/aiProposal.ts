@@ -9,6 +9,7 @@
  * actually put the bed, the sofa or the TV unit (`lib/design/decor/resolve`).
  */
 
+import { distanceToEdge } from '@/lib/design/layout/pieceGeometry';
 import { furnitureCost } from '@/lib/design/budget/budget';
 import { hangFault } from '@/lib/design/layout/hanging';
 import { applySwap, isKitchenFurniture, PAIRED_SLOTS, rehungClear, settledPosition, workingFloor, type CatalogProduct } from '@/lib/design/products/matcher';
@@ -264,11 +265,6 @@ function backToWall(item: PlacedItem, room: PlanRoom, others: PlacedItem[], room
     if (moved) return moved;
   }
   return null;
-}
-
-function distanceToEdge(p: Vec2, edge: PlanEdge): number {
-  const t = Math.max(0, Math.min(edge.length, (p.x - edge.a.x) * edge.dir.x + (p.z - edge.a.z) * edge.dir.z));
-  return Math.hypot(edge.a.x + edge.dir.x * t - p.x, edge.a.z + edge.dir.z * t - p.z);
 }
 
 /**

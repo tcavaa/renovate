@@ -15,6 +15,7 @@
  *
  * Pure functions over `PlanRoom[]`; the store wraps them.
  */
+import { distanceToSegment } from '@/lib/design/layout/pieceGeometry';
 import { doorWidthFor, isFrontDoor } from '@/lib/design/rules/rules';
 import { OPENING_DEFAULTS } from './openingDefaults';
 import type { RoomType } from '@/lib/calculator/types';
@@ -69,14 +70,6 @@ export interface WallTarget {
   roomId: string;
   wallIndex: number;
   t: number;
-}
-
-export function distanceToSegment(p: Vec2, a: Vec2, b: Vec2): number {
-  const dx = b.x - a.x;
-  const dz = b.z - a.z;
-  const len2 = dx * dx + dz * dz;
-  const t = len2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / len2)) : 0;
-  return Math.hypot(p.x - (a.x + dx * t), p.z - (a.z + dz * t));
 }
 
 /**

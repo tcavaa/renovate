@@ -25,7 +25,7 @@
  * Pure geometry: no React, no THREE, no `window`. Tested in `tests/unit/design/walls.test.ts`.
  */
 
-import { round2 } from '@/lib/round';
+import { round2, round3 } from '@/lib/round';
 import { DEFAULT_CEILING_M } from '@/lib/calculator/constants';
 import type { RoomType } from '@/lib/calculator/types';
 import { pointInPolygon, polygonAreaM2, polygonCentroid, polygonPerimeterM, roomEdges, signedArea, type PlanEdge } from './planGeometry';
@@ -70,7 +70,6 @@ const leftNormal = (dir: Vec2): Vec2 => ({ x: -dir.z, z: dir.x });
 export function wallNormal(wall: Pick<Wall, 'a' | 'b'>): Vec2 {
   return leftNormal(unit(sub(wall.b, wall.a)));
 }
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
 const roundVec = (p: Vec2): Vec2 => ({ x: round3(p.x), z: round3(p.z) });
 
 export function wallLength(wall: Pick<Wall, 'a' | 'b'>): number {
@@ -984,7 +983,7 @@ export function moveRooms(plan: FloorPlan, roomIds: string[], delta: Vec2): Floo
 /** A column this close to a room's outline stands in that room's wall. */
 const STRUCTURE_REACH_M = 0.3;
 
-function distanceToOutline(p: Vec2, polygon: Vec2[]): number {
+export function distanceToOutline(p: Vec2, polygon: Vec2[]): number {
   let best = Infinity;
   for (let i = 0; i < polygon.length; i++) best = Math.min(best, closestOnSegment(p, polygon[i], polygon[(i + 1) % polygon.length]).distance);
   return best;
