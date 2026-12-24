@@ -92,7 +92,7 @@ painting scope, "lay in the whole room" / "in every room" / "on this wall" other
 is `pickFinish`, exactly a swatch's click, and the modal folds to a chip at the top of the
 canvas (`finishCatalog: 'minimized'`, shown in the finishes category only) that opens it again
 with the search, the filters and the open finish as they were (`FinishBrowserState` lives in
-the studio page). While it is open the studio's keys are off and its Escape is its own (the
+`useStudioFinishes`, `components/studio/`). While it is open the studio's keys are off and its Escape is its own (the
 brush survives it), as with the furniture catalogue.
 
 ## Finishes (`lib/design/finishes/surfaces.ts`, `components/design/FinishPanel.tsx`)
@@ -226,7 +226,7 @@ Where the style's products are laid:
   room. A plan edit (`reconcile`) has no catalogue: it keeps the style's product the room had.
 - **"The style's own"** in the tray (`setFinish(ids, surface, null, catalog)`) lays the style's
   product, and that swatch — not the product's own — is the active one while a room wears it
-  (`isStyleFinish` in the studio page and `FinishPanel`).
+  (`isStyleFinish` in `useStudioFinishes` and `FinishPanel`).
 - `DesignFinishProducts` (in the design layout, on every step of a generated design) runs
   `ensureFinishProducts` → `withStyleFinishes` whenever the plan, the style or the finishes
   change: a design generated before the style's finishes were products, a room drawn or split
@@ -258,7 +258,7 @@ In the finishes category, clicking a floor or a wall in the 3D view selects that
 (`onSelectSurface`): the tray opens on that surface, on its square-metre scope, and a choice
 there applies to that room only ("one wall" is enabled for a clicked wall). **The selected
 surface belongs to the room in focus when it was clicked**: putting another room — or the whole
-flat — in focus lets go of it (the studio page follows `focusRoomId` while rendering). It used
+flat — in focus lets go of it (`useStudioFinishes` follows `focusRoomId` while rendering). It used
 to stay, so a floor clicked in a bedroom, then "მთელი ბინა" and "every room", laid the pick in
 that bedroom only. A click that brings its own room into focus keeps the surface. In every
 other category a click on a floor or a wall is just the room.
@@ -306,7 +306,7 @@ them for free, and a painted flat is a handful of rows rather than hundreds. A w
 needs the height of the click, so it is painted in 3D only: on the 2D board the square-metre
 chip stands disabled with the reason in its tooltip (`FinishesTray.flat`), the brush falls
 back to the metre-wide strip while the board is the view (`finishScope` is derived from the
-stored scope and the view in the studio page), and the board draws a patch painted in 3D as
+stored scope and the view in `useStudioFinishes`), and the board draws a patch painted in 3D as
 a band along the wall. `WallFaceSpan` carries
 an optional `bottom`/`top` for it, and `buildWallGeometry` cuts the wall's face horizontally
 as well as vertically. The grid is the room's own (counted from its bounding

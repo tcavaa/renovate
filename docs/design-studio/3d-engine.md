@@ -512,8 +512,6 @@ What is still open, in order of expected payoff:
 - **Textures are not GPU-compressed.** A decoded 1024-pixel map is ≈ 5.6 MB of GPU memory with
   its mipmaps whatever its file format; KTX2 (Basis) would cut that four to eight times but
   needs an encoder in every pipeline and the upload recipe, and a transcoder in the studio.
-- Smaller: the studio page reads the whole design store (`useDesignStore()` with no
-  selector), so every store change, the autosave's status included, re-renders the page and
-  the viewer. The materials of lit lamps (`litModel`), the fitting preview's ghost material
+- Smaller: the materials of lit lamps (`litModel`), the fitting preview's ghost material
   and the opening slabs' materials are never disposed. A ghost box's geometry is not freed
   when its item goes.

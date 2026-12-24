@@ -182,7 +182,7 @@ plans, or try again once upgraded. Restoring a kept version is gated as a catalo
   dialogue instead of the name (and so does a `PLAN_PROJECT_LIMIT` from another tab).
 - Plan upload (`PlanUploadCard`, both start pages): the tile and the drop zone wear Premium's
   lock; a click or a dropped file opens the dialogue. The sample flat stays open.
-- The studio (`app/(main)/design/[id]/studio/page.tsx`): every add, swap, remove, finish, paint,
+- The studio (`app/(main)/design/[id]/studio/page.tsx` and its parts in `components/studio/`): every add, swap, remove, finish, paint,
   decor and opening-product change goes through `gate('catalog')`, every turn and mirror through
   `gate('moveFurniture')`; the 3D view holds furniture where it stands (`Viewer3D lockItems` — a
   drag orbits, and the page shows "moving furniture is Premium's" once per drag) and the board

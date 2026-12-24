@@ -932,8 +932,8 @@ have no tests of their own.
 - **A hanging lamp taken away leaves its outlet bare until the fittings are next gone through.**
   The outlet is a ceiling light again at once — listed, wired, an estimate in the budget — and a
   lamp picked in its panel is put on it, but the catalogue's lamp is given to it by
-  `ensureFixtureProducts`, which the studio page runs when the catalogue loads or the number of
-  fittings without a product changes (`app/(main)/design/[id]/studio/page.tsx`), not when a lamp
+  `ensureFixtureProducts`, which the studio runs when the catalogue loads or the number of
+  fittings without a product changes (`components/studio/useStudioUpkeep.ts`), not when a lamp
   is deleted or moved. Counting there only the fittings that are not a lamp's outlet
   (`isLampOutlet`) would give it at once. The outlet's own panel (`FixturePanel`) shows it as a
   ceiling light with the estimate's price, though the budget charges no lamp for it.

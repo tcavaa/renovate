@@ -104,7 +104,10 @@ components/
                viewer/ (what Viewer3D is made of: SceneContent, a hook a concern, drag/ a file a kind)
   studio/      BuildBar Trays FurnitureTray FurnitureDrawer CatalogBrowser RoomItemsPanel
                FixturePanel OpeningPanel ProductPanel CatalogFilters OwnModelDialog StudioTopBar TutorialOverlay NavHelp
-               VersionsPanel dragImage.ts
+               VersionsPanel dragImage.ts · the studio page's own parts: StudioRooms StudioHints
+               StudioRightPanel SelectedItemPanel StudioPlacedList StudioFinishes StudioTechnical
+               CatalogChip ClearRoomsDialog, and its hooks (useStudio* useTrayDrag useItemTurning
+               useDecorEditing useFittingPlacement usePickRows useWorkspaceFullscreen)
   budget/      BudgetSheet lineName.ts
   projects/    ProjectGate SaveProblemBanner ProjectDetail FoldSection ProjectRenders PlanSketch
                PlanDrawing (the plan as the project cards' picture)

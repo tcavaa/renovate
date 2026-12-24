@@ -18,7 +18,16 @@ doors and windows) · [plan-board.md](plan-board.md) (the 2D view) ·
 
 | File | Responsibility |
 |---|---|
-| `app/(main)/design/[id]/studio/page.tsx` | the page: view switch, categories (`CATEGORY_MODE`, `CATEGORY_TOOLS`), key handling, carry/drag/drop wiring (`pickProduct`, `onDragProduct`), the right-hand panels, hints, photos, versions |
+| `app/(main)/design/[id]/studio/page.tsx` | the page: the composition — the view switch, categories (`CATEGORY_MODE`, `CATEGORY_TOOLS`), the canvas's callbacks, which panel, tray and dialogue is open, photos. The rest is in `components/studio/`, below. The hooks are called once each, where their effects have to run: keep their order |
+| `components/studio/useStudioUpkeep.ts` | what the studio puts right as the catalogue and the versions arrive: pending picks, a product for every opening, radiator, fitting, equipment and kitchen (`ensure*`), version 01 |
+| `components/studio/useTrayDrag.ts` | carrying and dragging from a tray (`pickProduct`, `onDragProduct`, `onDrop`) |
+| `components/studio/useFittingPlacement.ts` | the armed fitting: its ghost under the pointer and the click that places it (`onWorkspaceClick`) |
+| `components/studio/useItemTurning.ts`, `useDecorEditing.ts` | turning the selected piece (`rotateSelected`, `rotateSelectedTo`); resizing and moving wall decor |
+| `components/studio/useStudioKeys.ts` | the page's keyboard shortcuts |
+| `components/studio/useStudioFinishes.ts`, `StudioFinishes.tsx` | the finishes category's state (surface, scope, brush, the surface picked out, `pickFinish`) and the tray and catalogue on it |
+| `components/studio/useStudioTechnical.ts`, `StudioTechnical.tsx` | the Technical section's state (kind, checks, the way to the budget) and the tray and checks dialogue on it |
+| `components/studio/StudioRightPanel.tsx`, `SelectedItemPanel.tsx`, `StudioPlacedList.tsx` | the right-hand panel: which card is shown, in one frame; the selected piece's card on the store; the picks and what is placed |
+| `components/studio/StudioRooms.tsx`, `StudioHints.tsx`, `CatalogChip.tsx`, `ClearRoomsDialog.tsx`, `usePickRows.ts`, `useWorkspaceFullscreen.ts` | the rooms list; the hints and warnings over the tray; a folded catalogue's chip; "empty the rooms"; where each calculation pick stands; full screen |
 | `components/design/Viewer3D.tsx`, `components/design/viewer/` | the R3F viewer and its `ViewerApi`, and its parts — picking, dragging, carrying ([3d-engine.md](3d-engine.md)) |
 | `components/design/SceneLoading.tsx` | the loading screen over the canvas until the flat's models and finishes are in ([3d-engine.md](3d-engine.md#the-loading-screen-libdesign3dloadprogressts)) |
 | `components/studio/BuildBar.tsx` | `CategoryRail` (the six categories down the left: build, furniture, electric, technical, finishes, budget) and `Tray` (the open category along the bottom) |
