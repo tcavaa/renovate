@@ -98,6 +98,7 @@ components/
                RoomRow
   plan/        PlanEditor (the 2D board) PlanWorkspace PlanToolbar ElementInspector RoomsPanel
                draw.ts palette.ts icons.ts
+               editor/ (PlanEditor's parts: pointer and tools, view, keys, hit test, drawBoard)
   design/      DesignSteps PlanUploadCard StylePicker StyleQuiz GenerationOverlay Viewer3D
                WalkControls ItemCard SwapPanel HoverCard FinishPanel StudioControls FloatingPanel
                PhotoDialog ProductPageLink DesignAutosave TechnicalChecks

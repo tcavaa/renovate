@@ -32,7 +32,11 @@ hallway type reads "დერეფანი / ჰოლი" ([design-rules.md](
 | `lib/design/plan/roomNames.ts` | the names the app gives rooms: a kind's name, numbered only when the flat has several (`withRoomNames`, `nextRoomName`, `isAutoRoomName`, `readingOrder`) |
 | `lib/design/plan/planGeometry.ts` | edges, inward normals, wall segments, areas — the geometry every consumer works against; `wallEdges` / `isOpenEdge` / `wallPerimeterM` (a room's edges that are walls, not on a separator); `openFloor` / `floorWalls` (the rooms joined across separators, and what holds a piece in on them); `boxInPolygon` / `wallsEnterBox` (a box inside a room: corners in, no wall through — the layout engine, the matcher and the studio) |
 | `lib/design/types.ts` | `FloorPlan`, `Room`, `Wall`, `Column`, `Beam`, `Opening`, … |
-| `components/plan/PlanEditor.tsx` | the canvas board: tools, gestures, pan/zoom; everything else is callbacks to the store |
+| `components/plan/PlanEditor.tsx` | the canvas board: its public props, tools and API, and the component that puts `editor/` together; the plan is changed only through callbacks to the store |
+| `components/plan/editor/useBoardPointer.ts`, `selectTool.ts`, `drawTools.ts`, `openingTools.ts`, `paintTool.ts`, `gestures.ts` | the pointer: whose an event is, then each tool's press and hover, and what a held press does as it moves (`moveGesture`) and when it is let go (`dropGesture`) |
+| `components/plan/editor/hitTest.ts`, `geometry.ts`, `snap.ts` | what is under the pointer and the cursor for it; small pure geometry; `snapPoint` at the view's zoom |
+| `components/plan/editor/useBoardView.ts`, `useBoardKeys.ts`, `useCarriedPiece.ts`, `useSketch.ts` | fit / focus / zoom / resize and the page's `PlanEditorApi`; the keyboard; the piece on the pointer; the state of what is being drawn or dragged |
+| `components/plan/editor/drawBoard.ts`, `board.ts` | one frame of the sheet, layer by layer, from a `BoardScene`; the types and constants the pieces share |
 | `components/plan/PlanWorkspace.tsx` | the board wired to a store (the studio's by default, or the calculator's), with toolbar, hint line and undo keys |
 | `components/plan/PlanToolbar.tsx` | tool tiles, wall shape and thickness, kinds, layers (`PlanToolTiles`, `PlanViewControls` on the full-window steps) |
 | `components/plan/ElementInspector.tsx`, `RoomsPanel.tsx` | edit the selected element; the rooms list and typed rooms |
@@ -269,7 +273,14 @@ of 5 cm or less is no opening to that part — `ONTO_WINDOW_M`;
 no line on the floor, and the kitchen half's default floor is the room's (as any kitchen's).
 `tests/unit/design/studio.test.ts`.
 
-## The 2D board (`components/plan/PlanEditor.tsx`)
+## The 2D board (`components/plan/PlanEditor.tsx`, `components/plan/editor/`)
+
+**How it is put together.** `PlanEditor` makes the refs, calls the hooks **in the order their
+effects must run** (carried piece, view, API, wheel, keys, tool change, drawing, resize) and
+hands the pointer a `Board`: the elements on the sheet, what may be moved, the tool in hand, the
+sketch in progress and the refs. A `Board` is one render's and is never kept; what outlives a
+render reads `callbacks.current`. The hooks' dependency arrays leave out the refs and state setters
+they are given (stable for the component's life), which ESLint cannot see and warns about.
 
 (On the full-screen steps the board runs under everything, its toolbar floating over it —
 see "The board steps are the whole window" in [../ui-design-system.md](../ui-design-system.md).)
@@ -304,7 +315,7 @@ Escape — at once, whatever was selected, the row staying; Escape again closes 
 same row beside its tiles. Both plan steps (the design's and the calculator's) and the studio
 offer all four.
 
-**A railing is drawn like a wall, along one** (`PlanEditor`'s `draftRailing`). Over a wall the
+**A railing is drawn like a wall, along one** (`editor/openingTools.ts`, the sketch's `draftRailing`). Over a wall the
 tool shows the spot it would start from — green on a balcony's outer wall, red anywhere else;
 a press there and a drag along the wall draws it to where the pointer is let go, or a click
 and a second click do the same, the railing following the pointer between them with its length
