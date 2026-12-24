@@ -22,7 +22,8 @@
  * Pure: `generateScene` runs it after the bathroom pass.
  */
 
-import { candidatesFor, isFullHeightMirror, quantityFor, toSceneProduct, type CatalogProduct } from './matcher';
+import { cheapest } from './budget';
+import { candidatesFor, isFullHeightMirror, quantityFor, toSceneProduct, type BudgetLevel, type CatalogProduct } from './matcher';
 import { pointInPolygon, pointOnEdge, wallEdges, type PlanEdge } from './planGeometry';
 import { BOILER_CABINET_CLEARANCE_M, BOILER_DEFAULT_SIZE_M, BOILER_HALL_MIN_WIDTH_M, SHALLOW_WARDROBE_DEPTH_M, WARDROBE_DEPTH_M, rayToPolygon } from './rules';
 import { styleRejects } from './styleGuide';
@@ -51,6 +52,8 @@ export interface HallInput {
   items: PlacedItem[];
   catalog: CatalogProduct[];
   styleId: StyleId;
+  /** The budget level the flat is matched at: on `value` the full-height mirror is the cheapest that suits. */
+  level?: BudgetLevel;
   /** The flat's technical points (`plan.technical.points`): where its boiler hangs. */
   technical?: readonly TechnicalPoint[];
   /** The flat's radiators (`radiatorBodies`): the wardrobe is not built over one. */
@@ -128,7 +131,7 @@ export function fitHall(input: HallInput): HallResult {
     if (stretch && stretch[1] - stretch[0] >= HALL_MIRROR_WIDTH_M) {
       const at = pointOnEdge(across, (stretch[0] + stretch[1]) / 2 / across.length);
       const width = stretch[1] - stretch[0];
-      const full = hung.size.height >= 1.4 ? null : fullHeightMirror(catalog, styleId, width);
+      const full = hung.size.height >= 1.4 ? null : fullHeightMirror(catalog, styleId, width, input.level === 'value');
       const mirror = full && full.widthCm && full.depthCm && full.heightCm ? { ...hung, product: toSceneProduct(full, quantityFor(hung)), size: { width: full.widthCm / 100, depth: full.depthCm / 100, height: full.heightCm / 100 } } : hung;
       const tall = mirror.size.height >= 1.4;
       const off = mirror.size.depth / 2 + 0.005;
@@ -141,10 +144,11 @@ export function fitHall(input: HallInput): HallResult {
   return { items, decor, housed: built.housed ?? null };
 }
 
-/** The catalogue's full-height mirror for a flat of this style: the style's own first, none the style keeps out, none wider than the wall's free stretch. */
-function fullHeightMirror(catalog: CatalogProduct[], styleId: StyleId, stretchM: number): CatalogProduct | null {
+/** The catalogue's full-height mirror for a flat of this style: the style's own first, none the style keeps out, none wider than the wall's free stretch; on a tight budget the cheapest. */
+function fullHeightMirror(catalog: CatalogProduct[], styleId: StyleId, stretchM: number, thrifty: boolean): CatalogProduct | null {
   const all = candidatesFor('mirror', catalog, styleId).filter((p) => isFullHeightMirror(p) && (p.widthCm ?? 0) / 100 <= stretchM);
-  return all.find((p) => !styleRejects(p, styleId)) ?? all[0] ?? null;
+  const kept = all.filter((p) => !styleRejects(p, styleId));
+  return (thrifty && kept.length > 0 ? cheapest(kept, 0)[0] : kept[0]) ?? all[0] ?? null;
 }
 
 /**

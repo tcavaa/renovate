@@ -20,6 +20,7 @@
  * Pure and isomorphic: the generation (`generateScene`) runs it, and it adds items and decor.
  */
 
+import { cheapest } from './budget';
 import { hangFault } from './hanging';
 import { candidatesFor, MATCHED_ABOVE_GAP_M, matchProducts, settledElevation, toSceneProduct, type BudgetLevel, type CatalogProduct } from './matcher';
 import { footprintOf, footprintsOverlap, inDoorway, isPlacementValid, type Footprint } from './manipulate';
@@ -82,7 +83,9 @@ export function fitBathrooms(input: BathroomInput): { items: PlacedItem[]; decor
     return kept.length > 0 ? kept : all;
   };
   const pickWith = (draw: Rng | undefined) => (kind: string, keep: (p: CatalogProduct) => boolean = () => true): CatalogProduct | null => {
-    const pool = poolFor(kind, keep);
+    // On a tight budget, from the cheaper quarter of them.
+    const all = poolFor(kind, keep);
+    const pool = level === 'value' ? all.filter((p) => cheapest(all, 0.25).includes(p)) : all;
     if (pool.length === 0) return null;
     return draw ? weightedPick(pool, (p) => [1, 3, 10][styleAffinity(styleId, p.styleTags, p.tags)] ?? 1, draw) ?? pool[0] : pool[0];
   };

@@ -16,6 +16,7 @@ import referenceLibrary from './decor/reference-library.json';
 import { ROOM_PROGRAMS, getArchetype } from './catalog';
 import { programPiece } from './autoLayout';
 import { isStudio, partAt, partOfId, partRoom, studioParts } from './studio';
+import { furnitureCost, withinBudget } from './budget';
 import { generationWeight, kindPool, placeFitting, slotPool, type BudgetLevel, type CatalogProduct } from './matcher';
 import { randomSeed, seededRng, weightedOrder } from './random';
 import { styleAffinity } from './styles';
@@ -441,6 +442,8 @@ export function buildBrief(request: AiDesignRequest): { text: string; offer: Off
   // The flat as the engine lays it out — the slots, the products matched to them, the joinery —
   // which the designer's answer does not change: what it is asked about is what will be there.
   const engine = request.engine ?? layOutFlat({ plan, styleId, budgetGel: request.budgetGel ?? null, catalog, proposal: null, calculatorPicks: null, seed });
+  // What the engine's flat leaves of the budget.
+  const spare = request.budgetGel ? request.budgetGel - furnitureCost(engine.items) : null;
   const fresh = (p: CatalogProduct) => (used.has(p.id) ? PREVIOUS_WEIGHT : 1);
   const offer: Offer = { furniture: new Map(), floors: new Map(), walls: new Map(), decorMaterials: new Map(), referenceIds: new Set(), decorWalls: new Map() };
   const products = new Map<number, CatalogProduct>();
@@ -488,8 +491,10 @@ export function buildBrief(request: AiDesignRequest): { text: string; offer: Off
       // A fresh draw from what the matcher would take as a pick for these slots (`laidPool`) that
       // fits the room: the style's own and the well-priced more likely (`generationWeight`), any of
       // them possible, the last design's rarely.
+      // On a budget, none dearer than the engine's own with what the flat leaves of it (`withinBudget`).
+      const afford = (pool: CatalogProduct[]) => (spare == null ? pool : withinBudget(pool, slots[0].item.product!.pricePerUnit, spare / slots.length, 3));
       const draw = laidPool(slots, room, engine, catalog, styleId);
-      const ranked = draw((pool) => weightedOrder(pool.filter((p) => fitsRoom(p, room)), (p) => generationWeight(p, styleId, 'balanced', undefined, false) * fresh(p), rng), CANDIDATES_PER_KIND);
+      const ranked = draw((pool) => weightedOrder(afford(pool.filter((p) => fitsRoom(p, room))), (p) => generationWeight(p, styleId, engine.level, undefined, false) * fresh(p), rng), CANDIDATES_PER_KIND);
       if (ranked.length === 0) continue;
       byKind.set(kind, new Set(ranked.map((p) => p.id)));
       for (const p of ranked) products.set(p.id, p);
@@ -538,7 +543,7 @@ export function buildBrief(request: AiDesignRequest): { text: string; offer: Off
   // The owner's style guide and the sub-style the answers point to (drawn when there are none).
   const guide = styleGuideText(styleId, subStyleFor(styleId, request.styleProfile, rng));
   const text = [
-    `Style: ${styleId}. ${profile} Furniture budget: ${request.budgetGel ? `${request.budgetGel} GEL for the whole flat` : 'not set (mid-range)'}. Write every note and concept in ${request.locale === 'ka' ? 'Georgian' : request.locale === 'ru' ? 'Russian' : 'English'}.`,
+    `Style: ${styleId}. ${profile} Furniture budget: ${request.budgetGel ? `${request.budgetGel} GEL for the whole flat — the pieces the engine laid out come to ${Math.round(furnitureCost(engine.items))} GEL; keep the total within the budget, spend on the pieces each room is for before the decor, and prefer the cheaper of two that suit` : 'not set (mid-range)'}. Write every note and concept in ${request.locale === 'ka' ? 'Georgian' : request.locale === 'ru' ? 'Russian' : 'English'}.`,
     guide,
     `Direction for this flat: ${direction}. Interpret it within the style and its sub-style through the products, the finishes and the decor.${previous}`,
     `\n# The flat${lines.join('\n')}`,

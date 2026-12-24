@@ -18,12 +18,13 @@ import { getArchetype, isKitchenMaterial, type Archetype } from './catalog';
 import { isPlausibleForGeneration } from './plausibility';
 import { roomEdges } from './planGeometry';
 import { ISLAND_CLEAR_M, seatSlots } from './autoLayout';
-import { asPlacedKitchen, kitchenMaterialCandidates } from './kitchen';
+import { asPlacedKitchen, itemCostGel, kitchenMaterialCandidates } from './kitchen';
 import { isCustomKitchenSlot, LAID_TO_ANOTHER, SIZED_BY_LAYOUT } from './kinds';
 import { BALCONY_CHAIR_MAX_M, BASIN_TOP_M, COMPACT_TABLE_SIDES_M, COMPACT_TABLE_SLACK_M, KITCHEN_CIRCULATION_M, MATCHED_ABOVE_GAP_M, PENDANT_BOTTOM_M, PENDANT_OVER_TABLE_BOTTOM_M, TV_WIDTH_PER_INCH_M, WC_BOX_DEPTH_M, WC_SIDE_M, tvInchesFor } from './rules';
 import { round2, wallBehind } from './pieceGeometry';
 import { styleAffinity } from './styles';
 import { guideFit, styleRejects } from './styleGuide';
+import { cheapest, furnitureCost, replayed, shareOf, withoutDecor, type Frugality } from './budget';
 import { seededRng, weightedOrder, weightedPick, type RoomRng, type Rng } from './random';
 import { isStudio, partAt, partName, partOfId, partRoom, studioParts } from './studio';
 import { hangPendants, isLampClone, pendantRehung, pendantSizing } from './ceilingLights';
@@ -91,6 +92,8 @@ export interface MatchOptions {
   styleId: StyleId;
   /** Total furniture budget in GEL, or null for "no limit". */
   budgetGel?: number | null;
+  /** Generating: decor may be given up when the cheapest flat is still over the budget (`withoutDecor`). */
+  giveUpDecor?: boolean;
   /** Bias towards cheaper or dearer options within the matching set. */
   level?: BudgetLevel;
   /**
@@ -159,19 +162,68 @@ export function generationWeight(product: CatalogProduct, styleId: StyleId, leve
   return weight;
 }
 
+/** How many times the cap on prices is halved towards the budget: within a thirty-second of its range. */
+const BUDGET_STEPS = 5;
+
 /**
  * Fills every unpinned slot in `items` with a product.
  *
  * Pinned items — anything the user has chosen by hand — are left exactly as they are, so
  * re-running the matcher after a budget change never undoes someone's decision.
+ *
+ * With a budget (`budgetGel`) the flat is held to it as a whole. Matched as it would be without
+ * one, it stays so when it costs no more. Over it, every slot is drawn from the cheaper part of its
+ * products — the largest part the budget allows (`Frugality.share`), decor from less of it; when the
+ * style's cheapest are still too dear, another style's product takes the slots where it saves the
+ * most, as few as it takes; and, generating (`giveUpDecor`), decor is given up last
+ * (`withoutDecor`). No budget reaches further: the flat is then as cheap as it can be. Every try
+ * draws the same numbers (`replayed`).
  */
-export function matchProducts(
+export function matchProducts(items: PlacedItem[], catalog: CatalogProduct[], options: MatchOptions): PlacedItem[] {
+  const pools = new Map<string, KindPool>();
+  const budget = options.budgetGel;
+  if (!budget || budget <= 0) return matchOnce(items, catalog, options, null, pools);
+  const level = options.level ?? inferLevel(items, catalog, options);
+  const streams = replayed(options);
+  const run = (frugal: Frugality | null) => matchOnce(items, catalog, { ...options, level, ...streams() }, frugal, pools);
+  const within = (flat: PlacedItem[]) => furnitureCost(flat) <= budget;
+  // The dearest flat within the budget between one that is (at 0) and one that is not (at 1).
+  const closest = (least: PlacedItem[], at: (t: number) => Frugality) => {
+    let best = least;
+    let [low, high] = [0, 1];
+    for (let step = 0; step < BUDGET_STEPS; step++) {
+      const mid = (low + high) / 2;
+      const flat = run(at(mid));
+      if (within(flat)) {
+        low = mid;
+        if (furnitureCost(flat) >= furnitureCost(best)) best = flat;
+      } else high = mid;
+    }
+    return best;
+  };
+  const asDrawn = run(null);
+  if (within(asDrawn)) return asDrawn;
+  const own = run({ share: 0, saving: null });
+  if (within(own)) return closest(own, (share) => ({ share, saving: null }));
+  const any = run({ share: 0, saving: 0 });
+  if (within(any)) return closest(any, (t) => ({ share: 0, saving: t * MOST_SAVED_GEL }));
+  const least = furnitureCost(any) < furnitureCost(own) ? any : own;
+  const roomsById = new Map((options.rooms ?? []).map((r) => [r.id, r]));
+  return options.giveUpDecor ? withoutDecor(least, budget, (id) => roomsById.get(id)?.type === 'balcony') : least;
+}
+
+/** The most another style's product is asked to save before it takes a slot, GEL (`Frugality.saving`). */
+const MOST_SAVED_GEL = 4000;
+
+/** Every slot filled once (`matchProducts`): as drawn, or — `frugal` — from the cheaper part of its products. */
+function matchOnce(
   items: PlacedItem[],
   catalog: CatalogProduct[],
-  options: MatchOptions
+  options: MatchOptions,
+  frugal: Frugality | null,
+  pools: Map<string, KindPool>
 ): PlacedItem[] {
   const level = options.level ?? inferLevel(items, catalog, options);
-  const pools = new Map<string, KindPool>();
   const poolOf = (kind: string): KindPool => {
     let pool = pools.get(kind);
     if (!pool) {
@@ -259,7 +311,11 @@ export function matchProducts(
     }
 
     if (item.slot === 'kitchen_run') {
-      const materials = styleMaterials(kitchenMaterialCandidates(catalog, options.styleId, item.slot).filter((m) => !m.model3dKind || m.model3dKind === item.slot), options.styleId);
+      const all = styleMaterials(kitchenMaterialCandidates(catalog, options.styleId, item.slot).filter((m) => !m.model3dKind || m.model3dKind === item.slot), options.styleId);
+      const materials = frugal ? all.filter((m) => cheapest(all, frugal.share).includes(m)) : all;
+      const madeFor = (m: CatalogProduct) => itemCostGel(asPlacedKitchen({ ...item, product: toSceneProduct(m, quantityFor(item)) }, m));
+      // Held to a budget, a shop's unit costs no more than the run made in the dearest material it allows.
+      const affords = (p: CatalogProduct) => !frugal || materials.length === 0 || p.pricePerUnit * quantityFor(item) <= Math.max(...materials.map(madeFor));
       // Only what is a run — floor-standing, worktop-high or more, wider than deep: the library files
       // hobs, coffee machines and a wall cabinet under the same kind.
       const runRoom = roomsById.get(item.roomId);
@@ -269,7 +325,7 @@ export function matchProducts(
       // shape — at least 1.8 m long, a cabinet's depth, worktop-high, not tall units alone
       // (`KIND_BOUNDS`, already held by the pool: a range cooker of 166 × 67 × 80 cm was once taken
       // for the whole kitchen) — and is 90–100 % of the run's length.
-      const units = candidates.filter((p) => !!p.widthCm && !!p.depthCm && !!p.heightCm && p.widthCm / 100 <= item.size.width + 0.01 && p.widthCm / 100 >= item.size.width * 0.9 && !(runRoom && blocksWindow({ ...item, size: sizeFromProduct(p, item) }, runRoom)));
+      const units = candidates.filter((p) => affords(p) && !!p.widthCm && !!p.depthCm && !!p.heightCm && p.widthCm / 100 <= item.size.width + 0.01 && p.widthCm / 100 >= item.size.width * 0.9 && !(runRoom && blocksWindow({ ...item, size: sizeFromProduct(p, item) }, runRoom)));
       if (materials.length > 0 && !(rng && units.length > 0 && rng() < STORE_KITCHEN_SHARE)) {
         const material = rng ? (weightedPick(materials, (m) => STYLE_WEIGHT[styleAffinity(options.styleId, m.styleTags, m.tags)] ?? 1, rng) ?? materials[0]) : materials[0];
         return finish(asPlacedKitchen({ ...item, product: toSceneProduct(material, quantityFor(item)), origin: 'style' as const }, material));
@@ -363,6 +419,23 @@ export function matchProducts(
         // A way out is drawn like the slot's own: the best first, or — generating — a draw.
         if (rng) wayOut ??= wayOutOf(item);
         ranked = wayOut ? weightedOrder(candidates, weigh, wayOut) : scored.map((s) => s.product);
+        chosen = ranked[0];
+      }
+      // Over the budget: the cheaper part of the style's own products first, as drawn, then the rest by
+      // price — a set of chairs keeps to its chair — and, before them, another style's that saves enough.
+      if (frugal && !(piece.slot === 'dining_chair' && setStarted.has(roomKey))) {
+        const { saving } = frugal;
+        const ofStyle = (p: CatalogProduct) => styleAffinity(options.styleId, p.styleTags, p.tags) === 2;
+        const right = saving == null ? candidates.filter((p) => !offSize(p)) : [];
+        const sizes = right.length > 0 ? right : candidates;
+        const own = sizes.some(ofStyle) ? sizes.filter(ofStyle) : sizes;
+        const inReach = new Set(cheapest(own, shareOf(piece.kind, frugal.share)));
+        const least = Math.min(...own.map((p) => p.pricePerUnit));
+        const otherStyles = saving != null && step === 0 ? poolOf(piece.kind).others.flat() : [];
+        const elsewhere = new Set(otherStyles.length > 0 ? slotPool(piece, otherStyles, room, settled, options.styleId, level, others).filter((p) => p.pricePerUnit < least && p.pricePerUnit <= least - saving!) : []);
+        const byPrice = (list: CatalogProduct[]) => [...list].sort((a, b) => (saving == null ? Number(offSize(a)) - Number(offSize(b)) : 0) || a.pricePerUnit - b.pricePerUnit);
+        const drawn = [chosen, ...ranked.filter((p) => p !== chosen)].filter((p) => !elsewhere.has(p));
+        ranked = [...byPrice([...elsewhere]), ...drawn.filter((p) => inReach.has(p)), ...byPrice(drawn.filter((p) => !inReach.has(p)))];
         chosen = ranked[0];
       }
       const offer = { piece, chosen, ranked, roomKey, used };

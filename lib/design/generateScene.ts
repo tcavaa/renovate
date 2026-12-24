@@ -15,6 +15,7 @@ import { applyReviewFixes, clearOfDecor, proposalDecor, proposalNotes, proposalP
 import type { AiReview } from './aiReview';
 import { layoutPlan } from './autoLayout';
 import { composeStudios } from './studioLayout';
+import { furnitureCost } from './budget';
 import { hangPendants } from './ceilingLights';
 import { suggestElectrical, withFixtureProducts } from './electrical';
 import { applyBoardPicks, applyFinishPicks, placeFurniturePicks, type CalculatorPicks } from './fromCalculator';
@@ -131,53 +132,74 @@ export function layOutFlat(input: Pick<GenerateSceneInput, 'plan' | 'styleId' | 
   const plan = composed.plan;
   // Laid out under the ceiling: a pendant hangs from a new ceiling, a curtain runs from just under it.
   const underCeilings = plan.rooms.map((r) => underCeiling(r, plan));
-  // A slot no partner product can fill is dropped rather than shown as a stand-in — and with it
-  // what the engine arranged off it (`withoutOrphans`: no coffee table before a sofa that is not
-  // there). The AI designer's product picks go in where they fit their slot (`MatchOptions.picks`).
-  const { placed, matchOptions, items: matched, kept } = laidOutAndMatched(obstacles, (clear) => {
-    // Each try draws afresh from the seed's own streams (`layout`, `match`): the one kept is the flat's draw.
-    const draws = rngStreams(input.seed);
-    const laid = layoutPlan(underCeilings, { anchors, obstacles: clear, roomRng: roomStreams(draws, 'layout'), entranceSight, styleId, sofaFree: composed.sofaFree });
-    const options = { styleId, budgetGel, rooms: underCeilings, roomRng: roomStreams(draws, 'match'), picks: proposalPicks(proposal), keepClear: clear };
-    return { kept: clear, placed: laid, matchOptions: options, items: withoutOrphans(laid, placeableOnly(matchProducts(laid, catalog, options)), underCeilings) };
-  });
-  let items = matched;
-  const level = budgetLevel(placed, catalog, matchOptions);
-  // The bathrooms finished as a joiner and a plumber would (the rulebook): a vanity made to measure
-  // under the basin, a tap on it, the washer's column (a dryer on the machine at the top budget), the
-  // bath boxed or enclosed and its mixer at its head.
-  const fitted = fitBathrooms({ rooms: underCeilings, items, catalog, styleId, level, roomRng: roomStreams(streams, 'bathroom'), keepClear: kept, radiators: radiatorBodies(plan) });
-  items = fitted.items;
-  // The hall's built-in wardrobe by the front door (coats, the boiler's section, shoes) and the
-  // full-height mirror across from it. A boiler its section takes in has no cabinet of its own.
-  const hall = fitHall({ rooms: underCeilings, items, catalog, styleId, technical: plan.technical?.points ?? [], radiators: radiatorBodies(plan) });
-  items = hall.items;
-  const housed = withHousedBoiler(plan, hall.housed, catalog, styleId);
-  // A bedroom's wall of wardrobe where the wardrobe's wall is otherwise empty (no chest besides).
-  const wardrobes = fitWardrobes({ rooms: underCeilings, items, catalog, styleId, radiators: radiatorBodies(plan) });
-  items = wardrobes.items;
-  // A kitchen whose run is short of a kitchen turns the corner where the next wall is free (an
-  // L-shaped kitchen): more of the same kitchen along the next wall, and its wall cabinets.
-  items = fitKitchenCorners(underCeilings, items, [...fitted.decor, ...hall.decor, ...wardrobes.decor], radiators);
-  // The calculation's furniture: each pick in its room, else moved or turned there, else with the
-  // room's secondary pieces making way, else in another room of its type, else left out of the 3D
-  // (Nini's decision 13) — clear of the joinery built so far.
-  let picks: PickOutcome[] = [];
-  if (calculatorPicks) {
-    const picked = placeFurniturePicks(items, plan, calculatorPicks, catalog, { keepClear: kept, built: [...fitted.decor, ...hall.decor, ...wardrobes.decor] });
-    items = withoutOrphans(items, placeableOnly(picked.items), plan.rooms);
-    picks = standingOutcomes(picked.outcomes, items);
+  // The flat furnished with `spend` GEL for what the matcher buys.
+  const furnish = (spend: number | null): LaidOutFlat => {
+    // A slot no partner product can fill is dropped rather than shown as a stand-in — and with it
+    // what the engine arranged off it (`withoutOrphans`: no coffee table before a sofa that is not
+    // there). The AI designer's product picks go in where they fit their slot (`MatchOptions.picks`).
+    const { placed, matchOptions, items: matched, kept } = laidOutAndMatched(obstacles, (clear) => {
+      // Each try draws afresh from the seed's own streams (`layout`, `match`): the one kept is the flat's draw.
+      const draws = rngStreams(input.seed);
+      const laid = layoutPlan(underCeilings, { anchors, obstacles: clear, roomRng: roomStreams(draws, 'layout'), entranceSight, styleId, sofaFree: composed.sofaFree });
+      const options = { styleId, budgetGel: spend, giveUpDecor: true, rooms: underCeilings, roomRng: roomStreams(draws, 'match'), picks: proposalPicks(proposal), keepClear: clear };
+      return { kept: clear, placed: laid, matchOptions: options, items: withoutOrphans(laid, placeableOnly(matchProducts(laid, catalog, options)), underCeilings) };
+    });
+    let items = matched;
+    const level = budgetLevel(placed, catalog, matchOptions);
+    // The bathrooms finished as a joiner and a plumber would (the rulebook): a vanity made to measure
+    // under the basin, a tap on it, the washer's column (a dryer on the machine at the top budget), the
+    // bath boxed or enclosed and its mixer at its head.
+    const fitted = fitBathrooms({ rooms: underCeilings, items, catalog, styleId, level, roomRng: roomStreams(streams, 'bathroom'), keepClear: kept, radiators: radiatorBodies(plan) });
+    items = fitted.items;
+    // The hall's built-in wardrobe by the front door (coats, the boiler's section, shoes) and the
+    // full-height mirror across from it. A boiler its section takes in has no cabinet of its own.
+    const hall = fitHall({ rooms: underCeilings, items, catalog, styleId, level, technical: plan.technical?.points ?? [], radiators: radiatorBodies(plan) });
+    items = hall.items;
+    const housed = withHousedBoiler(plan, hall.housed, catalog, styleId);
+    // A bedroom's wall of wardrobe where the wardrobe's wall is otherwise empty (no chest besides).
+    const wardrobes = fitWardrobes({ rooms: underCeilings, items, catalog, styleId, radiators: radiatorBodies(plan) });
+    items = wardrobes.items;
+    // A kitchen whose run is short of a kitchen turns the corner where the next wall is free (an
+    // L-shaped kitchen): more of the same kitchen along the next wall, and its wall cabinets.
+    items = fitKitchenCorners(underCeilings, items, [...fitted.decor, ...hall.decor, ...wardrobes.decor], radiators);
+    // The calculation's furniture: each pick in its room, else moved or turned there, else with the
+    // room's secondary pieces making way, else in another room of its type, else left out of the 3D
+    // (Nini's decision 13) — clear of the joinery built so far.
+    let picks: PickOutcome[] = [];
+    if (calculatorPicks) {
+      const picked = placeFurniturePicks(items, plan, calculatorPicks, catalog, { keepClear: kept, built: [...fitted.decor, ...hall.decor, ...wardrobes.decor] });
+      items = withoutOrphans(items, placeableOnly(picked.items), plan.rooms);
+      picks = standingOutcomes(picked.outcomes, items);
+    }
+    // The pendants as matched, over what they light as it now stands: one large lamp, or two or three
+    // small ones down a long table or island (Nini, decision 10b) — the AI designer's lamp too.
+    items = hangPendants(items, underCeilings);
+    // Every door and window is bought as a product where the catalogue has one.
+    const rooms = withOpeningProducts(housed.rooms, catalog, styleId);
+    const laid = rooms !== housed.rooms ? { ...housed, rooms } : housed;
+    // A box behind every WC for its concealed cistern (the design rules), whoever designed the rest.
+    const boxes = wcBoxes(laid.rooms, items, catalog);
+    return { plan: housed, laid, rooms: underCeilings, placed, matched, items, built: [...fitted.decor, ...hall.decor, ...wardrobes.decor, ...boxes], level, kept, picks };
+  };
+  // Held to the budget with what is bought after the matcher — the taps, a bath's mixer, a kitchen's
+  // leg round the corner, the calculation's picks: what they take over it is taken off what the
+  // matcher may spend, and the flat furnished again from the same draws. Not when the matcher
+  // already could not keep to it: the flat is then as cheap as it gets.
+  let flat = furnish(budgetGel);
+  if (!budgetGel || budgetGel <= 0) return flat;
+  let spend = budgetGel;
+  for (let tries = 0, last = flat; tries < BUDGET_TRIES; tries++) {
+    const over = furnitureCost(last.items) - budgetGel;
+    if (over <= 0 || furnitureCost(last.matched) > spend) break;
+    spend = Math.max(1, spend - over - budgetGel * 0.01);
+    last = furnish(spend);
+    if (furnitureCost(last.items) < furnitureCost(flat.items)) flat = last;
   }
-  // The pendants as matched, over what they light as it now stands: one large lamp, or two or three
-  // small ones down a long table or island (Nini, decision 10b) — the AI designer's lamp too.
-  items = hangPendants(items, underCeilings);
-  // Every door and window is bought as a product where the catalogue has one.
-  const rooms = withOpeningProducts(housed.rooms, catalog, styleId);
-  const laid = rooms !== housed.rooms ? { ...housed, rooms } : housed;
-  // A box behind every WC for its concealed cistern (the design rules), whoever designed the rest.
-  const boxes = wcBoxes(laid.rooms, items, catalog);
-  return { plan: housed, laid, rooms: underCeilings, placed, matched, items, built: [...fitted.decor, ...hall.decor, ...wardrobes.decor, ...boxes], level, kept, picks };
+  return flat;
 }
+
+/** How often a flat is furnished again to make up for what is bought after the matcher. */
+const BUDGET_TRIES = 5;
 
 /** The picks' outcomes as the flat stands: one whose piece went after all (what it stood off taken away) is one left out. */
 function standingOutcomes(outcomes: PickOutcome[], items: readonly PlacedItem[]): PickOutcome[] {
@@ -243,14 +265,14 @@ export function generateScene(input: GenerateSceneInput): GeneratedScene {
  * room keeps its fittings as they were.
  */
 export function reviewedScene(
-  scene: { plan: FloorPlan; items: PlacedItem[]; decor: DecorPiece[]; electrical: ElectricalPoint[]; generation: GenerationRecord; styleId: StyleId; calculatorPicks?: CalculatorPicks | null },
+  scene: { plan: FloorPlan; items: PlacedItem[]; decor: DecorPiece[]; electrical: ElectricalPoint[]; generation: GenerationRecord; styleId: StyleId; calculatorPicks?: CalculatorPicks | null; budgetGel?: number | null },
   review: AiReview,
   catalog: CatalogProduct[]
 ): { items: PlacedItem[]; decor: DecorPiece[]; electrical: ElectricalPoint[]; generation: GenerationRecord } {
   // A piece the check moves keeps off the floor the layout kept clear, as the matcher's products do.
   const clear = keptClear(scene.plan, scene.styleId);
   const checked = (fixes: AiReview['fixes']) => {
-    const reviewed = applyReviewFixes(scene.items, scene.decor, { ...review, fixes }, scene.plan, catalog, clear);
+    const reviewed = applyReviewFixes(scene.items, scene.decor, { ...review, fixes }, scene.plan, catalog, clear, scene.budgetGel);
     // What was arranged off a piece the check took away goes with it (the TV with its unit), and so
     // does what was built for a piece it moved or took away (`lib/design/fitted`).
     const standing = withoutOrphans(scene.items, placeableOnly(reviewed.items), scene.plan.rooms);

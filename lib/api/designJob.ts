@@ -335,7 +335,7 @@ export async function runReviewStage(jobId: number): Promise<void> {
     try {
       // The pieces the check can read: each with its product and a kind the engine knows (fixes apply to every piece).
       const items = saved.items.filter((i) => i.product && getArchetype(i.kind));
-      const answer = await reviewWithClaude({ plan: ensureWalls(project.plan as FloorPlan), items, decor: saved.decor ?? [], styleId: saved.styleId, locale: job.locale as Locale, catalog, signal: AbortSignal.timeout(REVIEW_DEADLINE_MS) });
+      const answer = await reviewWithClaude({ plan: ensureWalls(project.plan as FloorPlan), items, decor: saved.decor ?? [], styleId: saved.styleId, budgetGel: saved.budgetGel ?? null, locale: job.locale as Locale, catalog, signal: AbortSignal.timeout(REVIEW_DEADLINE_MS) });
       review = answer.review;
       usage = answer.usage;
       log.info('ai-review', { projectId: project.id, jobId: job.id, items: items.length, fixes: review.fixes.length, ...answer.usage });
@@ -424,7 +424,7 @@ async function layOutJobsFlat(job: DesignJob, project: Project | null, answer: A
   let fixed: ReturnType<typeof reviewedScene> | null = null;
   if (checked && review && saved.generation) {
     try {
-      fixed = reviewedScene({ plan, items: saved.items, decor: saved.decor ?? [], electrical: saved.electrical ?? [], generation: saved.generation, styleId: saved.styleId, calculatorPicks: calculatorPicksOf(project, saved) }, review, (await getDesignCatalog()).products);
+      fixed = reviewedScene({ plan, items: saved.items, decor: saved.decor ?? [], electrical: saved.electrical ?? [], generation: saved.generation, styleId: saved.styleId, budgetGel: saved.budgetGel ?? null, calculatorPicks: calculatorPicksOf(project, saved) }, review, (await getDesignCatalog()).products);
     } catch (err) {
       log.error('design job: the check’s fixes could not be applied, the flat opens as laid out', { projectId: project.id, jobId: job.id, err });
       reason = jobError('check', 'ERROR', errorText(err));

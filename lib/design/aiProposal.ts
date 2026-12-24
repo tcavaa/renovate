@@ -9,6 +9,7 @@
  * actually put the bed, the sofa or the TV unit (`lib/design/decor/resolve`).
  */
 
+import { furnitureCost } from './budget';
 import { hangFault } from './hanging';
 import { applySwap, isKitchenFurniture, PAIRED_SLOTS, rehungClear, settledPosition, workingFloor, type CatalogProduct } from './matcher';
 import { arrangedOff, companionsOf, hostOf, inFrontOf, laidOffSlots, placedOff, seatedAt } from './relations';
@@ -418,6 +419,7 @@ export function underCeilingDecor(items: PlacedItem[], electrical: ElectricalPoi
  * - `remove`: the piece goes; `replace`: the new product goes where the old piece stood — its back
  *   on the same wall, a hung one at the height it should hang (`settledElevation`) — if it fits;
  *   both of a pair (`PAIRED_SLOTS`: the nightstands) are replaced, each beside the bed, or neither;
+ *   given `budgetGel`, a dearer product only while the flat's furniture stays within it;
  * - `to_wall`: back against the wall behind it, or the nearest; `move_to_wall`: against wall N,
  *   as near its middle as it stands well (clear of windows if tall, of doorways and — given
  *   `keepClear`, per room — of the floor the layout kept clear and a kitchen run's working floor),
@@ -427,7 +429,7 @@ export function underCeilingDecor(items: PlacedItem[], electrical: ElectricalPoi
  * round a replaced table are seated round it, every wall piece is back on its wall, and nothing
  * stands in the decor. A locked piece is left. Pure.
  */
-export function applyReviewFixes(items: PlacedItem[], decor: DecorPiece[], review: AiReview, plan: FloorPlan, catalog: CatalogProduct[], keepClear: Record<string, Footprint[]> = {}): { items: PlacedItem[]; decor: DecorPiece[] } {
+export function applyReviewFixes(items: PlacedItem[], decor: DecorPiece[], review: AiReview, plan: FloorPlan, catalog: CatalogProduct[], keepClear: Record<string, Footprint[]> = {}, budgetGel: number | null = null): { items: PlacedItem[]; decor: DecorPiece[] } {
   const byId = new Map(catalog.map((p) => [p.id, p]));
   const rooms = new Map(plan.rooms.map((r) => [r.id, underCeiling(r, plan)]));
   let out = [...items];
@@ -485,6 +487,10 @@ export function applyReviewFixes(items: PlacedItem[], decor: DecorPiece[], revie
     if (fix.action === 'replace') {
       const product = fix.productId != null ? byId.get(fix.productId) : undefined;
       if (!product) continue;
+      // A dearer product is taken only while the flat stays within its budget.
+      const alike = PAIRED_SLOTS.has(item.slot) ? out.filter((i) => i.roomId === item.roomId && i.slot === item.slot) : [item];
+      const dearer = furnitureCost(alike.map((i) => applySwap([i], i.id, product)[0])) - furnitureCost(alike);
+      if (budgetGel && dearer > 0 && furnitureCost(out) + dearer > budgetGel) continue;
       // A pair (two nightstands) is replaced together or not at all — each beside the bed at the new
       // size: replacing one left a bed between two different nightstands.
       if (PAIRED_SLOTS.has(item.slot)) {
