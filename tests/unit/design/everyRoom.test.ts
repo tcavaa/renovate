@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { layoutRoom } from '@/lib/design/autoLayout';
 import { generateScene } from '@/lib/design/generateScene';
+import { dressWindows } from '@/lib/design/curtains';
 import { matchProducts } from '@/lib/design/matcher';
 import { refreshRoom } from '@/lib/design/planGeometry';
 import { ESSENTIALS } from '@/lib/design/sceneAudit';
@@ -100,7 +101,8 @@ describe('every room type, generated from the real catalogue', () => {
   for (const { name, room: r } of CASES) {
     it(`lays out and matches ${name} with the style's real products clear of each other, the walls and the door's way`, () => {
       for (const styleId of STYLE_IDS) {
-        const matched = matchProducts(layoutRoom(r, { styleId }), fixtureProductsFor(r.type, styleId), { styleId, rooms: [r] }).filter((i) => i.product);
+        const laid = matchProducts(layoutRoom(r, { styleId }), fixtureProductsFor(r.type, styleId), { styleId, rooms: [r] }).filter((i) => i.product);
+        const matched = dressWindows(laid, [r]);
         expect(matched.length, styleId).toBeGreaterThan(0);
         // A countertop basin is lifted to washing height here and stands on the vanity the bathroom
         // pass builds after the matcher (the whole-flat test above holds it to standing on something).

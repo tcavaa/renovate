@@ -8,6 +8,7 @@
  * Pure: it reads a scene and returns what it found.
  */
 
+import { curtainRunsInto } from './curtains';
 import { hangFault } from './hanging';
 import { arrangedOff, tucksUnder } from './relations';
 import { LIES_FLAT } from './kinds';
@@ -64,6 +65,8 @@ export type SceneIssueCode =
   | 'hung_past_wall'
   /** A piece on a wall across a door, a window or an archway in it (`hangFault`). */
   | 'hung_across_opening'
+  /** A curtain or a blind through what stands beside its window, or through the wall's end (`curtainRunsInto`). */
+  | 'curtain_into_piece'
   /** A socket inside a radiator's body. */
   | 'socket_in_radiator'
   /** A hanging lamp and a ceiling point that is a light of its own (not the lamp's outlet) at one spot: two main lights. */
@@ -323,6 +326,12 @@ export function auditScene(scene: AuditedScene): SceneIssue[] {
     for (const item of inRoom) {
       const fault = hangFault(item, underIt);
       if (fault) say(fault === 'across_opening' ? 'hung_across_opening' : 'hung_past_wall', `${item.kind} ${cm(item.size.width)} × ${cm(item.size.height)}, ${fault.replace('_', ' ')}`, item.id);
+    }
+
+    // --- curtains and blinds: through a wardrobe beside the window, through the side wall
+    for (const curtain of inRoom.filter((i) => i.slot === 'curtain')) {
+      const into = curtainRunsInto(curtain, room, inRoom, roomDecor);
+      if (into) say('curtain_into_piece', `${curtain.kind} into ${into}`, curtain.id);
     }
 
     // --- hung pieces: into each other, into what stands under them

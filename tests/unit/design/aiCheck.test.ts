@@ -293,7 +293,7 @@ describe('the designer is offered what the matcher takes as a pick (A1)', () => 
 
   it('offers the check other curtains and lamps, so a wrong one can be replaced where it may not be taken out', () => {
     const window = room('w', 'living_room', 5, 4, [{ kind: 'window', wallIndex: 3, t: 0.5, widthM: 1.2, heightM: 1.4, sillM: 0.9, exterior: true }]);
-    const curtain = { ...item('w', 'curtain', 'curtain', 0.06, 2, { width: 1.6, depth: 0.1, height: 2.5 }, Math.PI / 2, 0.1), product: { ...sceneProduct(20, 'curtain'), productId: 20 } as PlacedItem['product'] };
+    const curtain = { ...item('w', 'curtain', 'curtain', 0.06, 2, { width: 1.65, depth: 0.1, height: 2.5 }, Math.PI / 2, 0.1), product: { ...sceneProduct(20, 'curtain'), productId: 20 } as PlacedItem['product'] };
     const lamp = { ...item('w', 'lamp', 'pendant', 2.5, 2, { width: 0.5, depth: 0.5, height: 0.5 }, 0, 2.2), product: { ...sceneProduct(21, 'pendant'), productId: 21 } as PlacedItem['product'] };
     const shop = [...catalog, product(20, 'curtain', 150, 10, 250), product(22, 'curtain', 140, 10, 260), product(21, 'pendant', 50, 50, 50)];
     const brief = buildReviewBrief({ plan: planOf(window), items: [curtain, lamp], styleId: 'modern', locale: 'en', catalog: shop, seed: 1 });

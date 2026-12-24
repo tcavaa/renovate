@@ -65,6 +65,7 @@ import {
   BLIND_LOWERED,
   BLIND_OVER_HEAD_M,
   BLIND_OVERLAP_M,
+  CURTAIN_OVERLAP_M,
   COMPACT_TABLE_SIDES_M,
   CURTAIN_UNDER_CEILING_M,
   DINING_SEAT_M,
@@ -3160,7 +3161,7 @@ function placeAtWindow(
     },
     rotation: edge.facing,
     size: {
-      width: opening.widthM + 0.45,
+      width: opening.widthM + 2 * CURTAIN_OVERLAP_M,
       depth: archetype.size.depth,
       // From just under the ceiling to the floor: it makes the room look taller.
       height: room.heightM - CURTAIN_UNDER_CEILING_M,

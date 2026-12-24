@@ -252,6 +252,8 @@ export const BLIND_ROOMS: ReadonlyArray<PlanRoom['type']> = ['kitchen', 'bathroo
 /** A roller blind's cassette sits this far over the window's head, and it is this much wider than the window each side. */
 export const BLIND_OVER_HEAD_M = 0.1;
 export const BLIND_OVERLAP_M = 0.05;
+/** How far a curtain reaches past each side of its window where nothing stands beside it (`fitCurtains` draws it in where something does). */
+export const CURTAIN_OVERLAP_M = 0.225;
 /** How far a blind is shown let down: a third of the window, so the room keeps its daylight and the blind reads as one. */
 export const BLIND_LOWERED = 0.35;
 

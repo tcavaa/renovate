@@ -19,6 +19,7 @@ import { hangPendants } from './ceilingLights';
 import { suggestElectrical, withFixtureProducts } from './electrical';
 import { applyBoardPicks, applyFinishPicks, placeFurniturePicks, type CalculatorPicks } from './fromCalculator';
 import { unplacedPicksOf, type PickOutcome } from './pickFit';
+import { dressWindows } from './curtains';
 import { budgetLevel, matchProducts, type BudgetLevel, type CatalogProduct, type MatchOptions } from './matcher';
 import { fitBathrooms } from './bathroom';
 import { fitHall } from './hall';
@@ -186,7 +187,7 @@ function standingOutcomes(outcomes: PickOutcome[], items: readonly PlacedItem[])
 
 export function generateScene(input: GenerateSceneInput): GeneratedScene {
   const { styleId, catalog, proposal = null, calculatorPicks = null } = input;
-  const { plan, laid, items: furnished, built, picks = [] } = layOutFlat(input);
+  const { plan, laid, items: furnished, built, kept, picks = [] } = layOutFlat(input);
   let items = furnished;
   const streams = rngStreams(input.seed);
   // Every floor and wall is the style's product for its room — tiles in the bathroom, laminate
@@ -213,10 +214,13 @@ export function generateScene(input: GenerateSceneInput): GeneratedScene {
   // hanging lamps and ceiling points under a lowered ceiling hung from it. A calculation's pick stays
   // where it was found to fit (`placeFurniturePicks`): pushed to a wall, it went into the joinery there.
   const tidied = clearOfDecor(settleToWalls(withoutArtOverDecor(items, decor, laid), laid, (item) => item.origin !== 'calculator'), decor, laid);
+  // Every curtain drawn in to what is free beside its window, now that everything stands, and a lamp,
+  // a plant or a bed that stood in one moved out of it.
+  const curtained = dressWindows(tidied, laid.rooms, decor, kept);
   // A table the tidy-up moved (a coffee table with its sofa back to the wall) takes its lamp with
-  // it, and that room is wired again round the lamp where it now hangs.
-  items = hangPendants(tidied, plan.rooms);
-  const lampsMoved = new Set(items.filter((i) => i.slot === 'pendant' && !tidied.some((t) => t.id === i.id && t.position.x === i.position.x && t.position.z === i.position.z)).map((i) => i.roomId));
+  // it, and that room — as one where a piece left its curtain — is wired again round what now stands there.
+  items = hangPendants(curtained, plan.rooms);
+  const lampsMoved = new Set(items.filter((i) => i.slot !== 'curtain' && !tidied.some((t) => t.id === i.id && t.position.x === i.position.x && t.position.z === i.position.z)).map((i) => i.roomId));
   if (lampsMoved.size > 0) {
     const rewired = withFixtureProducts(suggestElectrical(plan, items, known, styleId, decor), catalog, styleId, plan.rooms, items);
     const again = calculatorPicks ? applyBoardPicks(laid, rewired, calculatorPicks, catalog).electrical : rewired;
@@ -272,8 +276,9 @@ export function reviewedScene(
     fixes = fixes.filter((fix) => !badly.includes(fix));
     fixed = checked(fixes);
   }
-  // The pendants hung again over what they light, where the check moved a table or swapped a lamp.
-  let items = hangPendants(placeableOnly(fixed.items), scene.plan.rooms);
+  // Each curtain is fitted again to what now stands beside its window, then the pendants hung again
+  // over what they light, where the check moved a table or swapped a lamp.
+  let items = hangPendants(dressWindows(placeableOnly(fixed.items), scene.plan.rooms, fixed.decor, clear), scene.plan.rooms);
   // What the check did, as it is kept (`generation.reviewed`): the fixes kept that change the flat
   // each on its own — not those it asked for that changed nothing (a piece not there, a product
   // that does not fit, a piece already against its wall, a move that did not stand), nor a piece

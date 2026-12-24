@@ -383,6 +383,18 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   (`fitToItem` measures a curtain's slot per axis). A room with no window draws nothing for either.
   The AI designer is asked about the window dressing the engine laid (`laidSlots`). The blinds are
   code-built models (`pnpm models:blinds`, [../3d-assets.md](../3d-assets.md)).
+  **Once everything stands, the windows are dressed clear of the furniture** (`dressWindows`,
+  `lib/design/curtains.ts`, last in `generateScene` and after the AI check): a curtain laid
+  22.5 cm past its window each side (`CURTAIN_OVERLAP_M`) is drawn in on a side where a wardrobe, a
+  bookcase, joinery or the wall's end leaves less, never short of the window itself. What still
+  stands in one — a corner lamp, a plant, a bed (its nightstands and rug with it), an armchair, a bookcase — is moved
+  about 15 cm off the window's wall so the curtain falls behind it, else to the nearest free place
+  on its wall (a lamp or a plant: any wall), with no doorway, kept-clear floor or piece taken; a
+  calculation's pick and a locked piece stay. A chest, a sofa or a TV unit no taller than the sill
+  stands before the curtain, as does a bed along the wall that is no bunk. The whole-flat check counts
+  `curtain_into_piece`. *Left:* 12 in 792 flats (2 in the baseline): a wardrobe in the
+  corner in front of the window (#389), a bunk along a narrow room's window (#375, #381) and one
+  armchair have no free floor to move to, and the window stays covered.
 - **A Scandinavian flat has nothing whose main colour is black** (`styleRejects`, `styleGuide.ts`):
   the matcher draws from the rest of a kind (all of it if every candidate is black), the AI designer
   is not offered it; the swap list still is.

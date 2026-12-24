@@ -15,6 +15,7 @@
   },
   "counts": {
     "clustered": 15,
+    "curtain_into_piece": 2,
     "door_zone": 6,
     "missing:bathroom:mirror": 4,
     "missing:bathroom:shower/bathtub": 20,
