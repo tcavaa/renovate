@@ -73,7 +73,7 @@ export type PlacementRule =
    * the run, the mirror over the basin, a print over the bed or the sofa): its middle at
    * `aboveHeightM` (default `heightM`) and clear of the piece's top by 15 cm; stretched to the
    * piece's length when `stretch` (the cabinets), else its own width at most. With `onlyAbove`,
-   * nowhere when the room has none of those pieces (a TV with no TV unit).
+   * nowhere when the room has none of those pieces (a TV with no TV unit, wall cabinets with no run).
    */
   | { type: 'wall-mounted'; heightM: number; above?: SlotKind | SlotKind[]; aboveHeightM?: number; stretch?: boolean; onlyAbove?: boolean; /** Over a piece, its bottom at least this far over the piece's top (default 15 cm; 12 once matched). */ aboveGapM?: number }
   /** Laid on the floor under another item, sized to it. */
@@ -317,7 +317,7 @@ export const ARCHETYPES: Record<string, Archetype> = {
     labelRu: 'Навесные кухонные шкафы',
     categorySlug: 'kitchen-furniture',
     size: { ...KITCHEN_WALL_SIZE },
-    placement: { type: 'wall-mounted', heightM: Math.round((WALL_UNIT_BOTTOM_M + KITCHEN_WALL_SIZE.height / 2) * 100) / 100, above: 'kitchen_run', stretch: true },
+    placement: { type: 'wall-mounted', heightM: Math.round((WALL_UNIT_BOTTOM_M + KITCHEN_WALL_SIZE.height / 2) * 100) / 100, above: 'kitchen_run', stretch: true, onlyAbove: true },
     priority: 95,
   },
   kitchen_island: {

@@ -67,6 +67,8 @@ export type SceneIssueCode =
   | 'hung_across_opening'
   /** A curtain or a blind through what stands beside its window, or through the wall's end (`curtainRunsInto`). */
   | 'curtain_into_piece'
+  /** Wall cabinets with no run under them: cupboards on a bare wall. */
+  | 'cabinets_no_run'
   /** A socket inside a radiator's body. */
   | 'socket_in_radiator'
   /** A hanging lamp and a ceiling point that is a light of its own (not the lamp's outlet) at one spot: two main lights. */
@@ -332,6 +334,11 @@ export function auditScene(scene: AuditedScene): SceneIssue[] {
     for (const curtain of inRoom.filter((i) => i.slot === 'curtain')) {
       const into = curtainRunsInto(curtain, room, inRoom, roomDecor);
       if (into) say('curtain_into_piece', `${curtain.kind} into ${into}`, curtain.id);
+    }
+
+    // --- wall cabinets hang over a run, or over its leg round the corner
+    for (const cabinets of inRoom.filter((i) => i.slot === 'kitchen_wall')) {
+      if (!inRoom.some((i) => i.slot === 'kitchen_run' && depthIn(box(i), box(cabinets)) > TOUCH_M)) say('cabinets_no_run', cabinets.kind, cabinets.id);
     }
 
     // --- hung pieces: into each other, into what stands under them

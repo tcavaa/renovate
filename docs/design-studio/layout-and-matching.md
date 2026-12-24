@@ -689,10 +689,10 @@ engine applies them:
 | Rule | Pieces | With the other piece gone |
 |---|---|---|
 | `relative` (off its `to`) | coffee table, TV unit, armchair (sofa) · nightstand (bed) · dining chair (table) · desk chair (desk) · bath mixer (bath) | goes — the engine lays it nowhere without it |
-| `wall-mounted` with `onlyAbove` | TV (TV unit) · tap (basin) · dryer (washing machine) | goes |
+| `wall-mounted` with `onlyAbove` | TV (TV unit) · wall cabinets (run) · tap (basin) · dryer (washing machine) | goes |
 | a bathroom's or a toilet's mirror | over the basin, else near it (`mirrorNearBasin`), nowhere else | goes |
 | `under` (its `to`, else the room's main piece) | rug (coffee table, else the piece the room is laid out round — `mainSlot`: the sofa, an office's desk) · the bedroom's rug (bed) | stays while either stands, goes with both — the engine lays a rug nowhere in a room with neither (never under whatever stands first: a wardrobe, a bookcase) |
-| `wall-mounted` with `above`, no `onlyAbove` | a print (bed, sofa) · a hall's mirror (console) · wall cabinets (run) | stays — without the piece the engine hangs it on a wall anyway |
+| `wall-mounted` with `above`, no `onlyAbove` | a print (bed, sofa) · a hall's mirror (console) | stays — without the piece the engine hangs it on a wall anyway |
 | `wall` with `beside` | fridge (run) | stays — without a run it stands on a wall |
 
 Only what was arranged off a piece that **stood and is gone** goes (the nearest of that slot in the
@@ -923,7 +923,9 @@ own. The matcher re-measures every piece from the product it got, so the room st
   (`leaveFor: 'fridge'` — the fridge's width and 8 cm, clear of openings and door swings), and only
   then runs the whole wall as before; the fridge (placed next, `beside: 'kitchen_run'`) scores +40
   hard against an end of the run on its wall, backs in line, 2 cm off it; the wall cabinets come
-  after the fridge in the program, so they hang over the run alone. The matcher keeps a real fridge
+  after the fridge in the program, so they hang over the run alone — and only over a run: where a
+  window or a door leaves no place over it there are none (`onlyAbove`), never cupboards on a bare
+  wall across the room (the whole-flat check's `cabinets_no_run`). The matcher keeps a real fridge
   of another width against the run's end (`settledPosition`). The cabinets used to be placed before
   the fridge, which then stood at the run's end under them.
 - **A TV over the TV unit** (`tv`, after the unit in the living room's program; `onlyAbove`, so

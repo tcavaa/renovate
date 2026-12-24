@@ -44,6 +44,7 @@ describe('what a kind is arranged off', () => {
     expect(arrangedOff('tv')).toEqual({ slots: ['tv_unit'], only: true });
     expect(arrangedOff('tap')).toEqual({ slots: ['sink'], only: true });
     expect(arrangedOff('dryer')).toEqual({ slots: ['washer'], only: true });
+    expect(arrangedOff('kitchen_wall')).toEqual({ slots: ['kitchen_run'], only: true });
     // Under a piece — or, in a room without it, under the piece the room is laid out round — and
     // nowhere without either.
     expect(arrangedOff('rug', 'living_room')).toEqual({ slots: ['coffee_table', 'sofa'], only: true, either: true });
@@ -53,8 +54,8 @@ describe('what a kind is arranged off', () => {
   });
 
   it('leaves alone what takes a wall of its own when the other piece is not there', () => {
-    // A print over the bed, else on a wall; the wall cabinets over the run; the fridge at the run's end.
-    for (const kind of ['artwork', 'kitchen_wall', 'fridge', 'wardrobe', 'bed_double', 'sofa_corner', 'plant', 'pendant', 'curtain']) expect(arrangedOff(kind), kind).toBeNull();
+    // A print over the bed, else on a wall; the fridge at the run's end.
+    for (const kind of ['artwork', 'fridge', 'wardrobe', 'bed_double', 'sofa_corner', 'plant', 'pendant', 'curtain']) expect(arrangedOff(kind), kind).toBeNull();
     expect(arrangedOff('spaceship')).toBeNull();
   });
 

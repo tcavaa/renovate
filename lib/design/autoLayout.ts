@@ -3019,7 +3019,7 @@ function placeAbove(
   if (!wall) {
     // A TV unit standing free in the room (its back to no wall, facing a sofa across a big room): a
     // TV on its stand on its top, in the middle — the matcher gives such a slot only a TV on a stand.
-    if (!rule.onlyAbove) return null;
+    if (!rule.onlyAbove || rule.stretch) return null;
     return { position: { ...under.position }, rotation: under.rotation, size: { ...archetype.size, width: Math.min(archetype.size.width, under.size.width) }, elevationM: under.size.height };
   }
   const { edge, t: centre } = wall;
