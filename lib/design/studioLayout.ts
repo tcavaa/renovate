@@ -19,11 +19,11 @@
  */
 
 import { layoutRoom, type LayoutOptions } from './autoLayout';
-import { DINING_SOFA_GAP_M, SCREEN_OFF_AXIS_PENALTY, box, diningCluster, screenOnWall, sofaFacesScreen, toBox, zonesReached } from './composition';
+import { SCREEN_OFF_AXIS_PENALTY, box, diningCluster, screenOnWall, sofaFacesScreen, toBox, zonesReached } from './composition';
 import { kitchenWorktopM } from './kitchenCorner';
 import { pointInPolygon, pointOnEdge, polygonBounds, polygonCentroid, roomEdges } from './planGeometry';
 import { DEFAULT_STUDIO_PARTS, clampT, defaultSplit, effectiveSplit, lineIsTheApps, studioParts } from './studio';
-import { KITCHEN_RUN_M, SOFA_TV_M, footprintQuad, isFrontDoor, quadsOverlap } from './rules';
+import { DINING_SOFA_GAP_M, KITCHEN_RUN_M, SOFA_TV_M, footprintQuad, isFrontDoor, quadsOverlap } from './rules';
 import { QUAD_TOUCH_M } from './pieceGeometry';
 import { blockedDoorSwings } from './ruleChecks';
 import type { RoomSplit } from '@/lib/calculator/types';

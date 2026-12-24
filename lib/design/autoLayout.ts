@@ -66,6 +66,7 @@ import {
   BLIND_OVER_HEAD_M,
   BLIND_OVERLAP_M,
   COMPACT_TABLE_SIDES_M,
+  DINING_LOUNGE_GAP_M,
   CURTAIN_UNDER_CEILING_M,
   DINING_SEAT_M,
   FACING_COUNTERS_M,
@@ -635,8 +636,6 @@ const COMPACT_SEAT_M = 0.4;
 
 /** A dining table seats four at least (the rulebook, K-10 and L-6). */
 const MIN_DINING_TABLE_M = 1.2;
-/** A living room's dining table stands this far from the sofa, its coffee table, the armchair and the TV unit. */
-const DINING_LOUNGE_GAP_M = 1.0;
 /** Free floor all round a kitchen island (K-6). */
 export const ISLAND_CLEAR_M = 1.2;
 

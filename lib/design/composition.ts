@@ -9,7 +9,7 @@
 import { LIES_FLAT } from './kinds';
 import { footprintInRoom, footprintOf, footprintsOverlap, pieceWall, type Footprint } from './manipulate';
 import { isOpenEdge, isPassage, pointInPolygon, pointOnEdge, polygonBounds, roomEdges, type PlanEdge } from './planGeometry';
-import { BATH_PASSAGE_MIN_M, DOOR_FLOOR_LAST_RESORT, FRONT_FLOOR_M, SOFA_TV_M, doorLeastFloor, footprintQuad, isFrontDoor, quadsOverlap } from './rules';
+import { BATH_PASSAGE_MIN_M, DINING_SOFA_GAP_M, DOOR_FLOOR_LAST_RESORT, FRONT_FLOOR_M, SOFA_TV_M, doorLeastFloor, footprintQuad, isFrontDoor, quadsOverlap } from './rules';
 import { QUAD_TOUCH_M, doorFloor } from './pieceGeometry';
 import { floorTaken } from './shower';
 import { blockedDoorSwings } from './ruleChecks';
@@ -226,8 +226,6 @@ export function sofaFacesScreen(sofa: Pick<PlacedItem, 'position' | 'rotation'>,
 export const DINING_APART_SHARE = 0.4;
 /** …or this far, whichever is less (a long room need not put them further apart). */
 export const DINING_APART_M = 3;
-/** And never nearer the sofa than this: a way between them and a chair pulled out. */
-export const DINING_SOFA_GAP_M = 1.2;
 
 /**
  * Whether a room's dining table (or island) stands in its sitting group — the measurable rule for

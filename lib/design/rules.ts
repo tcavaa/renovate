@@ -625,6 +625,10 @@ export function cornerSofaFits(polygon: readonly Vec2[]): boolean {
 }
 /** Clear floor between an armchair and the dining table or its chairs. */
 export const ARMCHAIR_DINING_GAP_M = 0.8;
+/** A dining table stands this far from the sofa — a way between them and a chair pulled out — in the layout a living room is judged best by (`livingScore`, `diningCluster`)… */
+export const DINING_SOFA_GAP_M = 1.2;
+/** …and is never laid nearer than this to the sofa, its coffee table, the armchair or the TV unit. */
+export const DINING_LOUNGE_GAP_M = 1.0;
 /** A WC's centre from a side wall (or anything beside it): 40 cm. */
 export const WC_SIDE_M = 0.4;
 /**

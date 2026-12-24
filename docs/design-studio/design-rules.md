@@ -325,8 +325,8 @@ How stage 2 built it — **the kitchen**:
   fourth round's fallback (decision 3.5): where no table for four fits — and in a kitchen under the
   10 m² a table for four needs — a compact two-seat table, 80 or 70 cm square, against a wall with
   its chairs facing each other along it (stage 4, below). A living room's
-  table keeps 1 m from the sofa, the coffee table, the armchair and the TV unit
-  (`DINING_LOUNGE_GAP_M`) and takes the spot with the most room round it, walls included.
+  table is wanted 1.2 m from the sofa (`DINING_SOFA_GAP_M`, by which layouts are scored), never laid under
+  1 m from it, the coffee table, the armchair or the TV unit (`DINING_LOUNGE_GAP_M`), and takes the spot with the most room round it, walls included.
 - **Light** (K-13, K-14): the kitchen's row of spots runs along the run through the middle of the
   kitchen's floor — a studio's kitchen half, not the whole studio — (halfway to the table when the
   table's pendant hangs on that line); the light under the
