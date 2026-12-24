@@ -410,6 +410,8 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   and middle), and a kitchen with neither — a studio's kitchen half no run fitted — is passed over for
   the balcony. It is not drawn there where it would stand in the fridge's door. Where the door, the fridge's floor, the corner kept for the run's leg or the table
   leaves no wall nearer, it stands up to 2.6 m from the run, still in the kitchen half.
+- **A closet** of any size gets its wardrobes; one too narrow for the narrowest (1.17 m) a shallow
+  cupboard, 80 × 38 cm, on an end wall clear of its door (`CLOSET_CUPBOARD_M`).
 - **The kitchen run keeps 1.2 m of working floor** in front of it (`KITCHEN_CIRCULATION_M`, a
   keepout once the run stands): the table and its chairs go beyond it, the table as far from the
   run as the room allows — the short wall of a long kitchen (`placeCentre`). The run already takes

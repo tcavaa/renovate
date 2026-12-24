@@ -56,8 +56,12 @@ export function placeAgainstWall(
   const widths = !exact && NARROWABLE.has(archetype.kind)
     ? [1, 0.8, 0.65].map((f) => archetype.size.width * f)
     : [archetype.size.width];
+  // A closet about a metre wide has no wall for the narrowest of those: a shallow cupboard on its end
+  // wall, clear of the door between, rather than a closet with a mirror and nowhere to hang a coat.
+  const sizes = widths.map((width) => ({ width, depth: archetype.size.depth }));
+  if (!exact && room.type === 'closet' && archetype.slot === 'wardrobe') sizes.push(CLOSET_CUPBOARD_M);
 
-  for (const width of widths) {
+  for (const { width, depth } of sizes) {
     // A WC is placed with 40 cm from its centre to either side (`WC_SIDE_M`): its spot is looked
     // for as that wide, then it stands at its own size in the middle of it. And as deep as it will
     // stand once the box of its cistern is built behind it (`WC_AS_BUILT_DEPTH_M`, `wcBoxes`), so
@@ -66,7 +70,7 @@ export function placeAgainstWall(
     // smaller WC (`WC_COMPACT_DEPTH_M`) is its own depth and the box's.
     const wc = archetype.slot === 'toilet';
     const builtDepth = Math.max(archetype.size.depth, Math.min(archetype.size.depth, WC_AS_BUILT_DEPTH_M - WC_BOX_DEPTH_M) + WC_BOX_DEPTH_M);
-    const search = wc ? { ...archetype.size, width: Math.max(width, 2 * WC_SIDE_M), depth: builtDepth } : { ...archetype.size, width };
+    const search = wc ? { ...archetype.size, width: Math.max(width, 2 * WC_SIDE_M), depth: builtDepth } : { ...archetype.size, width, depth };
     const found = bestAlongWalls(archetype, search, room, edges, occupied, prefer, clearanceM, doorPoints, windowPoints, anchors, rng, beside, rules);
     if (found && wc) {
       const back = (search.depth - archetype.size.depth) / 2;
@@ -103,6 +107,9 @@ export function placeInNiche(archetype: Archetype, room: PlanRoom, occupied: Box
 
 /** The width beside a double bed for a nightstand and the step to it: 60–70 cm free (`BED_SIDE_FREE_M`). */
 const BEDSIDE_M = BED_SIDE_FREE_M;
+
+/** The least cupboard a narrow closet is given: 80 cm wide, a shallow wardrobe's depth. */
+const CLOSET_CUPBOARD_M = { width: 0.8, depth: SHALLOW_WARDROBE_DEPTH_M };
 
 const NARROWABLE = new Set([
   'wardrobe', 'bookshelf', 'storage_shelf', 'dresser', 'tv_unit', 'console_table', 'shoe_cabinet', 'desk', 'sofa_3seat',
