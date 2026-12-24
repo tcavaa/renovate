@@ -34,7 +34,7 @@ import {
   type Quad,
 } from './rules';
 import { floorTaken, showerArea } from '@/lib/design/layout/shower';
-import { distanceToSegment, doorFloor, QUAD_TOUCH_M } from '@/lib/design/layout/pieceGeometry';
+import { distanceToEdge, distanceToSegment, doorFloor, QUAD_TOUCH_M } from '@/lib/design/layout/pieceGeometry';
 import { round2 } from '@/lib/round';
 import type { KeepClear } from '@/lib/design/layout/manipulate';
 import { BATH_OR_SHOWER, LIES_FLAT } from '@/lib/design/products/kinds';
@@ -383,8 +383,7 @@ function quadGap(a: Vec2[], b: Vec2[]): number {
 function nearestWall(edges: PlanEdge[], point: Vec2): { edge: PlanEdge; distance: number } | null {
   let best: { edge: PlanEdge; distance: number } | null = null;
   for (const edge of edges) {
-    const s = Math.max(0, Math.min(edge.length, (point.x - edge.a.x) * edge.dir.x + (point.z - edge.a.z) * edge.dir.z));
-    const distance = Math.hypot(point.x - (edge.a.x + edge.dir.x * s), point.z - (edge.a.z + edge.dir.z * s));
+    const distance = distanceToEdge(point, edge);
     if (!best || distance < best.distance) best = { edge, distance };
   }
   return best;

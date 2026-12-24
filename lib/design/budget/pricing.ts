@@ -35,6 +35,7 @@ import { partitionArea } from '@/lib/design/plan/partitions';
 import { planToCalculatorRooms } from '@/lib/design/plan/planGeometry';
 import { effectivePhases } from '@/lib/design/technical/technical';
 import { alreadyHave, defaultExistingForHomeState, EXISTING_KEYS, type AlreadyHave, type ExistingKey } from '@/lib/design/plan/existing';
+import { localizedName } from '@/lib/i18n/labels';
 import { ELECTRICAL_LABOUR, electricPointsOf, ELECTRICAL_MATERIAL_GEL, ENTRANCE_DOOR_GEL, OPENING_ESTIMATE_GEL, OPENING_MATERIAL_FACTOR, TECHNICAL_LABOUR_DEFAULT_GEL, TECHNICAL_RATES, TRIM_INSTALL_DEFAULT_GEL, type TechnicalLabourKey } from '@/lib/design/technical/technicalRates';
 import { isTrimSurface } from '@/lib/design/finishes/trims';
 import { radiatorSections } from '@/lib/design/technical/radiators';
@@ -293,7 +294,7 @@ export function priceScene(
       key: `product-${product.productId}`,
       tick,
       // In a material variant, its name after the product's: "Sofa Lund — black leather".
-      name: localizedName(namesWithVariant(product), locale),
+      name: localizedName(locale, namesWithVariant(product)),
       roomName: roomName.get(item.roomId),
       qty: product.qty,
       unit: product.unit,
@@ -321,7 +322,7 @@ export function priceScene(
         bucket: 'furniture',
         key: `product-${material.productId}`,
         tick,
-        name: localizedName(material, locale),
+        name: localizedName(locale, material),
         roomName: kitchen.roomName,
         qty: kitchen.totalM2,
         unit: 'm2',
@@ -381,7 +382,7 @@ export function priceScene(
       bucket: 'finishes',
       key: `product-${entry.product.productId}`,
       tick: tickFor.finish(entry.product.productId),
-      name: localizedName(entry.product, locale),
+      name: localizedName(locale, entry.product),
       roomName: entry.rooms.map((id) => roomName.get(id) ?? id).join(', '),
       qty: bought.qty,
       unit: bought.unit,
@@ -404,7 +405,7 @@ export function priceScene(
       bucket: 'finishes',
       key: `decor-${purchase.product.productId}`,
       tick,
-      name: localizedName(purchase.product, locale),
+      name: localizedName(locale, purchase.product),
       qty: purchase.qty,
       unit: purchase.unit,
       unitPrice: purchase.product.pricePerUnit,
@@ -520,7 +521,7 @@ export function priceScene(
     basket.deliveryFee = deliveryFeeFor(basket.store, basket.subtotal);
     deliveryTotal += basket.deliveryFee;
     if (basket.deliveryFee > 0) {
-      lines.push({ section: 'delivery', bucket: 'delivery', key: `delivery-${basket.store?.id ?? 'none'}`, name: basket.store ? localizedName(basket.store, locale) : undefined, qty: 1, unit: 'piece', unitPrice: basket.deliveryFee, total: basket.deliveryFee, estimated: false });
+      lines.push({ section: 'delivery', bucket: 'delivery', key: `delivery-${basket.store?.id ?? 'none'}`, name: basket.store ? localizedName(locale, basket.store) : undefined, qty: 1, unit: 'piece', unitPrice: basket.deliveryFee, total: basket.deliveryFee, estimated: false });
     }
   }
 
@@ -562,12 +563,6 @@ export function finishPurchase(entry: Pick<FinishCoverage, 'product' | 'areaM2' 
   if (!sale) return { qty: entry.areaM2, unit: 'm2', productUnit: product.unit, unitPrice: product.pricePerUnit, total: entry.total };
   const qty = finishPickQuantity({ unit: sale.unit as SelectedProduct['unit'], categorySlug: product.categorySlug ?? undefined, coveragePerUnit: sale.coveragePerUnit }, entry.areaM2);
   return { qty, unit: sale.unit === 'linear_m' ? 'm' : sale.unit, productUnit: sale.unit, unitPrice: sale.pricePerUnit, total: round2(qty * sale.pricePerUnit) };
-}
-
-function localizedName(row: { nameKa: string; nameEn?: string | null; nameRu?: string | null }, locale: 'ka' | 'en' | 'ru'): string {
-  if (locale === 'en') return row.nameEn || row.nameKa;
-  if (locale === 'ru') return row.nameRu || row.nameEn || row.nameKa;
-  return row.nameKa;
 }
 
 /**
@@ -616,7 +611,7 @@ export function priceOpenings(plan: FloorPlan, full: boolean, phases: number[], 
     }
   }
   for (const bought of byProduct.values()) {
-    lines.push({ section: 'openings', bucket: 'openings', key: `product-${bought.product.productId}`, tick: tickFor.opening(bought.product.productId), name: localizedName(bought.product, locale), roomName: [...bought.rooms].map((id) => roomName.get(id) ?? id).join(', ') || undefined, qty: bought.qty, unit: 'piece', unitPrice: bought.product.pricePerUnit, total: bought.total, estimated: false, product: lineProduct(bought.product, bought.qty, bought.total), item: labels[bought.label] });
+    lines.push({ section: 'openings', bucket: 'openings', key: `product-${bought.product.productId}`, tick: tickFor.opening(bought.product.productId), name: localizedName(locale, bought.product), roomName: [...bought.rooms].map((id) => roomName.get(id) ?? id).join(', ') || undefined, qty: bought.qty, unit: 'piece', unitPrice: bought.product.pricePerUnit, total: bought.total, estimated: false, product: lineProduct(bought.product, bought.qty, bought.total), item: labels[bought.label] });
   }
   return lines;
 }
@@ -766,7 +761,7 @@ function technicalWork(plan: FloorPlan, electrical: ElectricalPoint[], full: boo
     byKind.set(point.kind, entry);
   }
   for (const bought of byProduct.values()) {
-    lines.push({ section: bought.light ? 'lighting' : 'electrical', bucket: 'technical', key: `product-${bought.product.productId}`, tick: tickFor.fixture(bought.product.productId), name: localizedName(bought.product, locale), roomName: [...bought.rooms].map((id) => roomName.get(id) ?? id).join(', ') || undefined, qty: bought.qty, unit: bought.product.unit, unitPrice: bought.product.pricePerUnit, total: bought.total, estimated: false, product: lineProduct(bought.product, bought.qty, bought.total), item: labels[bought.label] });
+    lines.push({ section: bought.light ? 'lighting' : 'electrical', bucket: 'technical', key: `product-${bought.product.productId}`, tick: tickFor.fixture(bought.product.productId), name: localizedName(locale, bought.product), roomName: [...bought.rooms].map((id) => roomName.get(id) ?? id).join(', ') || undefined, qty: bought.qty, unit: bought.product.unit, unitPrice: bought.product.pricePerUnit, total: bought.total, estimated: false, product: lineProduct(bought.product, bought.qty, bought.total), item: labels[bought.label] });
   }
   for (const [kind, entry] of byKind) {
     const material = ELECTRICAL_MATERIAL_GEL[kind as ElectricalPoint['kind']];
@@ -830,15 +825,15 @@ function technicalWork(plan: FloorPlan, electrical: ElectricalPoint[], full: boo
   }
   for (const bought of radiatorsBought.values()) {
     const total = round2(bought.sections * bought.product.pricePerUnit);
-    lines.push({ section: 'heating', bucket: 'technical', key: `product-${bought.product.productId}`, tick: tickFor.radiator(bought.product.productId), name: localizedName(bought.product, locale), roomName: [...bought.rooms].map((id) => roomName.get(id) ?? id).join(', ') || undefined, qty: bought.sections, unit: 'section', unitPrice: bought.product.pricePerUnit, total, estimated: false, product: lineProduct(bought.product, bought.sections, total), item: labels.radiator });
+    lines.push({ section: 'heating', bucket: 'technical', key: `product-${bought.product.productId}`, tick: tickFor.radiator(bought.product.productId), name: localizedName(locale, bought.product), roomName: [...bought.rooms].map((id) => roomName.get(id) ?? id).join(', ') || undefined, qty: bought.sections, unit: 'section', unitPrice: bought.product.pricePerUnit, total, estimated: false, product: lineProduct(bought.product, bought.sections, total), item: labels.radiator });
   }
   for (const [id, bought] of equipmentBought) {
     const total = round2(bought.qty * bought.product.pricePerUnit);
-    lines.push({ section: bought.section, bucket: 'technical', key: `product-${id}`, tick: tickFor.equipment(id), name: localizedName(bought.product, locale), roomName: [...bought.rooms].map((r) => roomName.get(r) ?? r).join(', ') || undefined, qty: bought.qty, unit: 'piece', unitPrice: bought.product.pricePerUnit, total, estimated: false, product: lineProduct(bought.product, bought.qty, total), item: bought.label ? labels[bought.label] : undefined });
+    lines.push({ section: bought.section, bucket: 'technical', key: `product-${id}`, tick: tickFor.equipment(id), name: localizedName(locale, bought.product), roomName: [...bought.rooms].map((r) => roomName.get(r) ?? r).join(', ') || undefined, qty: bought.qty, unit: 'piece', unitPrice: bought.product.pricePerUnit, total, estimated: false, product: lineProduct(bought.product, bought.qty, total), item: bought.label ? labels[bought.label] : undefined });
   }
   for (const [id, bought] of cabinetsBought) {
     const total = round2(bought.qty * bought.product.pricePerUnit);
-    lines.push({ section: 'heating', bucket: 'technical', key: `product-${id}`, tick: tickFor.cabinet(id), name: localizedName(bought.product, locale), roomName: [...bought.rooms].map((r) => roomName.get(r) ?? r).join(', ') || undefined, qty: bought.qty, unit: 'm2', unitPrice: bought.product.pricePerUnit, total, estimated: false, product: lineProduct(bought.product, bought.qty, total), item: labels.boiler_cabinet });
+    lines.push({ section: 'heating', bucket: 'technical', key: `product-${id}`, tick: tickFor.cabinet(id), name: localizedName(locale, bought.product), roomName: [...bought.rooms].map((r) => roomName.get(r) ?? r).join(', ') || undefined, qty: bought.qty, unit: 'm2', unitPrice: bought.product.pricePerUnit, total, estimated: false, product: lineProduct(bought.product, bought.qty, total), item: labels.boiler_cabinet });
   }
   for (const [kind, entry] of techByKind) {
     const rate = TECHNICAL_RATES[kind as TechnicalPoint['kind']];
