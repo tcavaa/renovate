@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { layoutPlan, roomsForPiece } from '@/lib/design/autoLayout';
-import { box } from '@/lib/design/composition';
-import { partAt, studioParts } from '@/lib/design/studio';
+import { layoutPlan, roomsForPiece } from '@/lib/design/layout/autoLayout';
+import { box } from '@/lib/design/layout/composition';
+import { partAt, studioParts } from '@/lib/design/plan/studio';
 import { STYLE_IDS } from '@/lib/design/styles';
 import type { FloorPlan, PlacedItem } from '@/lib/design/types';
 import { generatedFlat } from '../../helpers/generationAudit';

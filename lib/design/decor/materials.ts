@@ -5,7 +5,7 @@
  * how much of it a piece uses (`quantities.ts`) and buys that.
  */
 
-import type { CatalogProduct } from '@/lib/design/matcher';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { SceneProduct } from '@/lib/design/types';
 
 /** The kitchen maker's materials' category (`lib/design/catalog` names it too; kept here so this module stays a leaf). */

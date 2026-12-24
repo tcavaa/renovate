@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isAutoRoomName, nextRoomName, readingOrder, withRoomNames, type NamedRoom } from '@/lib/design/roomNames';
-import { buildPlanFromRegions } from '@/lib/design/planGeometry';
+import { isAutoRoomName, nextRoomName, readingOrder, withRoomNames, type NamedRoom } from '@/lib/design/plan/roomNames';
+import { buildPlanFromRegions } from '@/lib/design/plan/planGeometry';
 import type { RoomType } from '@/lib/calculator/types';
 import type { ParseResult } from '@/lib/design/types';
 

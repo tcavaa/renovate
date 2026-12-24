@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { ENSUITE_DEPTH_M, ENTRY_DEPTH_M, OPEN_LINE_WAY_M, OPEN_LINE_WAY_MIN_M, PASSAGE_M, SCREEN_OPENING_CLEAR_M, withGeneratedPartitions } from '@/lib/design/autoPartitions';
-import { footprintOf } from '@/lib/design/manipulate';
-import { roomEdges } from '@/lib/design/planGeometry';
+import { ENSUITE_DEPTH_M, ENTRY_DEPTH_M, OPEN_LINE_WAY_M, OPEN_LINE_WAY_MIN_M, PASSAGE_M, SCREEN_OPENING_CLEAR_M, withGeneratedPartitions } from '@/lib/design/plan/autoPartitions';
+import { footprintOf } from '@/lib/design/layout/manipulate';
+import { roomEdges } from '@/lib/design/plan/planGeometry';
 import { STYLE_IDS } from '@/lib/design/styles';
-import { roomsFromWalls } from '@/lib/design/walls';
+import { roomsFromWalls } from '@/lib/design/plan/walls';
 import type { FloorPlan, Opening, PlacedItem, PlanRoom, Wall } from '@/lib/design/types';
 import { generatedFlat } from '../../helpers/generationAudit';
 import { ALTERED_PLANS, fixtureCatalog, fixturePlans } from '../../helpers/generationFixtures';
 
-/** The partitions the app adds at generation (lib/design/autoPartitions.ts). */
+/** The partitions the app adds at generation (lib/design/plan/autoPartitions.ts). */
 
 const wall = (id: string, ax: number, az: number, bx: number, bz: number, thicknessM = 0.3): Wall => ({ id, a: { x: ax, z: az }, b: { x: bx, z: bz }, thicknessM, origin: 'existing' });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { applySwap, candidatesFor, matchProducts, quantityFor, toSceneProduct, type CatalogProduct } from '@/lib/design/matcher';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { applySwap, candidatesFor, matchProducts, quantityFor, toSceneProduct, type CatalogProduct } from '@/lib/design/products/matcher';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { PlacedItem } from '@/lib/design/types';
 
 function catalogProduct(id: number, overrides: Partial<CatalogProduct> = {}): CatalogProduct {
@@ -137,8 +137,8 @@ describe('toSceneProduct', () => {
 
 describe('matchProducts with rooms', () => {
   it('does not place a product that would poke through the wall, and takes the next one that fits', async () => {
-    const { matchProducts } = await import('@/lib/design/matcher');
-    const { refreshRoom } = await import('@/lib/design/planGeometry');
+    const { matchProducts } = await import('@/lib/design/products/matcher');
+    const { refreshRoom } = await import('@/lib/design/plan/planGeometry');
     const room = refreshRoom({ id: 'small', type: 'living_room', name: 'small', polygon: [{ x: 0, z: 0 }, { x: 2.4, z: 0 }, { x: 2.4, z: 3 }, { x: 0, z: 3 }], heightM: 2.8, areaM2: 0, perimeterM: 0, openings: [] });
     const huge = catalogProduct(901, { widthCm: 320, depthCm: 100, heightCm: 80, pricePerUnit: 100 });
     const fits = catalogProduct(902, { widthCm: 200, depthCm: 90, heightCm: 80, pricePerUnit: 2000 });
@@ -150,9 +150,9 @@ describe('matchProducts with rooms', () => {
   });
 
   it('does not stand a product through the end of a partial wall, where every corner of it is on the floor', async () => {
-    const { matchProducts } = await import('@/lib/design/matcher');
-    const { pointInPolygon } = await import('@/lib/design/planGeometry');
-    const { rebuildRooms } = await import('@/lib/design/walls');
+    const { matchProducts } = await import('@/lib/design/products/matcher');
+    const { pointInPolygon } = await import('@/lib/design/plan/planGeometry');
+    const { rebuildRooms } = await import('@/lib/design/plan/walls');
     // Test project 219's corner: a diagonal partial wall ending at (3, 2.5), a separator on from it.
     const w = (id: string, a: [number, number], b: [number, number], extra: object = {}) => ({ id, a: { x: a[0], z: a[1] }, b: { x: b[0], z: b[1] }, thicknessM: 0.12, origin: 'existing' as const, ...extra });
     const plan = rebuildRooms({ rooms: [], metresPerPixel: null, bounds: { width: 0, depth: 0 }, source: 'manual', wallThicknessM: 0.12, wallHeightM: 2.8, walls: [] }, [

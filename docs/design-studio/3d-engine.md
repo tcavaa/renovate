@@ -22,9 +22,9 @@ Related: [overview.md](overview.md) · [studio.md](studio.md) (the page around t
 | `lib/design3d/buildScene.ts` | `buildRoomShells` (floors, walls, ceilings, trims, openings), `syncPlacedItems` / `buildPlacedItem` (furniture wrappers reconciled by product, size and material variant; `fitToItem`, ghost box on a failed load; a variant's look put on by `variantMaterials.ts` — [material-variants.md](material-variants.md)), `attachOpeningModel`, `wallMaterialFor`, `HIDDEN_LAYER`, `disposeOwnedGeometry`. The viewer composes these itself |
 | `lib/design3d/buildStructure.ts` | free walls, columns, beams (`buildStructure`), fittings (`buildElectrical` / `buildFitting`), radiators (`buildRadiators`), the technical points' equipment (`buildEquipment`: a panel, boiler, air conditioner, hood or fan on its wall at the product's size, a drain set into the floor; a boiler's cupboard round it, built in code — `buildBoilerCupboard` in `decor.ts`, its boxes disposed with the group), the lights after dusk — one per room (`nightLights`, from the fittings' `lightsFrom`; gotcha 25) — the hanging lamps the fittings read (`hangingLampsKey`), floor zones and painted cells |
 | `lib/design3d/showerHandles.ts` | the selected shower's arrows and frame (`makeShowerHandles`, `placeShowerHandles`): a side of the tray off a wall, the front, the top of the glass — picked as `shower-handle`; the arrow itself is `decorHandles`' `makeHandleArrow` |
-| `lib/design3d/showerGlass.ts` | the showers' trays and glass (`buildShowerGlass`: a low tray, each pane a clear sheet with a metal top rail, picked as its shower; `releaseShowerGlassMaterials`) — the panes from `lib/design/shower.ts` |
+| `lib/design3d/showerGlass.ts` | the showers' trays and glass (`buildShowerGlass`: a low tray, each pane a clear sheet with a metal top rail, picked as its shower; `releaseShowerGlassMaterials`) — the panes from `lib/design/layout/shower.ts` |
 | `lib/design3d/decorHandles.ts` | the selected wall decor piece's resize arrows and frame (`placeDecorHandles` — some arrows hidden for joinery and a kitchen's corner leg — `scaleDecorHandles` per frame for a constant size on screen); the viewer drags a piece by its body too (`decorDragRef`, `handle: 'move'`) — [decor.md](decor.md#the-studio-decorpanel) |
-| `lib/design/wallPieces.ts` + `lib/design3d/wallGeometry.ts` | each room edge cut into pieces by what stands behind it; each piece's mesh face by face (mitres, spans, far-face material slots); `buildMouldingGeometry` |
+| `lib/design/plan/wallPieces.ts` + `lib/design3d/wallGeometry.ts` | each room edge cut into pieces by what stands behind it; each piece's mesh face by face (mitres, spans, far-face material slots); `buildMouldingGeometry` |
 | `lib/design3d/wallSide.ts` | `wallSideAt` — whose wall a hit on a wall face is (the outside of the flat is nobody's) |
 | `lib/design3d/materials.ts` | cached materials and textures by key; `metreSurface`, `whenLoaded`; `releaseUnused` lets go of the finishes no shell wears (gotcha 23) |
 | `lib/design3d/modelLoader.ts` | `loadModel` / `loadFixture`: one GLB per URL (meshopt or Draco), clones out, pivot onto y = 0, glass made plain, footprint mask registration; a failed load is forgotten so the next placement asks again |
@@ -34,7 +34,7 @@ Related: [overview.md](overview.md) · [studio.md](studio.md) (the page around t
 | `lib/design3d/shaderFixes.ts` | guards in three's shared normal-mapping shader chunks against NaN normals, applied once on import by `modelLoader` and the turntable (gotcha 29) |
 | `lib/design3d/instancing.ts` | `instanced` / `alongX`: one model at several places as one `InstancedMesh` per mesh — radiator sections, a socket's plates, railing modules (gotcha 21) |
 | `lib/design3d/draco.ts` | `DRACO_DECODER_PATH`: where every browser loader finds the Draco decoder (`public/vendor/draco`, `pnpm draco:decoder`) |
-| `lib/design3d/footprintFromModel.ts` | a model's covered floor read off its triangles (→ `lib/design/footprintMasks.ts`) |
+| `lib/design3d/footprintFromModel.ts` | a model's covered floor read off its triangles (→ `lib/design/layout/footprintMasks.ts`) |
 | `lib/design3d/daylight.ts`, `environment.ts` | lighting for an hour (`lightingForHour`); the sky texture and the ruled ground |
 | `lib/design3d/outline.ts`, `primitives.ts` | selection outlines (wireframe boxes); the few geometry helpers |
 | `lib/design3d/modelPreview.ts` | the catalogue page's turntable (plain three.js) |
@@ -94,7 +94,7 @@ Each of these cost real debugging time. Don't undo them.
     under one shows only the rose) — so they are memoised on that (`hangingLampsKey`), not on the
     items: every drop of a sofa used to clone every socket, switch and lamp in the flat anew.
 14. **A wall is written out face by face, mitred, and cut where what is behind it changes**
-    (`lib/design/wallPieces.ts` + `lib/design3d/wallGeometry.ts`). `ExtrudeGeometry` could
+    (`lib/design/plan/wallPieces.ts` + `lib/design3d/wallGeometry.ts`). `ExtrudeGeometry` could
     not do any of the three: a slab as long as the room's inner edge stopped short of the
     corner, so every outside corner and every T-junction had a notch a wall thick cut out of
     it — walls that met on the plan stood apart in 3D. Each piece is now mitred (its far
@@ -301,7 +301,7 @@ Each of these cost real debugging time. Don't undo them.
 ## A gap to the top of the wall: a balcony's railing
 
 Every hole in a wall stopped 2 cm under its top and 2 cm in from its ends, and the wall's top was
-one quad over the whole piece. A railing's gap (`lib/design/openings.ts`) has no wall above it,
+one quad over the whole piece. A railing's gap (`lib/design/plan/openings.ts`) has no wall above it,
 so `buildScene` cuts it from the floor to the wall's full height and from corner to corner, and
 `buildWallGeometry` cuts the top too wherever a gap reaches it — each stretch of the top drawn
 from whichever of its two sides is longer, since at a mitred corner what is left is a triangle.

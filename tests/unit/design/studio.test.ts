@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { clampT, defaultSplit, dividerSegments, lineCoordinate, partAt, studioParts, swapped, turned, withFirstArea, withPartType } from '@/lib/design/studio';
-import { planToCalculatorRooms, polygonPerimeterM, refreshRoom } from '@/lib/design/planGeometry';
-import { layoutRoom } from '@/lib/design/autoLayout';
+import { clampT, defaultSplit, dividerSegments, lineCoordinate, partAt, studioParts, swapped, turned, withFirstArea, withPartType } from '@/lib/design/plan/studio';
+import { planToCalculatorRooms, polygonPerimeterM, refreshRoom } from '@/lib/design/plan/planGeometry';
+import { layoutRoom } from '@/lib/design/layout/autoLayout';
 import { calculateWorkerCosts, computeRoomAreas, estimateCounts } from '@/lib/calculator/materials';
 import type { FloorPlan, PlanRoom, Vec2 } from '@/lib/design/types';
 

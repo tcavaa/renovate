@@ -46,7 +46,7 @@ export interface ModelMeasurement {
   normalised: boolean;
 }
 
-/** One material of the model as the product form's variants pick it (`lib/design/variants.ts`). */
+/** One material of the model as the product form's variants pick it (`lib/design/products/variants.ts`). */
 export interface ModelMaterial {
   name: string;
   /** Its base colour. */

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { layoutRoom } from '@/lib/design/autoLayout';
-import { getArchetype } from '@/lib/design/catalog';
-import { blocksWindow, pieceWall } from '@/lib/design/manipulate';
-import { isOpenEdge, roomEdges } from '@/lib/design/planGeometry';
-import { seededRng } from '@/lib/design/random';
-import { effectiveSplit, lineCoordinate, partRoom, studioParts } from '@/lib/design/studio';
+import { layoutRoom } from '@/lib/design/layout/autoLayout';
+import { getArchetype } from '@/lib/design/products/catalog';
+import { blocksWindow, pieceWall } from '@/lib/design/layout/manipulate';
+import { isOpenEdge, roomEdges } from '@/lib/design/plan/planGeometry';
+import { seededRng } from '@/lib/design/layout/random';
+import { effectiveSplit, lineCoordinate, partRoom, studioParts } from '@/lib/design/plan/studio';
 import type { Opening, PlanRoom, Vec2 } from '@/lib/design/types';
 
 const P = (x: number, z: number): Vec2 => ({ x, z });

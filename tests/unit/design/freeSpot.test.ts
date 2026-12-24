@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findFreeSpot } from '@/lib/design/freeSpot';
+import { findFreeSpot } from '@/lib/design/layout/freeSpot';
 
 describe('findFreeSpot', () => {
   it('starts at the origin on an empty plan', () => {

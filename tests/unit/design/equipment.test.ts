@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { clearOfOpenings, equipmentCandidates, equipmentProductKind, equipmentSignature, pointProductKind, withEquipmentProduct, withEquipmentProducts } from '@/lib/design/equipment';
-import { COOKER_HOOD_ELEVATION_M, TECHNICAL_KINDS } from '@/lib/design/technical';
-import { dressBoard } from '@/lib/design/boardPicks';
-import { priceScene } from '@/lib/design/pricing';
-import { tickFor } from '@/lib/design/ticks';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { clearOfOpenings, equipmentCandidates, equipmentProductKind, equipmentSignature, pointProductKind, withEquipmentProduct, withEquipmentProducts } from '@/lib/design/technical/equipment';
+import { COOKER_HOOD_ELEVATION_M, TECHNICAL_KINDS } from '@/lib/design/technical/technical';
+import { dressBoard } from '@/lib/design/plan/boardPicks';
+import { priceScene } from '@/lib/design/budget/pricing';
+import { tickFor } from '@/lib/design/budget/ticks';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { DesignScene, FloorPlan, PlanRoom, SceneStore, TechnicalPoint, Vec2 } from '@/lib/design/types';
 
 const P = (x: number, z: number): Vec2 => ({ x, z });

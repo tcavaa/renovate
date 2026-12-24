@@ -14,7 +14,7 @@ import {
   startRefusal,
   type GenerationJobView,
   type GenerationStage,
-} from '@/lib/design/generationJob';
+} from '@/lib/design/designer/generationJob';
 
 /**
  * What the style page does with the server's generation job (`lib/design/generationJob`): wait on a

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inShelfRoom, roomCategories, shelfIndex, shelfName, shelfRoomCounts, shelfRoomForType, shelfTrail, subcategoryCounts, type ShelfCategory, type ShelfData } from '@/lib/design/shelf';
+import { inShelfRoom, roomCategories, shelfIndex, shelfName, shelfRoomCounts, shelfRoomForType, shelfTrail, subcategoryCounts, type ShelfCategory, type ShelfData } from '@/lib/design/products/shelf';
 
 /**
  * The furniture shelf as admin arranges it: studio rooms listing categories of the one tree.

@@ -21,7 +21,7 @@ import {
 } from '@/lib/db/schema';
 import type { SelectedProduct } from '@/lib/calculator/types';
 import type { DesignScene, FloorPlan } from '@/lib/design/types';
-import { orderedLines, priceScene } from '@/lib/design/pricing';
+import { orderedLines, priceScene } from '@/lib/design/budget/pricing';
 import { loadRateBook } from '@/lib/api/rateBook';
 import { ka } from '@/lib/i18n/ka';
 import { en } from '@/lib/i18n/en';
@@ -51,7 +51,7 @@ import { readPlatformSettings } from './settings';
 import { calculationInput, projectKind } from '@/lib/projects/saved';
 import { calculatorSheet, sheetLabour } from '@/lib/summary/calculatorSheet';
 import { planProductIds } from '@/lib/api/productPrices';
-import type { BudgetLine } from '@/lib/design/pricing';
+import type { BudgetLine } from '@/lib/design/budget/pricing';
 
 /**
  * Writing and reading orders.

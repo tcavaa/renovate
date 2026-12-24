@@ -1,7 +1,7 @@
 /**
  * The roller blinds the studio hangs over a window (the owner's notes: Modern and Industrial
  * windows, and every kitchen's and bathroom's whatever the style — `windowDressing` in
- * lib/design/rules.ts), as catalogue products.
+ * lib/design/rules/rules.ts), as catalogue products.
  *
  * Each is one model written in code (`pnpm models:blinds`, scripts/blind-models.ts): a cassette,
  * the cloth let down and its weighted bar, in the blind's colours. The studio sizes it to its

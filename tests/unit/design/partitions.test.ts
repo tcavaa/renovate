@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { boardPartitionCounts, buildsPartitions, partitionArea, partitionWall, partitionWalls } from '@/lib/design/partitions';
-import { rebuildRooms, wallsForRectangle } from '@/lib/design/walls';
+import { boardPartitionCounts, buildsPartitions, partitionArea, partitionWall, partitionWalls } from '@/lib/design/plan/partitions';
+import { rebuildRooms, wallsForRectangle } from '@/lib/design/plan/walls';
 import { HOME_STATES } from '@/lib/calculator/constants';
 import type { FloorPlan, Vec2, Wall } from '@/lib/design/types';
 

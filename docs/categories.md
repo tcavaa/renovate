@@ -3,7 +3,7 @@
 How products are sorted everywhere: one category tree that admin keeps (parents, up to three
 levels, icons, order), what each place reads from it — the site's catalogue, the calculator's
 tabs, the studio's shelf through **studio rooms** — and how a product finds its category.
-Read this before touching `lib/catalog/`, `lib/design/shelf.ts`, `/admin/categories/**`, the
+Read this before touching `lib/catalog/`, `lib/design/products/shelf.ts`, `/admin/categories/**`, the
 category and studio-room API routes, the catalogue sidebar, the studio's furniture tray and
 catalogue modal, or the seeds that make categories.
 
@@ -24,7 +24,7 @@ the modal) · [calculator.md](calculator.md) (its catalogue and furniture steps)
 | `lib/catalog/iconNodes.ts` | server: `iconNodeFor(name)` — an icon's drawing (the studio's own first, then lucide's) for payloads that must not ship an icon set |
 | `lib/catalog/defaultTree.ts`, `lib/db/migrations/0001_starting_catalogue.sql` | the tree and the studio rooms the platform starts with, and the migration that writes them into a new database (kept in step by `tests/unit/catalog/defaultTree.test.ts`) |
 | `lib/catalog/kinds.ts` | `PRODUCT_KINDS` — every 3D kind a category may take |
-| `lib/design/shelf.ts` | pure: the studio shelf — `shelfIndex`, `shelfRoomCounts`, `inShelfRoom`, `roomCategories`, `subcategoryCounts`, `shelfTrail`, `shelfRoomForType`, `shelfName` |
+| `lib/design/products/shelf.ts` | pure: the studio shelf — `shelfIndex`, `shelfRoomCounts`, `inShelfRoom`, `roomCategories`, `subcategoryCounts`, `shelfTrail`, `shelfRoomForType`, `shelfName` |
 | `lib/admin/icons.ts`, `components/admin/IconPicker.tsx`, `CategoryIcon.tsx`, `components/ui/node-icon.tsx` | icon names (`iconLookupKey`), the studio's own furniture icons (`STUDIO_ICONS`), the suggested icons with Georgian/Russian/English search words; the picker; drawing an icon by name (server/admin) or from its drawing (`NodeIcon`) |
 | `app/api/categories/route.ts`, `[id]/route.ts`, `reorder/route.ts` | the tree's reads and writes (`categorySchema`, `categoryReorderSchema`) |
 | `app/api/shelf-rooms/route.ts`, `[id]/route.ts`, `reorder/route.ts` | the studio rooms' reads and writes (`shelfRoomSchema`, `shelfRoomReorderSchema`) |

@@ -3,17 +3,17 @@
  * with its transform, and everything measured in metres is converted here.
  */
 
-import { pointInPolygon, pointOnEdge, polygonBounds, polygonCentroid, roomEdges, type PlanEdge } from '@/lib/design/planGeometry';
-import { ELECTRICAL_KINDS } from '@/lib/design/electrical';
-import { leafOnOtherSide } from '@/lib/design/openings';
-import { isBaseFinish } from '@/lib/design/zones';
-import { isStyleFinish } from '@/lib/design/surfaces';
-import { dividerSegments, studioParts } from '@/lib/design/studio';
-import { showerArea, showerGlass } from '@/lib/design/shower';
+import { pointInPolygon, pointOnEdge, polygonBounds, polygonCentroid, roomEdges, type PlanEdge } from '@/lib/design/plan/planGeometry';
+import { ELECTRICAL_KINDS } from '@/lib/design/technical/electrical';
+import { leafOnOtherSide } from '@/lib/design/plan/openings';
+import { isBaseFinish } from '@/lib/design/finishes/zones';
+import { isStyleFinish } from '@/lib/design/finishes/surfaces';
+import { dividerSegments, studioParts } from '@/lib/design/plan/studio';
+import { showerArea, showerGlass } from '@/lib/design/layout/shower';
 import { ROOM_TYPES } from '@/lib/calculator/constants';
 import type { RoomType } from '@/lib/calculator/types';
 import type { Beam, Column, ElectricalPoint, FinishZone, FloorPlan, Opening, PlacedItem, PlanRoom, SurfaceFinish, TechnicalPoint, Vec2, Wall } from '@/lib/design/types';
-import type { SnapGuide } from '@/lib/design/drawing';
+import type { SnapGuide } from '@/lib/design/plan/drawing';
 import { EDITOR, ELECTRICAL_COLOR, ORIGIN_COLOR, TECHNICAL_COLOR } from './palette';
 import { ELECTRICAL_ICON, TECHNICAL_ICON } from './icons';
 import { strokeIcon } from './iconPaths';

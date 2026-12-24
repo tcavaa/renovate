@@ -1,6 +1,6 @@
 /** Plans of one room to generate in tests: the room `x`, W × D metres, with a hall under it (and, beside the hall, a bathroom unless the room is one). */
-import { refreshRoom, roomEdges } from '../../lib/design/planGeometry';
-import { ensureWalls } from '../../lib/design/walls';
+import { refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
+import { ensureWalls } from '@/lib/design/plan/walls';
 import type { RoomType } from '../../lib/calculator/types';
 import type { FloorPlan, Opening, PlanRoom, Vec2 } from '../../lib/design/types';
 

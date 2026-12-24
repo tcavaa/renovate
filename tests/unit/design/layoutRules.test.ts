@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { layoutPlan, layoutRoom, placeAdditional } from '@/lib/design/autoLayout';
-import { fitKitchenCorners, kitchenLegOf } from '@/lib/design/kitchenCorner';
-import { pieceWall } from '@/lib/design/manipulate';
-import { isOpenEdge, refreshRoom } from '@/lib/design/planGeometry';
-import { seededRng } from '@/lib/design/random';
-import { footprintQuad, quadsOverlap } from '@/lib/design/rules';
+import { layoutPlan, layoutRoom, placeAdditional } from '@/lib/design/layout/autoLayout';
+import { fitKitchenCorners, kitchenLegOf } from '@/lib/design/layout/kitchenCorner';
+import { pieceWall } from '@/lib/design/layout/manipulate';
+import { isOpenEdge, refreshRoom } from '@/lib/design/plan/planGeometry';
+import { seededRng } from '@/lib/design/layout/random';
+import { footprintQuad, quadsOverlap } from '@/lib/design/rules/rules';
 import type { Opening, PlacedItem, PlanRoom } from '@/lib/design/types';
 import type { RoomType } from '@/lib/calculator/types';
 
@@ -330,7 +330,7 @@ describe('kitchens', () => {
 
 describe('the shower check', () => {
   it('measures the shower\'s area, not the column standing in it', async () => {
-    const { ruleViolations } = await import('@/lib/design/ruleChecks');
+    const { ruleViolations } = await import('@/lib/design/rules/ruleChecks');
     const bath = room('b', 'bathroom', 2.4, 2, [door(2, 0.7)]);
     const column: PlacedItem = { id: 's', roomId: 'b', slot: 'shower', kind: 'shower', position: { x: 2.1, z: 0.27 }, rotation: 0, elevationM: 0, size: { width: 0.49, depth: 0.51, height: 2.2 }, product: null, areaM: { width: 0.9, depth: 0.9 } };
     const plan = { rooms: [bath], metresPerPixel: null, bounds: { width: 2.4, depth: 2 }, source: 'manual' as const, wallThicknessM: 0.12 };

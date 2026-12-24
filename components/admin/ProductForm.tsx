@@ -24,7 +24,7 @@ import {
   type ModelUploaderControl,
 } from "@/components/admin/ModelUploader";
 import { VariantsEditor } from "@/components/admin/VariantsEditor";
-import { productVariants, type ProductVariant } from "@/lib/design/variants";
+import { productVariants, type ProductVariant } from "@/lib/design/products/variants";
 import { useT, useLocale } from "@/lib/i18n/client";
 import { apiErrorMessage } from "@/lib/i18n/labels";
 import {
@@ -34,12 +34,12 @@ import {
   OPENING_KIND_LABEL,
   EQUIPMENT_KIND_LABEL,
 } from "@/lib/i18n/labels";
-import { ARCHETYPES, TRIM_CATEGORY_SLUGS } from "@/lib/design/catalog";
-import { FIXTURE_PRODUCT_KINDS } from "@/lib/design/electrical";
-import { OPENING_PRODUCT_KINDS } from "@/lib/design/openings";
+import { ARCHETYPES, TRIM_CATEGORY_SLUGS } from "@/lib/design/products/catalog";
+import { FIXTURE_PRODUCT_KINDS } from "@/lib/design/technical/electrical";
+import { OPENING_PRODUCT_KINDS } from "@/lib/design/plan/openings";
 import { STYLES, STYLE_IDS } from "@/lib/design/styles";
-import { SURFACE_CATEGORY_SLUGS, type Surface } from "@/lib/design/surfaces";
-import { COLOR_FAMILIES, colorFamily, parseHex } from "@/lib/design/colors";
+import { SURFACE_CATEGORY_SLUGS, type Surface } from "@/lib/design/finishes/surfaces";
+import { COLOR_FAMILIES, colorFamily, parseHex } from "@/lib/design/products/colors";
 import type { StyleId, TrimProfile } from "@/lib/design/types";
 import type { Category, Product, Store } from "@/lib/db/schema";
 import {
@@ -245,7 +245,7 @@ export function ProductForm({
     widthCm: product?.widthCm != null ? String(product.widthCm) : "",
     depthCm: product?.depthCm != null ? String(product.depthCm) : "",
     heightCm: product?.heightCm != null ? String(product.heightCm) : "",
-    // --- a floor or wall finish (`lib/design/surfaces.ts`) ---
+    // --- a floor or wall finish (`lib/design/finishes/surfaces.ts`) ---
     textureUrl: product?.textureUrl ?? "",
     coveragePerUnit:
       product?.coveragePerUnit != null
@@ -266,7 +266,7 @@ export function ProductForm({
           (c): c is string => typeof c === "string" && parseHex(c) !== null,
         )
       : ([] as string[]),
-    // --- a moulding (`lib/design/trims.ts`) ---
+    // --- a moulding (`lib/design/finishes/trims.ts`) ---
     profile: TRIM_PROFILES.includes(specs.profile as TrimProfile)
       ? (specs.profile as TrimProfile)
       : ("" as TrimProfile | ""),
@@ -274,7 +274,7 @@ export function ProductForm({
       typeof specs.heightCm === "number" ? String(specs.heightCm) : "",
     trimDepthCm: typeof specs.depthCm === "number" ? String(specs.depthCm) : "",
   });
-  // --- a 3D product's material variants (`lib/design/variants.ts`) ---
+  // --- a 3D product's material variants (`lib/design/products/variants.ts`) ---
   const [variants, setVariants] = useState<ProductVariant[]>(() =>
     productVariants(product?.specs),
   );

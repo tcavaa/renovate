@@ -15,7 +15,7 @@ import { getT, getLocale } from '@/lib/i18n/server';
 import { formatM2L, homeStateShortLabel, statusLabel } from '@/lib/i18n/labels';
 import { fill, inIdOrder } from '@/lib/admin/list';
 import { dateLocaleFor } from '@/components/projects/ProjectDetail';
-import { DESIGN_CATEGORY_SLUGS } from '@/lib/design/catalog';
+import { DESIGN_CATEGORY_SLUGS } from '@/lib/design/products/catalog';
 import { formatGEL, TIME_ZONE } from '@/lib/utils';
 import { canAdmin, type AdminSection } from '@/lib/auth/roles';
 import { requireAdminPage } from '@/lib/admin/guard';

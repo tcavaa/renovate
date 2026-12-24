@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { IDLE_GRACE_MS, MAX_IDLE_TEXTURES, StyleMaterials, type TextureSource } from '@/lib/design3d/materials';
 import { buildPaintedCells } from '@/lib/design3d/buildStructure';
-import { paintCell } from '@/lib/design/paint';
-import { polygonAreaM2, polygonPerimeterM } from '@/lib/design/planGeometry';
+import { paintCell } from '@/lib/design/finishes/paint';
+import { polygonAreaM2, polygonPerimeterM } from '@/lib/design/plan/planGeometry';
 import { getStyle } from '@/lib/design/styles';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { FloorPlan, PlanRoom, SurfaceFinish } from '@/lib/design/types';
 
 /**

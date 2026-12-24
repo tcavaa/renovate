@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { layoutRoom } from '@/lib/design/autoLayout';
-import { matchProducts, type CatalogProduct } from '@/lib/design/matcher';
-import { footprintOf } from '@/lib/design/manipulate';
-import { boxInPolygon, refreshRoom } from '@/lib/design/planGeometry';
-import { pickNearBest, rngStreams, roomStreams, seededRng, streamRng, weightedOrder, weightedPick } from '@/lib/design/random';
-import { generateScene, type GeneratedScene } from '@/lib/design/generateScene';
+import { layoutRoom } from '@/lib/design/layout/autoLayout';
+import { matchProducts, type CatalogProduct } from '@/lib/design/products/matcher';
+import { footprintOf } from '@/lib/design/layout/manipulate';
+import { boxInPolygon, refreshRoom } from '@/lib/design/plan/planGeometry';
+import { pickNearBest, rngStreams, roomStreams, seededRng, streamRng, weightedOrder, weightedPick } from '@/lib/design/layout/random';
+import { generateScene, type GeneratedScene } from '@/lib/design/designer/generateScene';
 import { generationRecordSchema } from '@/lib/validations/design.schema';
 import { GENERATION_CATALOG, generationPlan } from '../../helpers/generation';
 import { runSeed } from '../../helpers/generationAudit';
 import { fixtureCatalog, fixturePlans } from '../../helpers/generationFixtures';
-import { generatedFinish, styleFinishProduct, surfaceSpecs, withStyleFinishes } from '@/lib/design/surfaces';
+import { generatedFinish, styleFinishProduct, surfaceSpecs, withStyleFinishes } from '@/lib/design/finishes/surfaces';
 import { getStyle } from '@/lib/design/styles';
-import { studioParts } from '@/lib/design/studio';
+import { studioParts } from '@/lib/design/plan/studio';
 import type { FloorPlan, PlacedItem, PlanRoom } from '@/lib/design/types';
 
 const rect = (id: string, type: PlanRoom['type'], w: number, d: number): PlanRoom =>

@@ -1,6 +1,6 @@
 import type { Dictionary } from './ka';
-import { archetypeLabel, getArchetype } from '@/lib/design/catalog';
-import type { ProductLabels, SurfaceLabels } from '@/lib/design/pricing';
+import { archetypeLabel, getArchetype } from '@/lib/design/products/catalog';
+import type { ProductLabels, SurfaceLabels } from '@/lib/design/budget/pricing';
 
 type AnyMap = Record<string, string>;
 

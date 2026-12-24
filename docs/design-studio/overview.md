@@ -32,12 +32,12 @@ studio does (`walkedStep`).
 |---|---|---|---|
 | 1 | `start/` | upload a plan or start on a blank sheet; wall defaults; *design only* or *renovation + design* (and the home state); or an empty start | `PlanUploadCard`, `HomeStateSelector`, [project-flow.md §14](../project-flow.md) |
 | 2 | `plan/` | the existing house on the 2D board: walls, rooms, doors, windows, columns, beams | `PlanWorkspace`, `ElementInspector`, `RoomsPanel` — [plan-board.md](plan-board.md) |
-| 3 | `technical/` | (a finished home or a design only; a renovation's is the studio's Technical section) technical points on the board; one button for the automatic placement and the radiators, the works, how it is done and what the flat already has as checks in a modal that going on opens | `lib/design/technical.ts`, `existing.ts`, `radiators.ts`, `TechnicalChecks` — [technical-and-fittings.md](technical-and-fittings.md) |
+| 3 | `technical/` | (a finished home or a design only; a renovation's is the studio's Technical section) technical points on the board; one button for the automatic placement and the radiators, the works, how it is done and what the flat already has as checks in a modal that going on opens | `lib/design/technical/technical.ts`, `existing.ts`, `radiators.ts`, `TechnicalChecks` — [technical-and-fittings.md](technical-and-fittings.md) |
 | 4 | `style/` | the five-question style test (or a direct pick), budget, **generate** — after the warning | `StyleQuiz`, `StylePicker`, `HingeDialog`, `GenerationOverlay`, `designStore.generate` |
 | 5 | `studio/` | the 3D studio in build mode: furniture, lighting, technical, materials; a view once the design has gone to the brigade (`handedOver`) | [studio.md](studio.md) |
 | 6 | `studio/?tool=finishes` | (the studio's Materials section, not in the strip) materials on rooms, single walls, strips, square metres, floor zones | [finishes.md](finishes.md) |
 | 7 | `summary/` | the budget: materials + products + labour, a quantity on every line; checkout; plan PDF | [../budget.md](../budget.md), [../marketplace.md](../marketplace.md) |
-| 8 | `workers/` | the flat as the brigade sees it (`ProjectViewer`), the trades the budget needs and the brigades that cover them; booking | `lib/design/trades.ts`, `BookingDialog` — [../marketplace.md](../marketplace.md) |
+| 8 | `workers/` | the flat as the brigade sees it (`ProjectViewer`), the trades the budget needs and the brigades that cover them; booking | `lib/design/budget/trades.ts`, `BookingDialog` — [../marketplace.md](../marketplace.md) |
 
 `app/(main)/design/page.tsx` is the hub (`ProjectHub`), `[id]/layout.tsx` the owner check →
 `ProjectGate` + `DesignAutosave`, `[id]/page.tsx` the entry that resumes (and carries a
@@ -54,7 +54,7 @@ calculation in). The strip is `components/design/DesignSteps.tsx`; step URLs com
 - Domain types are plain JSON in `lib/design/types.ts` and round-trip into `projects.plan` /
   `projects.scene` / `projects.versions` ([data-model.md](../data-model.md)).
 - The catalogue is fetched once a page (`hooks/useDesignCatalog.ts` ← `GET /api/design/catalog`,
-  packed by `lib/design/catalogWire.ts`, a 304 when the browser's copy is current) and matched on
+  packed by `lib/design/products/catalogWire.ts`, a 304 when the browser's copy is current) and matched on
   the client.
 - Saving: `store/saveDesign.ts` → `POST /api/design/projects`, which reprices every product
   line from the catalogue ([project-flow.md §10](../project-flow.md)).
@@ -150,7 +150,7 @@ was rasterised first ([plan-reading.md](plan-reading.md)).
 - `?way=upload|draw` from a hub tile applies only while the project has no drawing.
 
 
-## What the flat already has (`lib/design/existing.ts`)
+## What the flat already has (`lib/design/plan/existing.ts`)
 
 A green frame is wired, plumbed, heated and has its doors, and pricing it from the scene charged
 for all of it — the scene describes the whole flat and cannot know what was already
@@ -199,7 +199,7 @@ draft), and the style step generates and plays the overlay. Nothing is paid here
 studio then lets the person change ([subscriptions.md](../subscriptions.md)); a design that paid
 the old per-m² fee still shows it under its total (`FeePaidNote`).
 
-**One function lays the flat out: `generateScene`** (`lib/design/generateScene.ts`, pure and
+**One function lays the flat out: `generateScene`** (`lib/design/designer/generateScene.ts`, pure and
 isomorphic) — the partitions the app adds first (`withGeneratedPartitions`: the entrance screen, an
 en-suite's lobby), each studio's line where it is the app's to place (`composeStudios`: the studio
 laid out as one space, the kitchen by the water and off the front door — written onto the plan the
@@ -239,7 +239,7 @@ it out and the overlay says the AI designer could not, and why.
 decor, the products and the floors and walls vary between the good options
 ([layout-and-matching.md](layout-and-matching.md#generating-is-random)); nothing else is random.
 Each room draws each of those from a stream of its own, keyed by the stage and the room
-(`rngStreams`, `roomStreams` in `lib/design/random.ts`) — and each half of a studio its layout and
+(`rngStreams`, `roomStreams` in `lib/design/layout/random.ts`) — and each half of a studio its layout and
 its products from one keyed by the half too (`layout:<studio>:p0`) — so a change in one room (or
 one half) leaves every other room's draw as it was; what still reads across rooms (a product used in a room before drawn
 less often, the budget level, the flat's one floor from its lead room, the washer's fallback room,

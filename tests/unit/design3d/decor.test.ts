@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { refreshRoom, roomEdges } from '@/lib/design/planGeometry';
+import { refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
 import type { DecorFamily, DecorPiece, FloorPlan, PlanRoom } from '@/lib/design/types';
 import { DECOR_FAMILY_LIST } from '@/lib/design/decor/families';
 import { buildDecor, buildDecorPiece } from '@/lib/design3d/decor';

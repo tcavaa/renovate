@@ -1,10 +1,10 @@
 'use client';
 
-import type { PartnerStore } from '@/lib/design/catalogWire';
+import type { PartnerStore } from '@/lib/design/products/catalogWire';
 import { useEffect, useState } from 'react';
-import type { CatalogProduct } from '@/lib/design/matcher';
-import { EMPTY_SHELF, type ShelfData } from '@/lib/design/shelf';
-import { unpackCatalog, type PackedCatalog } from '@/lib/design/catalogWire';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import { EMPTY_SHELF, type ShelfData } from '@/lib/design/products/shelf';
+import { unpackCatalog, type PackedCatalog } from '@/lib/design/products/catalogWire';
 
 interface CatalogData {
   products: CatalogProduct[];

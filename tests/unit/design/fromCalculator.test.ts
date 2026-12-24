@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { applyFinishPicks, applyFurniturePicks, picksFromCalculator, placeFurniturePicks, type CalculatorPicks } from '@/lib/design/fromCalculator';
-import { catalogProductFromPick } from '@/lib/design/roomFinishes';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { footprintInRoom, footprintOf, footprintsOverlap, inDoorway } from '@/lib/design/manipulate';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { catalogProductFromPick } from '@/lib/design/finishes/roomFinishes';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { footprintInRoom, footprintOf, footprintsOverlap, inDoorway } from '@/lib/design/layout/manipulate';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { SelectedProduct } from '@/lib/calculator/types';
-import { defaultFinishes, keepChosen } from '@/lib/design/generateScene';
+import { defaultFinishes, keepChosen } from '@/lib/design/designer/generateScene';
 import type { FloorPlan, PlacedItem, PlanRoom, SurfaceFinish } from '@/lib/design/types';
 
 /**

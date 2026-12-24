@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { backMiddle, distanceToSegment, wallBehind } from '@/lib/design/pieceGeometry';
+import { backMiddle, distanceToSegment, wallBehind } from '@/lib/design/layout/pieceGeometry';
 import { round2 } from '@/lib/round';
-import { roomEdges } from '@/lib/design/planGeometry';
+import { roomEdges } from '@/lib/design/plan/planGeometry';
 import type { PlacedItem, Vec2 } from '@/lib/design/types';
 
 /**

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { STYLE_GUIDES, guideFit, styleGuideText, subStyleFor } from '@/lib/design/styleGuide';
+import { STYLE_GUIDES, guideFit, styleGuideText, subStyleFor } from '@/lib/design/designer/styleGuide';
 import { STYLE_IDS } from '@/lib/design/styles';
-import { seededRng } from '@/lib/design/random';
+import { seededRng } from '@/lib/design/layout/random';
 import type { StyleProfile } from '@/lib/design/types';
 
 const answered = (answers: Record<string, string>): StyleProfile => ({ answers, scores: { modern: 0, scandinavian: 0, industrial: 0, vintage: 0 } });

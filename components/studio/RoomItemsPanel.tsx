@@ -13,8 +13,8 @@ import Image from '@/components/ui/image';
 import { Trash2 } from 'lucide-react';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { localizedName } from '@/lib/i18n/labels';
-import { archetypeLabel } from '@/lib/design/catalog';
-import { itemCostGel } from '@/lib/design/kitchen';
+import { archetypeLabel } from '@/lib/design/products/catalog';
+import { itemCostGel } from '@/lib/design/layout/kitchen';
 import { cn, formatGEL } from '@/lib/utils';
 import type { PlacedItem, PlanRoom } from '@/lib/design/types';
 

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildPlanFromReading, labelArea, normaliseReading, type AiOpening, type AiPlanReading, type AiRoom, planMismatch } from '@/lib/design/aiPlan';
-import { parseArea } from '@/lib/design/measure';
-import { areaStep, squeezedPairs } from '@/lib/design/planAreas';
-import { SOLID, assignCells, boundaryRuns } from '@/lib/design/planGrid';
-import { blockBox, withoutInk, type InkImage } from '@/lib/design/planInk';
-import { withPartialWallSeparators } from '@/lib/design/separators';
-import { ensureWalls } from '@/lib/design/walls';
+import { buildPlanFromReading, labelArea, normaliseReading, type AiOpening, type AiPlanReading, type AiRoom, planMismatch } from '@/lib/design/reading/aiPlan';
+import { parseArea } from '@/lib/design/plan/measure';
+import { areaStep, squeezedPairs } from '@/lib/design/plan/planAreas';
+import { SOLID, assignCells, boundaryRuns } from '@/lib/design/plan/planGrid';
+import { blockBox, withoutInk, type InkImage } from '@/lib/design/reading/planInk';
+import { withPartialWallSeparators } from '@/lib/design/plan/separators';
+import { ensureWalls } from '@/lib/design/plan/walls';
 import type { FloorPlan } from '@/lib/design/types';
 
 const room = (name: string, type: AiRoom['type'], areaLabel: string | null, box: AiRoom['parts'][0]['box']): AiRoom => ({

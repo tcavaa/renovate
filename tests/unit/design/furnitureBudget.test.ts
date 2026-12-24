@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { applyReviewFixes } from '@/lib/design/aiProposal';
-import { buildBrief } from '@/lib/design/aiDesign';
-import { buildReviewBrief } from '@/lib/design/aiReview';
-import { furnitureCost, replayed, withinBudget, withoutDecor } from '@/lib/design/budget';
-import { generateScene } from '@/lib/design/generateScene';
-import { matchProducts, toSceneProduct, type CatalogProduct } from '@/lib/design/matcher';
-import { seededRng } from '@/lib/design/random';
+import { applyReviewFixes } from '@/lib/design/designer/aiProposal';
+import { buildBrief } from '@/lib/design/designer/aiDesign';
+import { buildReviewBrief } from '@/lib/design/designer/aiReview';
+import { furnitureCost, replayed, withinBudget, withoutDecor } from '@/lib/design/budget/budget';
+import { generateScene } from '@/lib/design/designer/generateScene';
+import { matchProducts, toSceneProduct, type CatalogProduct } from '@/lib/design/products/matcher';
+import { seededRng } from '@/lib/design/layout/random';
 import type { FloorPlan, PlacedItem } from '@/lib/design/types';
-import { ESSENTIALS } from '@/lib/design/sceneAudit';
+import { ESSENTIALS } from '@/lib/design/layout/sceneAudit';
 import { fixtureCatalog, fixturePlans } from '../../helpers/generationFixtures';
 
 const catalog = fixtureCatalog();

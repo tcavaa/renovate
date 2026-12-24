@@ -260,7 +260,7 @@ const EQUIPMENT: EquipmentEntry[] = [
 
   // --- TVs (placed by the layout engine over the living room's TV unit, not technical points) ---
   // One on its stand (deeper than 12 cm) stands on the unit's top; a flat one hangs on the wall
-  // over it (`settledElevation` in lib/design/matcher.ts). Sized by the screen's width.
+  // over it (`settledElevation` in lib/design/products/matcher.ts). Sized by the screen's width.
   {
     slug: 'tv-stand-50',
     title: 'Flat TV on two feet, 50-inch',

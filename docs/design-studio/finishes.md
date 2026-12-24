@@ -5,7 +5,7 @@ their textures, the style's own finishes (products too), whole rooms, single wal
 brush (metre-wide strips and square metres), floor zones, skirting boards and cornices, how a
 person browses them (the shelf's style and colour filters, the finishes catalogue) and how a
 partner adds one — and how each is priced: only where it shows.
-Read this before touching `lib/design/surfaces.ts`, `paint.ts`, `zones.ts`, `trims.ts`,
+Read this before touching `lib/design/finishes/surfaces.ts`, `paint.ts`, `zones.ts`, `trims.ts`,
 `finishQuantity.ts`, `finishBrowser.ts`, `components/design/FinishPanel.tsx`, the
 `FinishesTray`, `FinishCatalog`, or the finish actions of `store/designStore.ts`.
 
@@ -20,13 +20,13 @@ per-room floor and wall picks, carried into 3D).
 
 | File | Responsibility |
 |---|---|
-| `lib/design/surfaces.ts` | what a finish product is (`specs.surfaces`, `wet`, `textureScaleM`, maps), the style's look for a kind of room (`roomLook`, `defaultFinish`, `isWetRoomType`) and the product it is (`styleFinishProduct`, `styleFinish`, `isStyleFinish`, `withStyleFinishes`), `pricePerM2` |
+| `lib/design/finishes/surfaces.ts` | what a finish product is (`specs.surfaces`, `wet`, `textureScaleM`, maps), the style's look for a kind of room (`roomLook`, `defaultFinish`, `isWetRoomType`) and the product it is (`styleFinishProduct`, `styleFinish`, `isStyleFinish`, `withStyleFinishes`), `pricePerM2` |
 | `lib/design/styles.ts` | each style's `rooms` — the floor and wall of each kind of dry room — and the paints they are painted in (`PAINT_COLORS`, `paintLook`) |
-| `lib/design/zones.ts` | finishes on part of a surface: one wall (`wallIndex`), floor zones (`halfZone`, `wallStripZone`, `zoneFromRect`, clipped to the room), `wallFinishFor`, `finishCoverage`, `isBaseFinish` |
-| `lib/design/paint.ts` | the brush: floor cells, wall strips (`span`) and wall patches (`cells` as [column, row]) — `paintCell`, `paintSpan`, `paintPatch`, `patchAt`, `patchSpans`, `patchSpansOnWall`, `erasePatchFromStrip`, `patchesAreaM2` |
-| `lib/design/trims.ts` | skirting and cornice specs (`trimOutline` profiles, `hasTrims`, `trimLengthM`, `STYLE_TRIMS`, `trimFromProduct`, `defaultTrim`), the style's moulding as a product (`styleTrimProduct`, `styleTrim`) |
-| `lib/design/finishQuantity.ts` | `finishQuantity` — what a finish covers, shared by the store and the save route; `visibleFinishes` — what of it shows, which is what the budget buys |
-| `lib/design/finishBrowser.ts` | `FinishSurface`, `finishOptions` (a surface's finishes, best first), `finishUnitPrice` (per m², per m for a moulding), `narrowFinishShelf` (the tray's style and colour filters), `browseFinishes` (the catalogue's filters with counts) |
+| `lib/design/finishes/zones.ts` | finishes on part of a surface: one wall (`wallIndex`), floor zones (`halfZone`, `wallStripZone`, `zoneFromRect`, clipped to the room), `wallFinishFor`, `finishCoverage`, `isBaseFinish` |
+| `lib/design/finishes/paint.ts` | the brush: floor cells, wall strips (`span`) and wall patches (`cells` as [column, row]) — `paintCell`, `paintSpan`, `paintPatch`, `patchAt`, `patchSpans`, `patchSpansOnWall`, `erasePatchFromStrip`, `patchesAreaM2` |
+| `lib/design/finishes/trims.ts` | skirting and cornice specs (`trimOutline` profiles, `hasTrims`, `trimLengthM`, `STYLE_TRIMS`, `trimFromProduct`, `defaultTrim`), the style's moulding as a product (`styleTrimProduct`, `styleTrim`) |
+| `lib/design/finishes/finishQuantity.ts` | `finishQuantity` — what a finish covers, shared by the store and the save route; `visibleFinishes` — what of it shows, which is what the budget buys |
+| `lib/design/finishes/finishBrowser.ts` | `FinishSurface`, `finishOptions` (a surface's finishes, best first), `finishUnitPrice` (per m², per m for a moulding), `narrowFinishShelf` (the tray's style and colour filters), `browseFinishes` (the catalogue's filters with counts) |
 | `lib/design3d/wallGeometry.ts` | spans on a wall face (`buildWallGeometry`), `buildMouldingGeometry` |
 | `components/studio/Trays.tsx` → `FinishesTray` | surfaces (floor · walls · skirting · cornice), scopes, the colour swatches, the style picker (`StylePicker.tsx`), the catalogue button, swatches; `finishScopeChips` / `SURFACE_TABS` shared with the catalogue |
 | `components/studio/FinishCatalog.tsx` | every finish as a modal: search, filters, the texture at its real size, "take as the brush" / "lay in the room" |
@@ -57,7 +57,7 @@ a wall, a drawn rectangle) are still in the data model, drawn, selectable (the i
 `FinishPanel` for a selected zone) and priced — but nothing in the UI creates one at the moment:
 no page offers the board's `zone` tool and the tray has no zone scope (see Known gaps).
 
-## Browsing finishes: the shelf's filters and the catalogue (`lib/design/finishBrowser.ts`)
+## Browsing finishes: the shelf's filters and the catalogue (`lib/design/finishes/finishBrowser.ts`)
 
 **The tray's shelf is narrowed like the furniture shelf** (`narrowFinishShelf`): by **style** —
 the project's own ticked to begin with, a change of style on the style step followed, the
@@ -95,7 +95,7 @@ with the search, the filters and the open finish as they were (`FinishBrowserSta
 the studio page). While it is open the studio's keys are off and its Escape is its own (the
 brush survives it), as with the furniture catalogue.
 
-## Finishes (`lib/design/surfaces.ts`, `components/design/FinishPanel.tsx`)
+## Finishes (`lib/design/finishes/surfaces.ts`, `components/design/FinishPanel.tsx`)
 
 A finish is an ordinary product from `laminate`, `floor-tiles`, `wall-tiles` or `paint` (or a
 category under one of them) that carries a `textureUrl`; its `specs` say which surfaces it is
@@ -289,7 +289,7 @@ layer with no product (an old zone still waiting for its tile) hides nothing, an
 finishes claiming a whole surface only the first, the one drawn, is bought. The overlaps are
 worked out from the geometry; the areas themselves are the finishes' own quantities.
 
-## Painting a piece at a time (`lib/design/paint.ts`)
+## Painting a piece at a time (`lib/design/finishes/paint.ts`)
 
 The finishes tray has three scopes that behave like a game's brush rather than a form:
 **1 m²** paints one square of a room's floor, **1 m** one metre-wide strip of a wall floor
@@ -360,7 +360,7 @@ hung mirror there does nothing. It used to fall back to the room's own wall, so 
 outside painted the room inside it. The outside of the flat wears the neutral cut material and
 cannot be finished (a façade would be a feature of its own).
 
-## Skirting boards and cornices (`lib/design/trims.ts`)
+## Skirting boards and cornices (`lib/design/finishes/trims.ts`)
 
 A moulding is the one thing in the studio with no model file: it has no fixed length, so it
 is *swept* — its cross-section (`trimOutline`: flat, rounded, stepped, ogee, cove) is run
@@ -444,7 +444,7 @@ own", re-measuring after a resize, `ensureFinishProducts`),
   maps by hand. Adding them means two more uploads and `productFileUrls` learning the maps, so
   a replaced map is deleted too.
 - **A finish's colours are its texture's raw albedo**: a honey oak reads orange, a mid-tan
-  "beige" porcelain brown — the families are the furniture's (`lib/design/colors.ts`), tuned on
+  "beige" porcelain brown — the families are the furniture's (`lib/design/products/colors.ts`), tuned on
   models. A database that had finishes before colours were read needs `pnpm textures:colors`
   once (run on the local database 28 Sept 2026; production not yet).
 - **A style moulding's metres are those of the room when it was laid**, as a floor's area is: a

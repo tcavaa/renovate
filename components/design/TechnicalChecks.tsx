@@ -31,9 +31,9 @@ import { fill } from '@/lib/admin/list';
 import { cn } from '@/lib/utils';
 import { CEILING_PHASE, FLOOR_PHASE, workChoices } from '@/lib/calculator/constants';
 import type { HomeState } from '@/lib/calculator/types';
-import { defaultWorksForHomeState, normalizeWorks, phasesForWorks, technicalChecks, TECHNICAL_KIND_LIST, uncheckedTechnical, WORK_STAGES, worksForStage, type TechnicalCheck, type WorkStage } from '@/lib/design/technical';
-import { EXISTING_KEYS, effectiveExisting, type ExistingKey } from '@/lib/design/existing';
-import { isHeatedRoom, radiatorPoints, radiatorRoom, radiatorSections, roomHeatDemandW, sectionsForRoom } from '@/lib/design/radiators';
+import { defaultWorksForHomeState, normalizeWorks, phasesForWorks, technicalChecks, TECHNICAL_KIND_LIST, uncheckedTechnical, WORK_STAGES, worksForStage, type TechnicalCheck, type WorkStage } from '@/lib/design/technical/technical';
+import { EXISTING_KEYS, effectiveExisting, type ExistingKey } from '@/lib/design/plan/existing';
+import { isHeatedRoom, radiatorPoints, radiatorRoom, radiatorSections, roomHeatDemandW, sectionsForRoom } from '@/lib/design/technical/radiators';
 import type { FloorPlan } from '@/lib/design/types';
 
 /** One label per thing a flat can already have; the budget leaves each ticked one out. */

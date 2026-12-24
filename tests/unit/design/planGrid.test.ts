@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { assignCells, boundaryRuns, roomAnchor, wallsFromRuns } from '@/lib/design/planGrid';
-import { bareRuns, gapsAlong, inkFromGray, wallBandNear, type InkImage } from '@/lib/design/planInk';
+import { assignCells, boundaryRuns, roomAnchor, wallsFromRuns } from '@/lib/design/plan/planGrid';
+import { bareRuns, gapsAlong, inkFromGray, wallBandNear, type InkImage } from '@/lib/design/reading/planInk';
 
 describe('assignCells', () => {
   // Lines at 0, 2, 3, 5 m both ways: a 3 × 3 grid of cells.

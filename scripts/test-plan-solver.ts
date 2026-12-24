@@ -14,8 +14,8 @@
  * model call is worth making.
  */
 
-import { detectUnitSystem, formatLength, parseLength } from '../lib/design/measure';
-import { solvePlan, type RoughRoom } from '../lib/design/planSolver';
+import { detectUnitSystem, formatLength, parseLength } from '../lib/design/plan/measure';
+import { solvePlan, type RoughRoom } from '../lib/design/reading/planSolver';
 
 let failures = 0;
 

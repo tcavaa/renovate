@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { builtFloor, matchProducts, type CatalogProduct } from '@/lib/design/matcher';
+import { builtFloor, matchProducts, type CatalogProduct } from '@/lib/design/products/matcher';
 import { applyFurniturePicks } from '@/lib/design/fromCalculator';
-import { footprintsOverlap, isPlacementValid, snapPlacement } from '@/lib/design/manipulate';
-import { tightSpots } from '@/lib/design/clearance';
-import { reviewFindings } from '@/lib/design/aiReview';
-import { ruleViolations } from '@/lib/design/ruleChecks';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { footprintsOverlap, isPlacementValid, snapPlacement } from '@/lib/design/layout/manipulate';
+import { tightSpots } from '@/lib/design/layout/clearance';
+import { reviewFindings } from '@/lib/design/designer/aiReview';
+import { ruleViolations } from '@/lib/design/rules/ruleChecks';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { FloorPlan, Opening, PlacedItem, PlanRoom, TechnicalPoint } from '@/lib/design/types';
 
 /**

@@ -1,9 +1,9 @@
 import { round2 } from '@/lib/round';
 import type { HomeState, ProjectSummary, Room, SelectedProduct } from '@/lib/calculator/types';
 import type { DesignCost, DesignScene, FloorPlan } from '@/lib/design/types';
-import { FREE_DELIVERY_THRESHOLD_GEL, orderedLines, priceScene } from '@/lib/design/pricing';
-import { totalFloorAreaM2 } from '@/lib/design/planGeometry';
-import { namesWithVariant } from '@/lib/design/variants';
+import { FREE_DELIVERY_THRESHOLD_GEL, orderedLines, priceScene } from '@/lib/design/budget/pricing';
+import { totalFloorAreaM2 } from '@/lib/design/plan/planGeometry';
+import { namesWithVariant } from '@/lib/design/products/variants';
 import { calculationCost, type CalculationInput } from '@/lib/summary/calculatorSheet';
 
 /**

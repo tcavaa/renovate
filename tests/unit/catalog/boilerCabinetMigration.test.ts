@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BOILER_CABINET_MATERIALS, BOILER_CABINET_THERMAL_MATERIALS, KITCHEN_STORE, type BoilerCabinetMaterialSpec } from '../../../scripts/lib/kitchenMaterials';
-import { isThermalCabinet } from '@/lib/design/boilerCabinet';
-import { BOILER_CABINET_CATEGORY } from '@/lib/design/catalog';
+import { isThermalCabinet } from '@/lib/design/technical/boilerCabinet';
+import { BOILER_CABINET_CATEGORY } from '@/lib/design/products/catalog';
 
 /**
  * The boiler cabinet's materials reach a database two ways: the migrations a deploy runs

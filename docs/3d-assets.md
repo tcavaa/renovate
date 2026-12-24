@@ -544,7 +544,7 @@ the machine's Chrome when Playwright's Chromium is not installed).
 A made-to-measure kitchen is priced by the material the maker builds it in
 (`kitchen-material-ldsp`, `-mdf`, `-veneer`, per m² of façade), and a material with a model is
 drawn in place of the placed kitchen's own once the person chooses it (`drawnModelUrl` in
-`lib/design/kitchen.ts`; an assigned material only prices it).
+`lib/design/layout/kitchen.ts`; an assigned material only prices it).
 `pnpm models:kitchens` writes that model for each: a straight run of
 base units with its worktop, standing on y = 0, centred on x and z, the fronts along +z — the
 furniture frame of `public/models/stock` — in `public/models/kitchens/<slug>.glb`.
@@ -583,7 +583,7 @@ the same kind; a much longer run would want a longer source rather than wider fr
 
 ## Model colours
 
-**The colour filter is swatches of what is on the shelf.** `lib/design/colors.ts` sorts any
+**The colour filter is swatches of what is on the shelf.** `lib/design/products/colors.ts` sorts any
 hex into twelve families a person would name (hue, lightness and *chroma* — HSL saturation
 races to 1 near white, and a pale peach wood read as vivid orange), and the tray shows one
 swatch per family present among the products the other filters leave, with a count; a family

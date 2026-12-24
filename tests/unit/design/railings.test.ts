@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { MIN_RAILING_M, addOpening, countDoors, countWindows, moveOpening, openingCandidates, openingProductKind, primaryHalf, railingClash, railingFits, twinOf, updateOpening, withOpeningProducts, withOpeningTwins } from '@/lib/design/openings';
-import { deriveOpenings, edgeWallAreaM2, openingSpanUp, openingWallArea, refreshRoom, roomEdges, type PlanEdge } from '@/lib/design/planGeometry';
-import { partitionArea, partitionWall, standingWallIds, wallsToBuild } from '@/lib/design/partitions';
-import { priceOpenings } from '@/lib/design/pricing';
-import { trimLengthM } from '@/lib/design/trims';
-import { standardElectrical } from '@/lib/design/electrical';
-import { ensureWalls, planWallThickness, rebuildRooms, reprojectOpenings } from '@/lib/design/walls';
-import { planEdgeWalls, edgeWallKey } from '@/lib/design/wallPieces';
+import { MIN_RAILING_M, addOpening, countDoors, countWindows, moveOpening, openingCandidates, openingProductKind, primaryHalf, railingClash, railingFits, twinOf, updateOpening, withOpeningProducts, withOpeningTwins } from '@/lib/design/plan/openings';
+import { deriveOpenings, edgeWallAreaM2, openingSpanUp, openingWallArea, refreshRoom, roomEdges, type PlanEdge } from '@/lib/design/plan/planGeometry';
+import { partitionArea, partitionWall, standingWallIds, wallsToBuild } from '@/lib/design/plan/partitions';
+import { priceOpenings } from '@/lib/design/budget/pricing';
+import { trimLengthM } from '@/lib/design/finishes/trims';
+import { standardElectrical } from '@/lib/design/technical/electrical';
+import { ensureWalls, planWallThickness, rebuildRooms, reprojectOpenings } from '@/lib/design/plan/walls';
+import { planEdgeWalls, edgeWallKey } from '@/lib/design/plan/wallPieces';
 import { buildWallGeometry, WALL_SLOT_CAP } from '@/lib/design3d/wallGeometry';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { FloorPlan, PlanRoom, Vec2, Wall } from '@/lib/design/types';
 
 const rect = (id: string, x: number, z: number, w: number, d: number, type: PlanRoom['type']): PlanRoom =>

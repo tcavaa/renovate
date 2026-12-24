@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { kitchenRank, layoutPlan, layoutRoom } from '@/lib/design/autoLayout';
-import { kitchenWorktopM } from '@/lib/design/kitchenCorner';
-import { matchProducts, type CatalogProduct } from '@/lib/design/matcher';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { seededRng } from '@/lib/design/random';
-import { BALCONY_CHAIR_MAX_M, BALCONY_TWO_SEATS_M, COMPACT_TABLE_SIDES_M, KITCHEN_RUN_M, doorClearFloor } from '@/lib/design/rules';
+import { kitchenRank, layoutPlan, layoutRoom } from '@/lib/design/layout/autoLayout';
+import { kitchenWorktopM } from '@/lib/design/layout/kitchenCorner';
+import { matchProducts, type CatalogProduct } from '@/lib/design/products/matcher';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { seededRng } from '@/lib/design/layout/random';
+import { BALCONY_CHAIR_MAX_M, BALCONY_TWO_SEATS_M, COMPACT_TABLE_SIDES_M, KITCHEN_RUN_M, doorClearFloor } from '@/lib/design/rules/rules';
 import type { Opening, PlacedItem, PlanRoom } from '@/lib/design/types';
 import type { RoomType } from '@/lib/calculator/types';
 

@@ -29,7 +29,7 @@ import path from 'node:path';
 import { and, eq, inArray, isNotNull, isNull, like, notInArray, or } from 'drizzle-orm';
 import { db, pool } from '../lib/db';
 import { categories, products, stores } from '../lib/db/schema';
-import { archetypeLabel, getArchetype } from '../lib/design/catalog';
+import { archetypeLabel, getArchetype } from '../lib/design/products/catalog';
 import { buildCategoryTree, categoryForKind, subtreeIds, subtreeOfSlugs } from '../lib/catalog/tree';
 import { DEFAULT_CATEGORY_TREE } from '../lib/catalog/defaultTree';
 import type { ManifestModel } from './convert-models';
@@ -271,7 +271,7 @@ async function main() {
 
   // Central-heating radiators. Each model is one *section* and is sold by the section, so
   // the price is per section and the stored size is the section's — the studio repeats it
-  // as many times as the room's heat calls for (see `lib/design/radiators.ts`).
+  // as many times as the room's heat calls for (see `lib/design/technical/radiators.ts`).
   try {
     const radiators = JSON.parse(await readFile(path.join(process.cwd(), 'public', 'models', 'radiators', 'manifest.json'), 'utf8')) as { models: RadiatorManifestModel[] };
     await ensureCategory('radiators');
@@ -319,7 +319,7 @@ async function main() {
   // The technical points' equipment — electrical panels, boilers and water heaters, air
   // conditioners, cooker hoods, extractor fans, floor drains — and the TV and data sockets: one
   // product per downloaded model (`pnpm models:equipment`), one piece per point on the plan
-  // (`lib/design/equipment.ts`). The credit a CC BY / CC BY-SA licence asks for is the
+  // (`lib/design/technical/equipment.ts`). The credit a CC BY / CC BY-SA licence asks for is the
   // description; `rank` and an air conditioner's `coverM2` ride in `specs`.
   try {
     const equipment = JSON.parse(await readFile(path.join(process.cwd(), 'public', 'models', 'equipment', 'manifest.json'), 'utf8')) as { models: EquipmentManifestModel[] };
@@ -410,7 +410,7 @@ async function main() {
   console.log(`  ✓ ${BLIND_PRODUCTS.length} roller blinds`);
 
   // Skirting boards and cornices. These carry no model file at all: the studio sweeps the
-  // profile their `specs` name along every wall of the room (`lib/design/trims.ts`), so what
+  // profile their `specs` name along every wall of the room (`lib/design/finishes/trims.ts`), so what
   // is drawn is what is bought, by the running metre.
   for (const kind of ['skirting', 'cornice'] as const) {
     await ensureCategory(kind);

@@ -8,7 +8,7 @@
  */
 
 import * as THREE from 'three';
-import { showerArea, showerGlass } from '@/lib/design/shower';
+import { showerArea, showerGlass } from '@/lib/design/layout/shower';
 import type { FloorPlan, PlacedItem } from '@/lib/design/types';
 import { releaseMaterial } from './gpuRelease';
 

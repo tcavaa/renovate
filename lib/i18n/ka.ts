@@ -2416,7 +2416,7 @@ export const ka = {
     clickToSwap: 'დააჭირე შესაცვლელად',
     swapTitle: 'შეცვალე პროდუქტი',
     noAlternatives: 'ალტერნატივა არ მოიძებნა',
-    /** The item card's material variants (`lib/design/variants.ts`): the title, and the product's own look. */
+    /** The item card's material variants (`lib/design/products/variants.ts`): the title, and the product's own look. */
     variantTitle: 'ფერი და მასალა',
     variantOriginal: 'როგორც ფოტოზე',
     removeItem: 'წაშლა',

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { gapBetween, tightSpots, tightSpotsByItem } from '@/lib/design/clearance';
-import { rebuildRooms } from '@/lib/design/walls';
-import { pointInPolygon, refreshRoom } from '@/lib/design/planGeometry';
+import { gapBetween, tightSpots, tightSpotsByItem } from '@/lib/design/layout/clearance';
+import { rebuildRooms } from '@/lib/design/plan/walls';
+import { pointInPolygon, refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { PlacedItem, PlanRoom, Vec2, Wall } from '@/lib/design/types';
 
 const room: PlanRoom = refreshRoom({ id: 'r', type: 'bedroom', name: 'r', polygon: [{ x: 0, z: 0 }, { x: 6, z: 0 }, { x: 6, z: 4 }, { x: 0, z: 4 }], heightM: 2.8, areaM2: 0, perimeterM: 0, openings: [] });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { solvePlan, type RoughRoom } from '@/lib/design/planSolver';
+import { solvePlan, type RoughRoom } from '@/lib/design/reading/planSolver';
 
 const rough = (id: string, x0: number, y0: number, x1: number, y1: number, extra: Partial<RoughRoom> = {}): RoughRoom => ({ id, box: { x0, y0, x1, y1 }, widthM: null, depthM: null, ...extra }) as RoughRoom;
 

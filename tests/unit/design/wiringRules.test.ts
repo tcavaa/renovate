@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { suggestTechnical } from '@/lib/design/autoTechnical';
-import { dressBoard } from '@/lib/design/boardPicks';
-import { isLampOutlet, roomMiddle, standardElectrical, suggestElectrical, withFixtureProduct, withFixtureProducts } from '@/lib/design/electrical';
-import { lightingPlan } from '@/lib/design/lightingPlan';
-import type { CatalogProduct } from '@/lib/design/matcher';
-import { pointInPolygon, polygonCentroid, refreshRoom, roomEdges } from '@/lib/design/planGeometry';
-import { priceScene } from '@/lib/design/pricing';
-import { radiatorBody } from '@/lib/design/radiators';
-import { radiatorKeepouts, ruleViolations } from '@/lib/design/ruleChecks';
-import { APPLIANCE_SOCKET_M, HOOD_SOCKET_M, KITCHEN_SOCKET_M, TOWEL_RAIL_DEPTH_M, TOWEL_RAIL_HEIGHT_M, TOWEL_RAIL_WIDTH_M } from '@/lib/design/rules';
-import { studioParts } from '@/lib/design/studio';
-import { technicalSuggestions } from '@/lib/design/technical';
+import { suggestTechnical } from '@/lib/design/technical/autoTechnical';
+import { dressBoard } from '@/lib/design/plan/boardPicks';
+import { isLampOutlet, roomMiddle, standardElectrical, suggestElectrical, withFixtureProduct, withFixtureProducts } from '@/lib/design/technical/electrical';
+import { lightingPlan } from '@/lib/design/technical/lightingPlan';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import { pointInPolygon, polygonCentroid, refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
+import { priceScene } from '@/lib/design/budget/pricing';
+import { radiatorBody } from '@/lib/design/technical/radiators';
+import { radiatorKeepouts, ruleViolations } from '@/lib/design/rules/ruleChecks';
+import { APPLIANCE_SOCKET_M, HOOD_SOCKET_M, KITCHEN_SOCKET_M, TOWEL_RAIL_DEPTH_M, TOWEL_RAIL_HEIGHT_M, TOWEL_RAIL_WIDTH_M } from '@/lib/design/rules/rules';
+import { studioParts } from '@/lib/design/plan/studio';
+import { technicalSuggestions } from '@/lib/design/technical/technical';
 import type { ElectricalPoint, FloorPlan, Opening, PlacedItem, PlanRoom, TechnicalPoint, Vec2 } from '@/lib/design/types';
 
 /**

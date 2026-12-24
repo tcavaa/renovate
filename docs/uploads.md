@@ -93,7 +93,7 @@ only the content types listed for them; the type is never trusted, only a first 
   over 4096 px or they are over 20 MB: then they are scaled down, aspect kept, at the best smoothing
   the browser has — a PNG to PNG (lossless: thin lines and small figures stay sharp), a photo or
   scan to JPEG at 0.92. A PDF has already been rendered to a PNG in the browser
-  (`lib/design/planPdf.ts`, 2200 px). Nothing is squeezed to fit a request limit.
+  (`lib/design/reading/planPdf.ts`, 2200 px). Nothing is squeezed to fit a request limit.
 - **Studio screenshots** (a PNG of the canvas, several MB at retina size) go as WebP or JPEG at
   0.9 (`compressScreenshot`).
 - **GLBs** go through the browser half of the GLB recipe (WebP textures, meshopt geometry —

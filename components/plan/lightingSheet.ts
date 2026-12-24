@@ -5,8 +5,8 @@
  */
 
 import type { Dictionary } from '@/lib/i18n';
-import { archetypeLabel } from '@/lib/design/catalog';
-import { lightingPlan, type LightingMount } from '@/lib/design/lightingPlan';
+import { archetypeLabel } from '@/lib/design/products/catalog';
+import { lightingPlan, type LightingMount } from '@/lib/design/technical/lightingPlan';
 import type { ElectricalPoint, FloorPlan, LightCategory, PlacedItem } from '@/lib/design/types';
 import { electricalLabel } from './PlanToolbar';
 

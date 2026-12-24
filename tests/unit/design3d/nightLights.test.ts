@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hangingLampsKey, lightsFrom, nightLights } from '@/lib/design3d/buildStructure';
-import { placeElectrical } from '@/lib/design/electrical';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { placeElectrical } from '@/lib/design/technical/electrical';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { ElectricalPoint, FloorPlan, PlacedItem, PlanRoom, Vec2 } from '@/lib/design/types';
 
 /**
@@ -109,7 +109,7 @@ describe('the hanging lamps the fittings read', () => {
 
 describe('the light’s colour by room (the design rules)', () => {
   it('lights living rooms and bedrooms warm and the kitchen neutral, and the glow follows', async () => {
-    const { kelvinHex, roomLightK } = await import('@/lib/design/rules');
+    const { kelvinHex, roomLightK } = await import('@/lib/design/rules/rules');
     expect(roomLightK('bedroom').k).toBeLessThanOrEqual(3000);
     expect(roomLightK('kitchen').k).toBeGreaterThanOrEqual(3500);
     const lights = nightLights(plan(), points());

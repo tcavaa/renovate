@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { auth } from '@/auth';
 import { getDesignCatalog, loadOwnProducts } from '@/lib/api/designCatalog';
 import { handle } from '@/lib/api/route';
-import { packCatalog } from '@/lib/design/catalogWire';
+import { packCatalog } from '@/lib/design/products/catalogWire';
 import { storage } from '@/lib/storage';
 
 export const runtime = 'nodejs';
@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
  * rather than a page of it — with the 3D library about 2 000 products. In exchange, changing
  * style, budget or an individual product is instant and needs no network. The payload is
  * assembled once on the server and cached until an admin write invalidates it (see
- * `lib/api/designCatalog.ts`), and it is sent packed (`lib/design/catalogWire.ts`: stores by id,
+ * `lib/api/designCatalog.ts`), and it is sent packed (`lib/design/products/catalogWire.ts`: stores by id,
  * storage URLs without their shared prefix, no `null`s) — about half the JSON.
  *
  * The browser keeps its copy and asks again with its ETag every time (`no-cache`): the answer

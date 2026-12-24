@@ -14,7 +14,7 @@ import './lib/loadEnv';
 import { and, eq, isNull } from 'drizzle-orm';
 import { db, pool } from '../lib/db';
 import { categories, products, stores, workers } from '../lib/db/schema';
-import { archetypeLabel } from '../lib/design/catalog';
+import { archetypeLabel } from '../lib/design/products/catalog';
 import { CATEGORY_RU, PRODUCT_I18N, STORE_I18N, WORKER_I18N, humanizeSlug } from './lib/translations';
 
 async function main() {

@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { arrangedOff, companionId, companionsOf, COMPANION_KINDS, followsWhenMatched, hostIdOf, hostOf, inFrontOf, isTuckingChair, laidOffSlots, measuredOff, placedOff, seatedTogether, tucksUnder, withoutOrphans } from '@/lib/design/relations';
-import { ARCHETYPES } from '@/lib/design/catalog';
-import { generateScene, reviewedScene } from '@/lib/design/generateScene';
-import { layoutRoom } from '@/lib/design/autoLayout';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { arrangedOff, companionId, companionsOf, COMPANION_KINDS, followsWhenMatched, hostIdOf, hostOf, inFrontOf, isTuckingChair, laidOffSlots, measuredOff, placedOff, seatedTogether, tucksUnder, withoutOrphans } from '@/lib/design/layout/relations';
+import { ARCHETYPES } from '@/lib/design/products/catalog';
+import { generateScene, reviewedScene } from '@/lib/design/designer/generateScene';
+import { layoutRoom } from '@/lib/design/layout/autoLayout';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { FloorPlan, PlacedItem, PlanRoom } from '@/lib/design/types';
 
 /**
@@ -321,8 +321,8 @@ describe('who belongs to whom, each relation from the one source', () => {
 describe('the chairs\' partners, read off the chairs\' own rules', () => {
   it('seats a chair at, and tucks it under, the piece its placement rule names — a rule changed, both follow it', async () => {
     vi.resetModules();
-    vi.doMock('@/lib/design/catalog', async (importOriginal) => {
-      const actual = await importOriginal<typeof import('@/lib/design/catalog')>();
+    vi.doMock('@/lib/design/products/catalog', async (importOriginal) => {
+      const actual = await importOriginal<typeof import('@/lib/design/products/catalog')>();
       const moved = (kind: string, to: PlacedItem['slot']) => {
         const archetype = actual.ARCHETYPES[kind];
         if (archetype.placement.type !== 'relative') throw new Error(`${kind} is not placed relative to another piece`);
@@ -337,7 +337,7 @@ describe('the chairs\' partners, read off the chairs\' own rules', () => {
       };
     });
     try {
-      const r = await import('@/lib/design/relations');
+      const r = await import('@/lib/design/layout/relations');
       const p = (kind: string, slot: PlacedItem['slot'] = kind as PlacedItem['slot']) => ({ kind, slot });
       // Seated round the piece its rule names, and following it until it is matched.
       expect(r.seatedAt('dining_chair')).toBe('kitchen_island');
@@ -349,13 +349,13 @@ describe('the chairs\' partners, read off the chairs\' own rules', () => {
       expect(r.tucksUnder({ kind: 'dining_table' }, { kind: 'office_chair' })).toBe(true);
       expect(r.tucksUnder({ kind: 'office_chair' }, { kind: 'desk' })).toBe(false);
     } finally {
-      vi.doUnmock('@/lib/design/catalog');
+      vi.doUnmock('@/lib/design/products/catalog');
       vi.resetModules();
     }
   });
 
   it('seats only the dining chair round its table; the desk chair is measured off its desk', async () => {
-    const { seatedAt } = await import('@/lib/design/relations');
+    const { seatedAt } = await import('@/lib/design/layout/relations');
     expect(seatedAt('dining_chair')).toBe('dining_table');
     expect(seatedAt('office_chair')).toBeNull();
     expect(seatedAt('nightstand')).toBeNull();

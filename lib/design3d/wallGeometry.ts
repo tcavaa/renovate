@@ -25,8 +25,8 @@
  */
 
 import * as THREE from 'three';
-import type { PlanEdge } from '@/lib/design/planGeometry';
-import type { WallPiece } from '@/lib/design/wallPieces';
+import type { PlanEdge } from '@/lib/design/plan/planGeometry';
+import type { WallPiece } from '@/lib/design/plan/wallPieces';
 
 export interface WallHole {
   /**

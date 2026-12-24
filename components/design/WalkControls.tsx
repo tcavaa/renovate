@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { buildWalkable, findStandingSpot } from '@/lib/design/manipulate';
+import { buildWalkable, findStandingSpot } from '@/lib/design/layout/manipulate';
 import type { FloorPlan, PlacedItem, Vec2 } from '@/lib/design/types';
 
 const EYE_HEIGHT_M = 1.62;

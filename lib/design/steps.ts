@@ -23,7 +23,7 @@
  */
 
 import type { HomeState } from '@/lib/calculator/types';
-import type { TechnicalCheck } from '@/lib/design/technical';
+import type { TechnicalCheck } from '@/lib/design/technical/technical';
 import type { DesignMode } from '@/lib/design/types';
 
 /** The studio's steps, in the order they were numbered; which are walked depends on the mode (`designStepOrder`). */

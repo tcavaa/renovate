@@ -6,7 +6,7 @@
  *
  * What it is for: a store sends the same sofa twice, in two fabrics. One file is the product's
  * model; the other is only read here, its textures uploaded and appended to the product as a
- * material variant (`lib/design/variants.ts`, `components/admin/VariantsEditor.tsx`). The second
+ * material variant (`lib/design/products/variants.ts`, `components/admin/VariantsEditor.tsx`). The second
  * model is never stored.
  */
 

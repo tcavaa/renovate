@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { CatalogProduct } from '@/lib/design/matcher';
-import { GAME_ROOMS, answer, currentPiece, hintRoom, pickRound, playablePieces, roomForKind, roundOver, startRound } from '@/lib/design/placementGame';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import { GAME_ROOMS, answer, currentPiece, hintRoom, pickRound, playablePieces, roomForKind, roundOver, startRound } from '@/lib/design/layout/placementGame';
 
 let nextId = 1;
 const product = (kind: string | null, model = true): CatalogProduct =>

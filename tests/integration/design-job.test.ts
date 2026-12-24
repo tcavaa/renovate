@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DesignJob, Project } from '@/lib/db/schema';
-import { MAX_AI_GENERATIONS, type AiProposal } from '@/lib/design/aiProposal';
+import { MAX_AI_GENERATIONS, type AiProposal } from '@/lib/design/designer/aiProposal';
 import { RATE_RULES } from '@/lib/api/rateLimit';
 import { env } from '@/lib/env';
-import type { AiReview } from '@/lib/design/aiReview';
+import type { AiReview } from '@/lib/design/designer/aiReview';
 import type { DesignScene, FloorPlan } from '@/lib/design/types';
-import { generationAction, JOB_STALE_MS, startRefusal } from '@/lib/design/generationJob';
+import { generationAction, JOB_STALE_MS, startRefusal } from '@/lib/design/designer/generationJob';
 import { GENERATION_CATALOG, generationPlan, generationProposal } from '../helpers/generation';
 
 /**
@@ -90,15 +90,15 @@ const plan = vi.hoisted(() => ({ free: false }));
 vi.mock('@/lib/plans/server', () => ({ featureAccess: async () => ({ plan: plan.free ? 'free' : 'premium', has: () => !plan.free, needs: () => 'premium' }) }));
 
 const claude = vi.hoisted(() => ({ design: null as null | (() => Promise<unknown>), review: null as null | (() => Promise<unknown>), designCalls: [] as Array<Record<string, unknown>>, reviewCalls: 0 }));
-vi.mock('@/lib/design/aiDesign', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/design/aiDesign')>()),
+vi.mock('@/lib/design/designer/aiDesign', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/design/designer/aiDesign')>()),
   designWithClaude: async (request: Record<string, unknown>) => {
     claude.designCalls.push(request);
     return claude.design!();
   },
 }));
-vi.mock('@/lib/design/aiReview', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/design/aiReview')>()),
+vi.mock('@/lib/design/designer/aiReview', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/design/designer/aiReview')>()),
   reviewWithClaude: async () => {
     claude.reviewCalls += 1;
     return claude.review!();

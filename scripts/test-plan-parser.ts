@@ -9,12 +9,12 @@
  * and exits non-zero on a regression, which is what you want when tuning CV thresholds.
  */
 
-import { parseFloorPlan } from '../lib/design/planParser';
+import { parseFloorPlan } from '../lib/design/reading/planParser';
 import {
   buildPlanFromRegions,
   metresPerPixelFromArea,
   totalFloorAreaM2,
-} from '../lib/design/planGeometry';
+} from '../lib/design/plan/planGeometry';
 
 type Gap = [number, number];
 

@@ -4,7 +4,7 @@ Wall treatments that are not a product with a model — slatted fields, stone sl
 mouldings, built-out niches, light lines and coves, upholstered or relief panels, brick or concrete
 cladding, murals, tiled fields — built in code and fitted to the walls, and the AI designer that
 places them (with the furniture and the finishes) after the style test. Read this before touching
-`lib/design/decor/`, `lib/design3d/decor.ts`, `lib/design/aiDesign.ts`, `aiReview.ts`,
+`lib/design/decor/`, `lib/design3d/decor.ts`, `lib/design/designer/aiDesign.ts`, `aiReview.ts`,
 `aiProposal.ts`, `generateScene.ts`, `generationJob.ts`, `lib/api/designJob.ts`, the
 `/api/design/ai-generate` or `/api/design/ai-review` route, `DecorPanel`, or the decor materials.
 
@@ -21,8 +21,8 @@ proposal goes through) · [3d-engine.md](3d-engine.md) · [studio.md](studio.md)
 | `lib/design/decor/families.ts` | `DECOR_FAMILIES`: each family's slots, the material kinds each slot takes, its default knobs; `slotTakes`, `hasLed`; `STYLE_DECOR_FAMILIES` (the families each style takes) and `styleTakesLed` (Modern only) |
 | `lib/design/decor/resize.ts` | a piece resized and moved by hand: `dragDecorHandle` (an arrow dragged to a point on its wall), `resizeDecor` (the card's width, height, height off the floor, distance from the wall's start), `moveDecor` (dragged by its body: along its wall, up it, onto another wall), `decorExtent`, `isResizable`, `isMovable`, `standsOnFloor`, `resizesFromMiddle` |
 | `lib/design/decor/housing.ts` | furniture and what is built for it kept together: `housingOf`, `adoptHoused`, `followHoused` (the furniture moved), `carryHoused` / `carryCompanions` (the housing moved; a dryer, a tap, a mixer ride with their piece), `houseItem` / `boxFor` (built for a piece set down), `cabinetAtExtent` (joinery resized section by section), `freeExtent` (joinery never runs into anything), `joineryObstacles` / `withJoinery` (furniture keeps out of joinery) |
-| `lib/design/fitted.ts` | what the store runs: `settleFitted` (after every change to the furniture), `withFitted` (a piece set down, or asked on its card), `takesHousing`, `lacksHousing` |
-| `lib/design/kitchenCorner.ts` | a corner (L-shaped) kitchen: `kitchenLeg`, `kitchenLegOf`, `runIntoCorner`, `runFromCorner`, `followKitchenLegs`, `resizedKitchenLeg`, `fitKitchenCorners` (the generation's), `kitchenCornerFloor` (the floor that pass would take, asked by the layout before it stands the washing machine in a kitchen), `kitchenWorktopM` (the run and the leg that pass would turn, what the layout's kitchen fallbacks measure a worktop by) |
+| `lib/design/layout/fitted.ts` | what the store runs: `settleFitted` (after every change to the furniture), `withFitted` (a piece set down, or asked on its card), `takesHousing`, `lacksHousing` |
+| `lib/design/layout/kitchenCorner.ts` | a corner (L-shaped) kitchen: `kitchenLeg`, `kitchenLegOf`, `runIntoCorner`, `runFromCorner`, `followKitchenLegs`, `resizedKitchenLeg`, `fitKitchenCorners` (the generation's), `kitchenCornerFloor` (the floor that pass would take, asked by the layout before it stands the washing machine in a kitchen), `kitchenWorktopM` (the run and the leg that pass would turn, what the layout's kitchen fallbacks measure a worktop by) |
 | `lib/design3d/decorHandles.ts` | the selected piece's arrows and frame in 3D: `makeDecorHandles`, `placeDecorHandles`, `hideDecorHandles`, `decorDepth` |
 | `lib/design/decor/materials.ts` | decor materials: `DECOR_MATERIAL_CATEGORY` (`decor-materials`), the kinds (`decor-<kind>` sub-categories), `isDecorMaterial`, `decorMaterialsOf`, `defaultDecorMaterial` (an LED defaults to the warmest), `decorSpecs`, `ledColor` |
 | `lib/design/decor/layout.ts` | the fit, pure and in the wall's frame: `decorWall`, `freeSpans`, `fitSlats`, `fitMoulding`, `fitNiche`, `fitField`, `fitLight` |
@@ -30,15 +30,15 @@ proposal goes through) · [3d-engine.md](3d-engine.md) · [studio.md](studio.md)
 | `lib/design/decor/resolve.ts` | intents → pieces: `resolveDecor` / `resolveRoomDecor` (anchors, walls, stretches off doors, windows, fixtures, radiators and tall joinery, the placement over low joinery, heights, `sanitizeParams`, `resolveMaterials`), `withPlacement` (the card's placement), `wallBehind`, `decorMaterialFrom` |
 | `lib/design/decor/overBuilt.ts` | decor and the low joinery under it (decision 8): `DECOR_PLACEMENTS`, `DEFAULT_PLACEMENT` (above), `LOW_BUILT_MAX_M`, `MIN_ABOVE_M`, `OVER_BUILT_FAMILIES`, `builtRects` / `builtRectsOnWall` (a cabinet section by section), `placementOver` (behind, above or beside, read from where a piece is) |
 | `lib/design3d/decor.ts` | `buildDecor` / `buildDecorPiece`: every family in 3D from the same fit; its own material cache (`decorMaterial`, `releaseDecorMaterials`); LED glow cards |
-| `lib/design/aiProposal.ts` | the proposal's shape and how it becomes a flat: `proposalPicks`, `withProposalFinishes`, `proposalDecor`, `proposalNotes`, `MAX_AI_GENERATIONS`; `withoutArtOverDecor` (no print over built decor); `applyReviewFixes` (the check's fixes, pure) |
-| `lib/design/aiReview.ts` | server only: the designer's check of the furnished flat — `reviewFindings` (what measuring each room finds wrong), `buildReviewBrief`, `REVIEW_SCHEMA`, `validateReview`, `reviewWithClaude` |
-| `lib/design/aiDesign.ts` | server only: `buildBrief` (the flat, the candidates, the decor materials and references), `SYSTEM_PROMPT`, `DESIGN_SCHEMA`, `designWithClaude`, `validateProposal`, `DESIGN_MODEL` |
-| `lib/design/generateScene.ts` | laying the flat out, pure and isomorphic: `generateScene` (the store's `generate` and the server's job both run it), `reviewedScene` (the check's fixes and notes), `defaultFinishes`, `keepChosen`, `placeableOnly` |
-| `lib/design/generationJob.ts` | the job's rules, pure: `GenerationJobView`, `GenerationStatus`, `FUNCTION_MAX_MS`, `REVIEW_START_MS`, `JOB_STALE_MS` (320 s), `JOB_MAX_MINUTES`, the deadlines, `JOB_POLL_MS`, `isStale`, `jobRunning` (the save route's `DESIGN_GENERATING`), `jobError` / `readJobError`, `calledDesigner`, `wroteDesignersFlat`, `aiFallback` / `startRefusal` (what the person is told), `generationAction` (wait / reload / engine / none) |
+| `lib/design/designer/aiProposal.ts` | the proposal's shape and how it becomes a flat: `proposalPicks`, `withProposalFinishes`, `proposalDecor`, `proposalNotes`, `MAX_AI_GENERATIONS`; `withoutArtOverDecor` (no print over built decor); `applyReviewFixes` (the check's fixes, pure) |
+| `lib/design/designer/aiReview.ts` | server only: the designer's check of the furnished flat — `reviewFindings` (what measuring each room finds wrong), `buildReviewBrief`, `REVIEW_SCHEMA`, `validateReview`, `reviewWithClaude` |
+| `lib/design/designer/aiDesign.ts` | server only: `buildBrief` (the flat, the candidates, the decor materials and references), `SYSTEM_PROMPT`, `DESIGN_SCHEMA`, `designWithClaude`, `validateProposal`, `DESIGN_MODEL` |
+| `lib/design/designer/generateScene.ts` | laying the flat out, pure and isomorphic: `generateScene` (the store's `generate` and the server's job both run it), `reviewedScene` (the check's fixes and notes), `defaultFinishes`, `keepChosen`, `placeableOnly` |
+| `lib/design/designer/generationJob.ts` | the job's rules, pure: `GenerationJobView`, `GenerationStatus`, `FUNCTION_MAX_MS`, `REVIEW_START_MS`, `JOB_STALE_MS` (320 s), `JOB_MAX_MINUTES`, the deadlines, `JOB_POLL_MS`, `isStale`, `jobRunning` (the save route's `DESIGN_GENERATING`), `jobError` / `readJobError`, `calledDesigner`, `wroteDesignersFlat`, `aiFallback` / `startRefusal` (what the person is told), `generationAction` (wait / reload / engine / none) |
 | `lib/api/designJob.ts` | server only: the generation job — `startDesignJob`, `runDesignStage`, `runReviewStage`, `settleStaleJob`, `generationStatus`, `jobToken` / `validJobToken` |
 | `lib/api/designJobRows.ts` | the job's queries, one each (`withJobLock`, `claimJob`, `writeDesignForJob` …) — mocked in memory by the tests |
 | `lib/api/designWrite.ts` | a design write's columns (`designWriteColumns`: repriced, its budget worked out) and the plan's locks (`refusedDesignChange`) — the save route's and the job's |
-| `lib/design/aiDesignClient.ts` | the browser's side: `generationStatus` (null on any failure), `startAiGeneration` (`{ job }`, or `{ refused }` with why) |
+| `lib/design/designer/aiDesignClient.ts` | the browser's side: `generationStatus` (null on any failure), `startAiGeneration` (`{ job }`, or `{ refused }` with why) |
 | `app/api/design/ai-generate/route.ts` | `GET` → `{ enabled }`, with `?projectId=` also `{ job, designGenerated, planRefused }`; `POST` starts a job → 202 `{ job }`, or 503/429 (`AI_LIMIT`, `AI_PAUSED`, `AI_DAILY_LIMIT`, `AI_BUSY`, the rate limit)/409 with `fallback: 'engine'` (402 on the plan's locks) |
 | `app/api/design/ai-review/route.ts` | the job's second invocation: `POST` from the server itself, signed (`x-design-job`, `x-design-job-token`) → 202, the check run after the answer; 403 otherwise |
 | `components/design/GenerationOverlay.tsx` | the overlay, paced by the job's stage |
@@ -147,10 +147,10 @@ The reference library's rules, as code:
   plinth, the boiler's louvres. **Not the AI's** (`AI_DECOR_FAMILIES`; its materials are not
   offered to it); every style takes it (`STYLE_DECOR_FAMILIES`). Not in `STANDS_OUT`: what it
   houses — the basin on the vanity, the washer in its column — stays where it stands. Built by the
-  bathroom pass (vanity, washer column), the hall pass (`lib/design/hall.ts`: the hall's wardrobe
+  bathroom pass (vanity, washer column), the hall pass (`lib/design/layout/hall.ts`: the hall's wardrobe
   with the boiler's section where the flat's boiler hangs on its stretch —
   [technical-and-fittings.md](technical-and-fittings.md)) and the bedroom pass
-  (`lib/design/bedroom.ts`: a wall of wardrobe, below); the AI room check sees them as fixed
+  (`lib/design/layout/bedroom.ts`: a wall of wardrobe, below); the AI room check sees them as fixed
   (`ENGINE_DECOR` in `aiReview.ts`).
 - **A wall of wardrobe** (`fitWardrobes`, `wallOfWardrobeFit`; Nini, 23 Nov 2026, decision 4): on
   the shop wardrobe's wall when that wall is otherwise empty (its free stretch `freeStretch` the
@@ -403,7 +403,7 @@ surround are one thing to the person and two records here — a `PlacedItem` wit
   behind the piece or no room, it says so.
 - **Joinery never runs into anything** (`freeExtent`, `freeStretch`): built, moved or resized, a
   cabinet stays inside the stretch of its wall clear of the doors and windows, the furniture (but
-  what it houses) — each piece as the floor it takes (`floorTaken`, `lib/design/shower.ts`: a
+  what it houses) — each piece as the floor it takes (`floorTaken`, `lib/design/layout/shower.ts`: a
   shower's tray and glass, not the 50 cm column at its back; a cabin larger than its tray its own
   size; a WC with its back on the wall where it will stand in front of its box, its 40 cm side room
   met but not entered) — and the other joinery and boxes (`decorFootprint`); a window stops it
@@ -470,7 +470,7 @@ the project opens furnished afterwards.
    while no page waited: the next visit to the style step waits for the person's press, and that
    run used none of the design's AI runs).
    **The person is told when the designer did not design the flat** (`GenerationOverlay`
-   `fallback`, `AiFallback` in `lib/design/generationJob.ts`): when the engine lays it out instead —
+   `fallback`, `AiFallback` in `lib/design/designer/generationJob.ts`): when the engine lays it out instead —
    here, or on the server after the designer failed — the overlay ends on "the AI designer could
    not design this flat, so the engine laid it out" and why (`startRefusal` for a start refused,
    `aiFallback` for a job: the design's AI runs used up — and that it can be changed by hand in the
@@ -570,7 +570,7 @@ the project opens furnished afterwards.
    the finishes; the decor materials and each
    reference's concepts come in a random order; and the run gets a **direction**, a palette and
    mood within the style drawn from `DIRECTIONS` (six per style). The brief also carries the
-   owner's **style guide** (`lib/design/styleGuide.ts`: the style's look, palette, materials,
+   owner's **style guide** (`lib/design/designer/styleGuide.ts`: the style's look, palette, materials,
    furniture, kitchen, lighting and walls) and the flat's **sub-style** — the one the style test's
    answers point to (`subStyleFor`: loft or concrete minimal for industrial, contemporary or
    mid-century for modern, traditional, French country, farmhouse or bohemian for vintage), drawn
@@ -578,7 +578,7 @@ the project opens furnished afterwards.
    by (palette of 2–3 colours and an accent, light in three layers at the room's colour
    temperature, curtains from the ceiling, the sizes of a shower, a basin, a wardrobe; the decor's
    default heights). **The prompts' numbers are the code's** (`DESIGN_PROMPT`, and the check's
-   `REVIEW_PROMPT`): read from `lib/design/rules.ts` (`BASIN_TOP_M`, `SHOWER_MIN_M` and the largest
+   `REVIEW_PROMPT`): read from `lib/design/rules/rules.ts` (`BASIN_TOP_M`, `SHOWER_MIN_M` and the largest
    square of `SHOWER_SIZES_M`, `WARDROBE_DEPTH_M` / `SHALLOW_WARDROBE_DEPTH_M`, the light's
    `WARM_LIGHT_K` / `NEUTRAL_LIGHT_K`, `BLIND_STYLES` / `BLIND_ROOMS`, `KITCHEN_CIRCULATION_M`) and
    from the decor's own defaults (`defaultHeight` in `resolve.ts`, the niche's depth in
@@ -604,7 +604,7 @@ the project opens furnished afterwards.
    keeps as many pieces as it takes (`maxDecor`: one in a hallway, a kitchen or a bathroom,
    `MAX_DECOR_PER_ROOM` elsewhere; the prompt says the same), the first asked of those that can be
    built — one the flat cannot take does not stand in for one it can. The flat is then laid out by **`generateScene`**
-   (`lib/design/generateScene.ts`) — the function the browser's store runs for `generate`, from the
+   (`lib/design/designer/generateScene.ts`) — the function the browser's store runs for `generate`, from the
    same seed (the job's), so the server's flat is the one the browser would have laid out — and
    written as a design save made on the server (`designWriteColumns`: every product repriced, the
    budget worked out, the calculation's columns left alone; the versions emptied, as a generation
@@ -654,7 +654,7 @@ the project opens furnished afterwards.
    points are hung from the panel (`underCeilingDecor`), not through it.
    `scene.generation` records the run.
 4. **The designer checks the flat it furnished** (`runReviewStage`, in the second invocation's own
-   300 s; `lib/design/aiReview.ts`): the pieces as the row holds them (their products the
+   300 s; `lib/design/designer/aiReview.ts`): the pieces as the row holds them (their products the
    catalogue's, repriced on the design write), every one with a product and a kind the engine
    knows, and the decor. The brief describes each room as built — its walls with doors and windows, every piece
    with its product, real size and where it stands (back to which wall, how far along, hung how

@@ -5,7 +5,7 @@
  * things `generationInvariants.test.ts` holds whole flats to, on a hand-built room.
  */
 
-import { auditScene, issueMetric, type SceneIssueCode } from '../../lib/design/sceneAudit';
+import { auditScene, issueMetric, type SceneIssueCode } from '@/lib/design/layout/sceneAudit';
 import type { DecorPiece, ElectricalPoint, FloorPlan, PlacedItem, PlanRoom } from '../../lib/design/types';
 
 /**

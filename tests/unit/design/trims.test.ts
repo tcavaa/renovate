@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { STYLE_TRIMS, defaultTrim, styleTrim, styleTrimProduct, trimFromProduct, trimLengthM, trimOptions, trimOutline } from '@/lib/design/trims';
-import { defaultFinishes } from '@/lib/design/generateScene';
-import { priceScene } from '@/lib/design/pricing';
-import { withStyleFinishes } from '@/lib/design/surfaces';
-import { polygonAreaM2, polygonPerimeterM, signedArea } from '@/lib/design/planGeometry';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { STYLE_TRIMS, defaultTrim, styleTrim, styleTrimProduct, trimFromProduct, trimLengthM, trimOptions, trimOutline } from '@/lib/design/finishes/trims';
+import { defaultFinishes } from '@/lib/design/designer/generateScene';
+import { priceScene } from '@/lib/design/budget/pricing';
+import { withStyleFinishes } from '@/lib/design/finishes/surfaces';
+import { polygonAreaM2, polygonPerimeterM, signedArea } from '@/lib/design/plan/planGeometry';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { DesignScene, FloorPlan, PlanRoom, TrimProfile } from '@/lib/design/types';
 
 const polygon = [

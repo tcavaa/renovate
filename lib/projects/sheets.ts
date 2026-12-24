@@ -3,7 +3,7 @@ import type { Project } from '@/lib/db/schema';
 import type { HomeState, SelectedProduct } from '@/lib/calculator/types';
 import type { RateBook } from '@/lib/calculator/rates';
 import { loadProductStores } from '@/lib/api/productPrices';
-import { priceScene, type BudgetLine } from '@/lib/design/pricing';
+import { priceScene, type BudgetLine } from '@/lib/design/budget/pricing';
 import type { DesignScene, FloorPlan } from '@/lib/design/types';
 import { basketLabels } from '@/lib/i18n/labels';
 import type { Dictionary } from '@/lib/i18n/ka';

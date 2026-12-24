@@ -3,9 +3,9 @@
 import { useEffect, useMemo } from 'react';
 import { useDesignCatalog } from '@/hooks/useDesignCatalog';
 import { useCalculatorPlanStore } from '@/store/designStore';
-import type { CatalogProduct } from '@/lib/design/matcher';
-import { equipmentSignature } from '@/lib/design/equipment';
-import { openingProductKind } from '@/lib/design/openings';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import { equipmentSignature } from '@/lib/design/technical/equipment';
+import { openingProductKind } from '@/lib/design/plan/openings';
 
 /**
  * The calculator's board dressed as a design is: once the design catalogue is in, every door,

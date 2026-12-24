@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { budgetSections, budgetSummary, priceScene } from '@/lib/design/pricing';
-import { tradesNeeded } from '@/lib/design/trades';
-import { addOpening } from '@/lib/design/openings';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { budgetSections, budgetSummary, priceScene } from '@/lib/design/budget/pricing';
+import { tradesNeeded } from '@/lib/design/budget/trades';
+import { addOpening } from '@/lib/design/plan/openings';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { DesignScene, ElectricalPoint, FloorPlan, PlanRoom, Vec2 } from '@/lib/design/types';
 
 const P = (x: number, z: number): Vec2 => ({ x, z });

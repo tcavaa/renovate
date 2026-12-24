@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { fitSwapped, footprintOf, footprintsOverlap, hangOnWall, hungWall, isPlacementValid, isWallHung, itemFootprints, rotateItem, snapPlacement } from '@/lib/design/manipulate';
-import { getArchetype } from '@/lib/design/catalog';
-import { withPartialWallSeparators, withSplitRoomTypes } from '@/lib/design/separators';
-import { rebuildRooms } from '@/lib/design/walls';
-import { clearFootprintMasks, maskFromGrid, registerFootprintMask } from '@/lib/design/footprintMasks';
-import { floorWalls, openFloor, pointInPolygon, refreshRoom, roomEdges } from '@/lib/design/planGeometry';
+import { fitSwapped, footprintOf, footprintsOverlap, hangOnWall, hungWall, isPlacementValid, isWallHung, itemFootprints, rotateItem, snapPlacement } from '@/lib/design/layout/manipulate';
+import { getArchetype } from '@/lib/design/products/catalog';
+import { withPartialWallSeparators, withSplitRoomTypes } from '@/lib/design/plan/separators';
+import { rebuildRooms } from '@/lib/design/plan/walls';
+import { clearFootprintMasks, maskFromGrid, registerFootprintMask } from '@/lib/design/layout/footprintMasks';
+import { floorWalls, openFloor, pointInPolygon, refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
 import type { FloorPlan, Opening, PlacedItem, PlanRoom, Vec2, Wall } from '@/lib/design/types';
 
 const room: PlanRoom = refreshRoom({
@@ -76,7 +76,7 @@ describe('isPlacementValid', () => {
 
 describe('placeAdditional with a real product size', () => {
   it('never seats a product where it overlaps, and finds free floor when the walls are taken', async () => {
-    const { placeAdditional } = await import('@/lib/design/autoLayout');
+    const { placeAdditional } = await import('@/lib/design/layout/autoLayout');
     // Every wall has something on it; the only free floor is the middle of the room.
     const existing: PlacedItem[] = [
       item('a', 2, 0.35, 3.8, 0.6),
@@ -92,7 +92,7 @@ describe('placeAdditional with a real product size', () => {
   });
 
   it('refuses when nothing of that size fits anywhere', async () => {
-    const { placeAdditional } = await import('@/lib/design/autoLayout');
+    const { placeAdditional } = await import('@/lib/design/layout/autoLayout');
     const table = item('t', 2, 1.5, 3.6, 2.6);
     expect(placeAdditional(room, 'shoe_cabinet', [table], { width: 1.9, depth: 0.63, height: 1.11 })).toBeNull();
   });
@@ -200,7 +200,7 @@ describe('the studio lets stand what the layout engine placed', () => {
   const box = (i: PlacedItem) => footprintOf(i.position, i.size, i.rotation);
 
   it('a tight kitchen’s chair tucked under its table, and the table', async () => {
-    const { layoutRoom } = await import('@/lib/design/autoLayout');
+    const { layoutRoom } = await import('@/lib/design/layout/autoLayout');
     // A local project's kitchen, 3.4 × 4.21: the fridge on the north wall leaves the end chair no
     // room until the engine pushes it 12 cm in, 3 cm under the table.
     const kitchen = at('kitchen', [P(0, 0), P(3.4, 0), P(3.4, 4.21), P(0, 4.21)], [opening('a', 'archway', 3, 0.63, 1.6, 2.2, 0), opening('w', 'window', 1, 0.5, 1.8, 1.4, 0.9)]);
@@ -211,7 +211,7 @@ describe('the studio lets stand what the layout engine placed', () => {
   });
 
   it('a bed at −π/2 on the east wall, clear of the door', async () => {
-    const { layoutRoom } = await import('@/lib/design/autoLayout');
+    const { layoutRoom } = await import('@/lib/design/layout/autoLayout');
     // A local project's bedroom, 3.68 × 2.84 (here 3.9 m long, so it is over the 11 m² a double
     // takes): the bed against the east wall, as near its middle as the door's swing allows
     // (centred, it would stand in it).

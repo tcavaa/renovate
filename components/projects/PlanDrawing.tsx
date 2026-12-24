@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { drawPlanSheet, sheetMargins } from '@/components/plan/sheet';
 import { EDITOR } from '@/components/plan/palette';
-import { planFromCalculatorRooms } from '@/lib/design/planGeometry';
-import { ensureWalls } from '@/lib/design/walls';
+import { planFromCalculatorRooms } from '@/lib/design/plan/planGeometry';
+import { ensureWalls } from '@/lib/design/plan/walls';
 import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/utils';
 import type { Room } from '@/lib/calculator/types';

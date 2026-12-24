@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { callCostUsd, claudeClient, PRICE_PER_MTOK, structuredAnswer } from '@/lib/ai/claude';
-import { DESIGN_MODEL } from '@/lib/design/aiDesign';
-import { PLAN_MODEL } from '@/lib/design/aiPlan';
+import { DESIGN_MODEL } from '@/lib/design/designer/aiDesign';
+import { PLAN_MODEL } from '@/lib/design/reading/aiPlan';
 
 const answer = (stop_reason: string, content: unknown[] = [{ type: 'text', text: '{"rooms":[]}' }]) => ({ stop_reason, content }) as never;
 

@@ -19,7 +19,7 @@ import type { ElectricalPoint, FloorPlan, PlacedItem } from '@/lib/design/types'
 import type { Transform } from '@/components/plan/draw';
 import { drawPlanSheet } from '@/components/plan/sheet';
 import type { LightingSheet } from '@/components/plan/lightingSheet';
-import { isLight } from '@/lib/design/electrical';
+import { isLight } from '@/lib/design/technical/electrical';
 
 /** A4 at 72 points to the inch. */
 const A4 = { short: 595.28, long: 841.89 };

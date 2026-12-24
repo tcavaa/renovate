@@ -18,7 +18,7 @@ import { useCalculatorPlan } from '@/hooks/useCalculatorPlan';
 import { useT } from '@/lib/i18n/client';
 import { PlanBadge } from '@/components/plans/PlanBadge';
 import { usePlanGate } from '@/hooks/usePlan';
-import { calculatorRoomsFromPlan } from '@/lib/design/planGeometry';
+import { calculatorRoomsFromPlan } from '@/lib/design/plan/planGeometry';
 import type { FloorPlan } from '@/lib/design/types';
 import { cn } from '@/lib/utils';
 import { calculatorStepHref } from '@/lib/calculator/steps';

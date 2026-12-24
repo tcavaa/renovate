@@ -1,8 +1,8 @@
-import { ARCHETYPES } from '@/lib/design/catalog';
-import { FIXTURE_PRODUCT_KINDS } from '@/lib/design/electrical';
-import { OPENING_PRODUCT_KINDS } from '@/lib/design/openings';
-import { RADIATOR_PRODUCT_KIND } from '@/lib/design/radiators';
-import { EQUIPMENT_PRODUCT_KINDS } from '@/lib/design/equipment';
+import { ARCHETYPES } from '@/lib/design/products/catalog';
+import { FIXTURE_PRODUCT_KINDS } from '@/lib/design/technical/electrical';
+import { OPENING_PRODUCT_KINDS } from '@/lib/design/plan/openings';
+import { RADIATOR_PRODUCT_KIND } from '@/lib/design/technical/radiators';
+import { EQUIPMENT_PRODUCT_KINDS } from '@/lib/design/technical/equipment';
 
 /**
  * Every 3D kind a product can have — the furniture the studio places, the electrical layer's

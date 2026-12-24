@@ -5,7 +5,7 @@ import { DEFAULT_CATEGORY_TREE, DEFAULT_KIND_CATEGORY, DEFAULT_SHELF_ROOMS } fro
 import { MAX_CATEGORY_DEPTH } from '@/lib/catalog/tree';
 import { PRODUCT_KINDS } from '@/lib/catalog/kinds';
 import { iconNodeFor } from '@/lib/catalog/iconNodes';
-import { ARCHETYPES, SHELF_ROOMS } from '@/lib/design/catalog';
+import { ARCHETYPES, SHELF_ROOMS } from '@/lib/design/products/catalog';
 
 /**
  * The tree the platform starts with, and the migration that writes it into a new database

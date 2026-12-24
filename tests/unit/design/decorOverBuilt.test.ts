@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { refreshRoom, roomEdges } from '@/lib/design/planGeometry';
+import { refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
 import type { CabinetSection, DecorPiece, FloorPlan, PlacedItem, PlanRoom } from '@/lib/design/types';
 import { resolveDecor, withPlacement, type DecorIntent } from '@/lib/design/decor/resolve';
 import { builtRects, DEFAULT_PLACEMENT, DECOR_PLACEMENTS, LOW_BUILT_MAX_M, placementOver } from '@/lib/design/decor/overBuilt';
 import { decorUses } from '@/lib/design/decor/quantities';
-import { applyReviewFixes, proposalDecor } from '@/lib/design/aiProposal';
-import { DESIGN_PROMPT, DESIGN_SCHEMA, validateProposal, type Offer } from '@/lib/design/aiDesign';
+import { applyReviewFixes, proposalDecor } from '@/lib/design/designer/aiProposal';
+import { DESIGN_PROMPT, DESIGN_SCHEMA, validateProposal, type Offer } from '@/lib/design/designer/aiDesign';
 import { decorPieceSchema } from '@/lib/validations/design.schema';
 
 /**

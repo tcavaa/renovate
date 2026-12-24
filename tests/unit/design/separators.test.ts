@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { divideAlongPartialWall, isAppSeparator, joinRoom, openNeighbours, partialWallIn, withPartialWallSeparators, withSplitRoomTypes, withoutWall } from '@/lib/design/separators';
-import { edgeWallKey, planEdgeWalls } from '@/lib/design/wallPieces';
-import { addWalls, moveNode, rebuildRooms } from '@/lib/design/walls';
-import { calculatorRoomsFromPlan, deriveOpenings, planToCalculatorRooms, pointInPolygon, wallEdges } from '@/lib/design/planGeometry';
-import { partitionArea } from '@/lib/design/partitions';
-import { wallAreaM2 } from '@/lib/design/surfaces';
-import { trimLengthM } from '@/lib/design/trims';
+import { divideAlongPartialWall, isAppSeparator, joinRoom, openNeighbours, partialWallIn, withPartialWallSeparators, withSplitRoomTypes, withoutWall } from '@/lib/design/plan/separators';
+import { edgeWallKey, planEdgeWalls } from '@/lib/design/plan/wallPieces';
+import { addWalls, moveNode, rebuildRooms } from '@/lib/design/plan/walls';
+import { calculatorRoomsFromPlan, deriveOpenings, planToCalculatorRooms, pointInPolygon, wallEdges } from '@/lib/design/plan/planGeometry';
+import { partitionArea } from '@/lib/design/plan/partitions';
+import { wallAreaM2 } from '@/lib/design/finishes/surfaces';
+import { trimLengthM } from '@/lib/design/finishes/trims';
 import type { FloorPlan, PlanRoom, Vec2, Wall } from '@/lib/design/types';
 
 const P = (x: number, z: number): Vec2 => ({ x, z });

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { layoutRoom } from '@/lib/design/autoLayout';
-import { doorStillWorks } from '@/lib/design/composition';
-import { inDoorway } from '@/lib/design/manipulate';
-import { ruleViolations } from '@/lib/design/ruleChecks';
-import { auditScene } from '@/lib/design/sceneAudit';
+import { layoutRoom } from '@/lib/design/layout/autoLayout';
+import { doorStillWorks } from '@/lib/design/layout/composition';
+import { inDoorway } from '@/lib/design/layout/manipulate';
+import { ruleViolations } from '@/lib/design/rules/ruleChecks';
+import { auditScene } from '@/lib/design/layout/sceneAudit';
 import { STYLE_IDS } from '@/lib/design/styles';
 import type { PlacedItem, PlanRoom } from '@/lib/design/types';
 import { generatedFlat } from '../../helpers/generationAudit';

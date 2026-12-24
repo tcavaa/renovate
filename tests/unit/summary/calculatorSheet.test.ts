@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { calculationCost, calculatorSheet, furnitureTicks, placedQuantity, boardWithPicks, type CalculationInput } from '@/lib/summary/calculatorSheet';
-import { calculatorRoomsFromPlan, deriveOpenings } from '@/lib/design/planGeometry';
-import { rebuildRooms } from '@/lib/design/walls';
-import { suggestTechnical } from '@/lib/design/autoTechnical';
-import { suggestRadiators } from '@/lib/design/radiators';
-import { standardElectrical } from '@/lib/design/electrical';
-import { priceScene } from '@/lib/design/pricing';
+import { calculatorRoomsFromPlan, deriveOpenings } from '@/lib/design/plan/planGeometry';
+import { rebuildRooms } from '@/lib/design/plan/walls';
+import { suggestTechnical } from '@/lib/design/technical/autoTechnical';
+import { suggestRadiators } from '@/lib/design/technical/radiators';
+import { standardElectrical } from '@/lib/design/technical/electrical';
+import { priceScene } from '@/lib/design/budget/pricing';
 import { applyBoardPicks, applyFinishPicks, picksFromCalculator } from '@/lib/design/fromCalculator';
-import { catalogProductFromPick } from '@/lib/design/roomFinishes';
+import { catalogProductFromPick } from '@/lib/design/finishes/roomFinishes';
 import { CONTINGENCY_PCT } from '@/lib/calculator/constants';
-import { tickFor } from '@/lib/design/ticks';
+import { tickFor } from '@/lib/design/budget/ticks';
 import type { SelectedProduct } from '@/lib/calculator/types';
 import type { DesignScene, FloorPlan, SceneStore, Vec2, Wall } from '@/lib/design/types';
 

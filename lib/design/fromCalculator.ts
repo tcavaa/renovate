@@ -11,21 +11,21 @@
 
 import type { SelectedProduct } from '@/lib/calculator/types';
 import { categorySlugFromKey, surfaceOfPick } from '@/lib/calculator/quantities';
-import { calculatorSurfaceFinishes, type LaidFinish } from '@/lib/design/roomFinishes';
-import { placeAdditional } from './autoLayout';
-import { getArchetype, isKitchenMaterial } from './catalog';
-import type { CatalogProduct } from './matcher';
-import { builtFloor, placeFitting, quantityFor, rehung, sizeFromProduct, toSceneProduct } from './matcher';
-import { floorFootprint, footprintInRoom, footprintOf, footprintsOverlap, PIECE_TOUCH_M, type Footprint } from './manipulate';
-import { asPlacedKitchen } from './kitchen';
-import { finishFromProduct, isSurfaceProduct, isWetRoomType, surfaceSpecs } from './surfaces';
-import { dressBoard, pickTarget } from './boardPicks';
-import { hasTrims, trimFromProduct } from './trims';
+import { calculatorSurfaceFinishes, type LaidFinish } from '@/lib/design/finishes/roomFinishes';
+import { placeAdditional } from '@/lib/design/layout/autoLayout';
+import { getArchetype, isKitchenMaterial } from '@/lib/design/products/catalog';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import { builtFloor, placeFitting, quantityFor, rehung, sizeFromProduct, toSceneProduct } from '@/lib/design/products/matcher';
+import { floorFootprint, footprintInRoom, footprintOf, footprintsOverlap, PIECE_TOUCH_M, type Footprint } from '@/lib/design/layout/manipulate';
+import { asPlacedKitchen } from '@/lib/design/layout/kitchen';
+import { finishFromProduct, isSurfaceProduct, isWetRoomType, surfaceSpecs } from '@/lib/design/finishes/surfaces';
+import { dressBoard, pickTarget } from '@/lib/design/plan/boardPicks';
+import { hasTrims, trimFromProduct } from '@/lib/design/finishes/trims';
 import { decorFootprint } from './decor/joinery';
-import { LIES_FLAT } from './kinds';
-import { polygonCentroid } from './planGeometry';
-import { tucksUnder } from './relations';
-import { pickPoses, yieldsToPick, type PickOutcome, type PickPose, type PickStep } from './pickFit';
+import { LIES_FLAT } from '@/lib/design/products/kinds';
+import { polygonCentroid } from '@/lib/design/plan/planGeometry';
+import { tucksUnder } from '@/lib/design/layout/relations';
+import { pickPoses, yieldsToPick, type PickOutcome, type PickPose, type PickStep } from '@/lib/design/layout/pickFit';
 import type { DecorPiece, ElectricalPoint, FloorPlan, PlacedItem, PlanRoom, SurfaceFinish } from './types';
 
 export interface CalculatorPicks {

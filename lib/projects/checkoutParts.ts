@@ -1,6 +1,6 @@
 import type { DesignCost, FloorPlan } from '@/lib/design/types';
 import type { CheckoutKind } from '@/lib/finance/money';
-import { orderedLines, type ProductLine } from '@/lib/design/pricing';
+import { orderedLines, type ProductLine } from '@/lib/design/budget/pricing';
 import { localizedName, type Locale } from '@/lib/i18n/labels';
 import { orderedCalculationLines, type CalculationInput } from '@/lib/summary/calculatorSheet';
 

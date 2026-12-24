@@ -11,7 +11,7 @@
 
 import * as THREE from 'three';
 import type { DecorHandle, DecorExtent } from '@/lib/design/decor/resize';
-import type { PlanEdge } from '@/lib/design/planGeometry';
+import type { PlanEdge } from '@/lib/design/plan/planGeometry';
 
 const HANDLES: DecorHandle[] = ['left', 'right', 'top', 'bottom'];
 /** How far in front of the piece's face the arrows stand. */

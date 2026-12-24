@@ -17,7 +17,7 @@
  */
 
 import type { RoomType } from '@/lib/calculator/types';
-import { SHELF_ROOMS, kindsForRoom } from '@/lib/design/catalog';
+import { SHELF_ROOMS, kindsForRoom } from '@/lib/design/products/catalog';
 
 export type CategoryCalculationType = 'per_m2_floor' | 'per_m2_wall' | 'per_m2_ceiling' | 'per_linear_m' | 'per_unit' | 'per_room' | 'fixed';
 

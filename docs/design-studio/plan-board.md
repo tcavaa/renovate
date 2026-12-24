@@ -3,7 +3,7 @@
 The plan's model (walls are lines, rooms are the faces they enclose), room separators that
 divide an open space into rooms, the partition walls a black frame builds, studio rooms split in
 two, and the 2D drawing board both products use. Read this before touching
-`lib/design/walls.ts`, `separators.ts`, `partitions.ts`, `drawing.ts`, `studio.ts`,
+`lib/design/plan/walls.ts`, `separators.ts`, `partitions.ts`, `drawing.ts`, `studio.ts`,
 `components/plan/` or the plan actions of `store/designStore.ts`.
 
 Related: [overview.md](overview.md) · [plan-reading.md](plan-reading.md) (where uploaded rooms
@@ -17,20 +17,20 @@ store) · [../ui-design-system.md](../ui-design-system.md) (the full-window boar
 With the dimensions layer on, every inner wall shows its length (`isInteriorWall`); a selected
 window or door, or one being placed or dragged, shows its distances to its wall's ends
 (`drawOpeningOffsets`); a window or door within 15 cm of one of its kind on an opposite wall snaps into
-line with it (`alignAcross` in `lib/design/openings.ts`). The beam is "რიგელი" in Georgian, and the
+line with it (`alignAcross` in `lib/design/plan/openings.ts`). The beam is "რიგელი" in Georgian, and the
 hallway type reads "დერეფანი / ჰოლი" ([design-rules.md](design-rules.md#the-third-round-the-rulebook-nini-6-nov-2026)).
 
 ## Key files
 
 | File | Responsibility |
 |---|---|
-| `lib/design/walls.ts` | walls ⇄ rooms: `roomsFromWalls`, `wallsFromRooms`, `ensureWalls`, `rebuildRooms`, junction splitting, room clusters and moves, clash tests |
-| `lib/design/drawing.ts` | snapping (junction → wall → axis → alignment → grid), hit tests, `snapRoomMove`, `snapRectangle`, `snapWallOffset`, `pressMoves` (whether a press with the select tool takes hold of what it landed on, or a drag from there slides the view) |
-| `lib/design/separators.ts` | room separators: the partial walls the app draws one on from (`partialWallIn`, `withPartialWallSeparators`), the type a room cut off takes (`withSplitRoomTypes`), deleting one (`withoutWall`), a room's card (`joinRoom`, `divideAlongPartialWall`), `openNeighbours` |
-| `lib/design/partitions.ts` | the partition walls a renovation builds and the ones already standing (`partitionWalls`, `partitionWall`, `partitionArea`), a balcony's walls that always stand (`standsAlready`, `standingWallIds`), the calculator's board (`boardPartitionCounts`), `buildsPartitions` |
-| `lib/design/studio.ts` | a studio room split into two parts (`effectiveSplit`, `studioParts`) |
-| `lib/design/roomNames.ts` | the names the app gives rooms: a kind's name, numbered only when the flat has several (`withRoomNames`, `nextRoomName`, `isAutoRoomName`, `readingOrder`) |
-| `lib/design/planGeometry.ts` | edges, inward normals, wall segments, areas — the geometry every consumer works against; `wallEdges` / `isOpenEdge` / `wallPerimeterM` (a room's edges that are walls, not on a separator); `openFloor` / `floorWalls` (the rooms joined across separators, and what holds a piece in on them); `boxInPolygon` / `wallsEnterBox` (a box inside a room: corners in, no wall through — the layout engine, the matcher and the studio) |
+| `lib/design/plan/walls.ts` | walls ⇄ rooms: `roomsFromWalls`, `wallsFromRooms`, `ensureWalls`, `rebuildRooms`, junction splitting, room clusters and moves, clash tests |
+| `lib/design/plan/drawing.ts` | snapping (junction → wall → axis → alignment → grid), hit tests, `snapRoomMove`, `snapRectangle`, `snapWallOffset`, `pressMoves` (whether a press with the select tool takes hold of what it landed on, or a drag from there slides the view) |
+| `lib/design/plan/separators.ts` | room separators: the partial walls the app draws one on from (`partialWallIn`, `withPartialWallSeparators`), the type a room cut off takes (`withSplitRoomTypes`), deleting one (`withoutWall`), a room's card (`joinRoom`, `divideAlongPartialWall`), `openNeighbours` |
+| `lib/design/plan/partitions.ts` | the partition walls a renovation builds and the ones already standing (`partitionWalls`, `partitionWall`, `partitionArea`), a balcony's walls that always stand (`standsAlready`, `standingWallIds`), the calculator's board (`boardPartitionCounts`), `buildsPartitions` |
+| `lib/design/plan/studio.ts` | a studio room split into two parts (`effectiveSplit`, `studioParts`) |
+| `lib/design/plan/roomNames.ts` | the names the app gives rooms: a kind's name, numbered only when the flat has several (`withRoomNames`, `nextRoomName`, `isAutoRoomName`, `readingOrder`) |
+| `lib/design/plan/planGeometry.ts` | edges, inward normals, wall segments, areas — the geometry every consumer works against; `wallEdges` / `isOpenEdge` / `wallPerimeterM` (a room's edges that are walls, not on a separator); `openFloor` / `floorWalls` (the rooms joined across separators, and what holds a piece in on them); `boxInPolygon` / `wallsEnterBox` (a box inside a room: corners in, no wall through — the layout engine, the matcher and the studio) |
 | `lib/design/types.ts` | `FloorPlan`, `Room`, `Wall`, `Column`, `Beam`, `Opening`, … |
 | `components/plan/PlanEditor.tsx` | the canvas board: tools, gestures, pan/zoom; everything else is callbacks to the store |
 | `components/plan/PlanWorkspace.tsx` | the board wired to a store (the studio's by default, or the calculator's), with toolbar, hint line and undo keys |
@@ -40,9 +40,9 @@ hallway type reads "დერეფანი / ჰოლი" ([design-rules.md](
 | `components/plan/palette.ts`, `icons.ts` | the board's colours (`EDITOR`: black walls, white floors, red doors, green railings, a black frame's walls still to build grey, dashed separators), room-type swatches for the lists, origin and system colours; one icon per technical system and electrical kind |
 | `components/plan/sheet.ts` | `drawPlanSheet`: the plan as an architect's sheet (rooms, solid walls, openings, labels, chains) — the PDF page and the project cards' picture (`PlanDrawing`) |
 | `components/plan/planPdfExport.ts` | the plan as an A4 PDF, and its lighting sheet (`lightingPlan`, `components/plan/lightingSheet.ts`) |
-| `lib/design/planSync.ts`, `hooks/useCalculatorPlan.ts` | keep the calculator's rooms in step with its board |
+| `lib/design/plan/planSync.ts`, `hooks/useCalculatorPlan.ts` | keep the calculator's rooms in step with its board |
 
-## Walls are lines; rooms are what they enclose (`lib/design/walls.ts`)
+## Walls are lines; rooms are what they enclose (`lib/design/plan/walls.ts`)
 
 The plan's source of truth is `plan.walls`: centreline segments with a thickness (10 / 12 /
 15 / 20 / 25 cm offered, any value stored), an optional height and material, and an
@@ -123,7 +123,7 @@ the rooms as they now stand (`fitToPlan`, `keepChosen`) and re-projects the elec
 free-standing walls. Tested in `tests/unit/design/walls.test.ts`; touching rooms from an
 old calculator layout lose half a thickness on the shared wall, by design.
 
-## Room separators (`lib/design/separators.ts`)
+## Room separators (`lib/design/plan/separators.ts`)
 
 **A room separator (ოთახის გამყოფი) divides an open space into rooms without being a wall** —
 an architect's room separation line. It is a `Wall` with `separator: true` and no thickness,
@@ -181,7 +181,7 @@ whole), and a room a partial wall stands in offers "გამყოფით გ
 separator of the person's own along the wall, whatever the room's type). The store's
 `setRoomWhole(roomId, whole)` is both.
 
-## The partition walls a black frame builds (`lib/design/partitions.ts`)
+## The partition walls a black frame builds (`lib/design/plan/partitions.ts`)
 
 Phase 1 of a renovation builds the partition walls (`wall_build`, 45 + 45 ₾/m²), and a black
 frame is the home state that runs it (`buildsPartitions`). A partition is a wall with a room on
@@ -214,7 +214,7 @@ go in the wall between the balcony and the flat, cut in both rooms like a door
 draws a railing along the wall instead ([technical-and-fittings.md](technical-and-fittings.md#balcony-railings)): the wall is gone
 there, floor to ceiling.
 
-**The partitions the app adds when it lays a flat out** (`lib/design/autoPartitions.ts`): a screen
+**The partitions the app adds when it lays a flat out** (`lib/design/plan/autoPartitions.ts`): a screen
 in front of a front door that opens into the living room, a lobby in front of an en-suite's door —
 ordinary walls of the plan (10 cm plasterboard, `origin: 'generated'`, ids `partition-entry-…` /
 `partition-ensuite-…`; one turned square to the entrance wall ends in `-turned`), each joined to one
@@ -226,9 +226,9 @@ where 90 would leave the door uncovered). See [layout-and-matching.md](layout-an
 **A shower's glass is drawn as thin walls of glass** (`drawShowerGlass`, on the board and the plan
 PDF): its tray dashed, and a pale blue pane its thickness to scale on each side of the tray off
 the walls. It is not a wall of the plan — the shower would have become a room — but the shower's
-own (`lib/design/shower.ts`), so it moves with the shower and is sized on its card.
+own (`lib/design/layout/shower.ts`), so it moves with the shower and is sized on its card.
 
-## A studio is one room in two parts (`lib/design/studio.ts`)
+## A studio is one room in two parts (`lib/design/plan/studio.ts`)
 
 `studio` (სტუდიო) is a room type for an open plan — most often a kitchen and a living room.
 It is one room (one outline, one set of walls and doors) with a straight dividing line across
@@ -319,7 +319,7 @@ side by side in one compact row. **There is no pan tool** (no გადაწე
 slides the view (below), so a hand tile would have nothing to do. A rail left with nothing to
 choose between is not drawn (`PlanToolTiles` shows nothing for a single tool), and the studio's
 build tray is select, the drawing tile, doors & windows, column and beam.
-`lib/design/drawing.ts` does the snapping — a junction first, then the axis lock (applied
+`lib/design/plan/drawing.ts` does the snapping — a junction first, then the axis lock (applied
 before the wall snap so a T-junction still lands on the axis), then a point on a wall, then
 alignment with any junction's x or z, then the 5 cm grid (1 cm with Shift) — and reports the
 guides the board draws (the file's own header comment still gives the older order). The select tool drags a wall sideways, its ends as
@@ -332,7 +332,7 @@ view**, and so does a drag from anything the board keeps still — a beam, a flo
 wall, door or piece of furniture, the structure of a `locked` board (walls, doors and windows,
 columns and rooms; the technical and electrical points, the furniture and a studio's line still
 move there), rooms while the finishes are chosen (`roomsOnly`) or on a board that does not move
-rooms — once the press has picked it. `pressMoves` (`lib/design/drawing.ts`) is the rule, and
+rooms — once the press has picked it. `pressMoves` (`lib/design/plan/drawing.ts`) is the rule, and
 the gesture and the cursor both ask it: `grab` over the empty sheet, `grabbing` while the view
 slides, `move` over a wall, door or window, column, point or piece that a drag moves and
 `pointer` over one it only picks (a room, a zone and a beam keep the plain arrow). A pan the select tool
@@ -477,7 +477,7 @@ the snapped rectangle while it is dragged — before this a room drawn beside a 
 studio handles the keys page-wide). The sheet's corner shows the flat's total area and
 room count (`showTotals`).
 
-## Room names (`lib/design/roomNames.ts`)
+## Room names (`lib/design/plan/roomNames.ts`)
 
 **A room is called what it is, and numbered only when the flat has more than one of its
 kind**: one kitchen is "სამზარეულო", one living room "მისაღები ოთახი", three bedrooms
@@ -536,7 +536,7 @@ parses the result back with pdf.js; the writer takes a page per image (`pdfOfIma
 
 **The lighting sheet** is the PDF's second page when the flat has a light (`PlanPdfOptions.lighting`,
 `lightingSheet` in `components/plan/lightingSheet.ts` over `lightingPlan` in
-`lib/design/lightingPlan.ts`; the design summary, the calculator's summary and the project page
+`lib/design/technical/lightingPlan.ts`; the design summary, the calculator's summary and the project page
 pass it): the plan with its lights alone — the light points and the lamps among the furniture
 (pendants, floor lamps) — over a table of every room's fittings, a row per kind: the fitting, what
 it lights (main, accent, furniture, bedside, indirect, decorative — the point's `category`; a

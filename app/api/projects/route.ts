@@ -4,7 +4,7 @@ import { calculatorBoardElectrical, calculatorBoardPlan, isCalculatorPending, pr
 import { db } from '@/lib/db';
 import { projects } from '@/lib/db/schema';
 import { saveCalculatorSchema } from '@/lib/validations/calculatorSave.schema';
-import { boardCounts } from '@/lib/design/boardCounts';
+import { boardCounts } from '@/lib/design/plan/boardCounts';
 import type { ElectricalPoint, FloorPlan } from '@/lib/design/types';
 import { calculatorSheet, type CalculatorSheet } from '@/lib/summary/calculatorSheet';
 import type { SelectedProduct } from '@/lib/calculator/types';

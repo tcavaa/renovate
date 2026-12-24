@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { placeFurniturePicks } from '@/lib/design/fromCalculator';
-import { pickPoses, pickStatuses, unplacedPicksOf, yieldsToPick } from '@/lib/design/pickFit';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { getArchetype } from '@/lib/design/catalog';
-import { footprintInRoom, footprintOf, footprintsOverlap } from '@/lib/design/manipulate';
-import { candidatesFor, workingFloor, type CatalogProduct } from '@/lib/design/matcher';
+import { pickPoses, pickStatuses, unplacedPicksOf, yieldsToPick } from '@/lib/design/layout/pickFit';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { getArchetype } from '@/lib/design/products/catalog';
+import { footprintInRoom, footprintOf, footprintsOverlap } from '@/lib/design/layout/manipulate';
+import { candidatesFor, workingFloor, type CatalogProduct } from '@/lib/design/products/matcher';
 import type { FloorPlan, PlacedItem, PlanRoom } from '@/lib/design/types';
 import { designSceneSchema } from '@/lib/validations/design.schema';
-import { generateScene } from '@/lib/design/generateScene';
-import { LIES_FLAT } from '@/lib/design/kinds';
-import { tucksUnder } from '@/lib/design/relations';
-import { footprintQuad, quadsOverlap } from '@/lib/design/rules';
+import { generateScene } from '@/lib/design/designer/generateScene';
+import { LIES_FLAT } from '@/lib/design/products/kinds';
+import { tucksUnder } from '@/lib/design/layout/relations';
+import { footprintQuad, quadsOverlap } from '@/lib/design/rules/rules';
 import { generatedFlat, runSeed } from '../../helpers/generationAudit';
 import { fixtureCatalog, fixturePlans } from '../../helpers/generationFixtures';
 

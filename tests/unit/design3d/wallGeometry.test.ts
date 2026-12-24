@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildMouldingGeometry, buildWallGeometry, WALL_SLOT_CAP } from '@/lib/design3d/wallGeometry';
-import { planEdgeWalls } from '@/lib/design/wallPieces';
-import { addWalls, rebuildRooms, wallsForRectangle } from '@/lib/design/walls';
-import { roomEdges } from '@/lib/design/planGeometry';
-import { trimOutline } from '@/lib/design/trims';
+import { planEdgeWalls } from '@/lib/design/plan/wallPieces';
+import { addWalls, rebuildRooms, wallsForRectangle } from '@/lib/design/plan/walls';
+import { roomEdges } from '@/lib/design/plan/planGeometry';
+import { trimOutline } from '@/lib/design/finishes/trims';
 import type { FloorPlan, Vec2, Wall } from '@/lib/design/types';
 
 const T = 0.12;

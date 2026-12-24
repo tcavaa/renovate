@@ -12,7 +12,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Box, Loader2, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { archetypeLabel } from '@/lib/design/catalog';
+import { archetypeLabel } from '@/lib/design/products/catalog';
 import { DESIGN_HUB_HREF } from '@/lib/design/steps';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/utils';

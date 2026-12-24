@@ -4,7 +4,7 @@ import { db } from '@/lib/db';
 import { categories, shelfRoomCategories, shelfRooms, type Category } from '@/lib/db/schema';
 import { ROOM_TYPES } from '@/lib/calculator/constants';
 import type { RoomType } from '@/lib/calculator/types';
-import type { ShelfData } from '@/lib/design/shelf';
+import type { ShelfData } from '@/lib/design/products/shelf';
 import { buildCategoryTree, subtreeIds, type CategoryTree } from './tree';
 import { iconNodeFor } from './iconNodes';
 

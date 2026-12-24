@@ -12,13 +12,13 @@ import {
   scaleRing,
   shiftRow,
   underShade,
-} from '@/lib/design/ceilingLights';
-import { suggestElectrical } from '@/lib/design/electrical';
-import { lightingPlan } from '@/lib/design/lightingPlan';
-import { matchProducts, type CatalogProduct } from '@/lib/design/matcher';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { PENDANT_PAIR_FROM_M, PENDANT_TRIO_FROM_M, SPOT_PENDANT_GAP_M } from '@/lib/design/rules';
-import { auditScene } from '@/lib/design/sceneAudit';
+} from '@/lib/design/technical/ceilingLights';
+import { suggestElectrical } from '@/lib/design/technical/electrical';
+import { lightingPlan } from '@/lib/design/technical/lightingPlan';
+import { matchProducts, type CatalogProduct } from '@/lib/design/products/matcher';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { PENDANT_PAIR_FROM_M, PENDANT_TRIO_FROM_M, SPOT_PENDANT_GAP_M } from '@/lib/design/rules/rules';
+import { auditScene } from '@/lib/design/layout/sceneAudit';
 import type { FloorPlan, PlacedItem, PlanRoom, SceneProduct, Vec2 } from '@/lib/design/types';
 import type { RoomType } from '@/lib/calculator/types';
 

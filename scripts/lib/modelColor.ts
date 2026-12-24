@@ -21,7 +21,7 @@ import { NodeIO, type Document, type Texture } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
 import draco3d from 'draco3d';
-import { colorTally } from '../../lib/design/colors';
+import { colorTally } from '../../lib/design/products/colors';
 
 /** Triangles looked at per primitive; a woven rattan chair has a quarter of a million. */
 const MAX_SAMPLES = 20000;

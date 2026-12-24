@@ -21,11 +21,11 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { useLocale, useT } from '@/lib/i18n/client';
 import { localizedName, styleLabel } from '@/lib/i18n/labels';
 import { fill } from '@/lib/admin/list';
-import { archetypeLabel } from '@/lib/design/catalog';
-import { browseCatalog, hasCatalogFilters, initialCatalogBrowserState, productStyles, type CatalogBrowserState, type CatalogSort } from '@/lib/design/catalogBrowser';
-import { shelfIndex, shelfName, shelfTrail, type ShelfData, type ShelfRoomId } from '@/lib/design/shelf';
-import { COLOR_FAMILIES, productColorFamilies, type ColorFamily } from '@/lib/design/colors';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { archetypeLabel } from '@/lib/design/products/catalog';
+import { browseCatalog, hasCatalogFilters, initialCatalogBrowserState, productStyles, type CatalogBrowserState, type CatalogSort } from '@/lib/design/products/catalogBrowser';
+import { shelfIndex, shelfName, shelfTrail, type ShelfData, type ShelfRoomId } from '@/lib/design/products/shelf';
+import { COLOR_FAMILIES, productColorFamilies, type ColorFamily } from '@/lib/design/products/colors';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { StyleId } from '@/lib/design/types';
 import type { RoomType } from '@/lib/calculator/types';
 import { cn, formatGEL } from '@/lib/utils';

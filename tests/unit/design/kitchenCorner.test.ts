@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { fitKitchenCorners, kitchenCornerFloor, kitchenLeg, kitchenLegLength, kitchenLegOf, kitchenLegsOf, radiatorObstacles, runFromCorner, runIntoCorner, withoutOrphanLegs } from '@/lib/design/kitchenCorner';
-import { isCustomKitchenItem, measureKitchenItem } from '@/lib/design/kitchen';
-import { settleFitted } from '@/lib/design/fitted';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { radiatorKeepouts } from '@/lib/design/ruleChecks';
-import { underCeiling } from '@/lib/design/rules';
+import { fitKitchenCorners, kitchenCornerFloor, kitchenLeg, kitchenLegLength, kitchenLegOf, kitchenLegsOf, radiatorObstacles, runFromCorner, runIntoCorner, withoutOrphanLegs } from '@/lib/design/layout/kitchenCorner';
+import { isCustomKitchenItem, measureKitchenItem } from '@/lib/design/layout/kitchen';
+import { settleFitted } from '@/lib/design/layout/fitted';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { radiatorKeepouts } from '@/lib/design/rules/ruleChecks';
+import { underCeiling } from '@/lib/design/rules/rules';
 import type { FloorPlan, Opening, PlacedItem, PlanRoom, TechnicalPoint, Vec2 } from '@/lib/design/types';
 
 /**

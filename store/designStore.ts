@@ -24,26 +24,26 @@ import { debouncedStorage } from '@/lib/flow/storage';
 import { z } from 'zod';
 import { historyGroup } from '@/lib/design/historyGroup';
 import { decorPieceSchema, electricalPointSchema, floorPlanSchema, placedItemSchema, styleProfileSchema, surfaceFinishSchema, MAX_VERSIONS } from '@/lib/validations/design.schema';
-import { decorContext, type AiProposal } from '@/lib/design/aiProposal';
-import { defaultFinishes, generateScene, keepChosen, keptClear, placeableOnly } from '@/lib/design/generateScene';
+import { decorContext, type AiProposal } from '@/lib/design/designer/aiProposal';
+import { defaultFinishes, generateScene, keepChosen, keptClear, placeableOnly } from '@/lib/design/designer/generateScene';
 import { reanchorDecor, withPlacement } from '@/lib/design/decor/resolve';
 import { adoptHoused, carryCompanions, carryHoused, carryRiders, cabinetAtExtent, freeExtent, isKitchenLeg } from '@/lib/design/decor/housing';
 import { joineryFace, joineryMaterial } from '@/lib/design/decor/joinery';
 import type { DecorPlace } from '@/lib/design/decor/resize';
 import { resizesFromMiddle } from '@/lib/design/decor/resize';
-import { settleFitted, withFitted } from '@/lib/design/fitted';
-import { kitchenLeg, kitchenLegOf, radiatorObstacles, runFromCorner, runIntoCorner, KITCHEN_LEG_M, type KitchenCorner } from '@/lib/design/kitchenCorner';
+import { settleFitted, withFitted } from '@/lib/design/layout/fitted';
+import { kitchenLeg, kitchenLegOf, radiatorObstacles, runFromCorner, runIntoCorner, KITCHEN_LEG_M, type KitchenCorner } from '@/lib/design/layout/kitchenCorner';
 import { decorMaterialFrom } from '@/lib/design/decor/resolve';
 import { slotTakes } from '@/lib/design/decor/families';
 import { decorMaterialKind, isDecorMaterial } from '@/lib/design/decor/materials';
-import { defaultFinish, finishFromProduct, styleFinish, withStyleFinishes } from '@/lib/design/surfaces';
-import { randomSeed } from '@/lib/design/random';
-import { finishQuantity } from '@/lib/design/finishQuantity';
+import { defaultFinish, finishFromProduct, styleFinish, withStyleFinishes } from '@/lib/design/finishes/surfaces';
+import { randomSeed } from '@/lib/design/layout/random';
+import { finishQuantity } from '@/lib/design/finishes/finishQuantity';
 import { applyBoardPicks, applyFinishPicks, placeFurniturePicks, picksFromCalculator, type CalculatorPicks } from '@/lib/design/fromCalculator';
-import { unplacedPicksOf } from '@/lib/design/pickFit';
+import { unplacedPicksOf } from '@/lib/design/layout/pickFit';
 import type { HomeState, Room, RoomSplit, RoomType, SelectedProduct, WorkChoices } from '@/lib/calculator/types';
-import { defaultSplit, personsSplit } from '@/lib/design/studio';
-import { divideAlongPartialWall, joinRoom, withPartialWallSeparators, withSplitRoomTypes, withoutWall } from '@/lib/design/separators';
+import { defaultSplit, personsSplit } from '@/lib/design/plan/studio';
+import { divideAlongPartialWall, joinRoom, withPartialWallSeparators, withSplitRoomTypes, withoutWall } from '@/lib/design/plan/separators';
 import { DEFAULT_CEILING_M } from '@/lib/calculator/constants';
 import {
   DEFAULT_WALL_THICKNESS_M,
@@ -54,28 +54,28 @@ import {
   refreshRoom,
   toCounterClockwise,
   planFromCalculatorRooms,
-} from '@/lib/design/planGeometry';
-import { applySwap, matchProducts, rehung, type CatalogProduct } from '@/lib/design/matcher';
-import { isAutoRoomName, nextRoomName, withRoomNames } from '@/lib/design/roomNames';
-import { placeAdditional, roomsForPiece } from '@/lib/design/autoLayout';
-import { getArchetype } from '@/lib/design/catalog';
-import { addOpening as addOpeningTo, mirrorHinge, mirrorSwing, moveOpening as moveOpeningIn, moveOpeningToWall as moveOpeningToWallIn, removeOpening as removeOpeningFrom, setOpeningProduct as setOpeningProductIn, setOpeningWall as setOpeningWallIn, twinOf, updateOpening as updateOpeningIn, withOpeningProducts, type WallTarget } from '@/lib/design/openings';
-import { addWalls, ensureWalls, moveNode as moveWallNodeIn, moveWallEnd as moveWallEndIn, offsetWall as offsetWallIn, offsetWallAlone as offsetWallAloneIn, planWallThickness, rebuildRooms, moveRooms as moveRoomsIn, roomCluster, resizeWall as resizeWallIn, updateWall as updateWallIn, wallsBoundingRoom, wallsForRectangle, withBounds } from '@/lib/design/walls';
-import { fittingClashes, fixtureCandidates, placeElectrical, reprojectElectrical, slideAlongWall, standardElectrical, suggestElectrical, withFixtureProduct, withFixtureProducts } from '@/lib/design/electrical';
-import { ELECTRICAL_KINDS, fixtureQuantity as fixtureQuantityOf } from '@/lib/design/electrical';
-import { technicalElevation, type TechnicalCheck } from '@/lib/design/technical';
-import { suggestTechnical as suggestTechnicalIn } from '@/lib/design/autoTechnical';
-import { suggestRadiators, withRadiatorProduct, withRadiatorProducts } from '@/lib/design/radiators';
-import { withEquipmentProduct, withEquipmentProducts } from '@/lib/design/equipment';
-import { KITCHEN_LENGTH_M, kitchenToWall, stretchedKitchen, withKitchenMaterial, withKitchenMaterials } from '@/lib/design/kitchen';
-import { withItemVariant } from '@/lib/design/variants';
+} from '@/lib/design/plan/planGeometry';
+import { applySwap, matchProducts, rehung, type CatalogProduct } from '@/lib/design/products/matcher';
+import { isAutoRoomName, nextRoomName, withRoomNames } from '@/lib/design/plan/roomNames';
+import { placeAdditional, roomsForPiece } from '@/lib/design/layout/autoLayout';
+import { getArchetype } from '@/lib/design/products/catalog';
+import { addOpening as addOpeningTo, mirrorHinge, mirrorSwing, moveOpening as moveOpeningIn, moveOpeningToWall as moveOpeningToWallIn, removeOpening as removeOpeningFrom, setOpeningProduct as setOpeningProductIn, setOpeningWall as setOpeningWallIn, twinOf, updateOpening as updateOpeningIn, withOpeningProducts, type WallTarget } from '@/lib/design/plan/openings';
+import { addWalls, ensureWalls, moveNode as moveWallNodeIn, moveWallEnd as moveWallEndIn, offsetWall as offsetWallIn, offsetWallAlone as offsetWallAloneIn, planWallThickness, rebuildRooms, moveRooms as moveRoomsIn, roomCluster, resizeWall as resizeWallIn, updateWall as updateWallIn, wallsBoundingRoom, wallsForRectangle, withBounds } from '@/lib/design/plan/walls';
+import { fittingClashes, fixtureCandidates, placeElectrical, reprojectElectrical, slideAlongWall, standardElectrical, suggestElectrical, withFixtureProduct, withFixtureProducts } from '@/lib/design/technical/electrical';
+import { ELECTRICAL_KINDS, fixtureQuantity as fixtureQuantityOf } from '@/lib/design/technical/electrical';
+import { technicalElevation, type TechnicalCheck } from '@/lib/design/technical/technical';
+import { suggestTechnical as suggestTechnicalIn } from '@/lib/design/technical/autoTechnical';
+import { suggestRadiators, withRadiatorProduct, withRadiatorProducts } from '@/lib/design/technical/radiators';
+import { withEquipmentProduct, withEquipmentProducts } from '@/lib/design/technical/equipment';
+import { KITCHEN_LENGTH_M, kitchenToWall, stretchedKitchen, withKitchenMaterial, withKitchenMaterials } from '@/lib/design/layout/kitchen';
+import { withItemVariant } from '@/lib/design/products/variants';
 import { emptyHistory, pushHistory, redoHistory, undoHistory, type History } from '@/lib/design/history';
-import { fitSwapped, isPlacementValid } from '@/lib/design/manipulate';
-import { isBaseFinish } from '@/lib/design/zones';
-import { cellPolygon, paintCell, paintPatch, paintSpan, patchInRange, type PaintTarget } from '@/lib/design/paint';
-import { pruneQuantities, pruneTicks, tickedOff, toggleTick, withQuantity, type Quantities, type Tick } from '@/lib/design/ticks';
-import { defaultTrim, hasTrims, isTrimSurface, trimFromProduct } from '@/lib/design/trims';
-import { openingWallArea, roomEdges } from '@/lib/design/planGeometry';
+import { fitSwapped, isPlacementValid } from '@/lib/design/layout/manipulate';
+import { isBaseFinish } from '@/lib/design/finishes/zones';
+import { cellPolygon, paintCell, paintPatch, paintSpan, patchInRange, type PaintTarget } from '@/lib/design/finishes/paint';
+import { pruneQuantities, pruneTicks, tickedOff, toggleTick, withQuantity, type Quantities, type Tick } from '@/lib/design/budget/ticks';
+import { defaultTrim, hasTrims, isTrimSurface, trimFromProduct } from '@/lib/design/finishes/trims';
+import { openingWallArea, roomEdges } from '@/lib/design/plan/planGeometry';
 import type {
   Beam,
   Column,
@@ -104,10 +104,10 @@ import type {
   Vec2,
   Wall,
 } from '@/lib/design/types';
-import { resizedShower } from '@/lib/design/shower';
-import { WC_BOX_HALF_M, underCeiling } from '@/lib/design/rules';
-import { withCeiling } from '@/lib/design/ceiling';
-import { boilerRoom, withBoilerCabinet } from '@/lib/design/boilerCabinet';
+import { resizedShower } from '@/lib/design/layout/shower';
+import { WC_BOX_HALF_M, underCeiling } from '@/lib/design/rules/rules';
+import { withCeiling } from '@/lib/design/technical/ceiling';
+import { boilerRoom, withBoilerCabinet } from '@/lib/design/technical/boilerCabinet';
 
 /**
  * The eight steps of the journey: upload · draw the existing house · technical setup ·

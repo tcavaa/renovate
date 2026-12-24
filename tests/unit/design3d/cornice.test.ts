@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { buildRoomShells } from '@/lib/design3d/buildScene';
 import { StyleMaterials } from '@/lib/design3d/materials';
 import { getStyle } from '@/lib/design/styles';
-import { rebuildRooms, updateWall, wallForEdge, wallsForRectangle } from '@/lib/design/walls';
-import { roomEdges } from '@/lib/design/planGeometry';
+import { rebuildRooms, updateWall, wallForEdge, wallsForRectangle } from '@/lib/design/plan/walls';
+import { roomEdges } from '@/lib/design/plan/planGeometry';
 import type { FloorPlan, StyleDefinition } from '@/lib/design/types';
 
 /**

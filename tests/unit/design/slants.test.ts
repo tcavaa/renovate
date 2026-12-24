@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildPlanFromReading, normaliseReading, type AiPlanReading } from '@/lib/design/aiPlan';
-import { polygonAreaM2 } from '@/lib/design/planGeometry';
-import { cutCorners, runsAtSlant } from '@/lib/design/slants';
+import { buildPlanFromReading, normaliseReading, type AiPlanReading } from '@/lib/design/reading/aiPlan';
+import { polygonAreaM2 } from '@/lib/design/plan/planGeometry';
+import { cutCorners, runsAtSlant } from '@/lib/design/reading/slants';
 import type { Wall } from '@/lib/design/types';
 
 const wall = (id: string, ax: number, az: number, bx: number, bz: number): Wall => ({ id, a: { x: ax, z: az }, b: { x: bx, z: bz }, thicknessM: 0.2, origin: 'existing' });

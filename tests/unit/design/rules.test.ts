@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { ARCHETYPES } from '@/lib/design/catalog';
-import { COFFEE_TABLE_GAP_M, COLD_WATER_SLOTS, HOT_WATER_SLOTS, KITCHEN_WORKTOP_M, TV_CENTRE_M, WALL_UNIT_BOTTOM_M, WALL_UNIT_OVER_WORKTOP_M, WET_ROOM_TYPES, doorClearFloor, doorWidthFor, entranceSightBands, kitchenRunZones, minDoorWidthM, roomNiches } from '@/lib/design/rules';
+import { ARCHETYPES } from '@/lib/design/products/catalog';
+import { COFFEE_TABLE_GAP_M, COLD_WATER_SLOTS, HOT_WATER_SLOTS, KITCHEN_WORKTOP_M, TV_CENTRE_M, WALL_UNIT_BOTTOM_M, WALL_UNIT_OVER_WORKTOP_M, WET_ROOM_TYPES, doorClearFloor, doorWidthFor, entranceSightBands, kitchenRunZones, minDoorWidthM, roomNiches } from '@/lib/design/rules/rules';
 import { BATH_ROOM_TYPES, WATER_ROOM_TYPES } from '@/lib/calculator/constants';
-import { isWetRoomType } from '@/lib/design/surfaces';
-import { TECHNICAL_KINDS } from '@/lib/design/technical';
-import { layoutRoom, seatSlots } from '@/lib/design/autoLayout';
-import { addOpening } from '@/lib/design/openings';
-import { seededRng } from '@/lib/design/random';
-import { radiatorKeepouts, ruleViolations } from '@/lib/design/ruleChecks';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { inDoorway } from '@/lib/design/manipulate';
-import { addWalls, rebuildRooms, wallsForRectangle } from '@/lib/design/walls';
+import { isWetRoomType } from '@/lib/design/finishes/surfaces';
+import { TECHNICAL_KINDS } from '@/lib/design/technical/technical';
+import { layoutRoom, seatSlots } from '@/lib/design/layout/autoLayout';
+import { addOpening } from '@/lib/design/plan/openings';
+import { seededRng } from '@/lib/design/layout/random';
+import { radiatorKeepouts, ruleViolations } from '@/lib/design/rules/ruleChecks';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { inDoorway } from '@/lib/design/layout/manipulate';
+import { addWalls, rebuildRooms, wallsForRectangle } from '@/lib/design/plan/walls';
 import type { ElectricalPoint, FloorPlan, PlacedItem, PlanRoom, TechnicalPoint, Vec2, Wall } from '@/lib/design/types';
 
 const P = (x: number, z: number): Vec2 => ({ x, z });
@@ -257,7 +257,7 @@ describe('the size checks', () => {
 describe('the warnings in words', () => {
   it('lists the flat’s warnings for the plan PDF, and the pieces’ for the AI’s check', async () => {
     const { ruleNotes } = await import('@/components/design/ruleText');
-    const { ruleProblem } = await import('@/lib/design/ruleChecks');
+    const { ruleProblem } = await import('@/lib/design/rules/ruleChecks');
     const { ka } = await import('@/lib/i18n/ka');
     const room = { ...rect('w', 'toilet', 0, 0, 1.2, 1.8), openings: [{ id: 'd', kind: 'door' as const, wallIndex: 2, t: 0.5, widthM: 0.7, heightM: 2.05, sillM: 0, roomId: 'w', exterior: false }] };
     const wc: PlacedItem = { id: 't', slot: 'toilet', kind: 'toilet', roomId: 'w', position: P(0.6, 0.34), rotation: 0, elevationM: 0, size: { width: 0.4, depth: 0.68, height: 0.82 }, product: null };
@@ -269,7 +269,7 @@ describe('the warnings in words', () => {
   });
 
   it('tells the AI’s check what the rules say about a piece', async () => {
-    const { reviewFindings } = await import('@/lib/design/aiReview');
+    const { reviewFindings } = await import('@/lib/design/designer/aiReview');
     const room = { ...rect('w', 'toilet', 0, 0, 1.2, 1.8), openings: [{ id: 'd', kind: 'door' as const, wallIndex: 2, t: 0.5, widthM: 0.7, heightM: 2.05, sillM: 0, roomId: 'w', exterior: false }] };
     const wc: PlacedItem = { id: 't', slot: 'toilet', kind: 'toilet', roomId: 'w', position: P(0.6, 0.34), rotation: 0, elevationM: 0, size: { width: 0.4, depth: 0.68, height: 0.82 }, product: { productId: 1, nameKa: 'wc', pricePerUnit: 1, unit: 'piece', qty: 1, totalPrice: 1 } as PlacedItem['product'] };
     expect(reviewFindings(planOf([room]), [wc]).get('t')?.join(' ')).toMatch(/door opens onto/);

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { hangFault } from '@/lib/design/hanging';
-import { matchProducts, type CatalogProduct } from '@/lib/design/matcher';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { auditScene } from '@/lib/design/sceneAudit';
+import { hangFault } from '@/lib/design/layout/hanging';
+import { matchProducts, type CatalogProduct } from '@/lib/design/products/matcher';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { auditScene } from '@/lib/design/layout/sceneAudit';
 import type { Opening, PlacedItem, PlanRoom } from '@/lib/design/types';
 
 /**

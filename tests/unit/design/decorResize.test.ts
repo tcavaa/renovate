@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import { DECOR_MIN_HEIGHT_M, DECOR_MIN_WIDTH_M, decorExtent, dragDecorHandle, isResizable, resizeDecor } from '@/lib/design/decor/resize';
 import type { DecorPiece, PlanRoom } from '@/lib/design/types';
 

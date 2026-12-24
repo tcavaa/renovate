@@ -2,8 +2,8 @@
 
 How a generated design gets its furniture: the archetypes and room programs, the rule-based
 layout engine, matching every slot to a real product in the chosen style and budget, the fit
-check, and the tight-passage warnings. Read this before touching `lib/design/catalog.ts`,
-`lib/design/autoLayout.ts`, `lib/design/matcher.ts`, `lib/design/clearance.ts` or
+check, and the tight-passage warnings. Read this before touching `lib/design/products/catalog.ts`,
+`lib/design/layout/autoLayout.ts`, `lib/design/products/matcher.ts`, `lib/design/layout/clearance.ts` or
 `designStore.generate`.
 
 Related: [overview.md](overview.md) (step 4 generates) · [studio.md](studio.md) (what a person
@@ -15,20 +15,20 @@ as products).
 
 | File | Responsibility |
 |---|---|
-| `lib/design/catalog.ts` | `ARCHETYPES` (every placeable kind: real size, category, placement rule, labels in three languages), `ROOM_PROGRAMS` (which slots each room type gets), `SHELF_ROOMS` / `kindsForRoom` / `unroomedKinds` (which kinds belong in which room — the studio rooms' starting point; the shelf itself is admin's, [../categories.md](../categories.md)) |
-| `lib/design/studioLayout.ts` | a studio laid out as one space (stage 6): `splitCandidates`, `compositionScore`, `bestComposition`, `composeStudios` (the line chosen and written onto the plan, `RoomSplit.chosen`) |
-| `lib/design/composition.ts` | what a room laid out as one space is judged by: `zonesReached` (a way from the door to each zone), `screenOnWall`, `sofaFacesScreen` (the sofa and its screen each within 30° of the other — the whole-flat check's `sofa_tv_off_axis`), `diningCluster` (no clustering — the whole-flat check's `clustered`), `livingScore` (a living room with a dining table) |
-| `lib/design/autoLayout.ts` | `layoutPlan` / `layoutRoom` (rule-based placement, collision-checked; a studio half by half — `partRoom`, the kitchen half first; a living room's dining zone — `diningZones`, `bestDiningZone`; `LayoutOptions.anchors` from technical points, `obstacles` for columns and the strip in front of every radiator — `radiatorKeepouts`, [design-rules.md](design-rules.md); an obstacle with a `bottom`, the strip under a towel rail, is in the way only of what reaches up to it — `KeepClear`, `clearsUnder`), `placeAdditional` (a free spot for one more piece), `FURNISHABLE_ROOM_TYPES` |
-| `lib/design/matcher.ts` | `matchProducts` (client-side; drops products without `model3dUrl`, scores style tag + budget tier, checks the fit), `candidatesFor` (the swap list), `toSceneProduct`, `applySwap` |
-| `lib/design/budget.ts` | the furniture budget as the matcher holds a flat to it: `furnitureCost`, `Frugality`, `withoutDecor` (the decor given up), `replayed` (the same draws on every try), `withinBudget` (what the AI designer and its check are offered) |
-| `lib/design/kinds.ts` | the named sets of slots and kinds — each list that means one thing, once: `LAID_TO_ANOTHER` (the rug and the curtain, laid to another thing), `SIZED_BY_LAYOUT` (those and the run), `LIES_FLAT` (those and the door mat), `NOT_IN_THE_WAY` (those and the pendant: before no wall), `CUSTOM_KITCHEN_SLOTS` / `CUSTOM_KITCHEN_KINDS` / `isCustomKitchenSlot`, `COMPANION_SLOTS`, `BATH_OR_SHOWER` |
-| `lib/design/relations.ts` | who belongs to whom, every relation between two pieces from one source (the archetypes' rules): `arrangedOff` (which piece a kind is arranged off), `withoutOrphans` (a piece that is gone takes what was arranged off it), `laidOffSlots`, `measuredOff` / `placedOff` / `inFrontOf` (what is stood again off, moved with, its anchor), `seatedAt` (the table a dining chair is seated round), `tucksUnder` (a chair and the top it slides under) — which chairs are seated or tuck is written there, the piece each goes with read off the chair's own rule, the bathroom pass's companions (`companionId`, `companionsOf`, `hostOf`) |
-| `lib/design/random.ts` | seeded randomness for generating (`seededRng`, `randomSeed`, a stream per key — `streamRng`, `rngStreams`, `roomStreams` — `weightedPick`, `weightedOrder`, `pickNearBest`) |
-| `lib/design/clearance.ts` | `tightSpots`, `tightSpotsByItem` |
-| `lib/design/pieceGeometry.ts` | a piece's geometry written once for the engine, the matcher, the studio, the checks, the wiring and the decor: `wallBehind` (the wall a piece has its back to — by its gap or its distance, square to it or not, measured along from its back's middle or its own, each caller's own tolerances: `pieceWall`, `backWallOf`, the matcher's `backOnWall` / `backGap`, the wiring's `backWall`, the decor's `wallBehind`, the layout's TV-over-unit and beside-a-piece spots, the builders' `wallOf` and `backWall`), the floor a piece covers — `axisBox` (squared at right angles for the studio and the matcher, `footprintOf`; as the cosine comes for the engine, `boxFor`) and `boxesOverlap`, `turnedQuad` (the checks' `footprintQuad`) and `quadsOverlap`, the tolerance passed at each call (the engine 0, two pieces 2 cm — `PIECE_TOUCH_M`, the checks 1 cm — `QUAD_TOUCH_M`) — `doorFloor` (the floor in front of a door or an archway at a depth and width: the door's clear floor, `rules.ts`'s `doorZones`, for the engine's `doorKeepouts`, `inDoorway` and the joinery; the check's door swing and `tightSpots` with their own), `backMiddle`, `distanceToSegment`, `round2` |
-| `lib/design/footprintMasks.ts` | a model's real footprint when it is not its box (filled by `lib/design3d/modelLoader.ts`) |
+| `lib/design/products/catalog.ts` | `ARCHETYPES` (every placeable kind: real size, category, placement rule, labels in three languages), `ROOM_PROGRAMS` (which slots each room type gets), `SHELF_ROOMS` / `kindsForRoom` / `unroomedKinds` (which kinds belong in which room — the studio rooms' starting point; the shelf itself is admin's, [../categories.md](../categories.md)) |
+| `lib/design/layout/studioLayout.ts` | a studio laid out as one space (stage 6): `splitCandidates`, `compositionScore`, `bestComposition`, `composeStudios` (the line chosen and written onto the plan, `RoomSplit.chosen`) |
+| `lib/design/layout/composition.ts` | what a room laid out as one space is judged by: `zonesReached` (a way from the door to each zone), `screenOnWall`, `sofaFacesScreen` (the sofa and its screen each within 30° of the other — the whole-flat check's `sofa_tv_off_axis`), `diningCluster` (no clustering — the whole-flat check's `clustered`), `livingScore` (a living room with a dining table) |
+| `lib/design/layout/autoLayout.ts` | `layoutPlan` / `layoutRoom` (rule-based placement, collision-checked; a studio half by half — `partRoom`, the kitchen half first; a living room's dining zone — `diningZones`, `bestDiningZone`; `LayoutOptions.anchors` from technical points, `obstacles` for columns and the strip in front of every radiator — `radiatorKeepouts`, [design-rules.md](design-rules.md); an obstacle with a `bottom`, the strip under a towel rail, is in the way only of what reaches up to it — `KeepClear`, `clearsUnder`), `placeAdditional` (a free spot for one more piece), `FURNISHABLE_ROOM_TYPES` |
+| `lib/design/products/matcher.ts` | `matchProducts` (client-side; drops products without `model3dUrl`, scores style tag + budget tier, checks the fit), `candidatesFor` (the swap list), `toSceneProduct`, `applySwap` |
+| `lib/design/budget/budget.ts` | the furniture budget as the matcher holds a flat to it: `furnitureCost`, `Frugality`, `withoutDecor` (the decor given up), `replayed` (the same draws on every try), `withinBudget` (what the AI designer and its check are offered) |
+| `lib/design/products/kinds.ts` | the named sets of slots and kinds — each list that means one thing, once: `LAID_TO_ANOTHER` (the rug and the curtain, laid to another thing), `SIZED_BY_LAYOUT` (those and the run), `LIES_FLAT` (those and the door mat), `NOT_IN_THE_WAY` (those and the pendant: before no wall), `CUSTOM_KITCHEN_SLOTS` / `CUSTOM_KITCHEN_KINDS` / `isCustomKitchenSlot`, `COMPANION_SLOTS`, `BATH_OR_SHOWER` |
+| `lib/design/layout/relations.ts` | who belongs to whom, every relation between two pieces from one source (the archetypes' rules): `arrangedOff` (which piece a kind is arranged off), `withoutOrphans` (a piece that is gone takes what was arranged off it), `laidOffSlots`, `measuredOff` / `placedOff` / `inFrontOf` (what is stood again off, moved with, its anchor), `seatedAt` (the table a dining chair is seated round), `tucksUnder` (a chair and the top it slides under) — which chairs are seated or tuck is written there, the piece each goes with read off the chair's own rule, the bathroom pass's companions (`companionId`, `companionsOf`, `hostOf`) |
+| `lib/design/layout/random.ts` | seeded randomness for generating (`seededRng`, `randomSeed`, a stream per key — `streamRng`, `rngStreams`, `roomStreams` — `weightedPick`, `weightedOrder`, `pickNearBest`) |
+| `lib/design/layout/clearance.ts` | `tightSpots`, `tightSpotsByItem` |
+| `lib/design/layout/pieceGeometry.ts` | a piece's geometry written once for the engine, the matcher, the studio, the checks, the wiring and the decor: `wallBehind` (the wall a piece has its back to — by its gap or its distance, square to it or not, measured along from its back's middle or its own, each caller's own tolerances: `pieceWall`, `backWallOf`, the matcher's `backOnWall` / `backGap`, the wiring's `backWall`, the decor's `wallBehind`, the layout's TV-over-unit and beside-a-piece spots, the builders' `wallOf` and `backWall`), the floor a piece covers — `axisBox` (squared at right angles for the studio and the matcher, `footprintOf`; as the cosine comes for the engine, `boxFor`) and `boxesOverlap`, `turnedQuad` (the checks' `footprintQuad`) and `quadsOverlap`, the tolerance passed at each call (the engine 0, two pieces 2 cm — `PIECE_TOUCH_M`, the checks 1 cm — `QUAD_TOUCH_M`) — `doorFloor` (the floor in front of a door or an archway at a depth and width: the door's clear floor, `rules.ts`'s `doorZones`, for the engine's `doorKeepouts`, `inDoorway` and the joinery; the check's door swing and `tightSpots` with their own), `backMiddle`, `distanceToSegment`, `round2` |
+| `lib/design/layout/footprintMasks.ts` | a model's real footprint when it is not its box (filled by `lib/design3d/modelLoader.ts`) |
 | `lib/design/styles.ts`, `styleQuiz.ts` | the style a design is matched to |
-| `lib/design/fromCalculator.ts` → `placeFurniturePicks`, `lib/design/pickFit.ts` | the calculation's furniture picks put into the flat in Nini's order for a pick that does not fit (decision 13): `pickPoses` (every other place in the room), `yieldsToPick` / `pickKeeps` (what gives way to a pick), `PickOutcome`, `unplacedPicksOf`, `pickStatuses` (what the studio's picks list shows) — see "A calculator pick that fits nowhere" below |
+| `lib/design/fromCalculator.ts` → `placeFurniturePicks`, `lib/design/layout/pickFit.ts` | the calculation's furniture picks put into the flat in Nini's order for a pick that does not fit (decision 13): `pickPoses` (every other place in the room), `yieldsToPick` / `pickKeeps` (what gives way to a pick), `PickOutcome`, `unplacedPicksOf`, `pickStatuses` (what the studio's picks list shows) — see "A calculator pick that fits nowhere" below |
 | `store/designStore.ts` → `generate` | layout + matching + fittings + openings' products, the hinge of the journey ([overview.md](overview.md)) |
 
 ## Flow
@@ -40,7 +40,7 @@ slots + catalogue (useDesignCatalog) + style + budget ──matchProducts──�
 scene ──tightSpots──▶ amber warnings (not a rule)
 ```
 
-## The design rules in the layout (`lib/design/rules.ts`, [design-rules.md](design-rules.md))
+## The design rules in the layout (`lib/design/rules/rules.ts`, [design-rules.md](design-rules.md))
 
 - **The floor before a piece a person stands on** (`FRONT_FLOOR_M` in `rules.ts`: 45 cm before a basin,
   60 cm before a fridge, 50 cm before a shop's wardrobe, whose doors open onto it; `frontFloor` in `composition.ts`, before the piece's middle 60 %): a
@@ -107,7 +107,7 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   band are dropped before the draw); a bed in one scores 12 less (no fault, the brief says, only
   a preference). Studios pass the whole room's bands to both halves.
 - **A studio is laid out as one space** (Nini, decisions 2, 3.3 and 3.4 — stage 6;
-  `lib/design/studioLayout.ts`, `lib/design/composition.ts`). Where its line is the app's to place
+  `lib/design/layout/studioLayout.ts`, `lib/design/layout/composition.ts`). Where its line is the app's to place
   (`lineIsTheApps`: none, the first line the app drew — a third across the longer side — or one a
   generation placed, `RoomSplit.chosen`), generation tries the kitchen part at either end of either
   axis, 2.0, 2.4, 2.8, 3.2 and 3.6 m deep where the living part keeps 2.8 m (`splitCandidates`, the
@@ -162,7 +162,7 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   sofa's back to the kitchen and the table before the kitchen, measures about 3.1 m).
 - **A studio is furnished half by half** (`layoutRoom`): the kitchen's program in the kitchen half,
   the living room's in the other, each half a room of its own for the engine (`partRoom` in
-  `lib/design/studio.ts`, which `autoTechnical` uses too) — the room's doors and windows moved onto
+  `lib/design/plan/studio.ts`, which `autoTechnical` uses too) — the room's doors and windows moved onto
   the half's own edges (each to the half its middle is in), and the line between the halves and
   whatever lies on the room's own separators marked open (`PlanRoom.open`), so nothing stands
   against the line, runs along it or hangs on it. The halves were once handed no openings and the
@@ -278,7 +278,7 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   corner settle). The size check measures the area (`shower_too_small`); it measured the column and
   warned of a 49 cm shower the engine had laid out. A bath (from 7.5 m²) has its own shower, and a
   separate shower goes in beside it only where there is room; a smaller bathroom has the shower alone.
-  **Its glass** stands on the sides of the tray off the walls (`showerGlass`, `lib/design/shower.ts`:
+  **Its glass** stands on the sides of the tray off the walls (`showerGlass`, `lib/design/layout/shower.ts`:
   the tray found from the piece, so it follows it; 3 cm on the plan, 2–5, and 2 m tall,
   `PlacedItem.glass`), drawn on the board and in 3D; the card resizes the tray and the glass, and so do the arrows on
   the selected shower in 3D (`showerHandleSpots`, `dragShowerHandle`: a free side, the front, the
@@ -315,7 +315,7 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   door, #385 r3 and half of #386 r6's draws, short by 1–5 cm: the sliding door's). No bathroom lost a
   washing machine; two (#371, one draw, Scandinavian and Industrial) gave their bath for the mirror,
   and 22 a separate tap for a basin sold with its own.
-- **Partitions at generation** (`withGeneratedPartitions`, `lib/design/autoPartitions.ts`, first in
+- **Partitions at generation** (`withGeneratedPartitions`, `lib/design/plan/autoPartitions.ts`, first in
   `generateScene`): a front door into a living room or a studio gets a screen 1.3 m in front of it
   (`ENTRY_DEPTH_M`), an en-suite's door a lobby 1.1 m deep in its bedroom (`ENSUITE_DEPTH_M`, a
   bedroom from 12 m²) — parallel to the door's wall, across the door and 30 cm past it, an end
@@ -343,7 +343,7 @@ scene ──tightSpots──▶ amber warnings (not a rule)
 - **The rulebook's bathrooms** (6 Nov 2026, [design-rules.md](design-rules.md#the-third-round-the-rulebook-nini-6-nov-2026)):
   a Scandinavian or Industrial bathroom takes a bath only from 9 m² (the shower first); a 1.4 m
   walk-in shower from 7 m², along the room's length; the WC in the middle of its wall; a towel shelf
-  and a stool from 6 m²; after matching, the bathroom pass (`lib/design/bathroom.ts`) builds the
+  and a stool from 6 m²; after matching, the bathroom pass (`lib/design/layout/bathroom.ts`) builds the
   vanity, the taps, the washer's column and the bath's enclosure and mixer, gives a basin lifted for
   a vanity that cannot be built a standing one through the matcher (`standingBasin`; a basin on a
   vanity keeps it, too tall or not), and hangs the
@@ -359,9 +359,9 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   in the most open spot; the big pieces strictly the style's own (`STRICT_STYLE_KINDS`) — which
   narrows "every product can appear" below to the other kinds.
 - **The rulebook's entrance, living room and bedrooms** (stages 3–4): the hall's wardrobe and mirror
-  (`lib/design/hall.ts`, the boiler in a ventilated section of it where it hangs on its stretch —
+  (`lib/design/layout/hall.ts`, the boiler in a ventilated section of it where it hangs on its stretch —
   [technical-and-fittings.md](technical-and-fittings.md)), a bedroom's wall of wardrobe
-  (`lib/design/bedroom.ts`: hinged with 75 cm clear before it, sliding with 60, shorter or shallow
+  (`lib/design/layout/bedroom.ts`: hinged with 75 cm clear before it, sliding with 60, shorter or shallow
   before the shop's stays — [decor.md](decor.md)), a stool in a bedroom
   from 12 m², every window dressed, the sofa–TV floor off the ways between doors, no entrance screen in
   Industrial or a small studio.
@@ -418,7 +418,7 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   The AI designer is asked about the window dressing the engine laid (`laidSlots`). The blinds are
   code-built models (`pnpm models:blinds`, [../3d-assets.md](../3d-assets.md)).
   **Once everything stands, the windows are dressed clear of the furniture** (`dressWindows`,
-  `lib/design/curtains.ts`, last in `generateScene` and after the AI check): a curtain laid
+  `lib/design/layout/curtains.ts`, last in `generateScene` and after the AI check): a curtain laid
   22.5 cm past its window each side (`CURTAIN_OVERLAP_M`) is drawn in on a side where a wardrobe, a
   bookcase, joinery or the wall's end leaves less, never short of the window itself. What still
   stands in one — a corner lamp, a plant, a bed (its nightstands and rug with it), an armchair, a bookcase — is moved
@@ -476,7 +476,7 @@ rooms a fix never touched. What still reads another room is not a draw, and is m
   (`withOpeningProducts`), and the partitions the app adds, the entrance's sight and the wiring
   read the plan as a whole.
 
-- **The budget is the whole flat's** (`matchProducts` with `budgetGel`, `lib/design/budget.ts`;
+- **The budget is the whole flat's** (`matchProducts` with `budgetGel`, `lib/design/budget/budget.ts`;
   what the pieces cost is `furnitureCost`, a made-to-measure kitchen by its façade). A flat that
   costs no more as drawn stays as drawn, and no budget changes nothing. Over it, the same draws are
   made again (`replayed`) under a cap, in this order: (1) each slot from the cheaper part of the
@@ -505,7 +505,7 @@ rooms a fix never touched. What still reads another room is not a draw, and is m
   **every** candidate of its kind with a model — the style's own ten times as likely as an
   untagged one (a kindred tag three times), one whose colour is of the style guide's palette a
   third more and whose name or tags carry one of its materials a quarter more (`guideFit`,
-  `lib/design/styleGuide.ts`), a price that suits the budget level up to half again
+  `lib/design/designer/styleGuide.ts`), a price that suits the budget level up to half again
   as likely, one much wider than its slot a seventh, one already placed in another room a third.
   None is ever zero in the draw (`pnpm audit:studio-products` lists, per kind, how many there are
   and which rooms generate them) — but what is filtered out before it never appears: another
@@ -520,7 +520,7 @@ rooms a fix never touched. What still reads another room is not a draw, and is m
 - **The kitchen run** is made to measure in a drawn material, or about a third of the time a
   shop's unit that fits the run (90–100 % of its length) — taken by its kind, not its name
   (decision 9), when it has a run's shape: worktop-high, a cabinet's depth, 1.8 m or longer, not
-  tall units alone (`KIND_BOUNDS`, `lib/design/plausibility.ts` — the library files ovens, hobs,
+  tall units alone (`KIND_BOUNDS`, `lib/design/products/plausibility.ts` — the library files ovens, hobs,
   range cookers and coffee machines under the same kind). In the 792 fixture flats 27 of 858 runs
   are a shop's, of seven products ([generation-audit.md](generation-audit.md), P1).
 - **Products that cannot be their kind** are never generated (`kindPool` → `isPlausibleForGeneration`:
@@ -697,7 +697,7 @@ Generating, a way out is drawn like the slot's own (`weightedOrder`), but with a
 begun from its last number): the pieces matched after it get the products they would have had, and
 a flat whose own pieces all fit is the flat it was.
 
-## Who belongs to whom (`lib/design/relations.ts`)
+## Who belongs to whom (`lib/design/layout/relations.ts`)
 
 Every question of what goes with what is answered in one module, read off the archetypes' placement
 rules where they mean the same thing. They are different questions on purpose:
@@ -746,7 +746,7 @@ engine applies them:
 
 Only what was arranged off a piece that **stood and is gone** goes (the nearest of that slot in the
 room as laid): a fridge in a kitchen where no run was ever laid is a missing run, not an orphan.
-The whole-flat check (`lib/design/sceneAudit.ts`) reads the same function: a piece of the first
+The whole-flat check (`lib/design/layout/sceneAudit.ts`) reads the same function: a piece of the first
 three rows standing in a room without the other is counted as an `orphan`.
 
 ## The product has to fit the slot (`matcher.ts` → `placeFitting`)
@@ -805,7 +805,7 @@ dining chairs and a few nightstands: a chair re-seated round a smaller real tabl
 its table's seats keeps clear stands in the way in the last passes (`fitPasses`).
 
 **What hangs on a wall at its own size** (`hangFitting`: a print, a mirror) is tested too, by the
-wall (`hangFault`, `lib/design/hanging.ts`): between the wall's two ends (edges in line are one
+wall (`hangFault`, `lib/design/layout/hanging.ts`): between the wall's two ends (edges in line are one
 wall), under the ceiling, across no door, window or archway, and in nothing that hangs or stands
 there. Over a bed, a sofa, a basin or a console every product is tried centred first, then moved
 along up to 30 cm (`HANG_OFF_ANCHOR_M`); a print none of which hangs there (a four-poster) goes to
@@ -839,7 +839,7 @@ Letting any chair and table overlap freely, as the studio does for a person, let
 products stand over chairs the engine had seated clear — some chairs all but wholly under —
 and changed the table in 53 local rooms where the engine had tucked no chair.
 
-## A calculator pick that fits nowhere (`placeFurniturePicks`, `lib/design/pickFit.ts`)
+## A calculator pick that fits nowhere (`placeFurniturePicks`, `lib/design/layout/pickFit.ts`)
 
 A furniture pick from the calculator is the person's choice: never replaced by another product,
 never resized, and — Nini's decision 13 ([design-rules.md](design-rules.md#the-fourth-round-generation-decisions-nini-23-nov-2026))
@@ -952,7 +952,7 @@ own. The matcher re-measures every piece from the product it got, so the room st
   the run only when it is shaped like one** — at least 1.8 m long, 55–72 cm deep, 85 cm high or more
   (a range cooker filed under kitchen units, 166 × 67 × 80 cm, was taken for the whole kitchen) —
   and stands with its back on the run's wall at its own depth.
-- **A short run turns the corner** (`fitKitchenCorners`, `lib/design/kitchenCorner.ts`, after the
+- **A short run turns the corner** (`fitKitchenCorners`, `lib/design/layout/kitchenCorner.ts`, after the
   bathroom, hall and bedroom passes): a made-to-measure run under 2.6 m standing in a corner whose
   next wall is free gets a leg along it and wall cabinets over the leg, furniture copied from the run's — an L-shaped kitchen
   ([../budget.md](../budget.md#a-corner-l-shaped-kitchen-libdesignkitchencornerts)). The leg and
@@ -986,7 +986,7 @@ own. The matcher re-measures every piece from the product it got, so the room st
   1.05 m (seated eye level, the design rules' `TV_CENTRE_M`), as wide as a 65" TV — or, where the sofa's distance asks a larger one (`tvInchesFor`), as wide as that, first — and no wider than the unit — smaller (85 %, 70 %) and slid along the
   unit when that would cover a window beside it (a unit running past a window had no TV at all).
   The wall is the edge behind the unit and the edges that run on from it in line (`wallRun`,
-  `lib/design/planGeometry.ts`): one wall drawn as two edges is one wall, the TV may hang across
+  `lib/design/plan/planGeometry.ts`): one wall drawn as two edges is one wall, the TV may hang across
   the joint, and a window or a door in either edge is in its way — measured against the one edge
   nearest the unit's middle, a TV over a unit that stood across the joint "ran past the wall's
   end" and the unit was left without one. The same holds for whatever else is hung over a piece
@@ -1035,8 +1035,8 @@ own. The matcher re-measures every piece from the product it got, so the room st
   ones where two or three will hang down a long table (`pendantSizing`); the pendant hangs over what
   it lights — the dining table, the island, the coffee table, the bed's middle — and what hangs from
   the ceiling is matched last, over the table as bought (Nini's decision 10b:
-  [technical-and-fittings.md](technical-and-fittings.md), `lib/design/ceilingLights.ts`).
-- **No tall product stands across a window** (`blocksWindow`, `lib/design/manipulate.ts`: a piece
+  [technical-and-fittings.md](technical-and-fittings.md), `lib/design/technical/ceilingLights.ts`).
+- **No tall product stands across a window** (`blocksWindow`, `lib/design/layout/manipulate.ts`: a piece
   with its back to the window's wall, taller than the sill by 5 cm, across its width): the matcher
   passes over one (a wardrobe for a dresser slot under a window), and a shop's kitchen unit with
   wall cabinets is not taken for a run under a window.
@@ -1055,7 +1055,7 @@ own. The matcher re-measures every piece from the product it got, so the room st
   way, and a re-seated chair counts as tucked in (its seat 12 cm under the edge). A bigger table no
   longer gives way to the chairs round its slot.
 - **Tidied once everything stands** (`designStore.generate`, after the decor is fitted; again
-  after the AI check — `lib/design/aiProposal.ts`): every piece the engine stands against a wall
+  after the AI check — `lib/design/designer/aiProposal.ts`): every piece the engine stands against a wall
   back against it (`settleToWalls`, with what stands in front of it — the desk chair, the coffee
   table — moved the same, each tested as the solid it is on the floor and kept inside its own room:
   a step square to a wall drawn a hair off square is taken back into the room's bounds; a piece
@@ -1077,7 +1077,7 @@ own. The matcher re-measures every piece from the product it got, so the room st
 ## Nothing stands through a wall
 
 Every spot a layout rule tries is judged by `fitsInRoom`, which is `boxInPolygon`
-(`lib/design/planGeometry.ts`): every corner of the piece's box in the room's outline, and no edge
+(`lib/design/plan/planGeometry.ts`): every corner of the piece's box in the room's outline, and no edge
 of the outline running through the box (a wall it only touches does not count: 5 mm of slack,
 `wallsEnterBox`). This covers the wall, the wall run, the centre, the corner, the pieces placed
 off another (the TV unit, the coffee table, the chairs round a table), the rug under a piece and
@@ -1118,7 +1118,7 @@ its mirror (#407: a mirror as wide as a basin hard in the corner is "past the wa
 rounding error), five nightstands and three wardrobes — it waits for the rooms' own rules of who
 gives way ([generation-audit.md](generation-audit.md), RB6).
 
-## Tight passages (`lib/design/clearance.ts`)
+## Tight passages (`lib/design/layout/clearance.ts`)
 
 `tightSpots` flags a piece a person could not get past: a big piece (≥ 0.8 m², ≥ 1.2 m
 long) with less than 60 cm between its long side and a wall, two big pieces less than 35 cm
@@ -1224,7 +1224,7 @@ streams; every piece inside its room, a bed in every bedroom, every sofa drawn o
 generations and the style's own most often, the best without an `rng`; drawn finishes in their
 category and wetness, kept by `withStyleFinishes` until the room is retyped). The sample flat
 (`lib/design/samplePlan`, an ordinary 150 m² apartment) run through `layoutPlan` is the manual check for the layout as a
-whole. `lib/design/matcher.ts` is in the coverage gate.
+whole. `lib/design/products/matcher.ts` is in the coverage gate.
 
 ## Known gaps
 

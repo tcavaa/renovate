@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { layoutRoom } from '@/lib/design/autoLayout';
-import { matchProducts, quantityFor, type CatalogProduct } from '@/lib/design/matcher';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { BLIND_LOWERED, windowDressing } from '@/lib/design/rules';
-import { styleRejects } from '@/lib/design/styleGuide';
-import { finishFromProduct, flatFinishRoom, isClosedKitchen, withFlatFinish } from '@/lib/design/surfaces';
+import { layoutRoom } from '@/lib/design/layout/autoLayout';
+import { matchProducts, quantityFor, type CatalogProduct } from '@/lib/design/products/matcher';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { BLIND_LOWERED, windowDressing } from '@/lib/design/rules/rules';
+import { styleRejects } from '@/lib/design/designer/styleGuide';
+import { finishFromProduct, flatFinishRoom, isClosedKitchen, withFlatFinish } from '@/lib/design/finishes/surfaces';
 import type { Opening, PlacedItem, PlanRoom, SurfaceFinish } from '@/lib/design/types';
 
 /**

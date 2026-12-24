@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { MAX_VARIANTS, MAX_VARIANT_SLOTS } from '@/lib/design/variants';
+import { MAX_VARIANTS, MAX_VARIANT_SLOTS } from '@/lib/design/products/variants';
 
-/** A product's material variants (`lib/design/variants.ts`), as the product form sends them in `specs.variants`. */
+/** A product's material variants (`lib/design/products/variants.ts`), as the product form sends them in `specs.variants`. */
 
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a #rrggbb colour');
 const fileUrl = z.string().max(500);

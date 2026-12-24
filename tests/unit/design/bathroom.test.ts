@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { layoutRoom } from '@/lib/design/autoLayout';
-import { fitBathrooms } from '@/lib/design/bathroom';
+import { layoutRoom } from '@/lib/design/layout/autoLayout';
+import { fitBathrooms } from '@/lib/design/layout/bathroom';
 import { cabinetFacadeM2, decorFootprint, freeStretch, sectionSpans } from '@/lib/design/decor/joinery';
-import { BASIN_TOP_M, COUNTERTOP_BASIN_MAX_M, footprintQuad, quadsOverlap } from '@/lib/design/rules';
-import { floorTaken } from '@/lib/design/shower';
-import { roomEdges } from '@/lib/design/planGeometry';
+import { BASIN_TOP_M, COUNTERTOP_BASIN_MAX_M, footprintQuad, quadsOverlap } from '@/lib/design/rules/rules';
+import { floorTaken } from '@/lib/design/layout/shower';
+import { roomEdges } from '@/lib/design/plan/planGeometry';
 import { piecePurchases } from '@/lib/design/decor/quantities';
 import { withWcBoxes } from '@/lib/design/decor/wcBox';
-import { wetRoomSpots } from '@/lib/design/electrical';
-import { matchProducts, toSceneProduct, type CatalogProduct } from '@/lib/design/matcher';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { includesTap, refinedKind } from '@/lib/design/productRoles';
-import { suggestRadiators } from '@/lib/design/radiators';
+import { wetRoomSpots } from '@/lib/design/technical/electrical';
+import { matchProducts, toSceneProduct, type CatalogProduct } from '@/lib/design/products/matcher';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { includesTap, refinedKind } from '@/lib/design/products/productRoles';
+import { suggestRadiators } from '@/lib/design/technical/radiators';
 import type { FloorPlan, Opening, PlacedItem, PlanRoom } from '@/lib/design/types';
 import type { RoomType } from '@/lib/calculator/types';
 import { sceneDefects } from '../../helpers/sceneChecks';
@@ -533,7 +533,7 @@ describe('the joinery beside a WC', () => {
   it('leaves the WC its box and 40 cm either side when it fits the joinery round it', async () => {
     const { freeStretch } = await import('@/lib/design/decor/joinery');
     const r = room('j2', 'bathroom', 4.7, 2.1, [door(3, 0.5)]);
-    const edge = (await import('@/lib/design/planGeometry')).roomEdges(r.polygon).find((e) => e.index === 0)!;
+    const edge = (await import('@/lib/design/plan/planGeometry')).roomEdges(r.polygon).find((e) => e.index === 0)!;
     const wc: PlacedItem = { id: 'wc', roomId: 'j2', slot: 'toilet', kind: 'toilet', position: { x: 1.4, z: 0.25 }, rotation: 0, elevationM: 0, size: { width: 0.36, depth: 0.47, height: 0.46 }, product: null };
     const stretch = freeStretch(r, edge, 3, [wc], [], 0.65)!;
     // The joinery starts at least 40 cm past the WC's middle.
@@ -561,7 +561,7 @@ describe('the joinery beside a WC', () => {
   });
 
   it('drops a fix of the AI check that would stand a piece in the joinery', async () => {
-    const { applyReviewFixes } = await import('@/lib/design/aiProposal');
+    const { applyReviewFixes } = await import('@/lib/design/designer/aiProposal');
     const r = room('k2', 'bathroom', 4.7, 2.1, [door(3, 0.5)]);
     const plan = { rooms: [r], metresPerPixel: null, bounds: { width: 0, depth: 0 }, source: 'manual', wallThicknessM: 0.12 } as unknown as FloorPlan;
     const wc: PlacedItem = { id: 'wc', roomId: 'k2', slot: 'toilet', kind: 'toilet', position: { x: 4.4, z: 1.2 }, rotation: -Math.PI / 2, elevationM: 0, size: { width: 0.36, depth: 0.47, height: 0.46 }, product: { productId: 1, nameKa: 'wc', slug: 'wc', brand: null, pricePerUnit: 1, unit: 'piece', qty: 1, totalPrice: 1, imageUrl: null, colorHex: null, textureUrl: null, model3dUrl: '/m.glb', categorySlug: null, store: null } };

@@ -13,7 +13,7 @@ import { formatM2L, roomTypeLabel } from '@/lib/i18n/labels';
 import { cn } from '@/lib/utils';
 import { ROOM_TYPES } from '@/lib/calculator/constants';
 import type { RoomType } from '@/lib/calculator/types';
-import { findFreeSpot } from '@/lib/design/freeSpot';
+import { findFreeSpot } from '@/lib/design/layout/freeSpot';
 import type { FloorPlan, PlanRoom } from '@/lib/design/types';
 import { ROOM_TINT_STRONG } from './palette';
 import { Field, RoomFields, type InspectorActions, type RoomPartPick } from './ElementInspector';

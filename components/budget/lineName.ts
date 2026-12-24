@@ -1,7 +1,7 @@
 import { electricalLabel, technicalLabel } from '@/components/plan/PlanToolbar';
 import { materialLabel, workTypeLabel } from '@/lib/i18n/labels';
 import type { Dictionary } from '@/lib/i18n';
-import type { BudgetLine } from '@/lib/design/pricing';
+import type { BudgetLine } from '@/lib/design/budget/pricing';
 import type { ElectricalKind, TechnicalKind } from '@/lib/design/types';
 
 /**

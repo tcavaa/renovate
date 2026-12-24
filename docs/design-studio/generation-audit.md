@@ -33,7 +33,7 @@ Decided with the owner on 16 Nov 2026:
 (`tests/fixtures/generation`: the app's sample flat and 29 plans of the team's test projects, three
 of them also altered so the partitions the app adds are built (Q4), with the catalogue as it was on
 16 Nov — 1,341 products) in each style, several draws, and checks each
-finished flat as a whole (`lib/design/sceneAudit.ts` → `auditScene`): what each room ends without,
+finished flat as a whole (`lib/design/layout/sceneAudit.ts` → `auditScene`): what each room ends without,
 what no rule allows, and which of the app's own rule checks the flat fails. `--examples` says where
 to look and `--flat '#412/modern/1' [--room r2]` prints one flat. The first draw of every plan and
 style (132 flats; 120 before the altered plans) is the baseline (`tests/fixtures/generation/baseline.json`), and
@@ -43,7 +43,7 @@ number in its own commit, and nothing slides back.
 
 **A fix moves only the rooms it touches.** Each room draws its layout, its products, its bathroom
 pass and its floor and walls from a stream of its own, keyed by the stage and the room
-(`lib/design/random.ts`: `rngStreams`, `roomStreams` — [layout-and-matching.md](layout-and-matching.md#generating-is-random)),
+(`lib/design/layout/random.ts`: `rngStreams`, `roomStreams` — [layout-and-matching.md](layout-and-matching.md#generating-is-random)),
 and each half of a studio its layout and products from one keyed by the half too
 (`layout:<studio>:p0`), so the owner's rules for one half are measured without the other's noise.
 When the flat drew from one stream, a fix that added, dropped or re-sized one piece made its room
@@ -254,7 +254,7 @@ floor for, and one room 36 cm wide.
 
 ## 1. How a flat is generated today
 
-One pure function, `generateScene` (`lib/design/generateScene.ts`), run by the browser's store
+One pure function, `generateScene` (`lib/design/designer/generateScene.ts`), run by the browser's store
 (engine only) and by the server's job (with the AI designer). In order:
 
 | # | Stage | Code | What it decides |
@@ -427,7 +427,7 @@ Severity: **high** = seen by anyone who generates; **medium** = wrong in some ro
   (`generateScene.ts:160`) removes a slot with no product and nothing else. In 720 flats: a coffee
   table with no sofa 60 times, a rug 87, an armchair 53, a TV unit 41, a TV 40; nightstands with no
   bed 34; a fridge or wall cabinets with no run 24. *Fixed:* what the engine arranged off a piece
-  goes with it (`withoutOrphans`, `lib/design/relations.ts`, read from the archetypes' rules),
+  goes with it (`withoutOrphans`, `lib/design/layout/relations.ts`, read from the archetypes' rules),
   after matching, after the calculation's picks and after the designer's check. The whole-flat
   check reads the same rules, so it no longer counts what the engine stands on its own when the
   other piece was never laid — a fridge in a kitchen with no run (a missing run). A rug is arranged
@@ -629,7 +629,7 @@ Severity: **high** = seen by anyone who generates; **medium** = wrong in some ro
   a hanging lamp became the lamp's outlet — dropped (342 spots in 792 flats, 318 of them a track's) —
   and the lamp hung over the room's middle whatever stood there: 495 of 2,516 lamps with a table, an
   island, a coffee table or a bed in their room within 10 cm of its middle; lone lamps a median 8 cm
-  across (61 % under 12 cm). *Fixed* (`lib/design/ceilingLights.ts`, `composeCeiling`): the lamp
+  across (61 % under 12 cm). *Fixed* (`lib/design/technical/ceilingLights.ts`, `composeCeiling`): the lamp
   hangs centred over what it lights, one large (45 cm–1 m) or two or three small down a long table or
   island, and spots are moved off it as figures, never dropped. 792 flats: spots dropped 342 → 0;
   spots within 30 cm of a shade's edge 48 → 1; lamps centred 495 → 2,306 (the 210 bedrooms off are
@@ -867,7 +867,7 @@ pieces a room has, the kitchen, the joinery, taps, lamps on the wiring, radiator
   0.90 m × the door in `inDoorway`; the leaf's square, inward doors only, in the check; a point 45 cm
   in with 30 cm round it in `tightSpots`; 0.90 m in the joinery. The matcher uses none.
   *Partly:* one function draws the floor in front of an opening (`doorFloor`,
-  `lib/design/pieceGeometry.ts`: the opening's middle, a point straight in front of it, the
+  `lib/design/layout/pieceGeometry.ts`: the opening's middle, a point straight in front of it, the
   rectangle across it from one depth to another and its axis box), and four of the five are it,
   each with its own numbers — every generated flat as it was. The five sets, for the owner to choose
   one:
@@ -949,7 +949,7 @@ pieces a room has, the kitchen, the joinery, taps, lamps on the wiring, radiator
   (`decor/housing.ts:91`, 30 cm; `electrical.ts:155`), `backOnWall` and `backGap`
   (`matcher.ts:535`, `:600`), `hungWall` (`manipulate.ts:371`) and two inline
   (`autoLayout.ts:842`, `:1356`). One generation runs nearly all of them on the same piece.
-  *Fixed:* one function answers it (`wallBehind`, `lib/design/pieceGeometry.ts`: the wall a piece
+  *Fixed:* one function answers it (`wallBehind`, `lib/design/layout/pieceGeometry.ts`: the wall a piece
   has its back to by its gap or by its distance, square to it within a caller's angle or any way,
   within a caller's range, past an end by metres or a share of the wall, measured along from its
   back's middle or its own middle, the nearest by the caller's measure) and `pieceWall`,
@@ -965,7 +965,7 @@ pieces a room has, the kitchen, the joinery, taps, lamps on the wiring, radiator
   tolerance), the matcher's and the studio's `footprintOf` + `footprintsOverlap` (2 cm), the checks'
   `footprintQuad` + `quadsOverlap` (the turned quad, 1 cm). A chair turned 45° is one thing to the
   engine and another to the checks.
-  *Fixed:* one axis box (`axisBox`, `lib/design/pieceGeometry.ts` — with a right angle's noise taken
+  *Fixed:* one axis box (`axisBox`, `lib/design/layout/pieceGeometry.ts` — with a right angle's noise taken
   out or not) and one turned quad (`turnedQuad`), and one overlap test each (`boxesOverlap`,
   `quadsOverlap`) with the tolerance passed at the call: the engine's `boxFor` and `overlaps`
   (as the cosine comes, 0), the studio's and the matcher's `footprintOf` and `footprintsOverlap`
@@ -1007,7 +1007,7 @@ pieces a room has, the kitchen, the joinery, taps, lamps on the wiring, radiator
 - [x] **D6 — Who belongs to whom, five tables**: `placement.to` in `catalog.ts`; `PLACED_OFF` and
   `IN_FRONT` (`aiProposal.ts`); `TUCKS_UNDER` (`manipulate.ts:217`); `COMPANIONS`
   (`decor/housing.ts:43`); the matcher's `followers` (`matcher.ts:377-382`).
-  *Fixed:* one module, `lib/design/relations.ts`, answers every relation: what a piece is arranged
+  *Fixed:* one module, `lib/design/layout/relations.ts`, answers every relation: what a piece is arranged
   off and laid off, what is measured off, placed off and in front of its anchor (read off the
   archetypes' rules — the AI check's `PLACED_OFF` and `IN_FRONT` and the matcher's followers were
   each a subset of them), the chairs seated at a table and the chairs that tuck under a top (which
@@ -1019,7 +1019,7 @@ pieces a room has, the kitchen, the joinery, taps, lamps on the wiring, radiator
   48, autoLayout 45, aiProposal 18, ruleChecks 17, housing 17…) and more than twenty named sets of kinds; "not in the
   way on the floor" is listed five times with five memberships, two of which test `'blind'` as a
   slot, which it is not (`wallClear.ts:34`, `decor/joinery.ts:209`).
-  *Fixed:* the lists that mean one thing are named once in `lib/design/kinds.ts`, each wider one
+  *Fixed:* the lists that mean one thing are named once in `lib/design/products/kinds.ts`, each wider one
   built on the narrower: a rug and a curtain (`LAID_TO_ANOTHER`, eleven readers that listed the two),
   with the run what the layout sizes (`SIZED_BY_LAYOUT`), with the door mat what lies flat
   (`LIES_FLAT`: the studio's and the whole-flat check's lists, the wardrobe wall's with the chest of
@@ -1034,7 +1034,7 @@ pieces a room has, the kitchen, the joinery, taps, lamps on the wiring, radiator
   (`rules.ts:363`); point-in-polygon four times; point-to-segment about ten; `round2` seventeen;
   seven local "style affinity" scales beside `styleAffinity`.
   *Partly:* in the layout, the matcher, the checks and the geometry `rayToOutline` is gone for
-  `rayToPolygon`, `round2` is one (`lib/design/pieceGeometry.ts`: the matcher's, `planGeometry`'s,
+  `rayToPolygon`, `round2` is one (`lib/design/layout/pieceGeometry.ts`: the matcher's, `planGeometry`'s,
   the checks' and the AI check's `r2`) and so is the distance to a segment (the checks' `toSegment`
   is `distanceToSegment`) — every generated flat as it was. Left: the other `round2`s and
   point-to-segments in files outside this lane (`openings.ts` has its own `distanceToSegment`), the
@@ -1504,7 +1504,7 @@ The generator takes `model3dKind` and the three sizes as true. They often are no
 check (when there is a key) looks:
 
 - [ ] **K1 — Filed under the wrong kind.** *Partly* (decision 9, with K2 and K4): generation refuses
-  what its sizes or name say cannot be its kind (`KIND_BOUNDS`, `lib/design/plausibility.ts`): table
+  what its sizes or name say cannot be its kind (`KIND_BOUNDS`, `lib/design/products/plausibility.ts`): table
   lamps as floor lamps, under-counter coolers as fridges, vases, trays and table mirrors as prints,
   cabinets as wardrobes, ovens, hobs and tall units as kitchen runs. The team's list (`pnpm
   audit:catalog-kinds`, 107 products) is for admin to correct; tall wine coolers, small dining tables
@@ -1556,7 +1556,7 @@ the open line 48, none 220; a sofa 208; a run 256; a fridge 224.
   *Fixed* (stage 6 of the fourth round, Nini's 3.4): where the line is the app's, generation lays
   the studio out each way — the kitchen at either end of either axis, 2.0–3.6 m deep, the sofa
   against a wall or free with its back to the kitchen — and keeps the best as one space, the run by
-  the water and off the front door (`composeStudios`, `lib/design/studioLayout.ts`), the line written
+  the water and off the front door (`composeStudios`, `lib/design/layout/studioLayout.ts`), the line written
   onto the plan (`RoomSplit.chosen`). 792 flats: studios without a run 24 → 0, without a fridge 24 → 0,
   without a dining table 128 → 0.
 - [x] **RS2 (high) — The corner sofa.** A living half of 22 m² takes it (`resolveVariant`,
@@ -1953,7 +1953,7 @@ Read, and replayed with the rows in memory (no AI call); each item was then put 
   holding another design is left alone, and the flat as written refused by the save's checks (a
   plan or the catalogue changed since the design stage wrote it) stays not laid out.
 - [x] **J4 (high) — The person is never told the designer failed, was refused or was skipped.** Any
-  answer that is not ok becomes the engine's flat (`lib/design/aiDesignClient.ts:35`), under an
+  answer that is not ok becomes the engine's flat (`lib/design/designer/aiDesignClient.ts:35`), under an
   overlay that ends "The AI designer has finished". Nothing reads the generation record or the
   job's error.
   *Fixed:* the overlay ends on "the AI designer could not design this flat, so it was laid out
@@ -1973,7 +1973,7 @@ Read, and replayed with the rows in memory (no AI call); each item was then put 
   the fixes applied, its error naming the step (`<step>:<code>`); ignored picks and dropped slots
   belong to the whole-flat record of step 3 below, and the seed to J5.
 - [x] **J7 (medium) — A dead function keeps the overlay up to six more minutes**: a stage is taken
-  for dead after 360 s (`lib/design/generationJob.ts:37`), a function lives 300 s, and the hint says
+  for dead after 360 s (`lib/design/designer/generationJob.ts:37`), a function lives 300 s, and the hint says
   two to three minutes.
   *Fixed:* a stage is dead after `FUNCTION_MAX_MS` + `REVIEW_START_MS` (320 s, tested against the
   routes' `maxDuration`), and the hint says usually two to three minutes, never more than 11.

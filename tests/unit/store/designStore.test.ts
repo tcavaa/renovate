@@ -1,9 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { nextRoomName } from '@/lib/design/roomNames';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { nextRoomName } from '@/lib/design/plan/roomNames';
 import { getStyle } from '@/lib/design/styles';
-import { priceScene } from '@/lib/design/pricing';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { priceScene } from '@/lib/design/budget/pricing';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { FloorPlan, PlacedItem, SlotKind } from '@/lib/design/types';
 import type { DesignStoreHook } from '@/store/designStore';
 

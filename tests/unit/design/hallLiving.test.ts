@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { layoutRoom } from '@/lib/design/autoLayout';
-import { suggestTechnical } from '@/lib/design/autoTechnical';
+import { layoutRoom } from '@/lib/design/layout/autoLayout';
+import { suggestTechnical } from '@/lib/design/technical/autoTechnical';
 import { sectionSpans } from '@/lib/design/decor/joinery';
-import { fitHall, housedBoilerSpot, widthInFront } from '@/lib/design/hall';
-import { generateScene } from '@/lib/design/generateScene';
-import { matchProducts, type CatalogProduct } from '@/lib/design/matcher';
-import { refreshRoom, roomEdges } from '@/lib/design/planGeometry';
-import { radiatorBodies } from '@/lib/design/radiators';
-import { seededRng } from '@/lib/design/random';
-import { footprintQuad, quadsOverlap, SHALLOW_WARDROBE_DEPTH_M, WARDROBE_DEPTH_M } from '@/lib/design/rules';
+import { fitHall, housedBoilerSpot, widthInFront } from '@/lib/design/layout/hall';
+import { generateScene } from '@/lib/design/designer/generateScene';
+import { matchProducts, type CatalogProduct } from '@/lib/design/products/matcher';
+import { refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
+import { radiatorBodies } from '@/lib/design/technical/radiators';
+import { seededRng } from '@/lib/design/layout/random';
+import { footprintQuad, quadsOverlap, SHALLOW_WARDROBE_DEPTH_M, WARDROBE_DEPTH_M } from '@/lib/design/rules/rules';
 import type { FloorPlan, Opening, PlacedItem, PlanRoom, TechnicalPoint } from '@/lib/design/types';
 import type { RoomType } from '@/lib/calculator/types';
 

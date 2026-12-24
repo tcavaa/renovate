@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { clipPolygon, finishCoverage, halfZone, wallEdgeAreaM2, wallFinishFor, wallStripZone, zoneAreaM2, zoneFromRect } from '@/lib/design/zones';
-import { addOpening } from '@/lib/design/openings';
-import { polygonAreaM2, refreshRoom } from '@/lib/design/planGeometry';
+import { clipPolygon, finishCoverage, halfZone, wallEdgeAreaM2, wallFinishFor, wallStripZone, zoneAreaM2, zoneFromRect } from '@/lib/design/finishes/zones';
+import { addOpening } from '@/lib/design/plan/openings';
+import { polygonAreaM2, refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { PlanRoom, SceneProduct, SurfaceFinish, Vec2 } from '@/lib/design/types';
 
 const P = (x: number, z: number): Vec2 => ({ x, z });

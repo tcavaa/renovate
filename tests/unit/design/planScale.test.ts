@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { defaultScaleEdge, scaleAreaNow, scaleEdgeLength, scalePlan, scalePlanToArea, scalePlanToEdge } from '@/lib/design/planScale';
-import { addWalls, rebuildRooms, wallsForRectangle } from '@/lib/design/walls';
-import { roomEdges } from '@/lib/design/planGeometry';
+import { defaultScaleEdge, scaleAreaNow, scaleEdgeLength, scalePlan, scalePlanToArea, scalePlanToEdge } from '@/lib/design/plan/planScale';
+import { addWalls, rebuildRooms, wallsForRectangle } from '@/lib/design/plan/walls';
+import { roomEdges } from '@/lib/design/plan/planGeometry';
 import type { FloorPlan, Wall } from '@/lib/design/types';
 
 const blankPlan = (): FloorPlan => ({ rooms: [], metresPerPixel: null, bounds: { width: 0, depth: 0 }, source: 'parsed', imageUrl: null, wallThicknessM: 0.12, wallHeightM: 2.8, walls: [] });

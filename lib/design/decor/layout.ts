@@ -10,10 +10,10 @@
  * size, light along a path that can be measured.
  */
 
-import { roomEdges, type PlanEdge } from '@/lib/design/planGeometry';
+import { roomEdges, type PlanEdge } from '@/lib/design/plan/planGeometry';
 import type { DecorParams, DecorPiece, Opening, PlanRoom } from '@/lib/design/types';
 import { DECOR_FAMILIES } from './families';
-import { COVE_DROP_M, COVE_GAP_M, COVE_STRIP_BACK_M } from '@/lib/design/rules';
+import { COVE_DROP_M, COVE_GAP_M, COVE_STRIP_BACK_M } from '@/lib/design/rules/rules';
 
 const mm = (v: number | undefined, fallback: number) => (Number.isFinite(v) && (v as number) > 0 ? (v as number) / 1000 : fallback / 1000);
 

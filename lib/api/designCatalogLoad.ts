@@ -3,24 +3,24 @@
  * mapped as it reads them. `designCatalog.ts` caches it for the route; scripts (the product audit)
  * read it here, outside Next — this module imports nothing of Next's.
  */
-import { refinedKind } from '@/lib/design/productRoles';
+import { refinedKind } from '@/lib/design/products/productRoles';
 import { and, eq, inArray, isNotNull, isNull, or } from 'drizzle-orm';
 import { desc } from '@/lib/db/order';
 import { db } from '@/lib/db';
 import { products, stores, type Category } from '@/lib/db/schema';
-import { DESIGN_CATEGORY_SLUGS, KITCHEN_MATERIAL_CATEGORY } from '@/lib/design/catalog';
-import { SURFACE_CATEGORY_SLUGS } from '@/lib/design/surfaces';
+import { DESIGN_CATEGORY_SLUGS, KITCHEN_MATERIAL_CATEGORY } from '@/lib/design/products/catalog';
+import { SURFACE_CATEGORY_SLUGS } from '@/lib/design/finishes/surfaces';
 import { DECOR_MATERIAL_SLUGS } from '@/lib/design/decor/materials';
-import type { CatalogProduct } from '@/lib/design/matcher';
-import type { ShelfData } from '@/lib/design/shelf';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import type { ShelfData } from '@/lib/design/products/shelf';
 import { nearestSlug, subtreeOfSlugs, type CategoryTree } from '@/lib/catalog/tree';
 import { loadCategoryTree, loadShelf } from '@/lib/catalog/queries';
-import type { PartnerStore } from '@/lib/design/catalogWire';
+import type { PartnerStore } from '@/lib/design/products/catalogWire';
 
 export interface DesignCatalog {
   products: CatalogProduct[];
   stores: PartnerStore[];
-  /** The furniture shelf's rooms and the category tree (`lib/design/shelf.ts`). */
+  /** The furniture shelf's rooms and the category tree (`lib/design/products/shelf.ts`). */
   shelf: ShelfData;
 }
 

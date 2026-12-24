@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { diningZones, layoutRoom, programPiece } from '@/lib/design/autoLayout';
-import { ROOM_PROGRAMS } from '@/lib/design/catalog';
-import { diningCluster, livingScore, screenOnWall, sofaFacesScreen, zonesReached } from '@/lib/design/composition';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { defaultSplit, lineIsTheApps, personsSplit, studioParts, swapped, turned } from '@/lib/design/studio';
-import { bestComposition, composeStudios, splitCandidates, studioContext } from '@/lib/design/studioLayout';
+import { diningZones, layoutRoom, programPiece } from '@/lib/design/layout/autoLayout';
+import { ROOM_PROGRAMS } from '@/lib/design/products/catalog';
+import { diningCluster, livingScore, screenOnWall, sofaFacesScreen, zonesReached } from '@/lib/design/layout/composition';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { defaultSplit, lineIsTheApps, personsSplit, studioParts, swapped, turned } from '@/lib/design/plan/studio';
+import { bestComposition, composeStudios, splitCandidates, studioContext } from '@/lib/design/layout/studioLayout';
 import type { FloorPlan, Opening, PlacedItem, PlanRoom, Vec2 } from '@/lib/design/types';
 
 const P = (x: number, z: number): Vec2 => ({ x, z });

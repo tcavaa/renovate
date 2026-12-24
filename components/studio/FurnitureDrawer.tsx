@@ -14,7 +14,7 @@ import { ChevronDown, Sofa } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { cn, formatGEL } from '@/lib/utils';
 import type { PlacedItem, PlanRoom } from '@/lib/design/types';
-import { itemCostGel } from '@/lib/design/kitchen';
+import { itemCostGel } from '@/lib/design/layout/kitchen';
 import { RoomItemsPanel } from './RoomItemsPanel';
 
 export function FurnitureDrawer({ items, rooms, focusRoomId, selectedItemId, roomLabel, onSelect, onRemove, className }: { items: PlacedItem[]; rooms: PlanRoom[]; focusRoomId: string | null; selectedItemId: string | null; roomLabel: string; onSelect: (id: string) => void; onRemove: (id: string) => void; className?: string }) {

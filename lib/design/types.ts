@@ -10,7 +10,7 @@
  */
 
 import type { RoomSplit, RoomType, WorkChoices } from '@/lib/calculator/types';
-import type { SceneVariant } from './variants';
+import type { SceneVariant } from '@/lib/design/products/variants';
 
 export type DesignMode = 'full' | 'design_only';
 
@@ -95,7 +95,7 @@ export interface Opening {
 
 /**
  * A wall drawn as a line — its centreline from `a` to `b` — with a real thickness. Rooms are
- * the closed loops the walls make (`lib/design/walls.ts`); a wall that closes nothing is
+ * the closed loops the walls make (`lib/design/plan/walls.ts`); a wall that closes nothing is
  * still a wall and is drawn as one.
  */
 export interface Wall {
@@ -188,16 +188,16 @@ export interface TechnicalPoint {
   /**
    * A radiator: the catalogue product it is — sold by the section, so `product.qty` is its
    * sections — what one section of it gives and measures, and the sections the person set
-   * by hand (absent: counted from the room, see `lib/design/radiators.ts`). The equipment
+   * by hand (absent: counted from the room, see `lib/design/technical/radiators.ts`). The equipment
    * points (panel, boiler, air conditioner, extractor, floor drain) carry theirs too, one piece
-   * each (`lib/design/equipment.ts`).
+   * each (`lib/design/technical/equipment.ts`).
    */
   product?: SceneProduct | null;
   radiator?: { wattsPerSection: number; sectionWidthM: number; heightM: number; depthM: number };
   sections?: number | null;
   /**
    * A radiator that is a bathroom's heated towel rail: one piece, hung higher (`TOWEL_RAIL_*` in
-   * `lib/design/rules.ts`), drawn from its own model and never given a radiator product.
+   * `lib/design/rules/rules.ts`), drawn from its own model and never given a radiator product.
    */
   towelRail?: boolean;
   /**
@@ -221,7 +221,7 @@ export interface TechnicalPoint {
   origin: ElementOrigin;
 }
 
-/** Keys of the works the renovation needs — see `WORK_ITEMS` in `lib/design/technical.ts`. */
+/** Keys of the works the renovation needs — see `WORK_ITEMS` in `lib/design/technical/technical.ts`. */
 export type WorkKey = string;
 
 export interface TechnicalSetup {
@@ -242,7 +242,7 @@ export interface TechnicalSetup {
   checked?: string[];
   /**
    * How far the new ceiling hangs under the slab, metres: a plasterboard one 10 cm, a stretch one
-   * 3 cm, none when the ceiling is not being done (`lib/design/ceiling.ts`, kept by the store from
+   * 3 cm, none when the ceiling is not being done (`lib/design/technical/ceiling.ts`, kept by the store from
    * the mode, the home state, the works and the choice). Every height that hangs from the ceiling
    * reads `ceilingHeightM`.
    */
@@ -372,7 +372,7 @@ export type SlotKind =
   | 'artwork'
   | 'curtain'
   // The third round's pieces (the rulebook, 6 Nov 2026): found in the catalogue by name among the
-  // kinds they were filed under (`refinedKind`, lib/design/productRoles.ts).
+  // kinds they were filed under (`refinedKind`, lib/design/products/productRoles.ts).
   | 'tap'
   | 'bath_mixer'
   | 'dryer'
@@ -397,7 +397,7 @@ export interface PlacedItem {
   rotation: number;
   /** Footprint and height actually used, metres — from the product when known. */
   size: { width: number; depth: number; height: number };
-  /** Archetype this slot was laid out as. See ARCHETYPES in lib/design/catalog.ts. */
+  /** Archetype this slot was laid out as. See ARCHETYPES in lib/design/products/catalog.ts. */
   kind: string;
   /** Resolved product, or null while the slot is still unfilled. */
   product: SceneProduct | null;
@@ -410,7 +410,7 @@ export interface PlacedItem {
   locked?: boolean;
   /**
    * Kitchen units are made to measure, so they are priced by the façade they come to
-   * (`lib/design/kitchen.ts`) rather than at the model's own price. `false` keeps the
+   * (`lib/design/layout/kitchen.ts`) rather than at the model's own price. `false` keeps the
    * catalogue price for a person who would rather buy a stock kitchen.
    */
   custom?: boolean;
@@ -474,7 +474,7 @@ export interface SceneProduct {
    */
   sale?: { unit: string; pricePerUnit: number; coveragePerUnit: number | null } | null;
   /**
-   * A placed piece in one of its product's material variants (`lib/design/variants.ts`): the
+   * A placed piece in one of its product's material variants (`lib/design/products/variants.ts`): the
    * look the 3D view gives the model and the name the budget adds. `pricePerUnit` and `imageUrl`
    * are already the variant's. Absent: the product's own look.
    */
@@ -506,7 +506,7 @@ export interface FinishZone {
 
 /** The mouldings a room wears: a skirting board along the floor, a cornice under the ceiling. */
 export type TrimKind = 'skirting' | 'cornice';
-/** The cross-section of a moulding — see `trimOutline` in lib/design/trims.ts. */
+/** The cross-section of a moulding — see `trimOutline` in lib/design/finishes/trims.ts. */
 export type TrimProfile = 'flat' | 'rounded' | 'stepped' | 'ogee' | 'cove';
 
 export interface TrimSpec {
@@ -618,7 +618,7 @@ export interface ElectricalPoint {
    * A ceiling point made the outlet of a hanging lamp — a furniture item of slot `pendant` — when
    * the room was wired: the lamp is the room's light and is bought as the item, so the point carries
    * no product of its own. It is the outlet while a lamp of its room hangs at it, whichever lamp
-   * that is (`isLampOutlet` in `lib/design/electrical.ts`); given a lamp of its own it is not.
+   * that is (`isLampOutlet` in `lib/design/technical/electrical.ts`); given a lamp of its own it is not.
    */
   lampOutlet?: boolean;
   origin?: ElementOrigin;
@@ -972,7 +972,7 @@ export interface DesignCost {
   contingencyTotal: number;
   perRoom: Array<{ roomId: string; roomName: string; total: number }>;
   baskets: StoreBasket[];
-  /** Every row of the budget with its quantity — see `BudgetLine` in lib/design/pricing.ts. */
+  /** Every row of the budget with its quantity — see `BudgetLine` in lib/design/budget/pricing.ts. */
   lines: Array<{
     section: 'furniture' | 'lighting' | 'finishes' | 'products' | 'openings' | 'electrical' | 'plumbing' | 'heating' | 'climate' | 'materials' | 'labour' | 'delivery';
     key: string;
@@ -996,7 +996,7 @@ export interface DesignCost {
     /** What that product is here ("Sofa", "Wall covering", "Interior door"), for the basket. */
     item?: string;
   }>;
-  /** The made-to-measure kitchens, measured — see `lib/design/kitchen.ts`. */
+  /** The made-to-measure kitchens, measured — see `lib/design/layout/kitchen.ts`. */
   kitchens: Array<{ itemId: string; roomId: string; roomName?: string; slot: string; lengthM: number; lowerM2: number; upperM2: number; worktopM: number; totalM2: number; totalGel: number }>;
   /** Square metres (running metres for a moulding) per finish product across the flat. */
   coverage: Array<{ product: SceneProduct; areaM2: number; unit?: 'm2' | 'linear_m'; total: number; rooms: string[] }>;

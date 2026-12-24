@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 /**
  * The catalogue products the team should check in admin: every product whose sizes cannot be its
- * kind, or whose name says it is another kind (`lib/design/plausibility.ts` `KIND_BOUNDS` — the
+ * kind, or whose name says it is another kind (`lib/design/products/plausibility.ts` `KIND_BOUNDS` — the
  * owner's decision 9). Read-only, from the generation fixture's catalogue (tests/fixtures/generation
  * — `pnpm audit:generation --refresh-catalog` saves a fresh one from the database); no database, no
  * key, nothing written but the report.
@@ -14,8 +14,8 @@
  * swap list) or only lists it, and why.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { KIND_BOUNDS, kindProblems } from '../lib/design/plausibility';
-import type { CatalogProduct } from '../lib/design/matcher';
+import { KIND_BOUNDS, kindProblems } from '../lib/design/products/plausibility';
+import type { CatalogProduct } from '../lib/design/products/matcher';
 import { fixtureCatalog } from '../tests/helpers/generationFixtures';
 
 const args = process.argv.slice(2);
@@ -41,7 +41,7 @@ const rows = catalog
 const lines: string[] = [
   '# Catalogue products to check',
   '',
-  `${rows.length} of ${catalog.length} products fail their kind's bounds (\`lib/design/plausibility.ts\`): sizes that cannot be the kind, or a name that says another kind. Correct the kind or the sizes in admin, or remove the product. **Refused**: generation never places it (it stays in the catalogue and the studio's swap list); **listed**: generation still may, until the catalogue has the products to replace it.`,
+  `${rows.length} of ${catalog.length} products fail their kind's bounds (\`lib/design/products/plausibility.ts\`): sizes that cannot be the kind, or a name that says another kind. Correct the kind or the sizes in admin, or remove the product. **Refused**: generation never places it (it stays in the catalogue and the studio's swap list); **listed**: generation still may, until the catalogue has the products to replace it.`,
   '',
 ];
 for (const kind of [...new Set(rows.map((r) => r.product.model3dKind!))]) {

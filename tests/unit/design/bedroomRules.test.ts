@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { layoutRoom } from '@/lib/design/autoLayout';
-import { proposalDecor, TALL_HEADBOARD_M } from '@/lib/design/aiProposal';
-import { buildReviewBrief, validateReview } from '@/lib/design/aiReview';
-import { fitWardrobes } from '@/lib/design/bedroom';
-import type { CatalogProduct } from '@/lib/design/matcher';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { layoutRoom } from '@/lib/design/layout/autoLayout';
+import { proposalDecor, TALL_HEADBOARD_M } from '@/lib/design/designer/aiProposal';
+import { buildReviewBrief, validateReview } from '@/lib/design/designer/aiReview';
+import { fitWardrobes } from '@/lib/design/layout/bedroom';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { DecorPiece, FloorPlan, Opening, PlacedItem, PlanRoom } from '@/lib/design/types';
 import type { RoomType } from '@/lib/calculator/types';
 

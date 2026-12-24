@@ -1,11 +1,11 @@
 import type { ProjectRow } from '@/lib/db/projectRow';
 import { selectionKey } from '@/lib/calculator/quantities';
-import { isBaseFinish } from '@/lib/design/zones';
+import { isBaseFinish } from '@/lib/design/finishes/zones';
 import type { HomeState, Room, SelectedProduct } from '@/lib/calculator/types';
 import type { DesignProgress, DesignScene, DesignVersion, ElectricalPoint, FloorPlan, SceneProduct, SurfaceFinish } from '@/lib/design/types';
 import type { CalculationInput, CalculatorEdits } from '@/lib/summary/calculatorSheet';
-import { DEFAULT_WALL_THICKNESS_M } from '@/lib/design/planGeometry';
-import { DEFAULT_WALL_HEIGHT_M } from '@/lib/design/walls';
+import { DEFAULT_WALL_THICKNESS_M } from '@/lib/design/plan/planGeometry';
+import { DEFAULT_WALL_HEIGHT_M } from '@/lib/design/plan/walls';
 
 /**
  * The calculator's own drawing board as a project keeps it (`projects.calculator_board`): the

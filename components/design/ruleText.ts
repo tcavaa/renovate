@@ -1,11 +1,11 @@
 /**
- * A design-rule warning (`lib/design/ruleChecks.ts`) in the person's words: the technical step's
+ * A design-rule warning (`lib/design/rules/ruleChecks.ts`) in the person's words: the technical step's
  * hints, the studio's warnings list and anything else that shows them say it the same way.
  */
 
 import { fill } from '@/lib/admin/list';
-import { archetypeLabel } from '@/lib/design/catalog';
-import { ruleViolations, type RuleViolation } from '@/lib/design/ruleChecks';
+import { archetypeLabel } from '@/lib/design/products/catalog';
+import { ruleViolations, type RuleViolation } from '@/lib/design/rules/ruleChecks';
 import type { ElectricalPoint, FloorPlan, PlacedItem } from '@/lib/design/types';
 import type { Dictionary, Locale } from '@/lib/i18n';
 

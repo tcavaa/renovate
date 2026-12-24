@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { colorFamily, colorTally, colorsOfPixels, parseHex, productColorFamilies, productColors, toHex } from '@/lib/design/colors';
+import { colorFamily, colorTally, colorsOfPixels, parseHex, productColorFamilies, productColors, toHex } from '@/lib/design/products/colors';
 
 describe('colour families', () => {
   it('reads a hex in either length and nothing else', () => {

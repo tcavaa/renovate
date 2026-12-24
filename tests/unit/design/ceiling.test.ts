@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { ceilingDropFor, withCeiling } from '@/lib/design/ceiling';
-import { ceilingHeightM, underCeiling } from '@/lib/design/rules';
+import { ceilingDropFor, withCeiling } from '@/lib/design/technical/ceiling';
+import { ceilingHeightM, underCeiling } from '@/lib/design/rules/rules';
 import { fitLight } from '@/lib/design/decor/layout';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { DecorPiece, FloorPlan, PlanRoom, TechnicalPoint, Vec2 } from '@/lib/design/types';
 
 const P = (x: number, z: number): Vec2 => ({ x, z });

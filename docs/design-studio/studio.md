@@ -3,7 +3,7 @@
 Steps 5 and 6 of the design (`app/(main)/design/[id]/studio/page.tsx`): a full-window 3D (or
 2D) view with a category rail, a tray per category, cards on the right, and every way a person
 adds, carries, swaps, drags, turns and hangs furniture. Read this before touching the studio
-page, `components/studio/`, the item/fitting/opening cards, `lib/design/manipulate.ts`, the
+page, `components/studio/`, the item/fitting/opening cards, `lib/design/layout/manipulate.ts`, the
 carry and swap actions of `store/designStore.ts`, or the catalogue modal.
 
 Related: [overview.md](overview.md) · [3d-engine.md](3d-engine.md) (the viewer and scene
@@ -23,22 +23,22 @@ doors and windows) · [plan-board.md](plan-board.md) (the 2D view) ·
 | `components/design/SceneLoading.tsx` | the loading screen over the canvas until the flat's models and finishes are in ([3d-engine.md](3d-engine.md#the-loading-screen-libdesign3dloadprogressts)) |
 | `components/studio/BuildBar.tsx` | `CategoryRail` (the six categories down the left: build, furniture, electric, technical, finishes, budget) and `Tray` (the open category along the bottom) |
 | `components/studio/Trays.tsx` | `BuildTray`, `ElectricTray`, `TechnicalTray`, `FinishesTray` (with `StylePicker.tsx`), `BudgetTray` |
-| `components/studio/FinishCatalog.tsx` + `lib/design/finishBrowser.ts` | every finish as a modal, the finishes tray's "catalogue" ([finishes.md](finishes.md#browsing-finishes-the-shelfs-filters-and-the-catalogue-libdesignfinishbrowserts)) |
-| `components/studio/FurnitureTray.tsx` | the furniture shelf: admin's studio rooms → their categories (→ subcategories) → tiles, colour swatches, style chips (`lib/design/shelf.ts`, [../categories.md](../categories.md#the-studios-rooms-shelf_rooms-shelf_room_categories)) |
-| `components/studio/CatalogBrowser.tsx` + `lib/design/catalogBrowser.ts` | the whole catalogue as a modal (search, filters with counts, details, "place"); its header and the style, colour, price and shop filters are `CatalogFilters.tsx`, shared with `FinishCatalog` |
+| `components/studio/FinishCatalog.tsx` + `lib/design/finishes/finishBrowser.ts` | every finish as a modal, the finishes tray's "catalogue" ([finishes.md](finishes.md#browsing-finishes-the-shelfs-filters-and-the-catalogue-libdesignfinishbrowserts)) |
+| `components/studio/FurnitureTray.tsx` | the furniture shelf: admin's studio rooms → their categories (→ subcategories) → tiles, colour swatches, style chips (`lib/design/products/shelf.ts`, [../categories.md](../categories.md#the-studios-rooms-shelf_rooms-shelf_room_categories)) |
+| `components/studio/CatalogBrowser.tsx` + `lib/design/products/catalogBrowser.ts` | the whole catalogue as a modal (search, filters with counts, details, "place"); its header and the style, colour, price and shop filters are `CatalogFilters.tsx`, shared with `FinishCatalog` |
 | `components/studio/OwnModelDialog.tsx` | adding a person's own furniture ([../catalog.md](../catalog.md)) |
 | `components/studio/FurnitureDrawer.tsx`, `RoomItemsPanel.tsx` | what is placed, by room, with its total (a made-to-measure kitchen at what it is made for — `itemCostGel`) |
 | `components/studio/PicksPanel.tsx` | the calculation's furniture picks: placed, moved to another room, or not in the 3D and why, with "place" ([below](#the-calculators-picks-in-the-studio)) |
 | `components/design/SwapPanel.tsx`, `ItemCard.tsx`, `HoverCard.tsx` | the selected piece's card (turn, mirror, duplicate, lock, delete, angle, its product's material variants — [material-variants.md](material-variants.md) — a made-to-measure kitchen's material, alternatives); the hover card |
 | `components/studio/FixturePanel.tsx`, `OpeningPanel.tsx`, `VersionsPanel.tsx` | a fitting's card, a door/window's card, the versions list |
 | `components/studio/DecorPanel.tsx` | a custom wall decor piece's card: its size (width, height, off the floor), materials per part, colours, light line, cost; selected, the piece has arrows in 3D to resize it ([decor.md](decor.md#the-studio-decorpanel)) |
-| `components/design/SwapPanel.tsx` (`ShowerSize`) | a shower's card also sets its tray's width and depth and its glass's thickness (2–5 cm) and height (`setShowerSize` → `resizedShower`, `lib/design/shower.ts`); selected in 3D it has arrows as a decor piece does — a free side and the front resize the tray, the top the glass's height (`lib/design3d/showerHandles.ts`, the viewer's `showerDragRef`, `onResizeShower` on release) |
+| `components/design/SwapPanel.tsx` (`ShowerSize`) | a shower's card also sets its tray's width and depth and its glass's thickness (2–5 cm) and height (`setShowerSize` → `resizedShower`, `lib/design/layout/shower.ts`); selected in 3D it has arrows as a decor piece does — a free side and the front resize the tray, the top the glass's height (`lib/design3d/showerHandles.ts`, the viewer's `showerDragRef`, `onResizeShower` on release) |
 | `components/studio/StudioTopBar.tsx`, `TutorialOverlay.tsx`, `NavHelp.tsx` | the top bar, the first-visit tour, the controls card |
 | `components/design/StudioControls.tsx` | `ViewSwitch` (2D / 3D / walk, the walls and time-of-day menus — `WallModeMenu`, `DaylightMenu` — start from scratch, photo) and `ZoomControls` |
 | `components/design/PhotoDialog.tsx`, `components/projects/ProjectRenders.tsx` | photos and the realistic renders queued from them |
 | `components/ui/scroll-row.tsx` | rows that scroll without a scrollbar |
-| `lib/design/manipulate.ts` | snapping, collision, rotation, hanging on walls, swaps that must fit, the walk-through's start spot |
-| `lib/design/clearance.ts` | tight-passage warnings |
+| `lib/design/layout/manipulate.ts` | snapping, collision, rotation, hanging on walls, swaps that must fit, the walk-through's start spot |
+| `lib/design/layout/clearance.ts` | tight-passage warnings |
 | `store/designStore.ts` | `beginAdd`, `placeItem`, `finishCarry`, `cancelCarry`, `swapProduct`, copy/paste/duplicate, lock, `clearDesign`, versions |
 | `app/api/design/renders/**` | photos: POST (queue), GET, DELETE |
 
@@ -235,7 +235,7 @@ fills in the room's program, pinned by `tests/unit/design/shelfRooms.test.ts`). 
 [../categories.md](../categories.md#the-studios-rooms-shelf_rooms-shelf_room_categories).
 
 **The whole catalogue is a page, one button away** (`components/studio/CatalogBrowser.tsx`,
-`lib/design/catalogBrowser.ts`). The shelf is fine for fifty tiles; a catalogue of thousands
+`lib/design/products/catalogBrowser.ts`). The shelf is fine for fifty tiles; a catalogue of thousands
 wants search, filters and names. The "კატალოგი" button on the shelf's line opens a modal: a
 search box across names, brands, shops, kinds and categories in any language; the rooms and
 their categories (a chosen one unfolding its subcategories),
@@ -296,7 +296,7 @@ once, which looked like the studio placing furniture by itself. The walk-through
 pointer to carry on, still puts the copy down beside the original. Paste (Ctrl+V) still does.
 
 **A swap that does not fit rides on the pointer too** (`swapProduct(itemId, product, { carry })`).
-`fitSwapped` (`lib/design/manipulate.ts`) says where the new product stands: a piece against
+`fitSwapped` (`lib/design/layout/manipulate.ts`) says where the new product stands: a piece against
 a wall keeps its *back* on the wall rather than its centre where it was (a deeper sofa with
 the same centre has its back through the plaster; only the step towards the wall is taken,
 never the grid's rounding along it), anything else stays put when it fits and is otherwise
@@ -305,7 +305,7 @@ of a window does not fit there (`blocksWindow`): a shop's kitchen unit with its 
 to be eased onto the window wall when it was too long for its own. Decor centred on the swapped
 piece (the backsplash behind the run, slats behind the bed — `DecorPiece.anchor`) follows it to its
 wall (`reanchorDecor`). **A TV is put up again for its new product** (`rehung` in
-`lib/design/matcher.ts`): one on its stand onto the TV unit's top, a flat one onto the wall over
+`lib/design/products/matcher.ts`): one on its stand onto the TV unit's top, a flat one onto the wall over
 it — swapped as it was, a wall TV stood in mid-air where the standing one had been. Other hung
 pieces keep the height a person gave them. When it answers null the
 3D view gets the new piece on the pointer with the old one kept in `carryRestore`; Escape
@@ -366,7 +366,7 @@ same type, else left out of the 3D. The studio tells placed picks from the rest:
 Every pick stays in the calculation's list and its summary, where picks are priced and ordered from;
 the design's budget prices what stands in the 3D, as for any piece.
 
-## Direct manipulation (`lib/design/manipulate.ts`)
+## Direct manipulation (`lib/design/layout/manipulate.ts`)
 
 The layout engine *searches* for a spot and gives up if it can't find one. Dragging is the
 opposite problem — the user has already decided roughly where a thing goes, and the job is to
@@ -380,7 +380,7 @@ separator divides (a living room and the kitchen it opens onto) are one floor fo
 things. `snapPlacement`, `isPlacementValid`, `rotateItem` and `fitSwapped` take the plan's rooms
 as a last argument, and every caller passes them (the 3D drag and carry, the selection outline,
 the card's turn and angle, the swap, duplicate and paste, the 2D board). They then work on
-`openFloor(room, rooms)` (`lib/design/planGeometry.ts`): the room and every room joined to it
+`openFloor(room, rooms)` (`lib/design/plan/planGeometry.ts`): the room and every room joined to it
 across separators, however many in a row. A piece is clamped to that floor's box rather than
 its room's. It is valid when its centre is on the floor and no wall of the floor runs through
 it (`footprintOnFloor` against `floorWalls`: every edge but a separator's line, so the partial
@@ -389,7 +389,7 @@ are in its way. It squares up to and snaps flush against only the walls of the r
 near the end of a partial wall both faces are within reach, and with the whole floor's walls a
 coffee table jumped through to the far face. A piece belongs to the room its centre is in (the
 drag already re-homed it by the point under the pointer). A room with no separator is judged by
-`footprintInRoom`: `boxInPolygon` (`lib/design/planGeometry.ts`) — all four corners in its
+`footprintInRoom`: `boxInPolygon` (`lib/design/plan/planGeometry.ts`) — all four corners in its
 polygon *and* no edge of it running through the box — taken a nanometre in from the box's sides.
 Corners alone let a box stand across the end of a partial wall or the gap of a U with every
 corner on the floor. The matcher's fit uses the same test, and the layout engine the same without
@@ -423,7 +423,7 @@ every spot worth a rug has furniture on it. A moving ghost now has no blockers; 
 still hold it in.
 
 **A dining chair tucks under its table, a desk chair under its desk** (`tucksUnder` in
-`lib/design/relations.ts`, read in `blockersFor`; the top is the chair's own rule's `to`). When a room is tight
+`lib/design/layout/relations.ts`, read in `blockersFor`; the top is the chair's own rule's `to`). When a room is tight
 the layout engine pushes a seat 12 or 24 cm in towards its table — up to 15 cm of it under the
 table's edge — and tests it against everything but the table (`placeSeatAroundTable`); adding a
 chair from the shelf seats it the same way (`placeAdditional`). The studio kept the two apart, so
@@ -436,7 +436,7 @@ engine's tucks, and only up to half the chair — because it puts products of ot
 the engine's slots, where no person is looking
 ([layout-and-matching.md](layout-and-matching.md#the-product-has-to-fit-the-slot-matcherts--placefitting)).
 
-**A piece covers the floor its model covers, not its box** (`lib/design/footprintMasks.ts`,
+**A piece covers the floor its model covers, not its box** (`lib/design/layout/footprintMasks.ts`,
 `lib/design3d/footprintFromModel.ts`). A corner sofa's bounding box includes the corner it
 leaves empty, and nothing could stand there. When `loadModel` has a file, the model is looked
 at from above on a 12 × 12 grid — a real triangle-against-square test, because the box of a
@@ -466,7 +466,7 @@ do. A later drag still squares a rotation that is within 14° of a wall; one fur
 stays as set. A wall-hung piece has no angle row (below).
 
 **A wall-hung piece goes on the wall face under the pointer, at the pointer's height**
-(`hangOnWall` in `lib/design/manipulate.ts`, `hangTargetAt` in the viewer). A mirror or a
+(`hangOnWall` in `lib/design/layout/manipulate.ts`, `hangTargetAt` in the viewer). A mirror or a
 picture (`placement.type === 'wall-mounted'` — the wall-mounted archetypes are `mirror`,
 `artwork` and the kitchen's wall cabinets) carried or dragged in 3D used to
 follow the ray's meeting point with the horizontal plane of its own base like everything
@@ -575,7 +575,7 @@ no snap through a wall's end),
 carry up), `tests/unit/design3d/footprintFromModel.test.ts`, and `e2e/design-studio.spec.ts`
 (a furnished studio with a price). The page, the trays and `ScrollRow` have no tests.
 
-## What is fitted to a piece (`lib/design/fitted.ts`)
+## What is fitted to a piece (`lib/design/layout/fitted.ts`)
 
 A selected piece's card (`SwapPanel`) knows what is built for it: a washing machine's column, a
 basin's vanity, a WC's box, a bath's surround, a shower's glass. When the piece has none — it was

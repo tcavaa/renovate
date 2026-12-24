@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { categorySlugFromKey, finishPickQuantity, partFromKey, roomFinishQuantity, roomIdFromKey, roomWallAreasM2, roomWalls, selectionKey, surfaceOfPick } from '@/lib/calculator/quantities';
-import { boardFinishesFromPicks, catalogProductFromPick, finishGroup, normalizeRoomFinishes, roomFinishEntry, roomFinishesOf, roomsLike, surfaceOfCategory, usualFinishCategory, withFloorProduct, withFloorShare, withRoomFinish, withRoomFinishQuantities, withSameFinish, withWallProduct, withWallsOneByOne } from '@/lib/design/roomFinishes';
+import { boardFinishesFromPicks, catalogProductFromPick, finishGroup, normalizeRoomFinishes, roomFinishEntry, roomFinishesOf, roomsLike, surfaceOfCategory, usualFinishCategory, withFloorProduct, withFloorShare, withRoomFinish, withRoomFinishQuantities, withSameFinish, withWallProduct, withWallsOneByOne } from '@/lib/design/finishes/roomFinishes';
 import { computeRoomAreas } from '@/lib/calculator/materials';
-import { rebuildRooms, wallsForRectangle } from '@/lib/design/walls';
+import { rebuildRooms, wallsForRectangle } from '@/lib/design/plan/walls';
 import type { Room, RoomType, SelectedProduct } from '@/lib/calculator/types';
 import type { FloorPlan } from '@/lib/design/types';
 

@@ -14,11 +14,11 @@ import { Check, ChevronUp, Copy, FlipHorizontal2, Lock, LockOpen, Plus, RotateCc
 import { ItemCard } from '@/components/design/ItemCard';
 import { ProductPageLink } from '@/components/design/ProductPageLink';
 import { IconAction } from '@/components/plan/ElementInspector';
-import { candidatesFor, type CatalogProduct } from '@/lib/design/matcher';
-import { KITCHEN_LENGTH_M, kitchenFacadeM2, kitchenMaterialCandidates } from '@/lib/design/kitchen';
-import { KITCHEN_LEG_M } from '@/lib/design/kitchenCorner';
-import { productVariants, variantUnitPrice, type ProductVariant } from '@/lib/design/variants';
-import { SHOWER_AREA_MAX_M, SHOWER_AREA_MIN_M, SHOWER_GLASS_MAX_THICKNESS_M, SHOWER_GLASS_MIN_THICKNESS_M, glassOf } from '@/lib/design/shower';
+import { candidatesFor, type CatalogProduct } from '@/lib/design/products/matcher';
+import { KITCHEN_LENGTH_M, kitchenFacadeM2, kitchenMaterialCandidates } from '@/lib/design/layout/kitchen';
+import { KITCHEN_LEG_M } from '@/lib/design/layout/kitchenCorner';
+import { productVariants, variantUnitPrice, type ProductVariant } from '@/lib/design/products/variants';
+import { SHOWER_AREA_MAX_M, SHOWER_AREA_MIN_M, SHOWER_GLASS_MAX_THICKNESS_M, SHOWER_GLASS_MIN_THICKNESS_M, glassOf } from '@/lib/design/layout/shower';
 import { fill } from '@/lib/admin/list';
 import { formatGEL, cn } from '@/lib/utils';
 import { useLocale, useT } from '@/lib/i18n/client';
@@ -292,7 +292,7 @@ export function SwapPanel({
 }
 
 /**
- * The product's material variants as swatches (`lib/design/variants.ts`): its own look first,
+ * The product's material variants as swatches (`lib/design/products/variants.ts`): its own look first,
  * then each variant admin gave it, with the price where a variant costs differently. Picking one
  * re-colours the model in 3D and reprices the piece; on a plan without the catalogue the swatches
  * wear its lock and the page opens the upgrade dialogue instead.

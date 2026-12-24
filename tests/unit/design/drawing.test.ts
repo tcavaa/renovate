@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { beamAt, columnAt, nodeAt, pointElementAt, polygonsOverlap, pressMoves, snapPoint, snapRectangle, snapRoomMove, snapWallOffset, wallAt, type BoardMoves } from '@/lib/design/drawing';
-import { addWalls, roomsFromWalls, wallsClash, wallsForRectangle } from '@/lib/design/walls';
+import { beamAt, columnAt, nodeAt, pointElementAt, polygonsOverlap, pressMoves, snapPoint, snapRectangle, snapRoomMove, snapWallOffset, wallAt, type BoardMoves } from '@/lib/design/plan/drawing';
+import { addWalls, roomsFromWalls, wallsClash, wallsForRectangle } from '@/lib/design/plan/walls';
 import type { Beam, Column, TechnicalPoint, Vec2, Wall } from '@/lib/design/types';
 
 const wall = (id: string, a: Vec2, b: Vec2, thicknessM = 0.12): Wall => ({ id, a, b, thicknessM, origin: 'user' });

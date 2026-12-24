@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { layoutRoom } from '@/lib/design/autoLayout';
-import { box, frontFloor } from '@/lib/design/composition';
-import { footprintInRoom, footprintsOverlap } from '@/lib/design/manipulate';
+import { layoutRoom } from '@/lib/design/layout/autoLayout';
+import { box, frontFloor } from '@/lib/design/layout/composition';
+import { footprintInRoom, footprintsOverlap } from '@/lib/design/layout/manipulate';
 import { STYLE_IDS } from '@/lib/design/styles';
-import { getArchetype } from '@/lib/design/catalog';
+import { getArchetype } from '@/lib/design/products/catalog';
 import type { PlacedItem, PlanRoom } from '@/lib/design/types';
 import { generatedFlat } from '../../helpers/generationAudit';
 import { fixtureCatalog, fixturePlans } from '../../helpers/generationFixtures';

@@ -22,11 +22,11 @@
  * Pure: no React, no three.js.
  */
 
-import { isPlacementValid } from '@/lib/design/manipulate';
-import { roomEdges, type PlanEdge } from '@/lib/design/planGeometry';
-import { wallBehind } from '@/lib/design/pieceGeometry';
-import { companionId, companionsOf, hostIdOf } from '@/lib/design/relations';
-import { BASIN_TOP_M } from '@/lib/design/rules';
+import { isPlacementValid } from '@/lib/design/layout/manipulate';
+import { roomEdges, type PlanEdge } from '@/lib/design/plan/planGeometry';
+import { wallBehind } from '@/lib/design/layout/pieceGeometry';
+import { companionId, companionsOf, hostIdOf } from '@/lib/design/layout/relations';
+import { BASIN_TOP_M } from '@/lib/design/rules/rules';
 import type { CabinetSection, DecorMaterial, DecorPiece, DecorSlot, PlacedItem, PlanRoom, SlotKind } from '@/lib/design/types';
 import { CARCASS_M, JOINERY_SLIVER_M, VANITY_DEPTH_M, VANITY_MAX_M, VANITY_MIN_M, WASHER_COLUMN_DEPTH_M, freeStretch, sectionSpans, sectionsWidth, wallOf, type StretchOptions } from './joinery';
 import { decorDepth, freeSpans } from './layout';

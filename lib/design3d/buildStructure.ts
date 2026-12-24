@@ -15,10 +15,10 @@
 import { decorFaceAt } from '@/lib/design/decor/layout';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { pointOnEdge, polygonBounds, polygonCentroid, roomEdges } from '@/lib/design/planGeometry';
-import { orphanWallSegments, wallHeightFor } from '@/lib/design/walls';
-import { ELECTRICAL_KINDS, LAMP_OUTLET_NEAR_M } from '@/lib/design/electrical';
-import { cellPolygon } from '@/lib/design/paint';
+import { pointOnEdge, polygonBounds, polygonCentroid, roomEdges } from '@/lib/design/plan/planGeometry';
+import { orphanWallSegments, wallHeightFor } from '@/lib/design/plan/walls';
+import { ELECTRICAL_KINDS, LAMP_OUTLET_NEAR_M } from '@/lib/design/technical/electrical';
+import { cellPolygon } from '@/lib/design/finishes/paint';
 import type { DecorPiece, ElectricalKind, ElectricalPoint, FloorPlan, PlacedItem, PlanRoom, StyleDefinition, SurfaceFinish, Vec2 } from '@/lib/design/types';
 import { StyleMaterials } from './materials';
 import { box, tag } from './primitives';
@@ -29,12 +29,12 @@ import type { SceneUserData, WallCut } from './buildScene';
 import { WALL_STUB_M } from './wallMode';
 import { RADIATOR_MODELS, TOWEL_RAIL_MODEL } from './radiatorManifest';
 import { EQUIPMENT_MODELS } from './equipmentManifest';
-import { DEFAULT_SECTION_WIDTH_M, radiatorPoints, radiatorRoom, radiatorSections, radiatorWallSpot } from '@/lib/design/radiators';
-import { clearOfOpenings, isEquipmentKind, pointProductKind } from '@/lib/design/equipment';
-import { COOKER_HOOD_ELEVATION_M, technicalElevation } from '@/lib/design/technical';
-import { boilerCabinetSize, isOutdoorCabinet } from '@/lib/design/boilerCabinet';
+import { DEFAULT_SECTION_WIDTH_M, radiatorPoints, radiatorRoom, radiatorSections, radiatorWallSpot } from '@/lib/design/technical/radiators';
+import { clearOfOpenings, isEquipmentKind, pointProductKind } from '@/lib/design/technical/equipment';
+import { COOKER_HOOD_ELEVATION_M, technicalElevation } from '@/lib/design/technical/technical';
+import { boilerCabinetSize, isOutdoorCabinet } from '@/lib/design/technical/boilerCabinet';
 import { buildBoilerCupboard } from './decor';
-import { WALL_UNIT_BOTTOM_M, RADIATOR_FLOOR_GAP_M, RADIATOR_WALL_GAP_M, ceilingHeightM, kelvinHex, roomLightK, underCeiling } from '@/lib/design/rules';
+import { WALL_UNIT_BOTTOM_M, RADIATOR_FLOOR_GAP_M, RADIATOR_WALL_GAP_M, ceilingHeightM, kelvinHex, roomLightK, underCeiling } from '@/lib/design/rules/rules';
 
 function own<T extends THREE.Mesh>(mesh: T): T {
   mesh.userData.ownsGeometry = true;

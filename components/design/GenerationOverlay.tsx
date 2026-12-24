@@ -21,8 +21,8 @@ import { Check, Info, Loader2, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/utils';
-import { MAX_AI_GENERATIONS } from '@/lib/design/aiProposal';
-import { JOB_MAX_MINUTES, type AiFallback, type GenerationStage } from '@/lib/design/generationJob';
+import { MAX_AI_GENERATIONS } from '@/lib/design/designer/aiProposal';
+import { JOB_MAX_MINUTES, type AiFallback, type GenerationStage } from '@/lib/design/designer/generationJob';
 
 /** The AI steps' positions: the designer's own run from 2; the check is 6. */
 const DESIGNER_FROM = 2;

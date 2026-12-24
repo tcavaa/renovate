@@ -5,13 +5,13 @@
  * the basin, a 70 × 90 shower — and the must-haves ranked as she put them (`wetRank`).
  */
 import { describe, expect, it } from 'vitest';
-import { layoutRoom, wetRank } from '@/lib/design/autoLayout';
-import { slotPool, type CatalogProduct } from '@/lib/design/matcher';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { seededRng } from '@/lib/design/random';
-import { ruleViolations } from '@/lib/design/ruleChecks';
-import { BASIN_COMPACT_M, MIRROR_NEAR_BASIN_M, SHOWER_LAST_RESORT_M, SHOWER_MIN_M, WC_COMPACT_DEPTH_M, footprintQuad, quadsOverlap } from '@/lib/design/rules';
-import { showerArea, showerGlass } from '@/lib/design/shower';
+import { layoutRoom, wetRank } from '@/lib/design/layout/autoLayout';
+import { slotPool, type CatalogProduct } from '@/lib/design/products/matcher';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { seededRng } from '@/lib/design/layout/random';
+import { ruleViolations } from '@/lib/design/rules/ruleChecks';
+import { BASIN_COMPACT_M, MIRROR_NEAR_BASIN_M, SHOWER_LAST_RESORT_M, SHOWER_MIN_M, WC_COMPACT_DEPTH_M, footprintQuad, quadsOverlap } from '@/lib/design/rules/rules';
+import { showerArea, showerGlass } from '@/lib/design/layout/shower';
 import type { Opening, PlacedItem, PlanRoom } from '@/lib/design/types';
 
 /** A rectangular bathroom, `w` along x and `d` along z (walls 0–3: z = 0, x = w, z = d, x = 0). */

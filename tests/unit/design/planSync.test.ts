@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { planFollowsRooms, reconcileCalculatorPlan, sameCalculatorRooms } from '@/lib/design/planSync';
+import { planFollowsRooms, reconcileCalculatorPlan, sameCalculatorRooms } from '@/lib/design/plan/planSync';
 import { computeRoomAreas } from '@/lib/calculator/materials';
 import { roomWallAreasM2 } from '@/lib/calculator/quantities';
-import { ensureWalls } from '@/lib/design/walls';
-import { calculatorRoomsFromPlan, edgeLengthsM, planFromCalculatorRooms, roomEdges } from '@/lib/design/planGeometry';
+import { ensureWalls } from '@/lib/design/plan/walls';
+import { calculatorRoomsFromPlan, edgeLengthsM, planFromCalculatorRooms, roomEdges } from '@/lib/design/plan/planGeometry';
 import type { Room } from '@/lib/calculator/types';
 import type { FloorPlan, Opening, PlanRoom } from '@/lib/design/types';
 

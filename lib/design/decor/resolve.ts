@@ -7,15 +7,15 @@
  * from the catalogue for every slot. An intent that cannot be realised is dropped, never forced.
  */
 
-import { WALL_UNIT_BOTTOM_M } from '@/lib/design/rules';
-import { wallEdges, type PlanEdge } from '@/lib/design/planGeometry';
-import { wallBehind as pieceWallBehind } from '@/lib/design/pieceGeometry';
-import type { CatalogProduct } from '@/lib/design/matcher';
-import { toSceneProduct } from '@/lib/design/matcher';
+import { WALL_UNIT_BOTTOM_M } from '@/lib/design/rules/rules';
+import { wallEdges, type PlanEdge } from '@/lib/design/plan/planGeometry';
+import { wallBehind as pieceWallBehind } from '@/lib/design/layout/pieceGeometry';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import { toSceneProduct } from '@/lib/design/products/matcher';
 import type { DecorFamily, DecorMaterial, DecorParams, DecorPiece, DecorPlacement, DecorSlot, Opening, PlacedItem, PlanRoom, SlotKind } from '@/lib/design/types';
 import { DECOR_FAMILIES, DECOR_FAMILY_LIST, decorSlots, slotTakes } from './families';
 import { freeSpans } from './layout';
-import { LAID_TO_ANOTHER } from '@/lib/design/kinds';
+import { LAID_TO_ANOTHER } from '@/lib/design/products/kinds';
 import { decorMaterialKind, decorSpecs, defaultDecorMaterial, isDecorMaterial } from './materials';
 import { alongOverlaps, bandOverlaps, builtRectsOnWall, DECOR_PLACEMENTS, DEFAULT_PLACEMENT, MIN_ABOVE_M, OVER_BUILT_FAMILIES, type BuiltRect } from './overBuilt';
 

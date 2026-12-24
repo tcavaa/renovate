@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { samplePlan } from '@/lib/design/samplePlan';
-import { ensureWalls } from '@/lib/design/walls';
-import { withPartialWallSeparators, withSplitRoomTypes } from '@/lib/design/separators';
-import { countDoors, countWindows } from '@/lib/design/openings';
-import { calculatorRoomsFromPlan, roomEdges } from '@/lib/design/planGeometry';
+import { samplePlan } from '@/lib/design/plan/samplePlan';
+import { ensureWalls } from '@/lib/design/plan/walls';
+import { withPartialWallSeparators, withSplitRoomTypes } from '@/lib/design/plan/separators';
+import { countDoors, countWindows } from '@/lib/design/plan/openings';
+import { calculatorRoomsFromPlan, roomEdges } from '@/lib/design/plan/planGeometry';
 
 /** Taken onto the board as `designStore.setPlan` takes any plan. */
 function onBoard() {

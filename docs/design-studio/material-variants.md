@@ -15,7 +15,7 @@ lines) · [../subscriptions.md](../subscriptions.md) (the catalogue lock) ·
 
 | File | Responsibility |
 |---|---|
-| `lib/design/variants.ts` | pure: `ProductVariant` / `VariantSlot` / `SceneVariant`, `productVariants(specs)` (reads and cleans `specs.variants`), `findVariant`, `variantUnitPrice`, `snapshotInVariant`, `withItemVariant` (the store's action), `namesWithVariant` (budget and order names), `variantFileUrls` (cleanup), `variantSignature` (3D rebuild key), `newVariantId` |
+| `lib/design/products/variants.ts` | pure: `ProductVariant` / `VariantSlot` / `SceneVariant`, `productVariants(specs)` (reads and cleans `specs.variants`), `findVariant`, `variantUnitPrice`, `snapshotInVariant`, `withItemVariant` (the store's action), `namesWithVariant` (budget and order names), `variantFileUrls` (cleanup), `variantSignature` (3D rebuild key), `newVariantId` |
 | `lib/validations/variant.schema.ts` | the form's `specs.variants` (`productVariantsSchema`, in `productSpecsSchema`) and the snapshot's `variant` (`sceneVariantSchema`, in `design.schema.ts`) |
 | `lib/design3d/variantMaterials.ts` | `createVariantMaterials()`: puts a look on a model's meshes by material name, caches the copies; shared by the studio and the form's turntable |
 | `lib/design3d/buildScene.ts` | `buildPlacedItem` applies `item.product.variant` once the GLB is in; `itemKey` includes `variantSignature`, so a change of look rebuilds the piece; `releaseVariantMaterials` |

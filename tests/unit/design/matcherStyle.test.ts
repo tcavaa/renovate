@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { matchProducts, type CatalogProduct } from '@/lib/design/matcher';
-import { itemFootprints } from '@/lib/design/manipulate';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { seededRng } from '@/lib/design/random';
+import { matchProducts, type CatalogProduct } from '@/lib/design/products/matcher';
+import { itemFootprints } from '@/lib/design/layout/manipulate';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { seededRng } from '@/lib/design/layout/random';
 import type { PlacedItem, PlanRoom, StyleId } from '@/lib/design/types';
 
 /**

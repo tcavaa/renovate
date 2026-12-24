@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { addOpening, alignTwins, leafOnOtherSide, separateOverlaps, moveOpening, openingCandidates, openingWorldPoint, projectToEdge, removeOpening, setOpeningProduct, twinOf, updateOpening, withOpeningProducts, withOpeningTwins } from '@/lib/design/openings';
+import { addOpening, alignTwins, leafOnOtherSide, separateOverlaps, moveOpening, openingCandidates, openingWorldPoint, projectToEdge, removeOpening, setOpeningProduct, twinOf, updateOpening, withOpeningProducts, withOpeningTwins } from '@/lib/design/plan/openings';
 import { planRoomSchema } from '@/lib/validations/design.schema';
-import { dressBoard } from '@/lib/design/boardPicks';
-import type { CatalogProduct } from '@/lib/design/matcher';
-import { deriveOpenings, refreshRoom, roomEdges } from '@/lib/design/planGeometry';
-import { ensureWalls, planWallThickness, rebuildRooms } from '@/lib/design/walls';
+import { dressBoard } from '@/lib/design/plan/boardPicks';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import { deriveOpenings, refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
+import { ensureWalls, planWallThickness, rebuildRooms } from '@/lib/design/plan/walls';
 import type { FloorPlan, Opening, PlanRoom, Vec2, Wall } from '@/lib/design/types';
 
 const rect = (id: string, x: number, z: number, w: number, d: number, type: PlanRoom['type'] = 'bedroom'): PlanRoom =>
@@ -133,7 +133,7 @@ describe('dragging openings between walls', () => {
     roomEdges(room.polygon).filter((e) => !(Math.abs(e.a.x - sharedX) < 1e-6 && Math.abs(e.b.x - sharedX) < 1e-6));
 
   it('finds the nearest wall within reach, preferring the dragged opening’s own room on a shared wall', async () => {
-    const { nearestWall } = await import('@/lib/design/openings');
+    const { nearestWall } = await import('@/lib/design/plan/openings');
     const rooms = flat();
     // Just outside the bedroom's top wall (z = 0), well within reach.
     const top = nearestWall(rooms, { x: 6, z: -0.1 }, 0.3);
@@ -147,7 +147,7 @@ describe('dragging openings between walls', () => {
   });
 
   it('moves a window to another wall of its room, keeping its width', async () => {
-    const { moveOpeningToWall } = await import('@/lib/design/openings');
+    const { moveOpeningToWall } = await import('@/lib/design/plan/openings');
     const rooms = flat();
     const bed = rooms.find((r) => r.id === 'bed')!;
     const window = bed.openings.find((o) => o.kind === 'window')!;
@@ -162,7 +162,7 @@ describe('dragging openings between walls', () => {
   });
 
   it('slides along its own wall without changing id, and refuses a window on a shared wall', async () => {
-    const { moveOpeningToWall } = await import('@/lib/design/openings');
+    const { moveOpeningToWall } = await import('@/lib/design/plan/openings');
     const rooms = flat();
     const bed = rooms.find((r) => r.id === 'bed')!;
     const window = bed.openings.find((o) => o.kind === 'window')!;
@@ -175,7 +175,7 @@ describe('dragging openings between walls', () => {
   });
 
   it('carries a door into the neighbouring room', async () => {
-    const { moveOpeningToWall } = await import('@/lib/design/openings');
+    const { moveOpeningToWall } = await import('@/lib/design/plan/openings');
     const rooms = flat();
     const hall = rooms.find((r) => r.id === 'hall')!;
     const wall = exteriorWalls(hall, 4)[0];

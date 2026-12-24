@@ -1,5 +1,5 @@
 import { formatM2L } from '@/lib/i18n/labels';
-import { planFromCalculatorRooms } from '@/lib/design/planGeometry';
+import { planFromCalculatorRooms } from '@/lib/design/plan/planGeometry';
 
 import type { Dictionary } from '@/lib/i18n';
 import type { Room } from '@/lib/calculator/types';

@@ -37,7 +37,7 @@ import { Document, NodeIO, type Primitive } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, flatten, getBounds, join, meshopt, prune, simplify, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
-import { ARCHETYPES } from '../lib/design/catalog';
+import { ARCHETYPES } from '../lib/design/products/catalog';
 import type { StyleId } from '../lib/design/types';
 import type { ManifestModel } from './convert-models';
 import { colorsOfDocument } from './lib/modelColor';

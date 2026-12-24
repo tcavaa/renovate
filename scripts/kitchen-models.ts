@@ -2,7 +2,7 @@
  * The made-to-measure kitchen's materials as 3D models: a straight run of base units with its
  * worktop, one per material the kitchen maker sells (`kitchen-material-ldsp`, `-mdf`, `-veneer`).
  * The studio draws a made-to-measure run as its material's model (`drawnModelUrl` in
- * lib/design/kitchen.ts), stretched along each axis to the run as measured (`fitToItem`).
+ * lib/design/layout/kitchen.ts), stretched along each axis to the run as measured (`fitToItem`).
  *
  *   pnpm models:kitchens                  → public/models/kitchens/*.glb + manifest.json
  *   pnpm models:photos --only=run-ldsp,run-mdf,run-veneer → then the product photos

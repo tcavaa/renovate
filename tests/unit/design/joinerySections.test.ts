@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cabinetPiece, MIN_SECTION_MM, withoutSlivers } from '@/lib/design/decor/joinery';
-import { refreshRoom, roomEdges } from '@/lib/design/planGeometry';
+import { refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
 import { decorPieceSchema } from '@/lib/validations/design.schema';
 import type { CabinetSection, PlanRoom } from '@/lib/design/types';
 

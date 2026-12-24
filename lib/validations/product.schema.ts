@@ -8,8 +8,8 @@ const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a #rrggbb colour');
 /**
  * `products.specs`: free-form product data (the calculator's "size: 60×60") plus what the
  * studio reads — a floor or wall finish's surfaces, wetness, texture scale, maps and colours
- * (`lib/design/surfaces.ts`, `lib/design/colors.ts`), a moulding's profile and measurements
- * (`lib/design/trims.ts`), a 3D product's material variants (`lib/design/variants.ts`). Those
+ * (`lib/design/finishes/surfaces.ts`, `lib/design/products/colors.ts`), a moulding's profile and measurements
+ * (`lib/design/finishes/trims.ts`), a 3D product's material variants (`lib/design/products/variants.ts`). Those
  * keys are checked; any other key may hold plain values.
  */
 export const productSpecsSchema = z
@@ -58,7 +58,7 @@ export const productSchema = z.object({
   // --- Design Studio ---
   // Without `styleTags`, `model3dKind` and real dimensions a product is invisible to the 3D
   // studio: the matcher selects candidates by archetype, and the layout engine reserves space
-  // by size. See ARCHETYPES in lib/design/catalog.ts.
+  // by size. See ARCHETYPES in lib/design/products/catalog.ts.
   styleTags: z
     .array(z.enum(['modern', 'scandinavian', 'industrial', 'vintage']))
     .optional()

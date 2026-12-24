@@ -22,8 +22,8 @@ Related: [architecture.md](architecture.md) (why logic lives in `lib/`) ·
 | `pnpm audit:generation` | `scripts/audit-generation.ts` — whole flats generated from real plans with the real catalogue (the fixtures), each checked as a whole; `--examples`, `--flat`, `--write-baseline`, `--alter` (the altered plans made again) ([generation-audit.md](design-studio/generation-audit.md#how-it-is-being-fixed)) | no |
 
 Minimum before calling any change finished: `pnpm type-check`, `pnpm lint`, and `pnpm test`
-(or the relevant test files). Add `pnpm test:parser` after touching `lib/design/planParser.ts`
-and `pnpm test:solver` after touching `lib/design/planSolver.ts`, `planGrid.ts`, `planInk.ts`, `planAreas.ts`,
+(or the relevant test files). Add `pnpm test:parser` after touching `lib/design/reading/planParser.ts`
+and `pnpm test:solver` after touching `lib/design/reading/planSolver.ts`, `planGrid.ts`, `planInk.ts`, `planAreas.ts`,
 `measure.ts` or `aiPlan.ts`.
 
 **After touching anything generation runs** (`generateScene.ts`, the layout engine, the matcher,
@@ -56,8 +56,8 @@ project there). Check a workflow change with
 - Environment `node`; includes `tests/**/*.test.ts`; `@` resolves to the repo root.
 - Test env: `NODE_ENV=test`, `LOG_FILE=false`, `LOG_STDOUT=false`, a test `AUTH_SECRET`.
 - **Coverage gate** (v8; lines/functions/statements 80 %, branches 65 %) over the modules that
-  produce money figures or guard the API: `lib/calculator/**`, `lib/design/pricing.ts`,
-  `lib/design/matcher.ts`, `lib/finance/money.ts`, `lib/finance/orderFlow.ts`, `lib/payments/flitt.ts`, `lib/payments/service.ts`,
+  produce money figures or guard the API: `lib/calculator/**`, `lib/design/budget/pricing.ts`,
+  `lib/design/products/matcher.ts`, `lib/finance/money.ts`, `lib/finance/orderFlow.ts`, `lib/payments/flitt.ts`, `lib/payments/service.ts`,
   `lib/account/contact.ts`,
   `lib/storage/uploadKeys.ts`, `lib/api/**`, `lib/auth/**`,
   `app/api/projects/route.ts`, `app/api/design/projects/route.ts` (excluding

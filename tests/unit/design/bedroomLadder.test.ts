@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { bedRungs, layoutRoom, placeAdditional } from '@/lib/design/autoLayout';
-import { resolveVariant } from '@/lib/design/catalog';
-import { blocksWindow, inDoorway } from '@/lib/design/manipulate';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { isPlausibleForGeneration } from '@/lib/design/plausibility';
-import { NARROW_DOUBLE_BED_M, rayToPolygon, SHALLOW_WARDROBE_DEPTH_M, SINGLE_BED_UNDER_M2 } from '@/lib/design/rules';
+import { bedRungs, layoutRoom, placeAdditional } from '@/lib/design/layout/autoLayout';
+import { resolveVariant } from '@/lib/design/products/catalog';
+import { blocksWindow, inDoorway } from '@/lib/design/layout/manipulate';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { isPlausibleForGeneration } from '@/lib/design/products/plausibility';
+import { NARROW_DOUBLE_BED_M, rayToPolygon, SHALLOW_WARDROBE_DEPTH_M, SINGLE_BED_UNDER_M2 } from '@/lib/design/rules/rules';
 import type { Opening, PlacedItem, PlanRoom } from '@/lib/design/types';
 import { fixturePlans } from '../../helpers/generationFixtures';
 

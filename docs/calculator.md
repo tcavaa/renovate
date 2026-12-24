@@ -23,14 +23,14 @@ locks, "see it in 3D") · [budget.md](budget.md) (the summary sheet shared with 
 | `lib/calculator/rates.ts` | rows of the `rates` table → a `RateBook` (`rateBookFromRows`, `defaultRateRows`, `DEFAULT_RATE_BOOK`, `LABOUR_PHASE`) |
 | `lib/calculator/types.ts` | `HomeState`, `Room`, `SelectedProduct`, `WorkChoices`, … |
 | `lib/calculator/quantities.ts` | selection keys (`selectionKey`, `categorySlugFromKey`, `roomIdFromKey`, `partFromKey`), `suggestedQuantity`, a room's walls (`roomWalls`, `roomWallAreasM2`), `roomFinishAreaM2` / `roomFinishQuantity` / `finishPickQuantity` |
-| `lib/design/roomFinishes.ts` | each room's floor and walls: `roomFinishesOf`, `withRoomFinish`, `withFloorProduct`, `withFloorShare`, `withWallProduct`, `withWallsOneByOne`, `withSameFinish`, `normalizeRoomFinishes`, `withRoomFinishQuantities`, `roomsLike`, `migrateFinishPicks`, `boardFinishesFromPicks` / `calculatorSurfaceFinishes` |
+| `lib/design/finishes/roomFinishes.ts` | each room's floor and walls: `roomFinishesOf`, `withRoomFinish`, `withFloorProduct`, `withFloorShare`, `withWallProduct`, `withWallsOneByOne`, `withSameFinish`, `normalizeRoomFinishes`, `withRoomFinishQuantities`, `roomsLike`, `migrateFinishPicks`, `boardFinishesFromPicks` / `calculatorSurfaceFinishes` |
 | `lib/calculator/steps.ts` | step URLs (`calculatorStepHref`, `calculatorEntryHref`, `calculatorStepFromPath`) |
-| `lib/design/planSync.ts` + `hooks/useCalculatorPlan.ts` | keep the calculator's rooms and its drawing board agreeing (`reconcileCalculatorPlan`) |
-| `lib/design/boardCounts.ts` | what the calculator counts off the board (`boardCounts`): the partition walls (`boardPartitionCounts`), the doors (`boardDoorCounts`) and the windows (`boardWindowCounts`) — every place that prices a calculation passes it as `counts` |
-| `lib/design/freeSpot.ts` | `findFreeSpot` for rooms typed by size (the last of the old rectangle editor) |
+| `lib/design/plan/planSync.ts` + `hooks/useCalculatorPlan.ts` | keep the calculator's rooms and its drawing board agreeing (`reconcileCalculatorPlan`) |
+| `lib/design/plan/boardCounts.ts` | what the calculator counts off the board (`boardCounts`): the partition walls (`boardPartitionCounts`), the doors (`boardDoorCounts`) and the windows (`boardWindowCounts`) — every place that prices a calculation passes it as `counts` |
+| `lib/design/layout/freeSpot.ts` | `findFreeSpot` for rooms typed by size (the last of the old rectangle editor) |
 | `store/saveProject.ts` | the client save (`saveCalculatorProject`: queue, `baseRev`, save ids, board finishes) |
 | `lib/summary/calculatorSheet.ts`, `lib/summary/quantity.ts` | the calculation priced as a design: `calculationCost` (the board dressed in the picks → `priceScene`), `calculationEstimate` (its works, for the materials step), `calculatorSheet`, `orderedCalculationLines`, `boardWithPicks` / `placedQuantity`; the quantity dropdown |
-| `lib/design/boardPicks.ts` | `dressBoard` / `pickTarget`: a product chosen for the whole flat on every door, window, radiator or fitting of its kind, a moulding round every room — one rule for the calculator's board and the design (`applyBoardPicks`) |
+| `lib/design/plan/boardPicks.ts` | `dressBoard` / `pickTarget`: a product chosen for the whole flat on every door, window, radiator or fitting of its kind, a moulding round every room — one rule for the calculator's board and the design (`applyBoardPicks`) |
 | `lib/projects/saved.ts` | `calculationInput(project)`: a saved calculation as `calculationCost`'s input (its board, fittings, picks, edits) — the project page, the orders and the checkout price it from this |
 | `hooks/useCalculatorBoardProducts.ts` | the design catalogue for the board: every door, window, radiator and fitting on it a product (`ensureBoardProducts`), as the design has them |
 | `store/calculatorStore.ts` | rooms, home state, picks, furniture, edits (`excluded`, `quantities`), `choices`, progress; persist version 4 (another version's copy is discarded) |
@@ -94,7 +94,7 @@ locks, "see it in 3D") · [budget.md](budget.md) (the summary sheet shared with 
   them — below).
 - **A door and a window both take their area off the walls, and both are priced** — as the
   hub's tips (`tipsCalculator`) tell the person drawing. The design measures a wall the same way
-  (`edgeWallAreaM2` / `roomWallAreaM2`, `lib/design/planGeometry.ts`): its length × the room's
+  (`edgeWallAreaM2` / `roomWallAreaM2`, `lib/design/plan/planGeometry.ts`): its length × the room's
   height, less every door, window and archway in it — an interior door in the walls of both
   rooms — and less a balcony's railings, floor to ceiling (`openingWallArea`), which are priced
   nowhere. The board's opening tools are one tile, "კარ-ფანჯარა" (door, window, plain opening,
@@ -112,7 +112,7 @@ locks, "see it in 3D") · [budget.md](budget.md) (the summary sheet shared with 
   `TechnicalTray` and `ElectricTray` (`components/studio/Trays.tsx`, in its `Tray`): the same
   kinds (the ten technical ones; power · lighting), each tile with how many of it the plan
   holds, and the same buttons — the technical points the rooms imply (`suggestTechnical`,
-  `lib/design/autoTechnical.ts`: water, waste, gas, the panel, the extractor, the air
+  `lib/design/technical/autoTechnical.ts`: water, waste, gas, the panel, the extractor, the air
   conditioners, the boiler), the radiators each room's heat calls for under its outside windows
   (`suggestRadiators`, in the style's radiator product), the fittings (`suggestElectrical`,
   which with no furniture is `standardElectrical`: a ceiling light per room, a switch by each
@@ -145,9 +145,9 @@ locks, "see it in 3D") · [budget.md](budget.md) (the summary sheet shared with 
   what they may do ([subscriptions.md](subscriptions.md)); a calculation that paid the old per-m²
   fee still shows it under its total (`SummaryCard`'s `fee`, `FeePaidNote`).
 - **Typed rooms.** A room typed by size (`RoomsPanel`) becomes four walls at the first free
-  spot (`findFreeSpot`, `lib/design/freeSpot.ts`). Sizes are exact to the centimetre; a
+  spot (`findFreeSpot`, `lib/design/layout/freeSpot.ts`). Sizes are exact to the centimetre; a
   dragged room snaps wall to wall exactly as on the design's board (`snapRoomMove`,
-  `lib/design/drawing.ts` — see [design-studio/plan-board.md](design-studio/plan-board.md)).
+  `lib/design/plan/drawing.ts` — see [design-studio/plan-board.md](design-studio/plan-board.md)).
 - **A re-uploaded plan** is a new plan in the same project: `replaceRooms` drops every pick
   with the rooms, and the id stays. `setRooms` prunes the furniture of rooms that vanished
   and re-counts or drops their floors and walls.
@@ -163,7 +163,7 @@ locks, "see it in 3D") · [budget.md](budget.md) (the summary sheet shared with 
   legend over the area plate) — see
   [design-studio/plan-board.md](design-studio/plan-board.md#the-partition-walls-a-black-frame-builds-libdesignpartitionsts).
 
-### Step 4: every room's floor and walls (`lib/design/roomFinishes.ts`)
+### Step 4: every room's floor and walls (`lib/design/finishes/roomFinishes.ts`)
 
 Until 26 September the catalogue was a **cart** with a fifth step, **placement**, where the person
 laid the materials on the rooms of the board by hand. Everything it asked for is known from the
@@ -210,7 +210,7 @@ rooms. So:
   its share of the floor ("floor 70%").
 - "Other products" (sockets, lights, sanitary ware, doors, windows…) are one product for the
   whole flat (`<slug>_global`). One the board has a place for goes **on every one of its kind on
-  the board** (`boardWithPicks` → `dressBoard`, `lib/design/boardPicks.ts`; what it goes on is
+  the board** (`boardWithPicks` → `dressBoard`, `lib/design/plan/boardPicks.ts`; what it goes on is
   `pickTarget`: the product's 3D kind, else its tab): an entrance door on the flat's front door
   alone (`frontDoor`, the door the design buys one for) and a door on every other door, a balcony's
   door to the outside among them, a window on every window, a radiator on every radiator — its
@@ -376,12 +376,12 @@ Laminate/parquet and plasterboard/stretch ceiling are `WorkChoices` — the calc
 (`choices`, saved in `calculatorEdits.choices`) and the plan (`plan.technical.choices`), picked
 on the materials step and the technical step (`WorkChoicesPicker`). The counts the phases
 multiply by (`EstimateCounts`: points, radiators, doors, partition m²) come from the plan: the
-points placed, `countDoors` (`lib/design/openings.ts`: an interior door's two halves once),
-`partitionArea` (`lib/design/partitions.ts`: walls with a room on both sides — a partial wall
+points placed, `countDoors` (`lib/design/plan/openings.ts`: an interior door's two halves once),
+`partitionArea` (`lib/design/plan/partitions.ts`: walls with a room on both sides — a partial wall
 has its room on both — or none, never a room separator, less the ones marked already built).
 **The calculator counts off its own board** where the board can say, and from the room types
 where it cannot (`missingCounts` in `calculatorSheet.ts`; the same rules as `boardCounts`,
-`lib/design/boardCounts.ts`):
+`lib/design/plan/boardCounts.ts`):
 - the partition walls (`boardPartitionCounts`) once the board is a flat drawn joined up — a wall
   between two rooms, or a single room; rooms typed by size stand apart, share no wall, and are
   still estimated from the rooms;
@@ -432,7 +432,7 @@ and `radiator_mount` phase 2); `WORKER_RATES` also carries three keys only the s
 (`planToCalculatorRooms`, the same `calculatorRoomsFromPlan` the calculator reads its rooms with)
 plus `options`: the phases (`effectivePhases` less what the flat already has), the choices
 (`plan.technical.choices`) and the counts (points placed, `countDoors`, `partitionArea`, and
-whatever `options.counts` adds) — `renovationEstimate` in `lib/design/pricing.ts`.
+whatever `options.counts` adds) — `renovationEstimate` in `lib/design/budget/pricing.ts`.
 
 ## Selection keys
 

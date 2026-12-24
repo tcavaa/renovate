@@ -15,25 +15,25 @@ same upload card).
 | File | Responsibility |
 |---|---|
 | `components/design/PlanUploadCard.tsx` | the upload card used by both products' step 1: file → upload → read (Claude, else CV) → for a plan with no size of its own, one wall's length, one room's area or the whole flat's (`ScalePlanDrawing`); an upload that is not a plan refused; the game while it reads |
-| `lib/design/planCheck.ts` | the cheap look before the read — is it a floor plan at all? (`claude-haiku-5-5`, low effort, thinking off, on a 512 px copy: `checkIsPlan`); fails open |
-| `lib/design/planScale.ts` | a plan given its size from one wall (`defaultScaleEdge` — the longest inside edge on an outside wall — `scalePlanToEdge`), or from an area (`scalePlanToArea`: one room's, or all the rooms' together); `scalePlan` |
-| `components/design/PlacementGame.tsx`, `lib/design/placementGame.ts` | "Where does it go?" — real catalogue pieces on a 3D turntable to put in the rooms of a little flat while the plan is read (below) |
+| `lib/design/reading/planCheck.ts` | the cheap look before the read — is it a floor plan at all? (`claude-haiku-5-5`, low effort, thinking off, on a 512 px copy: `checkIsPlan`); fails open |
+| `lib/design/plan/planScale.ts` | a plan given its size from one wall (`defaultScaleEdge` — the longest inside edge on an outside wall — `scalePlanToEdge`), or from an area (`scalePlanToArea`: one room's, or all the rooms' together); `scalePlan` |
+| `components/design/PlacementGame.tsx`, `lib/design/layout/placementGame.ts` | "Where does it go?" — real catalogue pieces on a 3D turntable to put in the rooms of a little flat while the plan is read (below) |
 | `app/api/design/upload-plan/route.ts` | claims a plan the browser sent straight to storage and publishes it under `plans/` (Premium's and Professional's — `PLAN_REQUIRED` otherwise, [subscriptions.md](../subscriptions.md), as is `parse-plan`; 20 MB, bytes sniffed, never the declared type, GIF refused; `RATE_RULES.uploadPlan` when the place is asked for — [uploads.md](../uploads.md)) |
 | `lib/uploads/browserImage.ts` (`optimizePlanForUpload`) | browser: a plan goes as it came unless its longest side is over 4096 px or it is over 20 MB — then scaled down, aspect kept, a PNG staying PNG |
-| `lib/design/samplePlan.ts` | the sample flat behind "სანიმუშო გეგმის მოსინჯვა" on step 1 of both halves: about 150 m² laid out like an apartment — a hallway with the entrance and, off it, two bedrooms, a bathroom, a toilet, an office and the living room, the kitchen open to the living room, a balcony off the living room and one off the first bedroom (ten rooms; about 144 m² of floor once the walls stand) — with every door, archway, window and railing (each balcony stands out from the facade, so its front and both ends are railings); handed over by `PlanUploadCard` at once (drawn as `SamplePlanDrawing`), nothing read, the same with or without a key. The doors are cut in one room and their twins found on the board (`withOpeningTwins`). `public/samples/plan-2br.png` stays as the parser's and the reader's test drawing |
+| `lib/design/plan/samplePlan.ts` | the sample flat behind "სანიმუშო გეგმის მოსინჯვა" on step 1 of both halves: about 150 m² laid out like an apartment — a hallway with the entrance and, off it, two bedrooms, a bathroom, a toilet, an office and the living room, the kitchen open to the living room, a balcony off the living room and one off the first bedroom (ten rooms; about 144 m² of floor once the walls stand) — with every door, archway, window and railing (each balcony stands out from the facade, so its front and both ends are railings); handed over by `PlanUploadCard` at once (drawn as `SamplePlanDrawing`), nothing read, the same with or without a key. The doors are cut in one room and their twins found on the board (`withOpeningTwins`). `public/samples/plan-2br.png` stays as the parser's and the reader's test drawing |
 | `app/api/design/parse-plan/route.ts` | the Claude reader (`readPlanWithClaudeDetailed`, model `PLAN_MODEL`): reads only stored plan keys (from storage) or the bundled sample (`public/samples`, traced into the function by `outputFileTracingIncludes`), prepares them with `planVision`, builds the plan with the ink; answers 503 with `fallback: 'cv'` when no `ANTHROPIC_API_KEY` is configured; `RATE_RULES.parsePlan`; may run 300 s (`maxDuration`), and every call to Claude ends inside 280 s of them (below) |
-| `lib/design/planVision.ts` | Node only (sharp): `prepareForVision` — the image within the API's limits, a small one enlarged (`fitForVision`), with a coordinate ruler drawn on for the model, and the same image without it as ink for the geometry; `withReadingDrawn` — a reading drawn over that image for the second look |
-| `lib/design/rulerDigits.ts` | the ruler's numbers as stroked SVG paths (`rulerLabel`) — a Vercel function has no fonts, so `<text>` drew nothing there |
-| `lib/design/planPdf.ts` | browser: page 1 of a PDF rasterised through pdf.js to a PNG `File` |
-| `lib/design/planImage.ts` | browser: `File` → RGBA at ≤ 1100 px — the only part of the CV path that touches the DOM |
-| `lib/design/planParser.ts` | the deterministic CV parser: raster in, room polygons out |
-| `lib/design/aiPlan.ts` | the prompt and schema, the call (structured output), `normaliseReading`, `labelMetres`, `labelArea`, and `buildPlanFromReading`: reading + ink → walls, rooms fitted to their printed areas, openings |
-| `lib/design/planInk.ts` | the drawing's ink: the wall band beside a box side (`wallBandNear`), bare stretches of a boundary (`bareRuns`, `inkShare`), the doorways and windows in a solid wall (`gapsAlong`), a solid block's own edges and the ink without the blocks (`blockBox`, `withoutInk`) |
-| `lib/design/measure.ts` | reading printed dimension strings (`parseLength`) and printed areas (`parseArea`) |
-| `lib/design/planSolver.ts` | box sides → wall centrelines with thicknesses, solved so every printed size holds — a room's face to face, a dimension line from outer face or wall middle to outer face or wall middle (least squares); the walls' thicknesses (measured and rounded, or 30 / 12 cm); the image ⇄ plan mapping; the same solve with its lines moved (`withLines`) |
-| `lib/design/planGrid.ts` | solved lines → cells per room (overlaps, holes, pieces, solid blocks) → boundary runs → walls and room separators |
-| `lib/design/planAreas.ts` | one step of the area fit (`areaStep`): how far to move each line so the rooms measure what is printed in them, the lines nothing is built on first; `squeezedPairs` |
-| `lib/design/planGeometry.ts` | pixel regions → metric `FloorPlan`; edges, normals, `deriveOpenings` |
+| `lib/design/reading/planVision.ts` | Node only (sharp): `prepareForVision` — the image within the API's limits, a small one enlarged (`fitForVision`), with a coordinate ruler drawn on for the model, and the same image without it as ink for the geometry; `withReadingDrawn` — a reading drawn over that image for the second look |
+| `lib/design/reading/rulerDigits.ts` | the ruler's numbers as stroked SVG paths (`rulerLabel`) — a Vercel function has no fonts, so `<text>` drew nothing there |
+| `lib/design/reading/planPdf.ts` | browser: page 1 of a PDF rasterised through pdf.js to a PNG `File` |
+| `lib/design/reading/planImage.ts` | browser: `File` → RGBA at ≤ 1100 px — the only part of the CV path that touches the DOM |
+| `lib/design/reading/planParser.ts` | the deterministic CV parser: raster in, room polygons out |
+| `lib/design/reading/aiPlan.ts` | the prompt and schema, the call (structured output), `normaliseReading`, `labelMetres`, `labelArea`, and `buildPlanFromReading`: reading + ink → walls, rooms fitted to their printed areas, openings |
+| `lib/design/reading/planInk.ts` | the drawing's ink: the wall band beside a box side (`wallBandNear`), bare stretches of a boundary (`bareRuns`, `inkShare`), the doorways and windows in a solid wall (`gapsAlong`), a solid block's own edges and the ink without the blocks (`blockBox`, `withoutInk`) |
+| `lib/design/plan/measure.ts` | reading printed dimension strings (`parseLength`) and printed areas (`parseArea`) |
+| `lib/design/reading/planSolver.ts` | box sides → wall centrelines with thicknesses, solved so every printed size holds — a room's face to face, a dimension line from outer face or wall middle to outer face or wall middle (least squares); the walls' thicknesses (measured and rounded, or 30 / 12 cm); the image ⇄ plan mapping; the same solve with its lines moved (`withLines`) |
+| `lib/design/plan/planGrid.ts` | solved lines → cells per room (overlaps, holes, pieces, solid blocks) → boundary runs → walls and room separators |
+| `lib/design/plan/planAreas.ts` | one step of the area fit (`areaStep`): how far to move each line so the rooms measure what is printed in them, the lines nothing is built on first; `squeezedPairs` |
+| `lib/design/plan/planGeometry.ts` | pixel regions → metric `FloorPlan`; edges, normals, `deriveOpenings` |
 | `lib/validations/plan.schema.ts` | the parse-plan payload |
 | `scripts/test-plan-parser.ts`, `scripts/test-plan-solver.ts`, `scripts/diagnose-plan.ts`, `scripts/read-plan-ai.ts` | `pnpm test:parser`, `test:solver`, `plan:diagnose`, `plan:ai` (with `--overlay`, the result drawn over the plan) |
 
@@ -501,7 +501,7 @@ neither counts as sealed in; windows go on walls only, never on a separator's op
 
 A bay window's sides and cut-off corners are read on their own (`AiPlanReading.slants`: two ends each),
 because the grid the plan is laid out on knows only walls across and down. The room's rectangles keep
-their corners square and `cutCorners` (`lib/design/slants.ts`) then cuts them: the two walls meeting at
+their corners square and `cutCorners` (`lib/design/reading/slants.ts`) then cuts them: the two walls meeting at
 the corner are shortened to the slant's ends, or go when the slant takes all of one, and the slant is a
 wall between them, as thick as most of the plan's walls (the ink beside it is of a wall drawn square
 that is not there). It is done inside the area fit, so a room with a bay still measures what is printed

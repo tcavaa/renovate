@@ -22,15 +22,15 @@
 import * as THREE from 'three';
 import { loadFixture, loadModel } from './modelLoader';
 import { createVariantMaterials } from './variantMaterials';
-import { variantSignature } from '@/lib/design/variants';
-import { isOpenEdge, pointOnEdge, roomEdges, type PlanEdge } from '@/lib/design/planGeometry';
-import { wallForEdge } from '@/lib/design/walls';
-import { primaryHalf } from '@/lib/design/openings';
-import { CUSTOM_KITCHEN_SLOTS, drawnModelUrl } from '@/lib/design/kitchen';
-import { wallFinishFor } from '@/lib/design/zones';
-import { patchSpansOnWall, wallPatches, wallSpans } from '@/lib/design/paint';
-import { hasTrims, STYLE_TRIMS, trimFor, trimOutline } from '@/lib/design/trims';
-import { edgeWallKey, planEdgeWalls, type EdgeWall, type WallPiece } from '@/lib/design/wallPieces';
+import { variantSignature } from '@/lib/design/products/variants';
+import { isOpenEdge, pointOnEdge, roomEdges, type PlanEdge } from '@/lib/design/plan/planGeometry';
+import { wallForEdge } from '@/lib/design/plan/walls';
+import { primaryHalf } from '@/lib/design/plan/openings';
+import { CUSTOM_KITCHEN_SLOTS, drawnModelUrl } from '@/lib/design/layout/kitchen';
+import { wallFinishFor } from '@/lib/design/finishes/zones';
+import { patchSpansOnWall, wallPatches, wallSpans } from '@/lib/design/finishes/paint';
+import { hasTrims, STYLE_TRIMS, trimFor, trimOutline } from '@/lib/design/finishes/trims';
+import { edgeWallKey, planEdgeWalls, type EdgeWall, type WallPiece } from '@/lib/design/plan/wallPieces';
 import { buildElectrical, buildEquipment, buildPaintedCells, buildRadiators, buildStructure, buildZones, fixtureRole } from './buildStructure';
 import { buildMouldingGeometry, buildWallGeometry, WALL_SLOT_BASE, WALL_SLOT_CAP, type WallFaceSpan, type WallHole } from './wallGeometry';
 import { RAILING_MODEL } from './railingManifest';
@@ -44,14 +44,14 @@ import type {
   SurfaceFinish,
   TrimKind,
 } from '@/lib/design/types';
-import { roomLook } from '@/lib/design/surfaces';
+import { roomLook } from '@/lib/design/finishes/surfaces';
 import { FACADE_LOOK } from '@/lib/design/styles';
 import { StyleMaterials } from './materials';
 import { clearGlazing } from './glass';
 import { box, tag } from './primitives';
 import { releaseMaterial } from './gpuRelease';
 import { WALL_STUB_M, type WallPartKind } from './wallMode';
-import { ceilingHeightM } from '@/lib/design/rules';
+import { ceilingHeightM } from '@/lib/design/rules/rules';
 
 export interface SceneUserData {
   pickKind: 'item' | 'surface' | 'opening' | 'wall' | 'column' | 'beam' | 'electrical' | 'zone' | 'technical' | 'decor' | 'decor-handle' | 'shower-handle';
@@ -748,7 +748,7 @@ function itemKey(item: PlacedItem): string {
   return `${item.product?.productId ?? ''}|${drawnModelUrl(item) ?? ''}|${s.width}|${s.depth}|${s.height}|${variantSignature(item.product?.variant)}`;
 }
 
-/** The placed pieces' material variants (`lib/design/variants.ts`): one copy of a material per look, however many pieces wear it. */
+/** The placed pieces' material variants (`lib/design/products/variants.ts`): one copy of a material per look, however many pieces wear it. */
 const itemVariants = createVariantMaterials();
 
 /** The variants' materials let go of the renderer that is going away (`gpuRelease.ts`). */

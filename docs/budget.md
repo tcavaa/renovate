@@ -4,7 +4,7 @@ The one sheet both products end on: what the project comes to, line by line, wha
 person is taking (ticks) and in what quantity — and the rule that orders are made from those
 lines. Covers the design's pricing (`priceScene`), the calculator's sheet (`calculatorSheet`),
 ticks and quantity edits, baskets and delivery, kitchens and trades. Read this before touching
-`lib/design/pricing.ts`, `lib/design/ticks.ts`, `lib/summary/`, `components/budget/`, either
+`lib/design/budget/pricing.ts`, `lib/design/budget/ticks.ts`, `lib/summary/`, `components/budget/`, either
 summary page, or anything that turns a project into order lines.
 
 Related: [calculator.md](calculator.md) (the engine behind the calculator's sheet) ·
@@ -18,15 +18,15 @@ lines) · [project-flow.md](project-flow.md) (the project page that re-reads bot
 
 | File | Responsibility |
 |---|---|
-| `lib/design/pricing.ts` | `priceScene(plan, scene, options)` → `DesignCost` (`lines`, totals, `contingencyTotal`, `baskets` per store, `coverage`, `kitchens`); `renovationEstimate` (its works alone); `finishPurchase`; `budgetSummary`, `budgetSections`, `orderedLines`; `BudgetLine` |
-| `lib/design/ticks.ts` | line keys (`tickFor`), `toggleTick`, `pruneTicks` / `pruneQuantities`, `withEdits` |
-| `lib/design/technicalRates.ts` | estimate prices and labour keys for fittings, technical points, openings and trims (`ELECTRICAL_LABOUR`, `TECHNICAL_RATES`, `OPENING_ESTIMATE_GEL`, …) |
-| `lib/design/kitchen.ts` | measured kitchens: the kitchen maker's material per m² of façade (`kitchenMaterial`), else `KITCHEN_RATES`; `boughtProduct` / `itemCostGel` for what a placed piece is bought as |
-| `lib/design/equipment.ts` | the technical points bought as products (panel, boiler, air conditioner, hood or fan, drain) — one piece per point |
-| `lib/design/finishQuantity.ts` | how much of its product a finish covers (`finishQuantity`, shared by the store and the save route) and how much of it shows (`visibleFinishes`) — what the budget buys |
-| `lib/design/trades.ts` | `tradesNeeded` — the labour keys of a budget → the six worker specialties (step 8) |
+| `lib/design/budget/pricing.ts` | `priceScene(plan, scene, options)` → `DesignCost` (`lines`, totals, `contingencyTotal`, `baskets` per store, `coverage`, `kitchens`); `renovationEstimate` (its works alone); `finishPurchase`; `budgetSummary`, `budgetSections`, `orderedLines`; `BudgetLine` |
+| `lib/design/budget/ticks.ts` | line keys (`tickFor`), `toggleTick`, `pruneTicks` / `pruneQuantities`, `withEdits` |
+| `lib/design/technical/technicalRates.ts` | estimate prices and labour keys for fittings, technical points, openings and trims (`ELECTRICAL_LABOUR`, `TECHNICAL_RATES`, `OPENING_ESTIMATE_GEL`, …) |
+| `lib/design/layout/kitchen.ts` | measured kitchens: the kitchen maker's material per m² of façade (`kitchenMaterial`), else `KITCHEN_RATES`; `boughtProduct` / `itemCostGel` for what a placed piece is bought as |
+| `lib/design/technical/equipment.ts` | the technical points bought as products (panel, boiler, air conditioner, hood or fan, drain) — one piece per point |
+| `lib/design/finishes/finishQuantity.ts` | how much of its product a finish covers (`finishQuantity`, shared by the store and the save route) and how much of it shows (`visibleFinishes`) — what the budget buys |
+| `lib/design/budget/trades.ts` | `tradesNeeded` — the labour keys of a budget → the six worker specialties (step 8) |
 | `lib/summary/calculatorSheet.ts` | the calculation priced as a design (`calculationCost` → `priceScene`) and its sheet (`calculatorSheet`) with its edits; `orderedCalculationLines` |
-| `lib/design/boardPicks.ts` | `dressBoard`: a product for the whole flat on every door, window, radiator or fitting of its kind — the calculator's board and the design alike |
+| `lib/design/plan/boardPicks.ts` | `dressBoard`: a product for the whole flat on every door, window, radiator or fitting of its kind — the calculator's board and the design alike |
 | `lib/summary/quantity.ts` | `quantityOptions` — what the quantity dropdown offers |
 | `components/budget/BudgetSheet.tsx`, `lineName.ts` | the sheet both summaries and the project page render; `budgetLineName` |
 | `lib/projects/sheets.ts` | `loadProjectSheets` — a saved project's two sheets, server-side, for `ProjectDetail` |
@@ -109,9 +109,9 @@ a pick the person took out in the studio. The studio lists the picks not placed
   gets the name and no link — and so, for now, does every line of the calculator's sheet
   (see Known gaps).
 
-## Budget (`lib/design/pricing.ts`) and trades (`trades.ts`)
+## Budget (`lib/design/budget/pricing.ts`) and trades (`trades.ts`)
 
-**A tick belongs to a line, not to a product** (`lib/design/ticks.ts`). Unticking a line
+**A tick belongs to a line, not to a product** (`lib/design/budget/ticks.ts`). Unticking a line
 leaves it in the design — still in the room, still in 3D — and takes it out of the order.
 `scene.excluded` holds one key per *line*: a placed piece is `item:<its id>` (named "product — variant"
 and priced at the variant's price when it is in a material variant —
@@ -263,7 +263,7 @@ label "კედლის დეკორი — დამზადება ზ
 workshop), so they are a store card on the sheet, ticked, edited and ordered like any other. The
 save route reprices the decor materials; the quantities are measured on the server by `priceScene`.
 
-## Kitchens: a shop's units, or made to measure (`lib/design/kitchen.ts`)
+## Kitchens: a shop's units, or made to measure (`lib/design/layout/kitchen.ts`)
 
 There are two kinds of kitchen, and an item says which it is (`PlacedItem.custom`,
 `isCustomKitchenItem`):
@@ -322,7 +322,7 @@ drawn; the wall cabinets are bought as their own line (`kitchen_wall_custom` as 
   The line is that product at `façade × price`, not an estimate: key `product-<id>`, tick
   `kitchen:<item id>`, bucket and section furniture, `item` "სამზარეულოს ავეჯი — ინდივიდუალური
   დამზადება" (or the island's), so it is the maker's basket and the maker's order. **Only a
-  product sold by the m² is a material** (`isKitchenMaterial` in `lib/design/catalog.ts`:
+  product sold by the m² is a material** (`isKitchenMaterial` in `lib/design/products/catalog.ts`:
   `kitchen-custom` or under it, unit `m2`); anything else filed there — a unit sold by the
   piece — is an ordinary product, and a snapshot that is not per m² prices nothing
   (`kitchenMaterialOf`). The studio gives every made-to-measure piece the style's material (its
@@ -378,9 +378,9 @@ shop's unit (`custom: false`) at its price — an ordinary product and order lin
   edits and legacy flags, its contingency; the quantity options.
 - `tests/unit/projects/checkoutParts.test.ts` — both checkout parts respect ticks and
   quantities.
-- `lib/design/pricing.ts` is in the coverage gate ([testing.md](testing.md)).
+- `lib/design/budget/pricing.ts` is in the coverage gate ([testing.md](testing.md)).
 
-## A corner (L-shaped) kitchen (`lib/design/kitchenCorner.ts`)
+## A corner (L-shaped) kitchen (`lib/design/layout/kitchenCorner.ts`)
 
 A made-to-measure run stays one straight piece on its wall; the corner is **more kitchen
 furniture** (the owner's notes of 13 Nov 2026: "as furniture, as the kitchen one, not a fitted
@@ -419,7 +419,7 @@ leg its own `kitchen:` line as above — no new kind of line.
 ## What the budget says it leaves out
 
 A renovation's technical points are set in the studio, not on a step of its own walk, so a design
-can reach the budget with none. `missingTechnical` (`lib/design/pricing.ts`) names the works its
+can reach the budget with none. `missingTechnical` (`lib/design/budget/pricing.ts`) names the works its
 phases do with no point on the plan — heating, plumbing, the panel, the boiler — and the budget page
 shows them over the sheet with a link to the technical setup. Nothing is added to the total.
 

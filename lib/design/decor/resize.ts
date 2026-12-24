@@ -14,7 +14,7 @@
  * Pure: no React, no three.js.
  */
 
-import { roomEdges } from '../planGeometry';
+import { roomEdges } from '@/lib/design/plan/planGeometry';
 import type { DecorPiece, PlanRoom } from '../types';
 import { decorWall } from './layout';
 

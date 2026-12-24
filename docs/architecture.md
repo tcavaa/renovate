@@ -15,7 +15,7 @@ Related: [data-model.md](data-model.md) (tables) · [auth-and-roles.md](auth-and
 | Routes and pages | `app/` (App Router) | Server components by default; `'use client'` only where state or the browser is needed. Pages compose components and call `lib/` — no business rules here. |
 | API routes | `app/api/**/route.ts` | Wrapped in `handle()` from `lib/api/route.ts`; see "API conventions" below. |
 | Components | `components/<area>/` | Render only. Anything worth testing moves to `lib/`. |
-| Domain logic | `lib/<area>/` | Pure, isomorphic TypeScript: no React, no `window` (the few browser-only files say so, e.g. `lib/design/planImage.ts`, `lib/design/planPdf.ts`). This is what the unit tests cover. |
+| Domain logic | `lib/<area>/` | Pure, isomorphic TypeScript: no React, no `window` (the few browser-only files say so, e.g. `lib/design/reading/planImage.ts`, `lib/design/reading/planPdf.ts`). This is what the unit tests cover. |
 | 3D | `lib/design3d/` + `components/design/Viewer3D.tsx` | Three.js scene building is plain three.js in `lib/design3d/`; the React/R3F viewer is client-only and dynamically imported with `ssr: false`. |
 | Client state | `store/` (zustand + `persist`) | One set of stores per project — see [project-flow.md §8](project-flow.md#8-one-set-of-stores-per-project-storeprojectscopets). |
 | Data hooks | `hooks/` | Fetch-once hooks (`useDesignCatalog`, `useRateBook`, `usePickStores`, `useProducts`/`useCategories`) plus `useAutosave` and `useCalculatorPlan`. |
@@ -35,7 +35,7 @@ Related: [data-model.md](data-model.md) (tables) · [auth-and-roles.md](auth-and
   store/calculatorStore + calculator board      pricing) · lib/design3d · store/designStore
           │  "see it in 3D": handOffToDesign ──────────────▶│
           ▼                                                  ▼
-  lib/summary/calculatorSheet ──priceScene──▶ BudgetLine[] ◀── lib/design/pricing (priceScene)
+  lib/summary/calculatorSheet ──priceScene──▶ BudgetLine[] ◀── lib/design/budget (priceScene)
                                   components/budget/BudgetSheet   (docs/budget.md)
                                          │ orderedLines
                                          ▼
@@ -51,7 +51,7 @@ Related: [data-model.md](data-model.md) (tables) · [auth-and-roles.md](auth-and
   calculator's**: a calculation is its board dressed in its picks, priced by `priceScene`
   (`calculationCost`), so both products count the same flat the same way
   ([calculator.md](calculator.md)).
-- The **2D board** (`components/plan/`, `lib/design/walls.ts`) is used by both products: the
+- The **2D board** (`components/plan/`, `lib/design/plan/walls.ts`) is used by both products: the
   calculator's plan step (with its own store, `useCalculatorPlanStore`) and the design's plan,
   technical and studio steps.
 - **Every priced thing ends up as a `BudgetLine`**, and orders are made from those lines —
@@ -123,7 +123,18 @@ components/
 lib/
   calculator/  the estimate engine, rate book, selection keys, per-room finishes, step URLs
   summary/     calculatorSheet.ts, quantity.ts — the calculator's estimate as BudgetLines
-  design/      plan, walls, parser/reader, layout, matcher, pricing, finishes, fittings, steps
+  design/      the studio's logic, a folder an area; at its root what all of them share (types, steps,
+               styles, the history, what comes from a calculation)
+    plan/        walls ⇄ rooms, openings, separators, partitions, studio halves, the board's drawing
+    reading/     a plan's picture or PDF: the CV parser, the Claude reader, the solver, slanted walls
+    layout/      automatic layout, bathrooms, halls, kitchens, moving and fitting pieces, the whole-flat check
+    products/    kinds, archetypes, the matcher, looks, colours, the catalogue's wire shape and shelf
+    designer/    the AI designer and its check, the generated scene, the style guide
+    technical/   technical points, sockets and lights, radiators, equipment, ceilings
+    finishes/    floors and walls: surfaces, paint, zones, trims, each room's finishes
+    budget/      pricing (`priceScene`), ticks, trades, the furniture budget
+    rules/       the design rules' numbers and the warnings read off them
+    decor/       wall decor and joinery built in code
   design3d/    three.js scene building, materials, model loading, lighting
   flow/        per-project caches, sync lines, save queue, loaders, resume, legacy migration
   projects/    row ↔ client shapes, hub query, owner check, sheets, checkout parts
@@ -302,8 +313,8 @@ All shared route vocabulary is in `lib/api/route.ts`:
    `ssr: false` — the geometry/layout libs under `lib/` stay isomorphic and testable.
 8. Run `pnpm type-check` before considering a change complete.
 9. A list of furniture slots or kinds that more than one reader means lives once, under a name
-   that says what it is: `lib/design/kinds.ts` (a rug and a curtain are `LAID_TO_ANOTHER`, what
-   lies flat is `LIES_FLAT`…), and who belongs to whom in `lib/design/relations.ts`. Two lists that
+   that says what it is: `lib/design/products/kinds.ts` (a rug and a curtain are `LAID_TO_ANOTHER`, what
+   lies flat is `LIES_FLAT`…), and who belongs to whom in `lib/design/layout/relations.ts`. Two lists that
    differ on purpose get two names, each built on the other where it can be; a single comparison
    that reads clearly where it stands ("a TV hangs over its unit") stays a literal.
 

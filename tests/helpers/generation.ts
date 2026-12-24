@@ -1,7 +1,7 @@
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import { getStyle } from '@/lib/design/styles';
-import type { AiProposal } from '@/lib/design/aiProposal';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import type { AiProposal } from '@/lib/design/designer/aiProposal';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { FloorPlan, PlanRoom } from '@/lib/design/types';
 
 /**

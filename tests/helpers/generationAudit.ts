@@ -4,11 +4,11 @@
  * tests/unit/design/generationInvariants.test.ts holds to its baseline.
  */
 
-import { generateScene, type GeneratedScene } from '../../lib/design/generateScene';
-import { auditScene, issueMetric, type SceneIssue } from '../../lib/design/sceneAudit';
-import { streamRng } from '../../lib/design/random';
+import { generateScene, type GeneratedScene } from '@/lib/design/designer/generateScene';
+import { auditScene, issueMetric, type SceneIssue } from '@/lib/design/layout/sceneAudit';
+import { streamRng } from '@/lib/design/layout/random';
 import { STYLE_IDS } from '../../lib/design/styles';
-import type { CatalogProduct } from '../../lib/design/matcher';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { FloorPlan, StyleId } from '../../lib/design/types';
 import type { FixturePlan } from './generationFixtures';
 

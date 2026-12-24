@@ -24,9 +24,9 @@ import './lib/loadEnv';
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
-import { buildPlanFromReading, labelMetres, planMismatch, normaliseReading, readPlanWithClaudeDetailed, reviewPlanReading, type AiPlanReading, type AiPlanResult } from '../lib/design/aiPlan';
-import { prepareForVision, withReadingDrawn } from '../lib/design/planVision';
-import { pointOnEdge, roomEdges } from '../lib/design/planGeometry';
+import { buildPlanFromReading, labelMetres, planMismatch, normaliseReading, readPlanWithClaudeDetailed, reviewPlanReading, type AiPlanReading, type AiPlanResult } from '../lib/design/reading/aiPlan';
+import { prepareForVision, withReadingDrawn } from '../lib/design/reading/planVision';
+import { pointOnEdge, roomEdges } from '../lib/design/plan/planGeometry';
 import { sniffImage } from '../lib/uploads/sniff';
 
 const args = process.argv.slice(2);

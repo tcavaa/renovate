@@ -252,7 +252,7 @@ export const products = pgTable('products', {
   tags: jsonb('tags'),
   /** Style ids this product belongs to, e.g. ['scandinavian','modern']. See lib/design/styles.ts */
   styleTags: jsonb('style_tags'),
-  /** Archetype the layout engine places this product as. See ARCHETYPES in lib/design/catalog.ts. */
+  /** Archetype the layout engine places this product as. See ARCHETYPES in lib/design/products/catalog.ts. */
   model3dKind: varchar('model_3d_kind', { length: 64 }),
   /** Optional GLB. When set, the viewer loads it instead of the procedural mesh. */
   model3dUrl: varchar('model_3d_url', { length: 500 }),

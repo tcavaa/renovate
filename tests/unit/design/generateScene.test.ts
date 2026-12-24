@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { generateScene, reviewedScene, type GeneratedScene } from '@/lib/design/generateScene';
-import type { AiProposal } from '@/lib/design/aiProposal';
+import { generateScene, reviewedScene, type GeneratedScene } from '@/lib/design/designer/generateScene';
+import type { AiProposal } from '@/lib/design/designer/aiProposal';
 import type { DesignStoreHook } from '@/store/designStore';
 import { GENERATION_CATALOG, generationPlan, generationProposal } from '../../helpers/generation';
 import { sceneDefects } from '../../helpers/sceneChecks';

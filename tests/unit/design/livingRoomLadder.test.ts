@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { layoutRoom, loungeRungs } from '@/lib/design/autoLayout';
-import { resolveVariant } from '@/lib/design/catalog';
-import { pieceWall } from '@/lib/design/manipulate';
-import { matchProducts, tvInches, type CatalogProduct } from '@/lib/design/matcher';
-import { isOpenEdge, refreshRoom } from '@/lib/design/planGeometry';
-import { seededRng } from '@/lib/design/random';
-import { CORNER_SOFA_SIDE_M, cornerSofaFits, floorRectangle, SOFA_OPEN_LINE_WAY_M, TV_CENTRE_M, TV_UNIT_CLEAR_MIN_M, TV_UNIT_NARROW_M, tvInchesFor } from '@/lib/design/rules';
+import { layoutRoom, loungeRungs } from '@/lib/design/layout/autoLayout';
+import { resolveVariant } from '@/lib/design/products/catalog';
+import { pieceWall } from '@/lib/design/layout/manipulate';
+import { matchProducts, tvInches, type CatalogProduct } from '@/lib/design/products/matcher';
+import { isOpenEdge, refreshRoom } from '@/lib/design/plan/planGeometry';
+import { seededRng } from '@/lib/design/layout/random';
+import { CORNER_SOFA_SIDE_M, cornerSofaFits, floorRectangle, SOFA_OPEN_LINE_WAY_M, TV_CENTRE_M, TV_UNIT_CLEAR_MIN_M, TV_UNIT_NARROW_M, tvInchesFor } from '@/lib/design/rules/rules';
 import type { Opening, PlacedItem, PlanRoom, Vec2 } from '@/lib/design/types';
 
 // The living room and its TV (Nini, 23 Nov 2026, decisions 1, 2 and 3.3): the TV's size by its

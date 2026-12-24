@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { edgeWallKey, planEdgeWalls } from '@/lib/design/wallPieces';
-import { addWalls, rebuildRooms, wallsForRectangle } from '@/lib/design/walls';
-import { roomEdges } from '@/lib/design/planGeometry';
+import { edgeWallKey, planEdgeWalls } from '@/lib/design/plan/wallPieces';
+import { addWalls, rebuildRooms, wallsForRectangle } from '@/lib/design/plan/walls';
+import { roomEdges } from '@/lib/design/plan/planGeometry';
 import type { FloorPlan, PlanRoom } from '@/lib/design/types';
 
 const T = 0.12;

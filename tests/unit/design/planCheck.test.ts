@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkIsPlan, parseCheck } from '@/lib/design/planCheck';
+import { checkIsPlan, parseCheck } from '@/lib/design/reading/planCheck';
 
 describe('parseCheck', () => {
   it('takes the answer as given', () => {

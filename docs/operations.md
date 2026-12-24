@@ -320,7 +320,7 @@ SDK disabled and every capture is a no-op. `lib/env.ts` validates the DSN as a U
 - Only the plan exports as a PDF (`components/plan/planPdfExport.ts`); there is no PDF of the budget
   sheet. No SMS.
 - `lib/log.ts` reads `LOG_FILE`, `LOG_STDOUT` and `LOG_LEVEL` straight from `process.env` (not
-  through `env`), and a few other places do too (`lib/design/aiPlan.ts` for
+  through `env`), and a few other places do too (`lib/design/reading/aiPlan.ts` for
   `ANTHROPIC_API_KEY`, the health route for `VERCEL_GIT_COMMIT_SHA`, `lib/auth/social.ts`,
   `app/layout.tsx`, `lib/sentry.ts`, which the browser runs too, and `lib/db/index.ts` for
   `VERCEL`).

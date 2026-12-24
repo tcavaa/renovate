@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { curtainRunsInto, dressWindows, fitCurtains } from '@/lib/design/curtains';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { curtainRunsInto, dressWindows, fitCurtains } from '@/lib/design/layout/curtains';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { DecorPiece, PlacedItem, PlanRoom, SlotKind } from '@/lib/design/types';
 
 /** Curtains fitted to what is free beside their windows (docs/design-studio/layout-and-matching.md). */

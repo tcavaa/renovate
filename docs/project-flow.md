@@ -400,7 +400,7 @@ first too.
 2. Signed in (401), the caller's own project (404).
 3. *(The design only)* **No save under a running generation**: while the project's last
    generation job is designing or checking and not dead (`jobRunning` in
-   `lib/design/generationJob.ts`, over `latestJob`), every save is refused with 409
+   `lib/design/designer/generationJob.ts`, over `latestJob`), every save is refused with 409
    `DESIGN_GENERATING`, forced or not.
 4. **The conflict rule** (only when the body carries a `baseRev`). The save is refused with 409 when `!force`, `baseRev < row rev`, and it
    is not *this browser's own unconfirmed write*. It is its own when `prevSaveId === row's save
@@ -554,7 +554,7 @@ it is further on; the design records on its "next" buttons. `at` is where the pe
 ## 13. The calculator's six steps
 
 Moved to [calculator.md](calculator.md#the-six-steps): the steps and their paths, steps 1–2,
-step 4's floor and wall for every room (`lib/design/roomFinishes.ts`), per-room quantities
+step 4's floor and wall for every room (`lib/design/finishes/roomFinishes.ts`), per-room quantities
 on both sides, and where the finishes go.
 
 ## 14. The design's ways in (step 1)

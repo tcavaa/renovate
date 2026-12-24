@@ -20,8 +20,8 @@ import {
   hasUnevenLighting,
   otsuThreshold,
   parseFloorPlan,
-} from '../lib/design/planParser';
-import { buildPlanFromRegions, metresPerPixelFromArea } from '../lib/design/planGeometry';
+} from '../lib/design/reading/planParser';
+import { buildPlanFromRegions, metresPerPixelFromArea } from '../lib/design/plan/planGeometry';
 
 const file = process.argv[2];
 if (!file) {

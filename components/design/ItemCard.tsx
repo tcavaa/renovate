@@ -12,8 +12,8 @@ import { MapPin, Phone, Sparkles, Star, Truck, UserCheck } from 'lucide-react';
 import { formatGEL } from '@/lib/utils';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { localizedName } from '@/lib/i18n/labels';
-import { archetypeLabel } from '@/lib/design/catalog';
-import { boughtProduct } from '@/lib/design/kitchen';
+import { archetypeLabel } from '@/lib/design/products/catalog';
+import { boughtProduct } from '@/lib/design/layout/kitchen';
 import type { PlacedItem } from '@/lib/design/types';
 import { cn } from '@/lib/utils';
 

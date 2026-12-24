@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { layoutRoom } from '@/lib/design/autoLayout';
-import { matchProducts, type CatalogProduct } from '@/lib/design/matcher';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { SHOWER_GLASS_HEIGHT_M, SHOWER_GLASS_MAX_THICKNESS_M, SHOWER_GLASS_THICKNESS_M, dragShowerHandle, resizedShower, showerArea, showerGlass, showerHandleSpots } from '@/lib/design/shower';
+import { layoutRoom } from '@/lib/design/layout/autoLayout';
+import { matchProducts, type CatalogProduct } from '@/lib/design/products/matcher';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { SHOWER_GLASS_HEIGHT_M, SHOWER_GLASS_MAX_THICKNESS_M, SHOWER_GLASS_THICKNESS_M, dragShowerHandle, resizedShower, showerArea, showerGlass, showerHandleSpots } from '@/lib/design/layout/shower';
 import type { PlacedItem, PlanRoom } from '@/lib/design/types';
 
-/** A shower's tray and glass (lib/design/shower.ts): the glass on the sides off the walls, following the piece. */
+/** A shower's tray and glass (lib/design/layout/shower.ts): the glass on the sides off the walls, following the piece. */
 
 const bath: PlanRoom = refreshRoom({ id: 'b', type: 'bathroom', name: 'b', polygon: [{ x: 0, z: 0 }, { x: 2.4, z: 0 }, { x: 2.4, z: 2 }, { x: 0, z: 2 }], heightM: 2.7, areaM2: 0, perimeterM: 0, openings: [] });
 

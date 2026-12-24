@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { JOB_STALE_MS } from '@/lib/design/generationJob';
+import { JOB_STALE_MS } from '@/lib/design/designer/generationJob';
 
 /**
  * The project routes end to end, with the database and the session mocked.

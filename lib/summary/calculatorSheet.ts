@@ -23,17 +23,17 @@ import type { HomeState, MaterialItem, Room, SelectedProduct, WorkChoices, Worke
 import type { RateBook } from '@/lib/calculator/rates';
 import { ROOM_POINTS, WASHING_MACHINE_POINTS } from '@/lib/calculator/constants';
 import { estimateCounts, expandStudios, type EstimateCounts } from '@/lib/calculator/materials';
-import { boardDoorCounts } from '@/lib/design/boardCounts';
-import { boardFinishesFromPicks, catalogProductFromPick } from '@/lib/design/roomFinishes';
+import { boardDoorCounts } from '@/lib/design/plan/boardCounts';
+import { boardFinishesFromPicks, catalogProductFromPick } from '@/lib/design/finishes/roomFinishes';
 import { roomIdFromKey } from '@/lib/calculator/quantities';
-import { orderedLines, priceScene, renovationEstimate, type BudgetLine, type ProductLabels, type ProductLine, type SurfaceLabels } from '@/lib/design/pricing';
-import { boardPartitionCounts } from '@/lib/design/partitions';
-import { FIXTURE_PRODUCT_KIND } from '@/lib/design/electrical';
-import { ELECTRICAL_LABOUR, electricPointsOf, TECHNICAL_RATES } from '@/lib/design/technicalRates';
-import { dressBoard, pickTarget, type DressedBoard } from '@/lib/design/boardPicks';
-import { planFromCalculatorRooms } from '@/lib/design/planGeometry';
-import { ensureWalls } from '@/lib/design/walls';
-import { tickFor, type Quantities, type Tick } from '@/lib/design/ticks';
+import { orderedLines, priceScene, renovationEstimate, type BudgetLine, type ProductLabels, type ProductLine, type SurfaceLabels } from '@/lib/design/budget/pricing';
+import { boardPartitionCounts } from '@/lib/design/plan/partitions';
+import { FIXTURE_PRODUCT_KIND } from '@/lib/design/technical/electrical';
+import { ELECTRICAL_LABOUR, electricPointsOf, TECHNICAL_RATES } from '@/lib/design/technical/technicalRates';
+import { dressBoard, pickTarget, type DressedBoard } from '@/lib/design/plan/boardPicks';
+import { planFromCalculatorRooms } from '@/lib/design/plan/planGeometry';
+import { ensureWalls } from '@/lib/design/plan/walls';
+import { tickFor, type Quantities, type Tick } from '@/lib/design/budget/ticks';
 import type { DesignCost, DesignScene, ElectricalPoint, FloorPlan, SceneProduct, SceneStore } from '@/lib/design/types';
 
 /** What the person made of the estimate: lines ticked off, quantities of their own. */

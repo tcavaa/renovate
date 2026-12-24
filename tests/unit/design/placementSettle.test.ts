@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { layoutRoom } from '@/lib/design/autoLayout';
-import { blocksWindow } from '@/lib/design/manipulate';
-import { fitBathrooms } from '@/lib/design/bathroom';
-import { MATCHED_ABOVE_GAP_M, matchProducts, type CatalogProduct } from '@/lib/design/matcher';
-import { seededRng } from '@/lib/design/random';
-import { refreshRoom, roomEdges as roomEdgesOf } from '@/lib/design/planGeometry';
-import { reviewFindings, validateReview, type ReviewOffer } from '@/lib/design/aiReview';
-import { applyReviewFixes, withoutArtOverDecor } from '@/lib/design/aiProposal';
+import { layoutRoom } from '@/lib/design/layout/autoLayout';
+import { blocksWindow } from '@/lib/design/layout/manipulate';
+import { fitBathrooms } from '@/lib/design/layout/bathroom';
+import { MATCHED_ABOVE_GAP_M, matchProducts, type CatalogProduct } from '@/lib/design/products/matcher';
+import { seededRng } from '@/lib/design/layout/random';
+import { refreshRoom, roomEdges as roomEdgesOf } from '@/lib/design/plan/planGeometry';
+import { reviewFindings, validateReview, type ReviewOffer } from '@/lib/design/designer/aiReview';
+import { applyReviewFixes, withoutArtOverDecor } from '@/lib/design/designer/aiProposal';
 import type { DecorPiece, FloorPlan, PlacedItem, PlanRoom } from '@/lib/design/types';
 import type { RoomType } from '@/lib/calculator/types';
 
@@ -290,7 +290,7 @@ describe('the room tidied after generating and after the check', () => {
   const piece = (id: string, kind: string, slot: string, x: number, z: number, rotation: number, w: number, d: number, h: number, extra: Partial<PlacedItem> = {}): PlacedItem => ({ id, roomId: 'b', kind, slot: slot as PlacedItem['slot'], position: { x, z }, rotation, elevationM: 0, size: { width: w, depth: d, height: h }, product: { productId: 1 } as PlacedItem['product'], ...extra });
 
   it('puts a chest of drawers standing 48 cm off its wall back against it', async () => {
-    const { settleToWalls } = await import('@/lib/design/aiProposal');
+    const { settleToWalls } = await import('@/lib/design/designer/aiProposal');
     const r = room('b', 'bedroom', 4.4, 4.2);
     // Wall 0 runs along z = 0; the chest faces into the room (+z), its back at z = 0.48.
     const chest = piece('chest', 'dresser', 'dresser', 1, 0.48 + 0.23, 0, 0.7, 0.46, 1.3);
@@ -299,7 +299,7 @@ describe('the room tidied after generating and after the check', () => {
   });
 
   it('leaves a bath\'s floor mixer by its bath, not pushed back to the wall behind it into a washer', async () => {
-    const { settleToWalls } = await import('@/lib/design/aiProposal');
+    const { settleToWalls } = await import('@/lib/design/designer/aiProposal');
     const r = room('b', 'bathroom', 3, 2.4);
     // A round bath free in the room; its floor mixer at its head facing it, its back 40 cm off wall 2
     // (z = 2.4), where a washer stands against that wall.
@@ -311,8 +311,8 @@ describe('the room tidied after generating and after the check', () => {
   });
 
   it('never pushes a piece back to its wall into a bath\'s floor mixer standing behind it: the mixer is a solid in its way too', async () => {
-    const { settleToWalls } = await import('@/lib/design/aiProposal');
-    const { isPlacementValid } = await import('@/lib/design/manipulate');
+    const { settleToWalls } = await import('@/lib/design/designer/aiProposal');
+    const { isPlacementValid } = await import('@/lib/design/layout/manipulate');
     const r = room('b', 'bathroom', 3, 2.4);
     // The bath free in the room; its floor mixer stands by wall 0 (z 0.05–0.25), a washer 30 cm off
     // that wall in front of the mixer.
@@ -329,8 +329,8 @@ describe('the room tidied after generating and after the check', () => {
   });
 
   it('puts a piece in a corner back on its wall without taking it out of its room, the wall a hair off square', async () => {
-    const { settleToWalls } = await import('@/lib/design/aiProposal');
-    const { footprintInRoom, footprintOf, pieceWall } = await import('@/lib/design/manipulate');
+    const { settleToWalls } = await import('@/lib/design/designer/aiProposal');
+    const { footprintInRoom, footprintOf, pieceWall } = await import('@/lib/design/layout/manipulate');
     // Wall 1 runs 3 mm off square over 4 m, as drawn plans do; a room across a separator beside it.
     const r = refreshRoom({ ...room('b', 'living_room', 4, 4), polygon: [{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: 4.003, z: 4 }, { x: 0, z: 4 }], open: [3] });
     const next = refreshRoom({ ...room('n', 'kitchen', 3, 4), polygon: [{ x: -3, z: 0 }, { x: 0, z: 0 }, { x: 0, z: 4 }, { x: -3, z: 4 }], open: [1] });
@@ -348,7 +348,7 @@ describe('the room tidied after generating and after the check', () => {
   });
 
   it('moves a bed off the headboard panel on its wall, by the panel\'s depth', async () => {
-    const { clearOfDecor } = await import('@/lib/design/aiProposal');
+    const { clearOfDecor } = await import('@/lib/design/designer/aiProposal');
     const r = room('b', 'bedroom', 4.4, 4.2);
     const bed = piece('bed', 'bed_double', 'bed', 2.2, 0.02 + 1.025, 0, 1.6, 2.05, 1.0);
     const panel = { id: 'd1', roomId: 'b', family: 'panel', wallIndex: 0, span: { from: 1, to: 3.4 }, height: { from: 0.35, to: 1.6 }, params: { style: 'upholstered', thicknessMm: 50 }, materials: {} } as unknown as DecorPiece;
@@ -385,7 +385,7 @@ describe('the room tidied after generating and after the check', () => {
   });
 
   it('hangs lamps and ceiling points under a lowered ceiling from it, not through it', async () => {
-    const { underCeilingDecor } = await import('@/lib/design/aiProposal');
+    const { underCeilingDecor } = await import('@/lib/design/designer/aiProposal');
     const r = room('b', 'living_room', 5, 4);
     const cove = { id: 'c1', roomId: 'b', family: 'light', wallIndex: null, span: { from: 0, to: 0 }, height: { from: 2.5, to: 2.7 }, params: { path: 'cove' }, materials: {} } as unknown as DecorPiece;
     const lamp = piece('lamp', 'pendant', 'pendant', 2.5, 2, 0, 0.5, 0.5, 0.6, { elevationM: 2.1 });
@@ -397,7 +397,7 @@ describe('the room tidied after generating and after the check', () => {
   });
 
   it('never lets a tall piece stand across a window, a low one may', async () => {
-    const { blocksWindow } = await import('@/lib/design/manipulate');
+    const { blocksWindow } = await import('@/lib/design/layout/manipulate');
     const r = { ...room('b', 'bedroom', 4.4, 4.2), openings: [{ id: 'w', kind: 'window', wallIndex: 0, t: 0.5, widthM: 1.4, heightM: 1.4, sillM: 0.9, roomId: 'b', exterior: true }] } as PlanRoom;
     expect(blocksWindow(piece('ward', 'wardrobe', 'wardrobe', 2.2, 0.33, 0, 1.6, 0.62, 2.2), r)).toBe(true);
     expect(blocksWindow(piece('side', 'dresser', 'dresser', 2.2, 0.25, 0, 1.2, 0.45, 0.8), r)).toBe(false);
@@ -475,7 +475,7 @@ describe('a wall mirror swapped in for a floor mirror', () => {
 
 describe('a desk in front of slats', () => {
   it('moves off the slats with its chair tucked under it', async () => {
-    const { clearOfDecor } = await import('@/lib/design/aiProposal');
+    const { clearOfDecor } = await import('@/lib/design/designer/aiProposal');
     const office = room('o', 'office', 3.4, 2.6);
     const plan: FloorPlan = { rooms: [office], metresPerPixel: null, bounds: { width: 3.4, depth: 2.6 }, source: 'sample', imageUrl: null, wallThicknessM: 0.12, wallHeightM: 2.7 };
     const desk: PlacedItem = { id: 'desk', roomId: 'o', kind: 'desk', slot: 'desk', position: { x: 1.7, z: 0.015 + 0.375 }, rotation: 0, elevationM: 0, size: { width: 1.58, depth: 0.75, height: 0.75 }, product: { productId: 1 } as PlacedItem['product'] };
@@ -503,8 +503,8 @@ describe('decor that follows a piece the check moved', () => {
 
 describe('the desk chair under the desk', () => {
   it('lays it out and matches it with its seat under the desk, and the studio lets it stand there', async () => {
-    const { isPlacementValid } = await import('@/lib/design/manipulate');
-    const { tucksUnder } = await import('@/lib/design/relations');
+    const { isPlacementValid } = await import('@/lib/design/layout/manipulate');
+    const { tucksUnder } = await import('@/lib/design/layout/relations');
     expect(tucksUnder({ kind: 'office_chair' }, { kind: 'desk' })).toBe(true);
     expect(tucksUnder({ kind: 'desk' }, { kind: 'office_chair' })).toBe(true);
     expect(tucksUnder({ kind: 'office_chair' }, { kind: 'dining_table' })).toBe(false);
@@ -538,8 +538,8 @@ describe('a double bed and its nightstands', () => {
   });
 
   it('leaves room to walk past either side of the bed, whatever the draw', async () => {
-    const { tightSpots } = await import('@/lib/design/clearance');
-    const { seededRng } = await import('@/lib/design/random');
+    const { tightSpots } = await import('@/lib/design/layout/clearance');
+    const { seededRng } = await import('@/lib/design/layout/random');
     for (let seed = 1; seed <= 12; seed++) {
       const items = layoutRoom(bedroom, { rng: seededRng(seed) });
       const bed = items.find((i) => i.slot === 'bed')!;
@@ -549,7 +549,7 @@ describe('a double bed and its nightstands', () => {
   });
 
   it('keeps the bed near the middle of its wall, whatever the draw', async () => {
-    const { seededRng } = await import('@/lib/design/random');
+    const { seededRng } = await import('@/lib/design/layout/random');
     // 335's second bedroom: windows on the west and north walls, the door on the east wall.
     const second = refreshRoom({
       id: 'b2',
@@ -573,7 +573,7 @@ describe('a double bed and its nightstands', () => {
   });
 
   it('puts one product on both nightstands when the room\'s did not fit one side', async () => {
-    const { pairsAlike, toSceneProduct } = await import('@/lib/design/matcher');
+    const { pairsAlike, toSceneProduct } = await import('@/lib/design/products/matcher');
     const wide = product(11, 'nightstand', 58, 44, 42);
     const narrow = product(12, 'nightstand', 45, 38, 55);
     const bed: PlacedItem = { id: 'bed', roomId: 'b', kind: 'bed_double', slot: 'bed', position: { x: 0.5 + 0.8, z: 0.02 + 1.025 }, rotation: 0, elevationM: 0, size: { width: 1.6, depth: 2.05, height: 1 }, product: toSceneProduct(product(1, 'bed_double', 160, 205, 100), 1) };
@@ -619,7 +619,7 @@ describe('a small kitchen on one wall', () => {
     });
 
   it('runs the units from a corner, the fridge at their end and the wall cabinets over the units only', async () => {
-    const { seededRng } = await import('@/lib/design/random');
+    const { seededRng } = await import('@/lib/design/layout/random');
     // In a 2.6 × 3.4 kitchen the archway's approach takes the end of the run's wall: the fridge
     // goes on another wall there, and the cabinets still hang over the run alone.
     for (const [w, d, together] of [[3, 2.6, true], [3.94, 3.94, true], [4, 3, true], [2.6, 3.4, false]] as const) {
@@ -671,9 +671,9 @@ describe('a small kitchen on one wall', () => {
   });
 
   it('lets wall cabinets hang over the units but not over the fridge', async () => {
-    const { hangOnWall } = await import('@/lib/design/manipulate');
+    const { hangOnWall } = await import('@/lib/design/layout/manipulate');
     const r = kitchen(4, 3);
-    const items = layoutRoom(r, { rng: (await import('@/lib/design/random')).seededRng(3) });
+    const items = layoutRoom(r, { rng: (await import('@/lib/design/layout/random')).seededRng(3) });
     const run = items.find((i) => i.slot === 'kitchen_run')!;
     const fridge = items.find((i) => i.slot === 'fridge')!;
     const cabinets = { ...items.find((i) => i.slot === 'kitchen_wall')!, size: { width: 0.8, depth: 0.35, height: 0.72 } };
@@ -726,7 +726,7 @@ describe('a TV over the TV unit', () => {
   });
 
   it('swaps between the two in the studio: onto the unit, then onto the wall', async () => {
-    const { applySwap, rehung } = await import('@/lib/design/matcher');
+    const { applySwap, rehung } = await import('@/lib/design/products/matcher');
     const items = matchProducts(layoutRoom(living), [unitProduct, flat], { styleId: 'scandinavian', rooms: [living] });
     const tv = items.find((i) => i.slot === 'tv')!;
     const others = items.filter((i) => i.id !== tv.id);
@@ -781,7 +781,7 @@ describe('what the generation of 20 Oct got wrong', () => {
   });
 
   it('never takes a range cooker for the kitchen run', async () => {
-    const { seededRng } = await import('@/lib/design/random');
+    const { seededRng } = await import('@/lib/design/layout/random');
     const kitchen = room('k', 'kitchen', 4, 3);
     const material = product(30, 'kitchen_run', 0, 0, 0, { slug: 'kitchen-material-mdf', categorySlug: 'kitchen-custom', unit: 'm2', widthCm: null, depthCm: null, heightCm: null });
     const range = product(31, 'kitchen_run', 166, 67, 80, { categorySlug: 'kitchen-units' });
@@ -795,7 +795,7 @@ describe('what the generation of 20 Oct got wrong', () => {
 
 describe('sets and free-standing units', () => {
   it('seats one product round a table: a seat the set\'s chair does not fit stays empty', async () => {
-    const { seededRng } = await import('@/lib/design/random');
+    const { seededRng } = await import('@/lib/design/layout/random');
     const kitchen = room('k', 'kitchen', 4, 3.6);
     const table = product(40, 'dining_table', 140, 80, 75);
     const wide = product(41, 'dining_chair', 70, 66, 100);

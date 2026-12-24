@@ -10,7 +10,7 @@
  */
 
 import * as THREE from 'three';
-import { MASK_GRID, maskFromGrid, type MaskRect } from '@/lib/design/footprintMasks';
+import { MASK_GRID, maskFromGrid, type MaskRect } from '@/lib/design/layout/footprintMasks';
 
 /** `root` must already stand where the studio puts it: centred on x/z (as `loadModel` leaves it). */
 export function footprintMaskOf(root: THREE.Object3D, size: THREE.Vector3): MaskRect[] | null {

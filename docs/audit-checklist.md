@@ -169,7 +169,7 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 - [ ] Payment enums, `BuildMaterial` and technical/electrical kinds from one `as const` array each
 - [ ] Own-item "free or paid" rule in one function (3 routes)
 - [ ] Label helpers out of `PlanToolbar`, generic fields out of `ElementInspector`; budget line
-  keys built and parsed in `lib/design/ticks.ts`; fit-to-view ×3; one client envelope type
+  keys built and parsed in `lib/design/budget/ticks.ts`; fit-to-view ×3; one client envelope type
 - [ ] `noUncheckedIndexedAccess` for `lib/design`, `lib/design3d`; typed i18n lookups
 
 ## Done log

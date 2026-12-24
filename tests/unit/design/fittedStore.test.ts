@@ -1,8 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { houseItem, joineryObstacles, withJoinery } from '@/lib/design/decor/housing';
-import { isPlacementValid } from '@/lib/design/manipulate';
-import { kitchenLegOf } from '@/lib/design/kitchenCorner';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { isPlacementValid } from '@/lib/design/layout/manipulate';
+import { kitchenLegOf } from '@/lib/design/layout/kitchenCorner';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { DesignStoreHook } from '@/store/designStore';
 import type { FloorPlan, PlacedItem, PlanRoom, Vec2 } from '@/lib/design/types';
 

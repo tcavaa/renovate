@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { buildRoomShells, type WallCut } from '@/lib/design3d/buildScene';
 import { cameraFacesWall, wallPartVisible, WALL_STUB_M } from '@/lib/design3d/wallMode';
 import { StyleMaterials } from '@/lib/design3d/materials';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import { getStyle } from '@/lib/design/styles';
 import type { FloorPlan, PlanRoom, StyleDefinition } from '@/lib/design/types';
 

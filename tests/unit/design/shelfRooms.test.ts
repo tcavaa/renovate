@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARCHETYPES, ROOM_PROGRAMS, SHELF_ROOMS, kindsForRoom, unroomedKinds } from '@/lib/design/catalog';
+import { ARCHETYPES, ROOM_PROGRAMS, SHELF_ROOMS, kindsForRoom, unroomedKinds } from '@/lib/design/products/catalog';
 
 describe('the furniture shelf’s rooms', () => {
   it('lists every room type that has a program, once', () => {

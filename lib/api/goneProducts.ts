@@ -1,7 +1,7 @@
 import type { ProjectRow } from '@/lib/db/projectRow';
 import type { KnownPrice } from '@/lib/api/productPrices';
 import type { GoneProduct } from '@/lib/projects/goneProducts';
-import type { SceneVariant } from '@/lib/design/variants';
+import type { SceneVariant } from '@/lib/design/products/variants';
 
 /**
  * Products a save names that the catalogue has deleted. They do not refuse the save (one deleted

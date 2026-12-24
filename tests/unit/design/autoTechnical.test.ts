@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { suggestTechnical } from '@/lib/design/autoTechnical';
-import { refreshRoom, roomEdges } from '@/lib/design/planGeometry';
-import { ruleViolations } from '@/lib/design/ruleChecks';
+import { suggestTechnical } from '@/lib/design/technical/autoTechnical';
+import { refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
+import { ruleViolations } from '@/lib/design/rules/ruleChecks';
 import type { FloorPlan, PlacedItem, PlanRoom, TechnicalKind, TechnicalPoint, Vec2 } from '@/lib/design/types';
-import type { CatalogProduct } from '@/lib/design/matcher';
-import { boilerCabinetSize } from '@/lib/design/boilerCabinet';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import { boilerCabinetSize } from '@/lib/design/technical/boilerCabinet';
 
 const P = (x: number, z: number): Vec2 => ({ x, z });
 const room = (id: string, type: PlanRoom['type'], x: number, z: number, w: number, d: number): PlanRoom =>

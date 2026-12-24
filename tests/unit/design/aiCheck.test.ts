@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { boxFor, houseItem } from '@/lib/design/decor/housing';
 import { wcBoxes } from '@/lib/design/decor/wcBox';
-import { buildReviewBrief, reviewFindings, validateReview, type ReviewOffer } from '@/lib/design/aiReview';
-import { buildBrief, outlineText, programKinds } from '@/lib/design/aiDesign';
-import type { CatalogProduct } from '@/lib/design/matcher';
-import { generateScene, reviewedScene } from '@/lib/design/generateScene';
-import { applyReviewFixes, proposalDecor, TALL_HEADBOARD_M, type AiProposal } from '@/lib/design/aiProposal';
+import { buildReviewBrief, reviewFindings, validateReview, type ReviewOffer } from '@/lib/design/designer/aiReview';
+import { buildBrief, outlineText, programKinds } from '@/lib/design/designer/aiDesign';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import { generateScene, reviewedScene } from '@/lib/design/designer/generateScene';
+import { applyReviewFixes, proposalDecor, TALL_HEADBOARD_M, type AiProposal } from '@/lib/design/designer/aiProposal';
 import type { DecorIntent } from '@/lib/design/decor/resolve';
-import { suggestElectrical } from '@/lib/design/electrical';
-import { refreshRoom, roomEdges } from '@/lib/design/planGeometry';
-import { footprintOf, footprintsOverlap } from '@/lib/design/manipulate';
+import { suggestElectrical } from '@/lib/design/technical/electrical';
+import { refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
+import { footprintOf, footprintsOverlap } from '@/lib/design/layout/manipulate';
 import type { DecorPiece, FloorPlan, Opening, PlacedItem, PlanRoom, Vec2 } from '@/lib/design/types';
 import { sceneDefects } from '../../helpers/sceneChecks';
 

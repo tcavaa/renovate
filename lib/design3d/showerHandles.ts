@@ -2,7 +2,7 @@
  * The arrows on a selected shower (the owner, 14 Nov 2026): one on each side of its tray that is
  * off a wall, one at its front and one on top of its glass, with a frame round the enclosure.
  * Dragged, an arrow resizes the tray or the glass (`dragShowerHandle` / `resizedShower` in
- * lib/design/shower.ts); the viewer moves the arrows and the frame with the pointer and the store
+ * lib/design/layout/shower.ts); the viewer moves the arrows and the frame with the pointer and the store
  * takes the new size on release — the same sizes the piece's card has as fields.
  *
  * Drawn last and without depth testing, like a decor piece's arrows (`decorHandles`). One group
@@ -10,7 +10,7 @@
  */
 
 import * as THREE from 'three';
-import { showerHandleSpots, type ShowerHandle } from '@/lib/design/shower';
+import { showerHandleSpots, type ShowerHandle } from '@/lib/design/layout/shower';
 import type { PlacedItem, PlanRoom } from '@/lib/design/types';
 import { HANDLE_COLOR, HANDLE_SCREEN_SCALE_PER_M, makeHandleArrow } from './decorHandles';
 

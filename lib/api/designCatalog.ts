@@ -1,5 +1,5 @@
 import { revalidateTag, unstable_cache } from 'next/cache';
-import { EMPTY_SHELF } from '@/lib/design/shelf';
+import { EMPTY_SHELF } from '@/lib/design/products/shelf';
 import { loadDesignCatalog, type DesignCatalog } from './designCatalogLoad';
 
 export { loadOwnProducts, type DesignCatalog } from './designCatalogLoad';

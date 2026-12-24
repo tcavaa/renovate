@@ -12,7 +12,7 @@
  */
 
 import sharp from 'sharp';
-import { colorsOfPixels } from '@/lib/design/colors';
+import { colorsOfPixels } from '@/lib/design/products/colors';
 
 const SAMPLE_PX = 96;
 

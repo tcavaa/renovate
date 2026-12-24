@@ -1,13 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import { PAINT_COLORS, STYLE_IDS, getStyle, paintLook, type PaintName } from '@/lib/design/styles';
-import { defaultFinish, finishFromProduct, generatedFinish, isStyleFinish, styleFinish, styleFinishProduct, withStyleFinishes } from '@/lib/design/surfaces';
-import { defaultFinishes } from '@/lib/design/generateScene';
-import { seededRng } from '@/lib/design/random';
-import { isBaseFinish } from '@/lib/design/zones';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { defaultFinish, finishFromProduct, generatedFinish, isStyleFinish, styleFinish, styleFinishProduct, withStyleFinishes } from '@/lib/design/finishes/surfaces';
+import { defaultFinishes } from '@/lib/design/designer/generateScene';
+import { seededRng } from '@/lib/design/layout/random';
+import { isBaseFinish } from '@/lib/design/finishes/zones';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { FloorPlan, PlanRoom, SurfaceFinish } from '@/lib/design/types';
 
 /**

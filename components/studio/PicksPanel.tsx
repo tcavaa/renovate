@@ -13,8 +13,8 @@ import Image from '@/components/ui/image';
 import { ChevronDown, ClipboardList } from 'lucide-react';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { localizedName } from '@/lib/i18n/labels';
-import type { CatalogProduct } from '@/lib/design/matcher';
-import type { PickStatus } from '@/lib/design/pickFit';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import type { PickStatus } from '@/lib/design/layout/pickFit';
 import type { PlanRoom } from '@/lib/design/types';
 import { cn } from '@/lib/utils';
 

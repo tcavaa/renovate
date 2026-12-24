@@ -20,10 +20,10 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { roomEdges } from '../lib/design/planGeometry';
+import { roomEdges } from '../lib/design/plan/planGeometry';
 import { STYLE_IDS } from '../lib/design/styles';
-import { auditScene, issueMetric } from '../lib/design/sceneAudit';
-import type { CatalogProduct } from '../lib/design/matcher';
+import { auditScene, issueMetric } from '../lib/design/layout/sceneAudit';
+import type { CatalogProduct } from '../lib/design/products/matcher';
 import type { FloorPlan, PlacedItem, PlanRoom, StyleId } from '../lib/design/types';
 import { compareWithBaseline, generatedFlat, measureGeneration, sortedCounts, type GenerationBaseline } from '../tests/helpers/generationAudit';
 import { ALTERED_PLANS, alteredPlans, catalogFixtureText, fixtureCatalog, fixturePlans, GENERATION_FIXTURES_DIR, plansFixtureText, type FixturePlan } from '../tests/helpers/generationFixtures';

@@ -17,13 +17,13 @@ import { useLocale, useT } from '@/lib/i18n/client';
 import { formatM2L, localizedName, orderStatusLabel, workerSpecialtyLabel, workTypeLabel } from '@/lib/i18n/labels';
 import { saveDesign } from '@/store/saveDesign';
 import type { OrderStatus } from '@/lib/finance/money';
-import { priceScene } from '@/lib/design/pricing';
+import { priceScene } from '@/lib/design/budget/pricing';
 import { designStepHref, designStepCount, designStepPosition } from '@/lib/design/steps';
-import { tradesNeeded, TRADE_SLUGS, type TradeSlug } from '@/lib/design/trades';
+import { tradesNeeded, TRADE_SLUGS, type TradeSlug } from '@/lib/design/budget/trades';
 import { fill } from '@/lib/admin/list';
 import { cn, formatGEL } from '@/lib/utils';
 import { ProjectViewer } from '@/components/projects/ProjectViewer';
-import { totalFloorAreaM2 } from '@/lib/design/planGeometry';
+import { totalFloorAreaM2 } from '@/lib/design/plan/planGeometry';
 import type { DesignScene } from '@/lib/design/types';
 
 interface TeamRow {

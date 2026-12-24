@@ -23,7 +23,7 @@ import { localizedName, unitLabel } from '@/lib/i18n/labels';
 import { fill } from '@/lib/admin/list';
 import { quantityOptions } from '@/lib/summary/quantity';
 import { cn, formatGEL, formatNumber } from '@/lib/utils';
-import type { BudgetLine, BudgetSection } from '@/lib/design/pricing';
+import type { BudgetLine, BudgetSection } from '@/lib/design/budget/pricing';
 import type { SceneStore } from '@/lib/design/types';
 import type { Dictionary } from '@/lib/i18n';
 import { budgetLineName } from './lineName';

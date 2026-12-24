@@ -23,9 +23,9 @@ import { localizedName, roomTypeLabel } from '@/lib/i18n/labels';
 import { fill } from '@/lib/admin/list';
 import { cn, formatGEL } from '@/lib/utils';
 import type { RoomType } from '@/lib/calculator/types';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import { fetchCatalog } from '@/hooks/useDesignCatalog';
-import { answer, currentPiece, hintRoom, pickRound, playablePieces, roundOver, startRound, type GamePiece, type GameState } from '@/lib/design/placementGame';
+import { answer, currentPiece, hintRoom, pickRound, playablePieces, roundOver, startRound, type GamePiece, type GameState } from '@/lib/design/layout/placementGame';
 
 /** Fewer playable pieces than this and there is no game worth showing. */
 const MIN_PIECES = 4;

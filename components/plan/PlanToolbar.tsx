@@ -10,9 +10,9 @@ import { BrickWall, Cable, Crosshair, DoorOpen, Ellipsis, Fence, Layers, Maximiz
 import { useT } from '@/lib/i18n/client';
 import { fill } from '@/lib/admin/list';
 import { cn } from '@/lib/utils';
-import { WALL_THICKNESS_OPTIONS_M } from '@/lib/design/walls';
-import { TECHNICAL_KIND_LIST } from '@/lib/design/technical';
-import { ELECTRICAL_KIND_LIST } from '@/lib/design/electrical';
+import { WALL_THICKNESS_OPTIONS_M } from '@/lib/design/plan/walls';
+import { TECHNICAL_KIND_LIST } from '@/lib/design/technical/technical';
+import { ELECTRICAL_KIND_LIST } from '@/lib/design/technical/electrical';
 import type { ElectricalKind, TechnicalKind } from '@/lib/design/types';
 import type { Dictionary } from '@/lib/i18n';
 import { OPENING_TOOLS, isOpeningTool, type EditorLayers, type EditorTool, type OpeningTool } from './PlanEditor';

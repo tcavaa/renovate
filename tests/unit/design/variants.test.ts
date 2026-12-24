@@ -9,9 +9,9 @@ import {
   variantUnitPrice,
   withItemVariant,
   type ProductVariant,
-} from '@/lib/design/variants';
+} from '@/lib/design/products/variants';
 import { productSpecsSchema } from '@/lib/validations/product.schema';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { PlacedItem, SceneProduct } from '@/lib/design/types';
 
 const black: ProductVariant = {

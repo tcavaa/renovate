@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildPlanFromReading, labelMetres, normaliseReading, type AiOpening, type AiPlanReading, type AiRoom } from '@/lib/design/aiPlan';
+import { buildPlanFromReading, labelMetres, normaliseReading, type AiOpening, type AiPlanReading, type AiRoom } from '@/lib/design/reading/aiPlan';
 import { outerDimensionChains } from '@/components/plan/draw';
-import type { InkImage } from '@/lib/design/planInk';
-import { openingWorldPoint } from '@/lib/design/openings';
-import { withPartialWallSeparators, withSplitRoomTypes } from '@/lib/design/separators';
-import { ensureWalls } from '@/lib/design/walls';
+import type { InkImage } from '@/lib/design/reading/planInk';
+import { openingWorldPoint } from '@/lib/design/plan/openings';
+import { withPartialWallSeparators, withSplitRoomTypes } from '@/lib/design/plan/separators';
+import { ensureWalls } from '@/lib/design/plan/walls';
 import type { FloorPlan, PlanRoom } from '@/lib/design/types';
 
 const room = (name: string, type: AiRoom['type'], box: AiRoom['parts'][0]['box'], widthLabel: string | null = null, depthLabel: string | null = null): AiRoom => ({

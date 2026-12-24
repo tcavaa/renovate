@@ -5,7 +5,7 @@ import { StyleMaterials } from '@/lib/design3d/materials';
 import { wallSideAt } from '@/lib/design3d/wallSide';
 import { WALL_SLOT_BASE } from '@/lib/design3d/wallGeometry';
 import { FACADE_LOOK, getStyle } from '@/lib/design/styles';
-import { rebuildRooms, wallsForRectangle } from '@/lib/design/walls';
+import { rebuildRooms, wallsForRectangle } from '@/lib/design/plan/walls';
 import type { FloorPlan, StyleDefinition } from '@/lib/design/types';
 
 /**

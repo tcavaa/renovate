@@ -5,7 +5,7 @@
  * (`components/projects/PlanDrawing`), so the two cannot drift apart. Plain canvas, no React.
  */
 
-import { primaryHalf } from '@/lib/design/openings';
+import { primaryHalf } from '@/lib/design/plan/openings';
 import type { ElectricalPoint, FloorPlan, PlacedItem } from '@/lib/design/types';
 import { drawBeam, drawColumn, drawElectrical, drawFurniture, drawShowerGlass, drawOpening, drawOpeningSize, drawOuterDimensions, drawRoom, drawRoomLabel, drawTechnical, drawWall, outerDimensionChains, wallEndExtensions, type Transform } from './draw';
 

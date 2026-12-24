@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { colorsOfImage } from '@/lib/uploads/textureColors';
-import { colorFamily } from '@/lib/design/colors';
+import { colorFamily } from '@/lib/design/products/colors';
 
 /** A texture drawn in memory: a background and, optionally, a block of another colour over part of it. */
 async function texture(background: string, block?: { color: string; width: number; height: number }, format: 'jpeg' | 'png' = 'png'): Promise<Uint8Array> {

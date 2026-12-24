@@ -1,12 +1,12 @@
 import { inArray } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { products, stores } from '@/lib/db/schema';
-import { fixtureQuantity } from '@/lib/design/electrical';
-import { isEquipmentKind } from '@/lib/design/equipment';
-import { radiatorSections } from '@/lib/design/radiators';
+import { fixtureQuantity } from '@/lib/design/technical/electrical';
+import { isEquipmentKind } from '@/lib/design/technical/equipment';
+import { radiatorSections } from '@/lib/design/technical/radiators';
 import type { ElectricalPoint, FloorPlan, SceneProduct, SceneStore, TechnicalPoint } from '@/lib/design/types';
-import { productVariants, sceneVariant, variantUnitPrice, type ProductVariant } from '@/lib/design/variants';
-import { boilerCabinetFacadeM2, boilerRoom } from '@/lib/design/boilerCabinet';
+import { productVariants, sceneVariant, variantUnitPrice, type ProductVariant } from '@/lib/design/products/variants';
+import { boilerCabinetFacadeM2, boilerRoom } from '@/lib/design/technical/boilerCabinet';
 
 /**
  * Current catalogue prices, by product id, for repricing a client-submitted basket.
@@ -32,7 +32,7 @@ export interface KnownPrice {
    * (S14 in docs/audit-checklist.md), so a repriced snapshot takes these instead.
    */
   assets?: { imageUrl: string | null; textureUrl: string | null; model3dUrl: string | null };
-  /** Its material variants as the catalogue has them (`lib/design/variants.ts`); a placed piece is repriced in its own. */
+  /** Its material variants as the catalogue has them (`lib/design/products/variants.ts`); a placed piece is repriced in its own. */
   variants?: ProductVariant[];
   /** Deleted from the catalogue: what the project's row last knew of it (`lib/api/goneProducts`). Its snapshots name no shop, so nothing orders it. */
   gone?: boolean;
@@ -126,7 +126,7 @@ function withAssets<T extends object>(snapshot: T, price: KnownPrice): T {
 /**
  * Finishes are priced per square metre of room surface whatever the catalogue sells them
  * by: a tile already is, a tin of paint is its price divided by the area it covers. Mirrors
- * `pricePerM2` in `lib/design/surfaces.ts`. What the product is sold by — its unit, its price,
+ * `pricePerM2` in `lib/design/finishes/surfaces.ts`. What the product is sold by — its unit, its price,
  * a paint's coverage — goes beside it (`SceneProduct.sale`): the budget buys whole units of it.
  */
 export function repriceFinishSnapshot<T extends PricedSnapshot & { unit: string }>(

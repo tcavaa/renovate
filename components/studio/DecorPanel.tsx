@@ -14,7 +14,7 @@ import { useLocale, useT } from '@/lib/i18n/client';
 import { localizedName } from '@/lib/i18n/labels';
 import { unitLabel } from '@/lib/i18n/labels';
 import { cn, formatGEL } from '@/lib/utils';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { DecorFamily, DecorParams, DecorPiece, DecorPlacement, DecorSlot, PlanRoom } from '@/lib/design/types';
 import { DECOR_PLACEMENTS } from '@/lib/design/decor/overBuilt';
 import { DECOR_FAMILIES, decorSlots } from '@/lib/design/decor/families';

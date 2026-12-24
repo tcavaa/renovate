@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { drawBaseFinishes, formatDimension, outerDimensionChains, wallEndExtensions } from '@/components/plan/draw';
-import { addWalls, rebuildRooms, wallsForRectangle } from '@/lib/design/walls';
+import { addWalls, rebuildRooms, wallsForRectangle } from '@/lib/design/plan/walls';
 import type { FloorPlan, SceneProduct, SurfaceFinish, Wall } from '@/lib/design/types';
 
 const blankPlan = (): FloorPlan => ({ rooms: [], metresPerPixel: null, bounds: { width: 0, depth: 0 }, source: 'manual', imageUrl: null, wallThicknessM: 0.12, wallHeightM: 2.8, walls: [] });

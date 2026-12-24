@@ -11,11 +11,11 @@
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { samplePlan } from '../../lib/design/samplePlan';
-import { ensureWalls } from '../../lib/design/walls';
-import { isKitchenMaterial, ROOM_PROGRAMS } from '../../lib/design/catalog';
-import { candidatesFor, type CatalogProduct } from '../../lib/design/matcher';
-import { roomEdges } from '../../lib/design/planGeometry';
+import { samplePlan } from '@/lib/design/plan/samplePlan';
+import { ensureWalls } from '@/lib/design/plan/walls';
+import { isKitchenMaterial, ROOM_PROGRAMS } from '@/lib/design/products/catalog';
+import { candidatesFor, type CatalogProduct } from '@/lib/design/products/matcher';
+import { roomEdges } from '@/lib/design/plan/planGeometry';
 import type { RoomType } from '../../lib/calculator/types';
 import type { FloorPlan, SceneProduct, StyleId } from '../../lib/design/types';
 

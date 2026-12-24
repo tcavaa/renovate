@@ -18,10 +18,10 @@ import { useDesignActions, useDesignStore } from '@/store/designStore';
 import { useProjectId } from '@/components/projects/ProjectGate';
 import { useT } from '@/lib/i18n/client';
 import { fill } from '@/lib/admin/list';
-import { deriveOpenings, totalFloorAreaM2 } from '@/lib/design/planGeometry';
+import { deriveOpenings, totalFloorAreaM2 } from '@/lib/design/plan/planGeometry';
 import { designStepHref, designStepCount, designStepPosition, nextStep, nextStepHref } from '@/lib/design/steps';
-import { effectivePhases } from '@/lib/design/technical';
-import { buildsPartitions } from '@/lib/design/partitions';
+import { effectivePhases } from '@/lib/design/technical/technical';
+import { buildsPartitions } from '@/lib/design/plan/partitions';
 
 
 /**

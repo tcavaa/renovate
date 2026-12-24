@@ -13,8 +13,8 @@ import { Check, ChevronRight } from 'lucide-react';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { localizedName } from '@/lib/i18n/labels';
 import { cn, formatGEL } from '@/lib/utils';
-import { isStyleFinish, pricePerM2, surfaceOptions, type Surface } from '@/lib/design/surfaces';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { isStyleFinish, pricePerM2, surfaceOptions, type Surface } from '@/lib/design/finishes/surfaces';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { PlanRoom, StyleId, SurfaceFinish } from '@/lib/design/types';
 
 interface FinishPanelProps {

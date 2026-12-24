@@ -12,17 +12,17 @@
  * section's front and the two ends' sides (`decorUses`). Pure.
  */
 
-import { isKitchenMaterial } from '@/lib/design/catalog';
-import type { CatalogProduct } from '@/lib/design/matcher';
-import { isPassage, ONTO_WINDOW_M, roomEdges, type PlanEdge } from '@/lib/design/planGeometry';
-import { wallBehind } from '@/lib/design/pieceGeometry';
+import { isKitchenMaterial } from '@/lib/design/products/catalog';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import { isPassage, ONTO_WINDOW_M, roomEdges, type PlanEdge } from '@/lib/design/plan/planGeometry';
+import { wallBehind } from '@/lib/design/layout/pieceGeometry';
 import type { CabinetSection, DecorMaterial, DecorPiece, Opening, PlacedItem, PlanRoom, StyleId } from '@/lib/design/types';
 import { decorDepth, freeSpans } from './layout';
-import { doorClearFloor, doorZones, WC_BOX_DEPTH_M, WC_BOX_WIDTH_M, WC_SIDE_M } from '@/lib/design/rules';
-import { floorTaken } from '@/lib/design/shower';
-import type { RadiatorBody } from '@/lib/design/radiators';
-import { alongWall, floorCorners } from '@/lib/design/wallClear';
-import { COMPANION_SLOTS, NOT_IN_THE_WAY } from '@/lib/design/kinds';
+import { doorClearFloor, doorZones, WC_BOX_DEPTH_M, WC_BOX_WIDTH_M, WC_SIDE_M } from '@/lib/design/rules/rules';
+import { floorTaken } from '@/lib/design/layout/shower';
+import type { RadiatorBody } from '@/lib/design/technical/radiators';
+import { alongWall, floorCorners } from '@/lib/design/technical/wallClear';
+import { COMPANION_SLOTS, NOT_IN_THE_WAY } from '@/lib/design/products/kinds';
 import { decorMaterialFrom } from './resolve';
 
 /** A column's side panels and the gap round a machine, metres. */

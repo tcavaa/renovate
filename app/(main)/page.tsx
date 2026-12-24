@@ -4,7 +4,7 @@ import { db } from '@/lib/db';
 import { products, stores } from '@/lib/db/schema';
 import { subtreeOfSlugs } from '@/lib/catalog/tree';
 import { loadCategoryTree } from '@/lib/catalog/queries';
-import { DESIGN_CATEGORY_SLUGS } from '@/lib/design/catalog';
+import { DESIGN_CATEGORY_SLUGS } from '@/lib/design/products/catalog';
 import { getLocale, getT } from '@/lib/i18n/server';
 import { localizedName } from '@/lib/i18n/labels';
 import { buildProjectSummary, computeRoomAreas } from '@/lib/calculator/materials';

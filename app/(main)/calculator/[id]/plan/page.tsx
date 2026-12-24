@@ -24,7 +24,7 @@ import { useT } from '@/lib/i18n/client';
 import { calculatorStepHref } from '@/lib/calculator/steps';
 import { saveCalculatorProject } from '@/store/saveProject';
 import { HOME_STATES } from '@/lib/calculator/constants';
-import { buildsPartitions } from '@/lib/design/partitions';
+import { buildsPartitions } from '@/lib/design/plan/partitions';
 import { useProjectId } from '@/components/projects/ProjectGate';
 import { useCalculatorBoardProducts } from '@/hooks/useCalculatorBoardProducts';
 import { isOpeningTool, type EditorTool } from '@/components/plan/PlanEditor';

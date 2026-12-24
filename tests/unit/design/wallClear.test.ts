@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { suggestTechnical } from '@/lib/design/autoTechnical';
-import { standardElectrical } from '@/lib/design/electrical';
-import { refreshRoom, roomEdges } from '@/lib/design/planGeometry';
-import { radiatorBody, suggestRadiators, withRadiatorProducts } from '@/lib/design/radiators';
-import type { CatalogProduct } from '@/lib/design/matcher';
-import { clearOf, nearestClear, wallBlocks } from '@/lib/design/wallClear';
+import { suggestTechnical } from '@/lib/design/technical/autoTechnical';
+import { standardElectrical } from '@/lib/design/technical/electrical';
+import { refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
+import { radiatorBody, suggestRadiators, withRadiatorProducts } from '@/lib/design/technical/radiators';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import { clearOf, nearestClear, wallBlocks } from '@/lib/design/technical/wallClear';
 import { freeStretch } from '@/lib/design/decor/joinery';
 import type { DecorPiece, FloorPlan, Opening, PlacedItem, PlanRoom, TechnicalPoint, Vec2 } from '@/lib/design/types';
 

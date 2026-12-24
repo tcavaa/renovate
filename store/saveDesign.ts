@@ -16,7 +16,7 @@ import { useDesignStore } from '@/store/designStore';
 import { activeProjectId } from '@/store/projectScope';
 import { markClean } from '@/store/projectSync';
 import { DesignGeneratingError, enqueueSave, newSaveId, ProjectChangedError, useSaveProblems } from '@/lib/flow/saveQueue';
-import { DESIGN_GENERATING } from '@/lib/design/generationJob';
+import { DESIGN_GENERATING } from '@/lib/design/designer/generationJob';
 import type { SavedRow } from '@/store/saveProject';
 import type { DesignVersion } from '@/lib/design/types';
 import { jsonBody } from '@/lib/flow/jsonBody';

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { packCatalog, unpackCatalog, type DesignCatalogData } from '@/lib/design/catalogWire';
-import type { CatalogProduct } from '@/lib/design/matcher';
-import type { PartnerStore } from '@/lib/design/catalogWire';
-import { EMPTY_SHELF } from '@/lib/design/shelf';
+import { packCatalog, unpackCatalog, type DesignCatalogData } from '@/lib/design/products/catalogWire';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import type { PartnerStore } from '@/lib/design/products/catalogWire';
+import { EMPTY_SHELF } from '@/lib/design/products/shelf';
 
 const BASE = 'https://example.supabase.co/storage/v1/object/public/uploads/';
 

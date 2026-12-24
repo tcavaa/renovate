@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { KITCHEN_RATES, asPlacedKitchen, drawnModelUrl, stretchedKitchen, isCustomKitchenItem, isKitchenMaterial, kitchenFacadeM2, kitchenMaterialCandidates, kitchenMaterialSignature, kitchenTotals, measureKitchenItem, measureKitchens, withKitchenMaterial, withKitchenMaterials } from '@/lib/design/kitchen';
-import { isFurnitureProduct } from '@/lib/design/catalogBrowser';
-import { applySwap, candidatesFor } from '@/lib/design/matcher';
-import { priceScene } from '@/lib/design/pricing';
-import { tickFor } from '@/lib/design/ticks';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { KITCHEN_RATES, asPlacedKitchen, drawnModelUrl, stretchedKitchen, isCustomKitchenItem, isKitchenMaterial, kitchenFacadeM2, kitchenMaterialCandidates, kitchenMaterialSignature, kitchenTotals, measureKitchenItem, measureKitchens, withKitchenMaterial, withKitchenMaterials } from '@/lib/design/layout/kitchen';
+import { isFurnitureProduct } from '@/lib/design/products/catalogBrowser';
+import { applySwap, candidatesFor } from '@/lib/design/products/matcher';
+import { priceScene } from '@/lib/design/budget/pricing';
+import { tickFor } from '@/lib/design/budget/ticks';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { DesignScene, FloorPlan, PlacedItem, SceneProduct, SceneStore } from '@/lib/design/types';
 
 const product = (price: number): SceneProduct => ({ productId: 7, nameKa: 'kitchen', slug: 'k', brand: null, pricePerUnit: price, unit: 'piece', qty: 1, totalPrice: price, imageUrl: null, colorHex: null, textureUrl: null, model3dUrl: '/models/k.glb', categorySlug: 'kitchen-furniture', store: null });

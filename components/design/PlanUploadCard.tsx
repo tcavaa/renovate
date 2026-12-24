@@ -14,7 +14,7 @@
  * length (or picks another), or instead one room's area or the whole flat's: the whole plan is
  * scaled from it (`planScale`).
  *
- * A PDF is rasterised in the browser first (`lib/design/planPdf.ts`) and then treated like
+ * A PDF is rasterised in the browser first (`lib/design/reading/planPdf.ts`) and then treated like
  * any other image, so the rest of the pipeline never sees one.
  *
  * Reading takes from twenty seconds to two minutes, so meanwhile the card offers a game
@@ -44,13 +44,13 @@ import { Label } from '@/components/ui/label';
 import { useT } from '@/lib/i18n/client';
 import { fill } from '@/lib/admin/list';
 import { cn } from '@/lib/utils';
-import { loadPlanImage, uploadPlanImage } from '@/lib/design/planImage';
-import { isPdfFile, rasterizePdfPlan } from '@/lib/design/planPdf';
-import { parseFloorPlan } from '@/lib/design/planParser';
-import { buildPlanFromRegions, metresPerPixelFromArea, roomEdges, totalFloorAreaM2 } from '@/lib/design/planGeometry';
-import { MAX_PLAN_AREA_M2, MAX_WALL_LENGTH_M, MIN_PLAN_AREA_M2, MIN_WALL_LENGTH_M, defaultScaleEdge, scaleAreaNow, scaleEdgeLength, scalePlanToArea, scalePlanToEdge, type ScaleEdge } from '@/lib/design/planScale';
-import { ensureWalls } from '@/lib/design/walls';
-import { samplePlan } from '@/lib/design/samplePlan';
+import { loadPlanImage, uploadPlanImage } from '@/lib/design/reading/planImage';
+import { isPdfFile, rasterizePdfPlan } from '@/lib/design/reading/planPdf';
+import { parseFloorPlan } from '@/lib/design/reading/planParser';
+import { buildPlanFromRegions, metresPerPixelFromArea, roomEdges, totalFloorAreaM2 } from '@/lib/design/plan/planGeometry';
+import { MAX_PLAN_AREA_M2, MAX_WALL_LENGTH_M, MIN_PLAN_AREA_M2, MIN_WALL_LENGTH_M, defaultScaleEdge, scaleAreaNow, scaleEdgeLength, scalePlanToArea, scalePlanToEdge, type ScaleEdge } from '@/lib/design/plan/planScale';
+import { ensureWalls } from '@/lib/design/plan/walls';
+import { samplePlan } from '@/lib/design/plan/samplePlan';
 
 import { PlacementGame } from '@/components/design/PlacementGame';
 import { PlanBadge } from '@/components/plans/PlanBadge';

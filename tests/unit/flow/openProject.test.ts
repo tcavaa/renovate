@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { FloorPlan, DesignScene, PlacedItem } from '@/lib/design/types';
 import type { Room } from '@/lib/calculator/types';
 import type { SavedProjectInput } from '@/lib/projects/saved';

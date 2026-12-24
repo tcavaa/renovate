@@ -17,7 +17,7 @@ import { boardWithPicks } from '@/lib/summary/calculatorSheet';
 import { useCalculatorStore } from '@/store/calculatorStore';
 import { useCalculatorPlanStore, useDesignStore } from '@/store/designStore';
 import { picksFromCalculator } from '@/lib/design/fromCalculator';
-import { withRoomFinishQuantities } from '@/lib/design/roomFinishes';
+import { withRoomFinishQuantities } from '@/lib/design/finishes/roomFinishes';
 import { cacheIsCurrent, isDirty, markClean, markDirty, touch } from '@/store/projectSync';
 import type { ProjectHalf } from '@/lib/flow/saveQueue';
 import { picksFromScene, type SavedProjectInput } from '@/lib/projects/saved';

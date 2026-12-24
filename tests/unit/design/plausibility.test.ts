@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isPlausibleForGeneration, KIND_BOUNDS, kindProblems } from '@/lib/design/plausibility';
-import { candidatesFor, kindPool, type CatalogProduct } from '@/lib/design/matcher';
+import { isPlausibleForGeneration, KIND_BOUNDS, kindProblems } from '@/lib/design/products/plausibility';
+import { candidatesFor, kindPool, type CatalogProduct } from '@/lib/design/products/matcher';
 import { STYLE_IDS } from '@/lib/design/styles';
 import { fixtureCatalog } from '../../helpers/generationFixtures';
 

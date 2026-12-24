@@ -4,9 +4,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { footprintMaskOf } from '@/lib/design3d/footprintFromModel';
-import { clearFootprintMasks, registerFootprintMask, type MaskRect } from '@/lib/design/footprintMasks';
-import { isPlacementValid } from '@/lib/design/manipulate';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { clearFootprintMasks, registerFootprintMask, type MaskRect } from '@/lib/design/layout/footprintMasks';
+import { isPlacementValid } from '@/lib/design/layout/manipulate';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { PlacedItem, PlanRoom, SceneProduct } from '@/lib/design/types';
 
 /**

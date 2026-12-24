@@ -20,10 +20,10 @@ import {
   wallForEdge,
   wallsForRectangle,
   wallsFromRooms,
-  wallThicknessForEdge, offsetWallAlone, moveWallEnd, wallNormal } from '@/lib/design/walls';
-import { addOpening } from '@/lib/design/openings';
+  wallThicknessForEdge, offsetWallAlone, moveWallEnd, wallNormal } from '@/lib/design/plan/walls';
+import { addOpening } from '@/lib/design/plan/openings';
 import { DEFAULT_CEILING_M } from '@/lib/calculator/constants';
-import { polygonAreaM2, refreshRoom, roomEdges } from '@/lib/design/planGeometry';
+import { polygonAreaM2, refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
 import type { FloorPlan, PlanRoom, Vec2, Wall } from '@/lib/design/types';
 
 const wall = (id: string, a: Vec2, b: Vec2, thicknessM = 0.12): Wall => ({ id, a, b, thicknessM, origin: 'user' });

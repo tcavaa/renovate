@@ -8,7 +8,7 @@ import { ProjectViewer } from '@/components/projects/ProjectViewer';
 import { useProjectId } from '@/components/projects/ProjectGate';
 import { useT } from '@/lib/i18n/client';
 import { designStepHref } from '@/lib/design/steps';
-import { totalFloorAreaM2 } from '@/lib/design/planGeometry';
+import { totalFloorAreaM2 } from '@/lib/design/plan/planGeometry';
 
 import type { DesignScene, ElectricalPoint, FloorPlan, SurfaceFinish } from '@/lib/design/types';
 

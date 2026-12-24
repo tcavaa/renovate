@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { refreshRoom, roomEdges } from '@/lib/design/planGeometry';
-import type { CatalogProduct } from '@/lib/design/matcher';
-import { matchProducts } from '@/lib/design/matcher';
-import { priceScene } from '@/lib/design/pricing';
+import { refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import { matchProducts } from '@/lib/design/products/matcher';
+import { priceScene } from '@/lib/design/budget/pricing';
 import type { DecorPiece, DesignScene, FloorPlan, PlacedItem, PlanRoom } from '@/lib/design/types';
 import { decorWall, fitMoulding, fitNiche, fitSlats, freeSpans, MANTEL_MIN_WALL_M } from '@/lib/design/decor/layout';
 import { decorPurchases, decorUses, piecePurchases, quantityIn } from '@/lib/design/decor/quantities';
 import { BACKSPLASH_TOP_M, decorMaterialFrom, defaultHeight, DESIGN_RANGES, PANEL_MODULE_MM, resolveDecor, resolveRoomDecor, sanitizeParams, wallBehind } from '@/lib/design/decor/resolve';
 import { decorMaterialKind, isDecorMaterial } from '@/lib/design/decor/materials';
-import { proposalDecor, proposalFinish, proposalPicks } from '@/lib/design/aiProposal';
-import { generateScene } from '@/lib/design/generateScene';
+import { proposalDecor, proposalFinish, proposalPicks } from '@/lib/design/designer/aiProposal';
+import { generateScene } from '@/lib/design/designer/generateScene';
 import { getStyle } from '@/lib/design/styles';
-import { tickFor } from '@/lib/design/ticks';
-import { buildBrief, DESIGN_PROMPT, listText, MAX_DECOR_PER_ROOM, maxDecor, validateProposal, type Offer } from '@/lib/design/aiDesign';
-import { MAX_FIXES_PER_ROOM, REVIEW_PROMPT } from '@/lib/design/aiReview';
-import { BASIN_TOP_M, BLIND_ROOMS, KITCHEN_CIRCULATION_M, NEUTRAL_LIGHT_K, SHALLOW_WARDROBE_DEPTH_M, SHOWER_MIN_M, WARDROBE_DEPTH_M, WARM_LIGHT_K } from '@/lib/design/rules';
+import { tickFor } from '@/lib/design/budget/ticks';
+import { buildBrief, DESIGN_PROMPT, listText, MAX_DECOR_PER_ROOM, maxDecor, validateProposal, type Offer } from '@/lib/design/designer/aiDesign';
+import { MAX_FIXES_PER_ROOM, REVIEW_PROMPT } from '@/lib/design/designer/aiReview';
+import { BASIN_TOP_M, BLIND_ROOMS, KITCHEN_CIRCULATION_M, NEUTRAL_LIGHT_K, SHALLOW_WARDROBE_DEPTH_M, SHOWER_MIN_M, WARDROBE_DEPTH_M, WARM_LIGHT_K } from '@/lib/design/rules/rules';
 
 function room(openings: PlanRoom['openings'] = [], polygon = [{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: 4, z: 3.5 }, { x: 0, z: 3.5 }]): PlanRoom {
   return refreshRoom({ id: 'r1', type: 'bedroom', name: 'Bedroom', polygon, heightM: 2.7, areaM2: 0, perimeterM: 0, openings });

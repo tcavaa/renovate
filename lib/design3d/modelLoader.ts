@@ -13,7 +13,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { DRACO_DECODER_PATH } from './draco';
-import { registerFootprintMask } from '@/lib/design/footprintMasks';
+import { registerFootprintMask } from '@/lib/design/layout/footprintMasks';
 import { footprintMaskOf } from './footprintFromModel';
 import { plainGlass } from './glass';
 import { trackLoad } from './loadProgress';

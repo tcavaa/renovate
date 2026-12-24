@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { boilerCabinetCandidates, boilerCabinetFacadeM2, boilerCabinetSize, boilerRoom, isOutdoorCabinet, isThermalCabinet, withBoilerCabinet, withBoilerCabinets, withHousedBoiler } from '@/lib/design/boilerCabinet';
-import { withEquipmentProducts } from '@/lib/design/equipment';
-import { priceScene } from '@/lib/design/pricing';
-import { tickFor } from '@/lib/design/ticks';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { boilerCabinetCandidates, boilerCabinetFacadeM2, boilerCabinetSize, boilerRoom, isOutdoorCabinet, isThermalCabinet, withBoilerCabinet, withBoilerCabinets, withHousedBoiler } from '@/lib/design/technical/boilerCabinet';
+import { withEquipmentProducts } from '@/lib/design/technical/equipment';
+import { priceScene } from '@/lib/design/budget/pricing';
+import { tickFor } from '@/lib/design/budget/ticks';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { DesignScene, FloorPlan, TechnicalPoint, Vec2 } from '@/lib/design/types';
 
 const P = (x: number, z: number): Vec2 => ({ x, z });

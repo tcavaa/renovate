@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { budgetSections, budgetSummary, priceScene, type BudgetLine } from '@/lib/design/pricing';
-import { pruneTicks, tickFor, tickedOff, toggleTick } from '@/lib/design/ticks';
+import { budgetSections, budgetSummary, priceScene, type BudgetLine } from '@/lib/design/budget/pricing';
+import { pruneTicks, tickFor, tickedOff, toggleTick } from '@/lib/design/budget/ticks';
 import { designCheckoutPart } from '@/lib/projects/checkoutParts';
 import { sceneLinesByStore } from '@/lib/finance/money';
-import { addOpening } from '@/lib/design/openings';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { addOpening } from '@/lib/design/plan/openings';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { DesignCost, DesignScene, ElectricalPoint, FloorPlan, PlacedItem, PlanRoom, SceneProduct, SceneStore, SurfaceFinish, Vec2 } from '@/lib/design/types';
 
 const P = (x: number, z: number): Vec2 => ({ x, z });

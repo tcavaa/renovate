@@ -7,7 +7,7 @@ floors and walls per room, decor intents resolved against the engine's layout, t
 (`MAX_AI_GENERATIONS`) and the generation record are in, and the generation runs on the server
 as a job that finishes with the page closed — the proposal laid out by `generateScene`, the
 function the store's `generate` runs (`lib/api/designJob.ts`). The rules module has started from the owner's
-brief ([design-rules.md](design-rules.md): `lib/design/rules.ts` holds the numbers,
+brief ([design-rules.md](design-rules.md): `lib/design/rules/rules.ts` holds the numbers,
 `ruleChecks.ts` the first warnings). **Not built:** the rules' scoring of a whole layout, layout constraints per piece (phase 2), the evaluation set,
 the retry with violations, explanations in the studio beyond the decor card's note.
 
@@ -47,13 +47,13 @@ The person then edits it in the studio exactly as today.
    the room); an id not on the list is ignored. The differentiator stays: every piece is a
    purchasable SKU ([../catalog.md](../catalog.md)).
 4. **Rules are code first, prompt second.** The design and building rules live in one pure
-   module (`lib/design/rules.ts`, below) that scores any layout. The engine uses it, the model is
+   module (`lib/design/rules/rules.ts`, below) that scores any layout. The engine uses it, the model is
    told it, and the model's answer is checked by it — the prompt is not the only place a rule is
    written down.
 5. **The server never trusts the client's prices** (rule 3): the model's picks become ordinary
    scene items and are repriced from the catalogue on save, as now.
 
-## The rules (`lib/design/rules.ts`, to write first)
+## The rules (`lib/design/rules/rules.ts`, to write first)
 
 Pure functions over `(room, items, openings, anchors)` returning violations with a severity and
 a message — usable without any model, and worth having even if the model never ships:
@@ -71,7 +71,7 @@ a message — usable without any model, and worth having even if the model never
   boiler; ventilation of a bathroom without a window (the fan); sockets reachable behind the TV
   unit and the desk ([technical-and-fittings.md](technical-and-fittings.md)).
 - **Look**: one product per kind per room; a palette of at most 3–4 colour families per room
-  (`lib/design/colors.ts`); floors continuous through open-plan parts; paint calmer in bedrooms.
+  (`lib/design/products/colors.ts`); floors continuous through open-plan parts; paint calmer in bedrooms.
 
 Each rule has a weight; the engine's `pickNearBest` can add the rules' score to its own, and an
 AI answer is accepted when its total is not worse than the engine's for the same plan.
@@ -103,7 +103,7 @@ style test + budget + plan
   `matchProducts` takes `picks` per slot (taken when it fits, else its own draw);
   `defaultFinishes` takes `finishes` per room and surface.
 - **The model**: Claude, through the same SDK and key as plan reading
-  (`lib/design/aiPlan.ts`, `ANTHROPIC_API_KEY`, `PLAN_MODEL`). A cheaper model may be enough for
+  (`lib/design/reading/aiPlan.ts`, `ANTHROPIC_API_KEY`, `PLAN_MODEL`). A cheaper model may be enough for
   this; it is chosen by evaluation (below), and the model id is a constant, not a guess in code.
 - **Cost and latency**: one call per generation, the candidates cached across calls; the
   `GenerationOverlay` already plays for a few seconds and can stream "the living room…" as the
@@ -115,7 +115,7 @@ style test + budget + plan
 
 ## Phases
 
-0. **Rules and metrics** — `lib/design/rules.ts` and a script that scores today's generation on
+0. **Rules and metrics** — `lib/design/rules/rules.ts` and a script that scores today's generation on
    the sample plans and the local projects (violations per room, empty slots, budget use,
    variety across seeds). The baseline every later phase must beat. Useful on its own: the
    engine can use the rules' score in `pickNearBest`.

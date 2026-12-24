@@ -5,7 +5,7 @@
  * it is *swept* — its cross-section (`profile`, with a height and how far it stands out)
  * is run along every wall of the room by `buildMouldingGeometry`, round the corners on the
  * mitre and broken at the doors. What a product has to carry is therefore that profile and
- * its two measurements, which is exactly what `lib/design/trims.ts` reads back out of
+ * its two measurements, which is exactly what `lib/design/finishes/trims.ts` reads back out of
  * `specs`. Sold by the running metre, like the real thing.
  *
  * Prices and brands are ours and fictional, like the rest of the seeded catalogue.

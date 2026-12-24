@@ -1,5 +1,5 @@
 /**
- * A product's material variant on its model (`lib/design/variants.ts`): the GLB's materials a
+ * A product's material variant on its model (`lib/design/products/variants.ts`): the GLB's materials a
  * variant names, by name, replaced with copies in the variant's look — every other part as the
  * file has it. Shared by the studio (`buildPlacedItem`) and the product form's turntable.
  *
@@ -19,7 +19,7 @@
  */
 
 import * as THREE from 'three';
-import type { VariantSlot } from '@/lib/design/variants';
+import type { VariantSlot } from '@/lib/design/products/variants';
 import { releaseMaterial } from './gpuRelease';
 
 export interface VariantLook {

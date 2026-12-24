@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { browseCatalog, hasCatalogFilters, initialCatalogBrowserState, isFurnitureProduct, type CatalogBrowserState } from '@/lib/design/catalogBrowser';
-import { archetypeLabel } from '@/lib/design/catalog';
-import { RADIATOR_PRODUCT_KIND } from '@/lib/design/radiators';
-import { shelfIndex, type ShelfCategory, type ShelfData } from '@/lib/design/shelf';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { browseCatalog, hasCatalogFilters, initialCatalogBrowserState, isFurnitureProduct, type CatalogBrowserState } from '@/lib/design/products/catalogBrowser';
+import { archetypeLabel } from '@/lib/design/products/catalog';
+import { RADIATOR_PRODUCT_KIND } from '@/lib/design/technical/radiators';
+import { shelfIndex, type ShelfCategory, type ShelfData } from '@/lib/design/products/shelf';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { SceneStore } from '@/lib/design/types';
 
 /** Furniture › Sofas › (Three-seat, Corner), Furniture › Beds, and a category no room lists. */

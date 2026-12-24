@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { wcBoxes } from '@/lib/design/decor/wcBox';
 import { decorUses, piecePurchases } from '@/lib/design/decor/quantities';
 import { AI_DECOR_FAMILIES, DECOR_FAMILY_LIST } from '@/lib/design/decor/families';
-import { clearOfDecor } from '@/lib/design/aiProposal';
+import { clearOfDecor } from '@/lib/design/designer/aiProposal';
 import { reanchorDecor } from '@/lib/design/decor/resolve';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { FloorPlan, PlacedItem, PlanRoom, Vec2 } from '@/lib/design/types';
 
 const P = (x: number, z: number): Vec2 => ({ x, z });

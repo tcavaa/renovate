@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { layoutRoom } from '@/lib/design/autoLayout';
-import { suggestElectrical } from '@/lib/design/electrical';
-import { equipmentCandidates } from '@/lib/design/equipment';
-import { matchProducts, type CatalogProduct } from '@/lib/design/matcher';
-import { refreshRoom, polygonBounds } from '@/lib/design/planGeometry';
-import { seededRng } from '@/lib/design/random';
+import { layoutRoom } from '@/lib/design/layout/autoLayout';
+import { suggestElectrical } from '@/lib/design/technical/electrical';
+import { equipmentCandidates } from '@/lib/design/technical/equipment';
+import { matchProducts, type CatalogProduct } from '@/lib/design/products/matcher';
+import { refreshRoom, polygonBounds } from '@/lib/design/plan/planGeometry';
+import { seededRng } from '@/lib/design/layout/random';
 import type { FloorPlan, Opening, PlacedItem, PlanRoom } from '@/lib/design/types';
 import type { RoomType } from '@/lib/calculator/types';
 

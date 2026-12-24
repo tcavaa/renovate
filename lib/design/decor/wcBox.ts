@@ -1,20 +1,20 @@
 /**
  * The box a wall-hung WC's concealed cistern is built into (the design rules,
- * `lib/design/rules.ts`): plasterboard about 20 cm deep on the wall behind every WC, half height
+ * `lib/design/rules/rules.ts`): plasterboard about 20 cm deep on the wall behind every WC, half height
  * with a shelf on top (or to the ceiling, the card's choice), tiled — the bathroom's walls are —
  * or painted in waterproof paint when the tiles are taken off it. A decor piece of the `box`
  * family, so it is drawn, measured and bought like the rest of the decor, and the WC stands in
  * front of it (`clearOfDecor`); it follows its WC (`reanchorDecor`, anchor `wc`). Pure.
  */
 
-import type { CatalogProduct } from '@/lib/design/matcher';
-import { doorLeastFloor, doorZones, footprintQuad, WC_BOX_DEPTH_M, WC_BOX_HALF_M, WC_BOX_WIDTH_M } from '@/lib/design/rules';
-import { inDoorway, isPlacementValid, standsSolid } from '@/lib/design/manipulate';
-import { doorFloor } from '@/lib/design/pieceGeometry';
-import { floorTaken } from '@/lib/design/shower';
-import { isPassage, roomEdges, type PlanEdge } from '@/lib/design/planGeometry';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import { doorLeastFloor, doorZones, footprintQuad, WC_BOX_DEPTH_M, WC_BOX_HALF_M, WC_BOX_WIDTH_M } from '@/lib/design/rules/rules';
+import { inDoorway, isPlacementValid, standsSolid } from '@/lib/design/layout/manipulate';
+import { doorFloor } from '@/lib/design/layout/pieceGeometry';
+import { floorTaken } from '@/lib/design/layout/shower';
+import { isPassage, roomEdges, type PlanEdge } from '@/lib/design/plan/planGeometry';
 import type { DecorPiece, FloorPlan, PlacedItem, PlanRoom } from '@/lib/design/types';
-import { ruleViolations } from '@/lib/design/ruleChecks';
+import { ruleViolations } from '@/lib/design/rules/ruleChecks';
 import { JOINERY_SLIVER_M } from './joinery';
 import { freeSpans } from './layout';
 import { defaultDecorMaterial } from './materials';

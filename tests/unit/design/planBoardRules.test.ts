@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { isInteriorWall, LabelSpace } from '@/components/plan/draw';
-import { alignAcross } from '@/lib/design/openings';
-import { refreshRoom, roomEdges } from '@/lib/design/planGeometry';
-import { roomTypeName, isAutoRoomName } from '@/lib/design/roomNames';
+import { alignAcross } from '@/lib/design/plan/openings';
+import { refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
+import { roomTypeName, isAutoRoomName } from '@/lib/design/plan/roomNames';
 import type { Opening, PlanRoom } from '@/lib/design/types';
 
 function room(id: string, x0: number, w: number, d: number, openings: Array<Omit<Opening, 'roomId' | 'id'>> = []): PlanRoom {

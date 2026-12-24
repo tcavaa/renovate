@@ -15,11 +15,11 @@ import {
   newVariantId,
   type ProductVariant,
   type VariantSlot,
-} from "@/lib/design/variants";
+} from "@/lib/design/products/variants";
 import { ModelVariantError, variantFromModel } from "@/lib/uploads/variantFromModel";
 
 /**
- * A 3D product's material variants in the product form (`lib/design/variants.ts`): one model,
+ * A 3D product's material variants in the product form (`lib/design/products/variants.ts`): one model,
  * several looks — a sofa in black leather and in white. Each variant has a name, the swatch the
  * studio shows, an optional price and photo, and the materials of the model it changes: picked
  * from the materials the turntable read off the GLB, each given a colour (over its own texture,

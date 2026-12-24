@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ARCHETYPES } from '@/lib/design/catalog';
-import { BATH_OR_SHOWER, COMPANION_SLOTS, CUSTOM_KITCHEN_KINDS, CUSTOM_KITCHEN_SLOTS, isCustomKitchenSlot, LAID_TO_ANOTHER, LIES_FLAT, NOT_IN_THE_WAY, SIZED_BY_LAYOUT } from '@/lib/design/kinds';
+import { ARCHETYPES } from '@/lib/design/products/catalog';
+import { BATH_OR_SHOWER, COMPANION_SLOTS, CUSTOM_KITCHEN_KINDS, CUSTOM_KITCHEN_SLOTS, isCustomKitchenSlot, LAID_TO_ANOTHER, LIES_FLAT, NOT_IN_THE_WAY, SIZED_BY_LAYOUT } from '@/lib/design/products/kinds';
 
 /** The named sets of slots and kinds (`lib/design/kinds`): each list that means one thing, once. */
 

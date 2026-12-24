@@ -6,7 +6,7 @@ import { ShoppingBag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CheckoutDialog } from '@/components/checkout/CheckoutDialog';
 import { calculatorCheckoutPart, designCheckoutPart, type CheckoutPart } from '@/lib/projects/checkoutParts';
-import { priceScene } from '@/lib/design/pricing';
+import { priceScene } from '@/lib/design/budget/pricing';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { calculationInput, type SavedProjectInput } from '@/lib/projects/saved';
 

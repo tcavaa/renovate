@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { box } from '@/lib/design/composition';
-import { inDoorway } from '@/lib/design/manipulate';
-import { ruleViolations } from '@/lib/design/ruleChecks';
-import { auditScene } from '@/lib/design/sceneAudit';
+import { box } from '@/lib/design/layout/composition';
+import { inDoorway } from '@/lib/design/layout/manipulate';
+import { ruleViolations } from '@/lib/design/rules/ruleChecks';
+import { auditScene } from '@/lib/design/layout/sceneAudit';
 import { STYLE_IDS } from '@/lib/design/styles';
-import { KITCHEN_RUN_M } from '@/lib/design/rules';
+import { KITCHEN_RUN_M } from '@/lib/design/rules/rules';
 import { generatedFlat } from '../../helpers/generationAudit';
 import { fixtureCatalog } from '../../helpers/generationFixtures';
 import { oneRoomPlan } from '../../helpers/oneRoom';

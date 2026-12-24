@@ -2,7 +2,7 @@
  * Reads every furniture model's colours off the model and writes them into the manifests —
  * `colors` (up to three, the largest first) and `colorHex` (the first, unless the entry was
  * given one by hand in its converter) — for the shelf's colour filter. See
- * `scripts/lib/modelColor.ts` for how a colour is read and `lib/design/colors.ts` for the
+ * `scripts/lib/modelColor.ts` for how a colour is read and `lib/design/products/colors.ts` for the
  * families. `pnpm models:seed` then carries them to the products.
  *
  *   pnpm models:colors            # fill in what is missing
@@ -14,7 +14,7 @@
 
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { colorFamily } from '../lib/design/colors';
+import { colorFamily } from '../lib/design/products/colors';
 import { colorsOfGlb } from './lib/modelColor';
 
 const MANIFESTS = ['public/models/manifest.json', 'public/models/stock/manifest.json'];

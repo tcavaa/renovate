@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { finishQuantity, visibleFinishes } from '@/lib/design/finishQuantity';
-import { paintCell, paintPatch, paintSpan } from '@/lib/design/paint';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { priceScene } from '@/lib/design/pricing';
-import { finishFromProduct } from '@/lib/design/surfaces';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { finishQuantity, visibleFinishes } from '@/lib/design/finishes/finishQuantity';
+import { paintCell, paintPatch, paintSpan } from '@/lib/design/finishes/paint';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { priceScene } from '@/lib/design/budget/pricing';
+import { finishFromProduct } from '@/lib/design/finishes/surfaces';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { DesignScene, FloorPlan, PlanRoom, SurfaceFinish } from '@/lib/design/types';
 
 /**

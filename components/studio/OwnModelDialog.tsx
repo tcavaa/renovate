@@ -30,11 +30,11 @@ import { mountPreview, optimizeModelForUpload, type PreviewHandle } from '@/comp
 import { CardPayment, keepOpenOutside } from '@/components/payments/CardPayment';
 import { fill } from '@/lib/admin/list';
 import type { CardCharge } from '@/lib/finance/money';
-import { ARCHETYPES, archetypeLabel } from '@/lib/design/catalog';
-import { isFixtureProductKind } from '@/lib/design/electrical';
-import { isOpeningProductKind } from '@/lib/design/openings';
-import { isRadiatorProductKind } from '@/lib/design/radiators';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { ARCHETYPES, archetypeLabel } from '@/lib/design/products/catalog';
+import { isFixtureProductKind } from '@/lib/design/technical/electrical';
+import { isOpeningProductKind } from '@/lib/design/plan/openings';
+import { isRadiatorProductKind } from '@/lib/design/technical/radiators';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { apiErrorMessage } from '@/lib/i18n/labels';
 import { optimizePhotoForUpload } from '@/lib/uploads/browserImage';

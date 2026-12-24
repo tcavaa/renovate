@@ -1,4 +1,4 @@
-import { variantFileUrls } from '@/lib/design/variants';
+import { variantFileUrls } from '@/lib/design/products/variants';
 
 /**
  * Which stored files the app made at runtime — and may therefore delete — as opposed to the

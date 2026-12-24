@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { bedsideSocketHeight, electricalCounts, fittingClashes, fittingFootprintM, KITCHEN_SOCKET_M, placeElectrical, reprojectElectrical, standardElectrical, suggestElectrical, SWITCH_M } from '@/lib/design/electrical';
-import { addOpening } from '@/lib/design/openings';
-import { APPLIANCE_SOCKET_M, BEDSIDE_LOW_SOCKET_M, BEDSIDE_SWITCH_M, FRIDGE_SOCKET_M, HOOD_SOCKET_M } from '@/lib/design/rules';
-import { refreshRoom, roomEdges } from '@/lib/design/planGeometry';
+import { bedsideSocketHeight, electricalCounts, fittingClashes, fittingFootprintM, KITCHEN_SOCKET_M, placeElectrical, reprojectElectrical, standardElectrical, suggestElectrical, SWITCH_M } from '@/lib/design/technical/electrical';
+import { addOpening } from '@/lib/design/plan/openings';
+import { APPLIANCE_SOCKET_M, BEDSIDE_LOW_SOCKET_M, BEDSIDE_SWITCH_M, FRIDGE_SOCKET_M, HOOD_SOCKET_M } from '@/lib/design/rules/rules';
+import { refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
 import type { ElectricalPoint, FloorPlan, PlacedItem, PlanRoom, Vec2 } from '@/lib/design/types';
 
 const P = (x: number, z: number): Vec2 => ({ x, z });
@@ -234,11 +234,11 @@ describe('two fittings may not share the same piece of wall', () => {
 });
 
 describe('a lamp’s colour temperature', () => {
-  const lamp = (id: number, cct: number | null, price = 50): import('@/lib/design/matcher').CatalogProduct =>
-    ({ id, nameKa: `l${id}`, slug: `l${id}`, brand: null, categorySlug: 'lighting', pricePerUnit: price, unit: 'piece', imageUrl: null, colorHex: null, textureUrl: null, model3dKind: 'light_ceiling', model3dUrl: `/models/fixtures/l${id}.glb`, widthCm: 30, depthCm: 30, heightCm: 10, styleTags: [], tags: [], isFeatured: false, specs: cct ? { cct } : null, coveragePerUnit: null, store: null }) as unknown as import('@/lib/design/matcher').CatalogProduct;
+  const lamp = (id: number, cct: number | null, price = 50): import('@/lib/design/products/matcher').CatalogProduct =>
+    ({ id, nameKa: `l${id}`, slug: `l${id}`, brand: null, categorySlug: 'lighting', pricePerUnit: price, unit: 'piece', imageUrl: null, colorHex: null, textureUrl: null, model3dKind: 'light_ceiling', model3dUrl: `/models/fixtures/l${id}.glb`, widthCm: 30, depthCm: 30, heightCm: 10, styleTags: [], tags: [], isFeatured: false, specs: cct ? { cct } : null, coveragePerUnit: null, store: null }) as unknown as import('@/lib/design/products/matcher').CatalogProduct;
 
   it('prefers a lamp in the room’s range: warm in a bedroom, neutral in a kitchen', async () => {
-    const { fixtureCandidates, withFixtureProducts } = await import('@/lib/design/electrical');
+    const { fixtureCandidates, withFixtureProducts } = await import('@/lib/design/technical/electrical');
     const catalog = [lamp(1, 4000, 40), lamp(2, 2700, 60), lamp(3, null, 30)];
     expect(fixtureCandidates('light_ceiling', catalog, 'modern', 'bedroom').map((p) => p.id)).toEqual([2, 3, 1]);
     expect(fixtureCandidates('light_ceiling', catalog, 'modern', 'kitchen').map((p) => p.id)).toEqual([1, 3, 2]);

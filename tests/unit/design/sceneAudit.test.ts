@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { refreshRoom } from '@/lib/design/planGeometry';
-import { auditScene, issueMetric, tallyIssues } from '@/lib/design/sceneAudit';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
+import { auditScene, issueMetric, tallyIssues } from '@/lib/design/layout/sceneAudit';
 import type { DecorPiece, ElectricalPoint, FloorPlan, Opening, PlacedItem, PlanRoom, SlotKind, TechnicalPoint } from '@/lib/design/types';
 
 /** A room `w` × `d` with its corner at the origin: wall 0 runs along z = 0 and faces +z. */

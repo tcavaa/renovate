@@ -12,7 +12,7 @@
  * - the **room**, then the **category** within it — two levels of icons on one line. Thirty-four
  *   kinds in a row of look-alike pictures was a row nobody could read; a person furnishing a
  *   bedroom thinks "bedroom" first, and then has nine icons to look at. The rooms, their
- *   categories and every icon are admin's (`lib/design/shelf.ts`); a category that has
+ *   categories and every icon are admin's (`lib/design/products/shelf.ts`); a category that has
  *   subcategories of its own opens onto them, a chip at the head of the line for each step
  *   back. The line opens on the room that is in focus in the studio, the chip at its head is
  *   both where one is and the way back to the rooms;
@@ -29,14 +29,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, LayoutGrid, Package, Palette, Plus, Search, X } from 'lucide-react';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { localizedName, styleLabel } from '@/lib/i18n/labels';
-import { archetypeLabel } from '@/lib/design/catalog';
-import { COLOR_FAMILIES, productColorFamilies, type ColorFamily } from '@/lib/design/colors';
+import { archetypeLabel } from '@/lib/design/products/catalog';
+import { COLOR_FAMILIES, productColorFamilies, type ColorFamily } from '@/lib/design/products/colors';
 import { STYLE_IDS } from '@/lib/design/styles';
-import { isFurnitureProduct } from '@/lib/design/catalogBrowser';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { isFurnitureProduct } from '@/lib/design/products/catalogBrowser';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { StyleId } from '@/lib/design/types';
 import type { RoomType } from '@/lib/calculator/types';
-import { inCategory, inShelfRoom, roomCategories, shelfIndex, shelfName, shelfRoomCounts, shelfRoomForType, shelfTrail, subcategoryCounts, type ShelfData, type ShelfRoomId } from '@/lib/design/shelf';
+import { inCategory, inShelfRoom, roomCategories, shelfIndex, shelfName, shelfRoomCounts, shelfRoomForType, shelfTrail, subcategoryCounts, type ShelfData, type ShelfRoomId } from '@/lib/design/products/shelf';
 import type { IconNode } from '@/lib/admin/icons';
 import { ScrollRow } from '@/components/ui/scroll-row';
 import { NodeIcon } from '@/components/ui/node-icon';

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { layoutRoom } from '@/lib/design/autoLayout';
+import { layoutRoom } from '@/lib/design/layout/autoLayout';
 import { decorFaceAt } from '@/lib/design/decor/layout';
-import { ringSpots, suggestElectrical } from '@/lib/design/electrical';
-import type { CatalogProduct } from '@/lib/design/matcher';
-import { isGlassDoor, openingCandidates } from '@/lib/design/openings';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { ringSpots, suggestElectrical } from '@/lib/design/technical/electrical';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
+import { isGlassDoor, openingCandidates } from '@/lib/design/plan/openings';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { DecorPiece, FloorPlan, PlanRoom } from '@/lib/design/types';
 import type { RoomType } from '@/lib/calculator/types';
 

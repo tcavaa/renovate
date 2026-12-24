@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { FREE_DELIVERY_THRESHOLD_GEL, missingTechnical, openingEstimate, openingEstimateKey, priceOpenings, priceScene } from '@/lib/design/pricing';
-import { ENTRANCE_DOOR_GEL, OPENING_ESTIMATE_GEL, OPENING_MATERIAL_FACTOR } from '@/lib/design/technicalRates';
-import { tickFor } from '@/lib/design/ticks';
+import { FREE_DELIVERY_THRESHOLD_GEL, missingTechnical, openingEstimate, openingEstimateKey, priceOpenings, priceScene } from '@/lib/design/budget/pricing';
+import { ENTRANCE_DOOR_GEL, OPENING_ESTIMATE_GEL, OPENING_MATERIAL_FACTOR } from '@/lib/design/technical/technicalRates';
+import { tickFor } from '@/lib/design/budget/ticks';
 import type { RateBook } from '@/lib/calculator/rates';
 import { HOME_STATE_VALUES } from '@/lib/calculator/types';
 import type { DesignScene, ElectricalPoint, FloorPlan, PlacedItem, SceneProduct, SceneStore, SurfaceFinish } from '@/lib/design/types';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_SECTIONS, MIN_SECTIONS, isHeatedRoom, radiatorHeadroomM, radiatorProductFor, outsideEdges, radiatorCandidates, radiatorSections, radiatorsNeeded, roomHeatDemandW, sectionsForRoom, suggestRadiators, withRadiatorProduct, withRadiatorProducts } from '@/lib/design/radiators';
-import { addWalls, rebuildRooms, wallsForRectangle } from '@/lib/design/walls';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { MAX_SECTIONS, MIN_SECTIONS, isHeatedRoom, radiatorHeadroomM, radiatorProductFor, outsideEdges, radiatorCandidates, radiatorSections, radiatorsNeeded, roomHeatDemandW, sectionsForRoom, suggestRadiators, withRadiatorProduct, withRadiatorProducts } from '@/lib/design/technical/radiators';
+import { addWalls, rebuildRooms, wallsForRectangle } from '@/lib/design/plan/walls';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { FloorPlan, TechnicalPoint, Wall } from '@/lib/design/types';
 
 const T = 0.12;

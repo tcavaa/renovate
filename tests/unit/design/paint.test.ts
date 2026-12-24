@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { cellAt, cellPolygon, cellsAreaM2, paintCell, paintPatch, paintSpan, paintedProductAt, patchAreaM2, patchAt, patchInRange, patchSpans, patchSpansOnWall, spanAreaM2, stripAt, wallPatches, wallSpans } from '@/lib/design/paint';
-import { finishQuantity } from '@/lib/design/finishQuantity';
-import { polygonAreaM2, polygonPerimeterM } from '@/lib/design/planGeometry';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { cellAt, cellPolygon, cellsAreaM2, paintCell, paintPatch, paintSpan, paintedProductAt, patchAreaM2, patchAt, patchInRange, patchSpans, patchSpansOnWall, spanAreaM2, stripAt, wallPatches, wallSpans } from '@/lib/design/finishes/paint';
+import { finishQuantity } from '@/lib/design/finishes/finishQuantity';
+import { polygonAreaM2, polygonPerimeterM } from '@/lib/design/plan/planGeometry';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { PlanRoom, SurfaceFinish } from '@/lib/design/types';
 
 const polygon = [

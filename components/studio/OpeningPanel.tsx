@@ -13,10 +13,10 @@ import { AppWindow, DoorOpen, Fence, Lock, LockOpen, Trash2 } from 'lucide-react
 import { useT } from '@/lib/i18n/client';
 import { formatM2L } from '@/lib/i18n/labels';
 import { fill } from '@/lib/admin/list';
-import { openingWallArea, roomEdges } from '@/lib/design/planGeometry';
-import { MIN_RAILING_M, RAILING_HEIGHT_RANGE_M, openingCandidates } from '@/lib/design/openings';
-import { openingEstimate, openingEstimateKey } from '@/lib/design/pricing';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { openingWallArea, roomEdges } from '@/lib/design/plan/planGeometry';
+import { MIN_RAILING_M, RAILING_HEIGHT_RANGE_M, openingCandidates } from '@/lib/design/plan/openings';
+import { openingEstimate, openingEstimateKey } from '@/lib/design/budget/pricing';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { Opening, OpeningKind, PlanRoom, StyleId } from '@/lib/design/types';
 import { Chip, Field, IconAction, MaterialField, NumberField, OriginRow, RangeField } from '@/components/plan/ElementInspector';
 import { ProductPanel } from '@/components/studio/ProductPanel';

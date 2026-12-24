@@ -19,7 +19,7 @@ const call = (takes: number, timeoutMs: number | undefined) => {
   return { reading, usage: { inputTokens: 1, outputTokens: 1, durationMs: takes, model: 'm' } };
 };
 
-vi.mock('@/lib/design/aiPlan', () => ({
+vi.mock('@/lib/design/reading/aiPlan', () => ({
   readPlanWithClaudeDetailed: async (request: { timeoutMs?: number }) => {
     claude.readTimeout = request.timeoutMs;
     if (claude.first) throw claude.first;
@@ -32,14 +32,14 @@ vi.mock('@/lib/design/aiPlan', () => ({
   buildPlanFromReading: () => ({ plan: { rooms: [{ openings: [] }], walls: [] }, lowConfidence: [], worstResidualM: 0, scaleKnown: true, notes: null }),
   planMismatch: () => 0,
 }));
-vi.mock('@/lib/design/planVision', () => ({
+vi.mock('@/lib/design/reading/planVision', () => ({
   prepareForVision: async () => ({ image: { base64: 'x', mediaType: 'image/png' }, glance: { base64: 'x', mediaType: 'image/png' }, ruler: true, ink: null }),
   withReadingDrawn: async () => {
     clock.now += 5_000;
     return 'drawn';
   },
 }));
-vi.mock('@/lib/design/planCheck', () => ({
+vi.mock('@/lib/design/reading/planCheck', () => ({
   checkIsPlan: async (request: { timeoutMs?: number }) => {
     claude.checkTimeout = request.timeoutMs;
     return { isPlan: true, depicts: '' };

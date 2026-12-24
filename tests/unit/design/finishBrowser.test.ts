@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { browseFinishes, finishOptions, finishUnitPrice, hasFinishFilters, initialFinishBrowserState, narrowFinishShelf, type FinishBrowserState, type FinishSurface } from '@/lib/design/finishBrowser';
-import { shelfIndex, type ShelfCategory } from '@/lib/design/shelf';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import { browseFinishes, finishOptions, finishUnitPrice, hasFinishFilters, initialFinishBrowserState, narrowFinishShelf, type FinishBrowserState, type FinishSurface } from '@/lib/design/finishes/finishBrowser';
+import { shelfIndex, type ShelfCategory } from '@/lib/design/products/shelf';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { PlanRoom, SceneStore, StyleId } from '@/lib/design/types';
 
 /** Materials › Laminate › Oak laminate, Materials › Floor tiles, Wall tiles, Paint, Skirting. */

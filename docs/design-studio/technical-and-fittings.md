@@ -5,7 +5,7 @@ panel, gas, radiators, AC, extractors, boiler, heating pipe) and the checks of s
 sockets, switches and lights (the electrical layer); radiators bought by the section; the
 panel, boiler, air conditioners, hoods and fans and floor drains bought one per point; doors and
 windows as editable openings and as products; a balcony's railings. Read this before touching
-`lib/design/technical.ts`, `autoTechnical.ts`, `technicalRates.ts`, `electrical.ts`,
+`lib/design/technical/technical.ts`, `autoTechnical.ts`, `technicalRates.ts`, `electrical.ts`,
 `radiators.ts`, `equipment.ts`, `openings.ts`, `lib/design3d/buildStructure.ts`, the
 fitting/opening cards, or the technical step.
 
@@ -19,23 +19,23 @@ priced) · [../3d-assets.md](../3d-assets.md) (`models:fixtures`, `models:radiat
 
 | File | Responsibility |
 |---|---|
-| `lib/design/technical.ts` | `TECHNICAL_KINDS`, `technicalElevation`, `WORK_ITEMS` / `WORK_STAGES` / `normalizeWorks`, `effectivePhases`, the step's checks (`TECHNICAL_CHECKS`, `technicalChecks`, `uncheckedTechnical`, `technicalCheckFrom`), `technicalAnchors`, `technicalSuggestions` |
-| `lib/design/rules.ts` | the design rules' numbers (heights, gaps, door widths, the boiler's rooms) and `kitchenRunZones` — [design-rules.md](design-rules.md) |
-| `lib/design/ruleChecks.ts` | `ruleViolations` (a blocked radiator, one up to its sill, a boiler off an outside wall or by a shower or a bath, a narrow door) and `radiatorKeepouts` |
-| `lib/design/wallClear.ts` | what stands in front of a wall (`wallBlocks`), the clear stretches at a height (`clearOf`), the nearest spot (`nearestClear`) — what the automatic placements read in a furnished flat |
-| `lib/design/boilerCabinet.ts` | a boiler's cabinet: its size by room (a balcony's from floor to ceiling), its façade, its materials (the thermal one outdoors), `withBoilerCabinets` |
-| `lib/design/autoTechnical.ts` | `suggestTechnical` — water, drains, extractors, gas, AC, one panel and one boiler placed by a fitter's rules (the technical step's automatic-placement check and the studio's technical tray; `origin: 'user'`) |
-| `lib/design/existing.ts` | what the flat already has (`EXISTING_KEYS`, `defaultExistingForHomeState`) — [overview.md](overview.md#what-the-flat-already-has-libdesignexistingts) |
-| `lib/design/technicalRates.ts` | estimate prices and labour keys: `ELECTRICAL_LABOUR` (`electric_point`), `TECHNICAL_RATES` (`plumbing_install`, `radiator_mount`, `heating_piping`, `ac_install`, `extractor_install`), `OPENING_ESTIMATE_GEL`, `ENTRANCE_DOOR_GEL`, `TRIM_INSTALL_DEFAULT_GEL` |
-| `lib/design/electrical.ts` | sockets, switches, lights: `standardElectrical` (what every room gets), `suggestElectrical` (that and the furniture's), `placeElectrical`, `reprojectElectrical`, `slideAlongWall`, `fittingClashes`, fixture products (`FIXTURE_PRODUCT_KIND`, `withFixtureProducts`, `fixtureCandidates`, `fixtureQuantity`) |
-| `lib/design/ceilingLights.ts` | the ceiling laid out as one (Nini's decision 10b): what a pendant lights (`pendantSurface`), how many hang there (`pendantCount`) and of what size (`pendantClass`, `pendantSizing` — the matcher's), the layout's and generation's hanging (`hangPendantSlots`, `hangPendants`), and the spots moved off the lamps (`relayRow`, `shiftRow`, `ringAround`, `scaleRing`, `pushClear` — what the wiring's `composeCeiling` uses) |
-| `lib/design/boardPicks.ts` | `dressBoard`: a product chosen for the whole flat on every door, window, radiator or fitting of its kind (the calculator's `boardWithPicks`, the design's `applyBoardPicks`) |
-| `lib/design/radiators.ts` | sections per room, `suggestRadiators`, radiator products (`withRadiatorProducts`, `radiatorCandidates`), a radiator as it hangs on its wall (`radiatorBody`, `radiatorWallBlocks`) |
-| `lib/design/equipment.ts` | the points that are equipment (`EQUIPMENT_KINDS`), what each is bought as (`equipmentProductKind`: an extractor is a cooker hood in a kitchen, a fan elsewhere), `equipmentCandidates`, `withEquipmentProduct(s)`, `equipmentSignature` |
-| `lib/design/openings.ts` | doors and windows: move, update, remove, add, twins (`alignTwins`, `withOpeningTwins`, `mirrorHinge` / `mirrorSwing`, `leafOnOtherSide`; the room behind found at the wall's own thickness — `WallThickness`), `moveOpeningToWall`, products (`openingProductKind`, `withOpeningProducts`, `openingCandidates`), `countDoors` (an interior door's two halves once — what the doors phase hangs, in the studio and on the calculator's board), `countWindows` (what the calculator buys a window for the whole flat for); a balcony's railings (`railingFits`, `holdsRailings`, `cornerMargin`, `MIN_RAILING_M`, `RAILING_HEIGHT_RANGE_M`) |
-| `lib/design/planGeometry.ts` → `openingSpanUp`, `openingWallArea`, `isPassage` | how far up its wall an opening's gap runs (a railing's to the top), what it takes off the wall, whether people walk through it (a door or an archway) |
+| `lib/design/technical/technical.ts` | `TECHNICAL_KINDS`, `technicalElevation`, `WORK_ITEMS` / `WORK_STAGES` / `normalizeWorks`, `effectivePhases`, the step's checks (`TECHNICAL_CHECKS`, `technicalChecks`, `uncheckedTechnical`, `technicalCheckFrom`), `technicalAnchors`, `technicalSuggestions` |
+| `lib/design/rules/rules.ts` | the design rules' numbers (heights, gaps, door widths, the boiler's rooms) and `kitchenRunZones` — [design-rules.md](design-rules.md) |
+| `lib/design/rules/ruleChecks.ts` | `ruleViolations` (a blocked radiator, one up to its sill, a boiler off an outside wall or by a shower or a bath, a narrow door) and `radiatorKeepouts` |
+| `lib/design/technical/wallClear.ts` | what stands in front of a wall (`wallBlocks`), the clear stretches at a height (`clearOf`), the nearest spot (`nearestClear`) — what the automatic placements read in a furnished flat |
+| `lib/design/technical/boilerCabinet.ts` | a boiler's cabinet: its size by room (a balcony's from floor to ceiling), its façade, its materials (the thermal one outdoors), `withBoilerCabinets` |
+| `lib/design/technical/autoTechnical.ts` | `suggestTechnical` — water, drains, extractors, gas, AC, one panel and one boiler placed by a fitter's rules (the technical step's automatic-placement check and the studio's technical tray; `origin: 'user'`) |
+| `lib/design/plan/existing.ts` | what the flat already has (`EXISTING_KEYS`, `defaultExistingForHomeState`) — [overview.md](overview.md#what-the-flat-already-has-libdesignexistingts) |
+| `lib/design/technical/technicalRates.ts` | estimate prices and labour keys: `ELECTRICAL_LABOUR` (`electric_point`), `TECHNICAL_RATES` (`plumbing_install`, `radiator_mount`, `heating_piping`, `ac_install`, `extractor_install`), `OPENING_ESTIMATE_GEL`, `ENTRANCE_DOOR_GEL`, `TRIM_INSTALL_DEFAULT_GEL` |
+| `lib/design/technical/electrical.ts` | sockets, switches, lights: `standardElectrical` (what every room gets), `suggestElectrical` (that and the furniture's), `placeElectrical`, `reprojectElectrical`, `slideAlongWall`, `fittingClashes`, fixture products (`FIXTURE_PRODUCT_KIND`, `withFixtureProducts`, `fixtureCandidates`, `fixtureQuantity`) |
+| `lib/design/technical/ceilingLights.ts` | the ceiling laid out as one (Nini's decision 10b): what a pendant lights (`pendantSurface`), how many hang there (`pendantCount`) and of what size (`pendantClass`, `pendantSizing` — the matcher's), the layout's and generation's hanging (`hangPendantSlots`, `hangPendants`), and the spots moved off the lamps (`relayRow`, `shiftRow`, `ringAround`, `scaleRing`, `pushClear` — what the wiring's `composeCeiling` uses) |
+| `lib/design/plan/boardPicks.ts` | `dressBoard`: a product chosen for the whole flat on every door, window, radiator or fitting of its kind (the calculator's `boardWithPicks`, the design's `applyBoardPicks`) |
+| `lib/design/technical/radiators.ts` | sections per room, `suggestRadiators`, radiator products (`withRadiatorProducts`, `radiatorCandidates`), a radiator as it hangs on its wall (`radiatorBody`, `radiatorWallBlocks`) |
+| `lib/design/technical/equipment.ts` | the points that are equipment (`EQUIPMENT_KINDS`), what each is bought as (`equipmentProductKind`: an extractor is a cooker hood in a kitchen, a fan elsewhere), `equipmentCandidates`, `withEquipmentProduct(s)`, `equipmentSignature` |
+| `lib/design/plan/openings.ts` | doors and windows: move, update, remove, add, twins (`alignTwins`, `withOpeningTwins`, `mirrorHinge` / `mirrorSwing`, `leafOnOtherSide`; the room behind found at the wall's own thickness — `WallThickness`), `moveOpeningToWall`, products (`openingProductKind`, `withOpeningProducts`, `openingCandidates`), `countDoors` (an interior door's two halves once — what the doors phase hangs, in the studio and on the calculator's board), `countWindows` (what the calculator buys a window for the whole flat for); a balcony's railings (`railingFits`, `holdsRailings`, `cornerMargin`, `MIN_RAILING_M`, `RAILING_HEIGHT_RANGE_M`) |
+| `lib/design/plan/planGeometry.ts` → `openingSpanUp`, `openingWallArea`, `isPassage` | how far up its wall an opening's gap runs (a railing's to the top), what it takes off the wall, whether people walk through it (a door or an archway) |
 | `lib/design3d/railingManifest.ts`, `buildScene.ts` → `attachRailing` | the railing's model (generated by `pnpm models:railings`) and its modules in the gap |
-| `lib/design/planGeometry.ts` → `deriveOpenings` | doors inferred for a plan read by the CV parser ([plan-reading.md](plan-reading.md)) |
+| `lib/design/plan/planGeometry.ts` → `deriveOpenings` | doors inferred for a plan read by the CV parser ([plan-reading.md](plan-reading.md)) |
 | `lib/design3d/buildStructure.ts` | fittings (`buildElectrical` / `buildFitting`), radiators (`buildRadiators`), equipment (`buildEquipment`), `lightsFrom` |
 | `lib/design3d/buildScene.ts` → `buildOpeningTrim` / `attachOpeningModel` | door and window models in their holes |
 | `lib/design3d/fixtureManifest.ts`, `radiatorManifest.ts`, `equipmentManifest.ts` | the generated model lists (`FIXTURE_MODELS`, `RADIATOR_MODELS`, `EQUIPMENT_MODELS`) |
@@ -44,7 +44,7 @@ priced) · [../3d-assets.md](../3d-assets.md) (`models:fixtures`, `models:radiat
 | `app/(main)/design/[id]/technical/page.tsx` | step 3 of a finished home or a design only: the board with the kinds as tiles, the selected point, the checks' card and the hints; going on opens the checks. A renovation does the same in the studio's Technical section ([studio.md](studio.md)) |
 | `components/design/TechnicalChecks.tsx` | the step's checks: `TechnicalChecksDialog` (the modal over the plan), `TechnicalChecksCard` (the card on the step), `useTechnicalChecks` |
 
-## Technical setup (`lib/design/technical.ts`), electrical (`lib/design/electrical.ts`)
+## Technical setup (`lib/design/technical/technical.ts`), electrical (`lib/design/technical/electrical.ts`)
 
 Technical points (`water_supply` — cold water, blue — and `water_hot` — hot water, red — `sewer`, `floor_drain`, `electrical_panel`, `gas`,
 `radiator`, `ac_unit`, `extractor`, `boiler`, `heating_pipe`) live in `plan.technical` with
@@ -70,7 +70,7 @@ the calculator's `BATH_ROOM_TYPES`; read by `isWetRoomType`), the calculator's r
 its stored rows). A sewer serves every piece fed water (`COLD_WATER_SLOTS`). The calculator's plan-less counts (`ROOM_POINTS`)
 give a toilet and a hall no radiator where `suggestRadiators` heats both
 ([generation-audit.md](generation-audit.md), X9 — the owner's to settle). `suggestTechnical`
-(`lib/design/autoTechnical.ts`) places the water, drains, extractors, gas, air conditioning, one
+(`lib/design/technical/autoTechnical.ts`) places the water, drains, extractors, gas, air conditioning, one
 panel and one boiler by a fitter's rules at a click, all `origin: 'user'` — and **one button**
 ("ავტომატური განლაგება") does it and hangs the radiators too, as one step of history
 (`designStore.placeTechnical`: `suggestTechnical` then `suggestRadiators`, the check counted), on
@@ -91,7 +91,7 @@ and railings (10 cm round each, 50 cm at least — `CLEAR_WALL_M`); a wall with 
 when no wall has one, and never a railing. A balcony whose outside walls are railings gets its
 boiler on the flat's wall beside its door — it used to be hung in the middle of the railing.
 **A bathroom's heater is a heated towel rail** (`suggestRadiators`, `TOWEL_RAIL_*` in
-`lib/design/rules.ts`): a radiator point with `towelRail: true`, 48 × 120 cm, its bottom 60 cm off
+`lib/design/rules/rules.ts`): a radiator point with `towelRail: true`, 48 × 120 cm, its bottom 60 cm off
 the floor, in the middle of the longest stretch of wall clear of the door and the window; one
 piece (`radiatorSections` is 1), drawn from its own model (`/models/radiators/towel-rail.glb`,
 `TOWEL_RAIL_MODEL`, written by `pnpm models:radiators` outside the sections so it is never sold as
@@ -108,7 +108,7 @@ a radiator, a radiator reaching within 10 cm of its sill, a boiler off an outsid
 narrower than 80 cm — 70 cm into a bathroom or toilet).
 
 **Water is two kinds, a point per pipe** (the brief's sanitary plan, `WATER_NEEDS` in
-`lib/design/rules.ts`): cold (`water_supply`, blue) and hot (`water_hot`, red) are two tiles side by
+`lib/design/rules/rules.ts`): cold (`water_supply`, blue) and hot (`water_hot`, red) are two tiles side by
 side in every technical tray, and the automatic placement puts them at every fixture, on the wall
 behind it — a basin, a shower, a bath and the kitchen's sink (at the run's sink end) cold and hot,
 a WC, a washing machine and the run's dishwasher cold, each at its outlet's height (basin 55 cm,
@@ -152,7 +152,7 @@ alike.
 
 Sockets, switches and lights are `scene.electrical` (`ElectricalPoint`: kind, wall +
 position, height, outlets, on/off, a lighting `category`), in two parts, at the heights of the
-design rules (`lib/design/rules.ts`, [design-rules.md](design-rules.md)).
+design rules (`lib/design/rules/rules.ts`, [design-rules.md](design-rules.md)).
 **A bare room's sockets.** A room with nothing in it but a hanging lamp gets about the general
 sockets its furniture would bring (`BARE_ROOM_SOCKETS`: living room 4, bedroom and office 3, kitchen
 5, studio 7, hallway 1), no two within a metre — what the calculator's board places. A furnished
@@ -228,7 +228,7 @@ catalogue is in (`useCalculatorBoardProducts`).
 fix to a wall goes through `makeOnWall` → `clearSpotOnWall`: where it is wanted when that spot is
 clear, else the nearest spot along the same wall that is — its middle 8 cm or more from a door or a
 window that is in the wall at its height, off every radiator and towel rail (5 cm past each end;
-`radiatorBody` in `lib/design/radiators.ts` is the one measure of a radiator on its wall — the
+`radiatorBody` in `lib/design/technical/radiators.ts` is the one measure of a radiator on its wall — the
 sections' length about the point, from its bottom to its top — which the strip kept clear in front
 of it is made from too), a hair off the plates already on that wall and off the wall's ends. So a
 fitting is moved, not lost: a run under a window keeps its hood's socket and all its worktop
@@ -251,7 +251,7 @@ is in the cabinets, not on the wall: it goes where they are whatever is behind t
 and the studio's own "wire it" (`designStore.suggestElectrical`) both hand the wiring the furniture
 and the decor, so neither puts a switch or a socket inside built joinery.
 
-**The ceiling laid out as one** (Nini, 23 Nov 2026, decision 10b; `lib/design/ceilingLights.ts`).
+**The ceiling laid out as one** (Nini, 23 Nov 2026, decision 10b; `lib/design/technical/ceilingLights.ts`).
 **A hanging lamp hangs centred over what it lights** (`pendantSurface`, by the type of the room or
 the studio's half): a kitchen's dining table, else its island; a living room's dining table, else
 its coffee table; a bedroom's bed — its middle — unless the bed stands taller than a lamp may come
@@ -444,7 +444,7 @@ their underside at their real height and length (the rulebook, K-13 and K-14). A
 hood is a round one first, then a thick one (`equipmentCandidates`).
 
 The boiler goes into the hall wardrobe's boiler section when the generation built one
-(`housedBoilerSpot`, `lib/design/hall.ts`; `suggestTechnical` takes the decor) and takes no cabinet of
+(`housedBoilerSpot`, `lib/design/layout/hall.ts`; `suggestTechnical` takes the decor) and takes no cabinet of
 its own there (`cabinet: null`, `housed`) — the wardrobe is its cupboard (the rulebook, E-4).
 
 **A boiler already hanging where the hall wardrobe is built** (Nini, 23 Nov 2026, decision 5 —
@@ -467,11 +467,11 @@ section round gets the first cabinet for its room back; a cabinet the person too
 (`boilerCabinetHoused`); a material picked there clears `housed`.
 
 **In a furnished flat the automatic placements read the furniture and the decor first**
-(`lib/design/wallClear.ts`, the owner's notes of 13 Nov 2026 — a towel rail had been hung through a
+(`lib/design/technical/wallClear.ts`, the owner's notes of 13 Nov 2026 — a towel rail had been hung through a
 vanity). A wall is read as blocks (`wallBlocks`): every piece standing within 45 cm of it, from its
 bottom to its top (each as the floor it takes, `floorTaken` — a shower as its tray and glass), every
 piece of joinery, box or niche wall, and the slats and panels flat on it — but what stands before no
-wall (`NOT_IN_THE_WAY` in `lib/design/kinds.ts`: a rug, a door mat, a curtain — `LIES_FLAT` — and a pendant). The joinery reads a wall the same
+wall (`NOT_IN_THE_WAY` in `lib/design/products/kinds.ts`: a rug, a door mat, a curtain — `LIES_FLAT` — and a pendant). The joinery reads a wall the same
 way (`freeStretch`: the same list, the same floor of each piece, the same test of what stands in
 front of a wall, `alongWall`, with its own depth for the reach), and leaves out besides what hangs
 over it or rides on a piece (`OVER_JOINERY`: a picture, a mirror, anything hung over 1.2 m, a tap,
@@ -527,7 +527,7 @@ Vintage living room, bedroom or office from 10 m² has four spots round its main
 (`ringSpots`). Doors laid out take their own kind (interior, entrance) and never glass into a bedroom
 or a bathroom (`openingCandidates` with the rooms either side, `isGlassDoor`).
 
-## Radiators are bought by the section (`lib/design/radiators.ts`)
+## Radiators are bought by the section (`lib/design/technical/radiators.ts`)
 
 A bathroom's heated towel rail hangs over its WC when it has one — centred on it, its bottom 10 cm
 over the WC's half-height box (`towelRailOverWc`; `suggestRadiators` takes the furniture), where the
@@ -570,7 +570,7 @@ furniture off a strip 30 cm deep in front of every radiator (`radiatorKeepouts`,
 finished home still costs them. The budget buys the sections and charges `radiator_mount` per
 radiator — on the radiator's own line, or inside the heating phase (2) when that phase runs.
 
-## Equipment is bought one per point (`lib/design/equipment.ts`)
+## Equipment is bought one per point (`lib/design/technical/equipment.ts`)
 
 The electrical panel, the boiler, the air conditioner, the extractor and the floor drain are
 points of the plan like the pipes, but each is also **a thing somebody buys**: a catalogue
@@ -625,7 +625,7 @@ studio (`HOOD_ROOM_TYPES`) and as a fan anywhere else, so the room decides
   of their doors. One given a height by hand stays where it is.
 - **A whole-flat pick** of equipment in the calculator goes on every point it is bought for
   (`dressBoard`'s `{ equipment }` target).
-- **The boiler's ventilated cabinet** (`lib/design/boilerCabinet.ts`, the design rules): the
+- **The boiler's ventilated cabinet** (`lib/design/technical/boilerCabinet.ts`, the design rules): the
   boiler is built into a cabinet with louvres, its service access kept, made by the kitchen maker's
   joiner in one of the `boiler-cabinet` materials and priced per m² of façade, its front and two
   sides (`boilerCabinetFacadeM2`), like a made-to-measure kitchen; admin sets each material's price
@@ -650,7 +650,7 @@ studio (`HOOD_ROOM_TYPES`) and as a fan anywhere else, so the room decides
   at the top and bottom of its door.
   Picked, it is its boiler's point.
 
-## Doors and windows are editable (`lib/design/openings.ts`)
+## Doors and windows are editable (`lib/design/plan/openings.ts`)
 
 In the studio's **build** category, with the structure unlocked, every door and window wears a
 translucent slab, and dragging a slab slides the opening along its wall (the trim moves live;
@@ -732,7 +732,7 @@ swinging out of its room — and matched the board only by accident of symmetry;
 `scratchpad`-style checks with three.js (`pivot.updateMatrixWorld`, then the leaf tip's z)
 are the quickest way to be sure of any change here.
 
-**Every door and window is a product**, like every fitting (`lib/design/openings.ts`,
+**Every door and window is a product**, like every fitting (`lib/design/plan/openings.ts`,
 "Doors and windows as products"). `openingProductKind` maps an opening to the
 `model3dKind` a product carries — `door`, `entrance_door` (a door on an exterior wall),
 `window`; an archway buys nothing — and `withOpeningProducts` gives every door and window
@@ -941,7 +941,7 @@ have no tests of their own.
 - A check stays looked at whatever happens afterwards: a room drawn on step 2 after the checks
   were gone through is not asked about again (its radiators, say) — the card still shows where
   each check stands and opens it.
-- Estimates for pipes, gas and the heating pipe (`lib/design/technicalRates.ts`) are market
+- Estimates for pipes, gas and the heating pipe (`lib/design/technical/technicalRates.ts`) are market
   averages, not products — they are the fitters' work. Doors, windows, sockets, switches,
   lamps, radiators and the equipment (panel, boiler, air conditioner, hood or fan, drain) are
   products, and fall back to the estimates only where the catalogue has none of their kind.

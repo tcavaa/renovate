@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { calculatorCheckoutPart, designCheckoutPart } from '@/lib/projects/checkoutParts';
 import type { Room, SelectedProduct } from '@/lib/calculator/types';
 import type { CalculationInput } from '@/lib/summary/calculatorSheet';
-import { planFromCalculatorRooms } from '@/lib/design/planGeometry';
+import { planFromCalculatorRooms } from '@/lib/design/plan/planGeometry';
 import type { DesignCost, FloorPlan } from '@/lib/design/types';
 
 const room = (id: string, nameKa: string): Room => ({

@@ -2,7 +2,7 @@
 /**
  * Reads every floor and wall finish's colours off its texture into `specs.colors`, for the
  * studio's colour filter — what `pnpm models:colors` is for the furniture. How a colour is
- * read is `lib/uploads/textureColors.ts`, the families are `lib/design/colors.ts`.
+ * read is `lib/uploads/textureColors.ts`, the families are `lib/design/products/colors.ts`.
  *
  *   pnpm textures:colors            # fill in what is missing
  *   pnpm textures:colors --force    # read every texture again
@@ -20,7 +20,7 @@ import path from 'node:path';
 import { eq, isNotNull } from 'drizzle-orm';
 import { db, pool } from '../lib/db';
 import { products } from '../lib/db/schema';
-import { colorFamily } from '../lib/design/colors';
+import { colorFamily } from '../lib/design/products/colors';
 import { colorsOfImage } from '../lib/uploads/textureColors';
 
 async function bytesOf(url: string): Promise<Uint8Array> {

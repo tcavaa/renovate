@@ -1,7 +1,7 @@
 # Interior design rules (the brief, and how the app follows it)
 
 The owner's "Interior Design Rules Brief" (technical rules, layout rules, practical sizes and the
-four styles) turned into what the app does. `lib/design/rules.ts` holds every number of the brief
+four styles) turned into what the app does. `lib/design/rules/rules.ts` holds every number of the brief
 in one place; the engine, the fittings, the technical points, the AI designer and the warnings all
 read them from there. Read this before changing a height, a clearance, a placement rule or the
 rule warnings.
@@ -172,7 +172,7 @@ the head, let down a third of the way (`placeAtWindow`). Decor is resized with `
   room's sight, an en-suite's entrance enclosed beside the wardrobe; a partition the app draws runs
   to the corner, never leaving a 10–20 cm gap.
 
-How stage 6 built it: a shower's glass rides on the shower (`lib/design/shower.ts`) rather than
+How stage 6 built it: a shower's glass rides on the shower (`lib/design/layout/shower.ts`) rather than
 being walls of the plan — a wall bounds rooms, and an enclosure of walls would have made the
 shower a room. Its tray is found from the piece (its back on the piece's back, centred across
 it), so it follows the shower when dragged or turned; a pane stands on each side of the tray off
@@ -180,7 +180,7 @@ the walls, inside the tray, `PlacedItem.glass` thick (3 cm, 2–5) and tall (2 m
 and the PDF as thin glass walls (`drawShowerGlass`) and in 3D as clear sheets with a metal top rail
 (`lib/design3d/showerGlass.ts`); the piece's card sets the tray's width and depth and the glass's
 thickness and height (`resizedShower`: a side on a wall stays on it). The partitions are
-`withGeneratedPartitions` (`lib/design/autoPartitions.ts`), run first in `generateScene`: a front
+`withGeneratedPartitions` (`lib/design/plan/autoPartitions.ts`), run first in `generateScene`: a front
 door opening into a living room or a studio gets a screen parallel to its wall 1.3 m in, across
 the door and 30 cm past it; a bathroom whose doors all open into one bedroom (12 m² or more) gets a
 lobby in the bedroom 1.1 m deep the same way (the wardrobe can stand against its far side). An end
@@ -223,7 +223,7 @@ round it (Y-4, Y-6); the beam is labelled რიგელი in Georgian, beam i
 a full-wall wardrobe only when it is a desk or a dressing table with a mirror (B-10); the dryer stands
 on the washer, and the joinery may run on from the basin as one piece (G-29). Dropped: S-3, Y-8, BA-24.
 
-How stage 1 built it — **the bathroom pass** (`lib/design/bathroom.ts`, `fitBathrooms`, run by
+How stage 1 built it — **the bathroom pass** (`lib/design/layout/bathroom.ts`, `fitBathrooms`, run by
 `generateScene` after matching):
 
 - **Vanity** (BA-7): in every style but Vintage the basin slot takes a countertop or vessel basin
@@ -338,7 +338,7 @@ How stage 2 built it — **the kitchen**:
 
 How stage 3 built it — **the entrance and the living room**:
 
-- **The hall's wardrobe** (E-4, E-6, E-7; `lib/design/hall.ts`, `fitHall`): in the hall with the front
+- **The hall's wardrobe** (E-4, E-6, E-7; `lib/design/layout/hall.ts`, `fitHall`): in the hall with the front
   door, on a wall the hall is 1.4 m wide or more in front of (a shallow 38 cm one from 1.2 m) — the
   clear width square off that wall along its free span (`widthInFront`), so an L-shaped hall's narrow
   arm counts as narrow, not as its bounding box — one `cabinet` piece to the ceiling on the
@@ -370,7 +370,7 @@ How stage 3 built it — **the entrance and the living room**:
 
 How stage 4 built it — **bedrooms**:
 
-- **A wall of wardrobe** (B-9, B-10; `lib/design/bedroom.ts`, `fitWardrobes`): when the wall the
+- **A wall of wardrobe** (B-9, B-10; `lib/design/layout/bedroom.ts`, `fitWardrobes`): when the wall the
   bedroom's wardrobe stands on is otherwise free for 85 % of its length or more (a niche's back counts),
   a `cabinet` piece fills that stretch to the ceiling, in sections of 1.2 m at most, in place of the
   shop's wardrobe; and the room's chest of drawers goes (a desk or a dressing table is another slot
@@ -626,7 +626,7 @@ the decor's own material for one continuous surface, a niche over the cistern, d
 under a window, and decor following a box moved by hand.
 
 **Stage 5's ceiling lighting (decision 10b) is built** (24 Nov 2026): the ceiling is laid out as one
-(`lib/design/ceilingLights.ts`). A pendant hangs centred over what it lights — a kitchen's dining
+(`lib/design/technical/ceilingLights.ts`). A pendant hangs centred over what it lights — a kitchen's dining
 table, else its island; a living room's dining table, else its coffee table; the bed's middle — and
 in the middle of the room over nothing to light, or where the bed is a four-poster no lamp may hang
 over. One pendant is a large one (round, 45 cm to 1 m across); over a dining table or an island of
@@ -783,7 +783,7 @@ sockets IP44 and out of the splash zones. Light at 2700–3000 K in living rooms
 3500–4000 K in kitchens and offices (`roomLightK`: the 3D night light and the fittings' glow, and
 lamps whose `specs.cct` is in range preferred — [technical-and-fittings.md](technical-and-fittings.md)).
 
-**Part 4 — styles** (`lib/design/styleGuide.ts`): the app's four styles are the brief's four. Each
+**Part 4 — styles** (`lib/design/designer/styleGuide.ts`): the app's four styles are the brief's four. Each
 has the brief's guide (`STYLE_GUIDES`: look, palette, materials, lighting, furniture, kitchen,
 walls, the colour families of its palette, its material words, and its sub-styles — Scandinavian
 one; industrial urban, loft and concrete minimal; modern contemporary and mid-century; vintage
@@ -797,7 +797,7 @@ studio's pill and list for the room in focus (`RuleWarnings`), the AI's room che
 in English — `ruleProblem` into `reviewFindings`' PROBLEMS) and the foot of the plan PDF
 (`ruleNotes`).
 
-## The rules module (`lib/design/rules.ts`)
+## The rules module (`lib/design/rules/rules.ts`)
 
 - The brief's numbers as named constants, each with the range it came from. A leaf module (plan
   geometry and types only), so the fittings, the technical points and the radiators all import it.
@@ -844,7 +844,7 @@ in English — `ruleProblem` into `reviewFindings`' PROBLEMS) and the foot of th
   (`SOFA_OPEN_LINE_WAY_M`), and the corner sofa by proportions (`floorRectangle`, `cornerSofaFits`,
   `CORNER_SOFA_SIDE_M`).
 
-## Ceilings (`lib/design/ceiling.ts`)
+## Ceilings (`lib/design/technical/ceiling.ts`)
 
 - **When.** A full renovation whose works — the ticked ones, else the home state's — include the
   ceiling (phase 12): 10 cm for plasterboard, 3 cm for a stretch ceiling (`choices.ceiling`), none
@@ -869,7 +869,7 @@ in English — `ruleProblem` into `reviewFindings`' PROBLEMS) and the foot of th
 - **The cove** (`fitLight`): its panel's edge `COVE_GAP_M` (15 cm) off the walls and `COVE_DROP_M`
   (12 cm) under the ceiling, the strip `COVE_STRIP_BACK_M` (5 cm) back from the edge.
 
-## The checks (`lib/design/ruleChecks.ts`)
+## The checks (`lib/design/rules/ruleChecks.ts`)
 
 - `ruleViolations(plan, items, electrical?)`, each `{ code, roomId, itemId?, pointId?, openingId?,
   valueM?, limitM? }` — the building's (`TECHNICAL_RULES`, listed on the technical step) and the

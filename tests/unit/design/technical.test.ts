@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { AC_CEILING_GAP_M, AC_MIN_ELEVATION_M, AC_UNIT_HEIGHT_M, anchorsFor, defaultWorksForHomeState, effectivePhases, phasesForWorks, technicalAnchors, technicalChecks, technicalElevation, technicalSuggestions, TECHNICAL_KINDS, uncheckedTechnical, WORK_ITEMS, WORK_STAGES, worksForStage } from '@/lib/design/technical';
-import { DEFAULT_WALL_HEIGHT_M } from '@/lib/design/walls';
+import { AC_CEILING_GAP_M, AC_MIN_ELEVATION_M, AC_UNIT_HEIGHT_M, anchorsFor, defaultWorksForHomeState, effectivePhases, phasesForWorks, technicalAnchors, technicalChecks, technicalElevation, technicalSuggestions, TECHNICAL_KINDS, uncheckedTechnical, WORK_ITEMS, WORK_STAGES, worksForStage } from '@/lib/design/technical/technical';
+import { DEFAULT_WALL_HEIGHT_M } from '@/lib/design/plan/walls';
 import { HOME_STATES } from '@/lib/calculator/constants';
 import { HOME_STATE_VALUES } from '@/lib/calculator/types';
-import { addOpening } from '@/lib/design/openings';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { addOpening } from '@/lib/design/plan/openings';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { FloorPlan, PlacedItem, PlanRoom, TechnicalPoint, Vec2 } from '@/lib/design/types';
 
 const P = (x: number, z: number): Vec2 => ({ x, z });

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { layoutRoom } from '@/lib/design/autoLayout';
-import { getArchetype } from '@/lib/design/catalog';
-import { footprintOf } from '@/lib/design/manipulate';
-import { boxInPolygon, pointInPolygon, roomEdges, wallRun, wallsEnterBox } from '@/lib/design/planGeometry';
-import { rebuildRooms } from '@/lib/design/walls';
+import { layoutRoom } from '@/lib/design/layout/autoLayout';
+import { getArchetype } from '@/lib/design/products/catalog';
+import { footprintOf } from '@/lib/design/layout/manipulate';
+import { boxInPolygon, pointInPolygon, roomEdges, wallRun, wallsEnterBox } from '@/lib/design/plan/planGeometry';
+import { rebuildRooms } from '@/lib/design/plan/walls';
 import type { FloorPlan, PlanRoom, Vec2, Wall } from '@/lib/design/types';
 
 const P = (x: number, z: number): Vec2 => ({ x, z });
@@ -119,13 +119,13 @@ describe('floor kept clear under a hung thing (an obstacle\'s `bottom`)', () => 
   const strip = { minX: 0, maxX: 2.4, minZ: 0, maxZ: 2 };
 
   it('is free for what stays lower than the hung thing: a bath 58 cm tall stands under a rail at 60 cm', async () => {
-    const { placeAdditional } = await import('@/lib/design/autoLayout');
+    const { placeAdditional } = await import('@/lib/design/layout/autoLayout');
     expect(placeAdditional(room, 'bathtub', [], undefined, [{ ...strip, bottom: 0.6 }])).not.toBeNull();
     expect(placeAdditional(room, 'bathtub', [], undefined, [strip])).toBeNull();
   });
 
   it('is kept clear of what reaches up into it: a washing machine does not stand under the rail', async () => {
-    const { placeAdditional } = await import('@/lib/design/autoLayout');
+    const { placeAdditional } = await import('@/lib/design/layout/autoLayout');
     expect(placeAdditional(room, 'washer', [], undefined, [{ ...strip, bottom: 0.6 }])).toBeNull();
     const laid = layoutRoom(room, { obstacles: { b: [{ ...strip, bottom: 0.6 }] } });
     expect(laid.filter((i) => !getArchetype(i.kind)?.ghost && i.size.height > 0.6)).toEqual([]);

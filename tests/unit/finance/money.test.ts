@@ -17,10 +17,10 @@ import {
   toTetri,
   withBankFee,
 } from '@/lib/finance/money';
-import { priceScene } from '@/lib/design/pricing';
-import { tickFor } from '@/lib/design/ticks';
-import { addOpening } from '@/lib/design/openings';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { priceScene } from '@/lib/design/budget/pricing';
+import { tickFor } from '@/lib/design/budget/ticks';
+import { addOpening } from '@/lib/design/plan/openings';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { Room, SelectedProduct } from '@/lib/calculator/types';
 import type { CalculationInput } from '@/lib/summary/calculatorSheet';
 import type { DesignScene, ElectricalPoint, FloorPlan, PlacedItem, PlanRoom, SceneProduct, SceneStore, Vec2 } from '@/lib/design/types';

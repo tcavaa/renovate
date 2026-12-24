@@ -11,7 +11,7 @@
 
 import { claimWith, sendToStorage } from './direct';
 import { factorsDiffer, matchLooks, readGlbLooks, sameImage, type GlbImage, type GlbLook } from './glbLooks';
-import { newVariantId, MAX_VARIANT_SLOTS, type ProductVariant, type VariantSlot } from '@/lib/design/variants';
+import { newVariantId, MAX_VARIANT_SLOTS, type ProductVariant, type VariantSlot } from '@/lib/design/products/variants';
 
 export interface ModelVariantResult {
   /** The variant, or null when nothing of the second model looks different. */

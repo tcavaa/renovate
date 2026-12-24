@@ -10,7 +10,7 @@ import { designWriteColumns, refusedDesignChange } from '@/lib/api/designWrite';
 import { API_ERRORS, fail, handle, ok } from '@/lib/api/route';
 import { readJson } from '@/lib/api/body';
 import { latestJob } from '@/lib/api/designJobRows';
-import { DESIGN_GENERATING, jobRunning } from '@/lib/design/generationJob';
+import { DESIGN_GENERATING, jobRunning } from '@/lib/design/designer/generationJob';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

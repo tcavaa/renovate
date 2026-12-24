@@ -1,14 +1,14 @@
 'use client';
 
 /**
- * The design rules' warnings in the studio (`lib/design/ruleChecks.ts`): a pill saying how many
+ * The design rules' warnings in the studio (`lib/design/rules/ruleChecks.ts`): a pill saying how many
  * there are — for the room in focus, or the whole flat — that opens the list; a warning about a
  * piece selects it. Nothing when the flat follows the rules.
  */
 
 import { useMemo, useState } from 'react';
 import { AlertTriangle, ChevronDown } from 'lucide-react';
-import { ruleViolations } from '@/lib/design/ruleChecks';
+import { ruleViolations } from '@/lib/design/rules/ruleChecks';
 import { ruleText } from '@/components/design/ruleText';
 import { fill } from '@/lib/admin/list';
 import { cn } from '@/lib/utils';

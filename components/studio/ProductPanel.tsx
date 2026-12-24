@@ -14,7 +14,7 @@ import { ProductPageLink } from '@/components/design/ProductPageLink';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { localizedName } from '@/lib/i18n/labels';
 import { cn, formatGEL } from '@/lib/utils';
-import type { CatalogProduct } from '@/lib/design/matcher';
+import type { CatalogProduct } from '@/lib/design/products/matcher';
 import type { SceneProduct } from '@/lib/design/types';
 
 export function ProductPanel({ icon: Icon, product, kind, emptyTitle, estimateGel, alternatives, onSwap, children }: {

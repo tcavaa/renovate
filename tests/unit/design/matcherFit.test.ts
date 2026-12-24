@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { matchProducts, toSceneProduct, type CatalogProduct, type MatchOptions } from '@/lib/design/matcher';
-import { refreshRoom } from '@/lib/design/planGeometry';
+import { matchProducts, toSceneProduct, type CatalogProduct, type MatchOptions } from '@/lib/design/products/matcher';
+import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import type { Opening, PlacedItem, PlanRoom } from '@/lib/design/types';
 
 /**
