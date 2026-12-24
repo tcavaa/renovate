@@ -46,7 +46,7 @@ import {
 } from './planGeometry';
 import type { Opening, PlacedItem, PlanRoom, SlotKind, StyleId, Vec2 } from './types';
 import { isLargeSize, isTightPassage, longSideGaps } from './clearance';
-import { blocksWindow, clearsUnder, pieceWall, type KeepClear } from './manipulate';
+import { blocksWindow, clearsUnder, footprintInRoom, pieceWall, type KeepClear } from './manipulate';
 import { axisBox, backMiddle, boxesOverlap, doorFloor, QUAD_TOUCH_M, wallBehind } from './pieceGeometry';
 import { kitchenCornerFloor, kitchenWorktopM } from './kitchenCorner';
 import { anchorsFor, type TechnicalAnchor } from './technical';
@@ -203,6 +203,8 @@ interface RuleContext {
   screenFor?: (pose: Pose) => Pose | null;
   /** The room's edges a kitchen lies across (`LayoutOptions.kitchenSide`): a living room's dining table stands toward them. */
   kitchenSide?: PlanEdge[];
+  /** Only a spot with the floor before the piece free (`frontFloor`: a wardrobe's doors open onto it). */
+  opens?: boolean;
 }
 
 /** Decor a generated room may go without, and how likely each is to be laid out when it fits. */
@@ -1367,6 +1369,19 @@ function layoutBedroom(ctx: {
     const base = wardrobe.archetype;
     const drawn = room.areaM2 >= (base.minRoomAreaM2 ?? 0) ? rng : undefined;
     const usual = resolvePose(base, 0, room, edges, into.placed, inTheWay(into.occupied, base.size.height), { anchors: anchorsFor(wardrobe.kind, anchors), rng: drawn, rules: rulesOf(into) });
+    const taken = (pose: Pose) => {
+      const front = frontFloor({ ...pose, slot: base.slot });
+      return !!front && (!footprintInRoom(front, room.polygon) || overlapsAny(front, into.placed.filter((p) => !getArchetype(p.kind)?.ghost).map((p) => boxFor(p))));
+    };
+    // One whose doors do not open — the bed within 50 cm of them — is no wardrobe: another spot of its
+    // own, or a smaller one, that opens comes first (decision 4: smaller before impossible).
+    if (usual && taken(usual)) {
+      for (const size of [base.size, ...SMALLER_WARDROBES_M]) {
+        const archetype = { ...base, size: { ...base.size, ...size } };
+        const pose = resolvePose(archetype, 0, room, edges, into.placed, inTheWay(into.occupied, archetype.size.height), { exact: size !== base.size, rules: { ...rulesOf(into), opens: true } });
+        if (pose && !taken(pose) && leavesWay({ kind: wardrobe.kind, archetype, pose })) return { kind: wardrobe.kind, archetype, pose };
+      }
+    }
     if (usual && leavesWay({ kind: wardrobe.kind, archetype: base, pose: usual })) return { kind: wardrobe.kind, archetype: base, pose: usual };
     for (const size of SMALLER_WARDROBES_M) {
       const archetype = { ...base, size: { ...base.size, ...size } };
@@ -2123,6 +2138,10 @@ function bestAlongWalls(
       if (overlapsAny(boxFor(pose), solid)) continue;
       if (leaves.length > 0 && !worksAtDoor({ ...pose, size: { ...size, width: Math.min(width, archetype.size.width) } }, archetype, room, leaves, rules)) continue;
       if (coversOpening(edge, t, width, height, blocked)) continue;
+      if (rules?.opens) {
+        const front = frontFloor({ ...pose, slot: archetype.slot });
+        if (front && (!footprintInRoom(front, room.polygon) || overlapsAny(front, standing))) continue;
+      }
 
       let score = 0;
       if (prefer === 'longest') score += edge.length * 3;

@@ -42,7 +42,7 @@ scene ──tightSpots──▶ amber warnings (not a rule)
 ## The design rules in the layout (`lib/design/rules.ts`, [design-rules.md](design-rules.md))
 
 - **The floor before a piece a person stands on** (`FRONT_FLOOR_M` in `rules.ts`: 45 cm before a basin,
-  60 cm before a fridge; `frontFloor` in `composition.ts`, before the piece's middle 60 %): a
+  60 cm before a fridge, 50 cm before a shop's wardrobe, whose doors open onto it; `frontFloor` in `composition.ts`, before the piece's middle 60 %): a
   preference, never a reason for a piece to go. The matcher tries passes of their own before its four
   (`fitPasses`, `FRONT_SHARES`: all of that floor, then 75 %, then 50 %), where a product keeps the
   floor before it free of the wall and of what stands, and stands on no other piece's — chairs, stools
@@ -50,7 +50,9 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   only in another's way its own style's products; a basin whose top is off its height and a WC wider
   than its slot (laid out of the door's sight at that width) are not taken for it. The layout lays a
   kitchen's or a studio's table, and the washing machine a kitchen gets, off a fridge's floor where they
-  have another spot (`fridgeFronts`). In two of the audit's rooms (#407's 6.4 m² kitchen, #385's
+  have another spot (`fridgeFronts`). A bedroom's wardrobe laid with its front taken is looked for
+  again where it opens — at its usual size on any wall, then smaller (`SMALLER_WARDROBES_M`; decision
+  4, smaller before impossible) — and only where none opens stands as it was (`layWardrobe`). In two of the audit's rooms (#407's 6.4 m² kitchen, #385's
   studio) the fridge has less in every draw; small bathrooms leave a basin 35-45 cm.
 - **A WC or a bed on a door's clear floor, last** (decision 12's last clause — `DOOR_FLOOR_LAST_RESORT`,
   `doorLeastFloor` in `rules.ts`, `doorStillWorks` in `composition.ts`): only where a toilet or a

@@ -419,9 +419,10 @@ export const SHALLOW_WARDROBE_DEPTH_M = 0.38;
 export const SLIDING_WARDROBE_CLEAR_M = 0.6;
 /**
  * The floor before a piece a person stands on to use it, that the matcher keeps where a product does
- * (`placeFitting`'s `front`): 45 cm before a basin, 60 cm before a fridge — its door open.
+ * (`placeFitting`'s `front`): 45 cm before a basin, 60 cm before a fridge — its door open — and 50 cm
+ * before a shop's wardrobe, whose doors open onto it.
  */
-export const FRONT_FLOOR_M: Readonly<Record<string, number>> = { sink: 0.45, fridge: 0.6 };
+export const FRONT_FLOOR_M: Readonly<Record<string, number>> = { sink: 0.45, fridge: 0.6, wardrobe: 0.5 };
 /**
  * A shower: at least 80 × 80, preferably 90 × 90 — 70 × 90 only as a small bathroom's last resort
  * (`SHOWER_LAST_RESORT_M`), which the check still warns of.
