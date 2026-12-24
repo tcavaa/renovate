@@ -331,7 +331,8 @@ on every `dragover` (`moveCarriedTo`), and the drop sets it down with
 `dropCarriedAt`. When no carry was started, the drop falls back to asking the viewer which
 floor point and room lie under the pointer (`ViewerApi.floorPointAt`) and beginning one there.
 A spot that does not fit leaves the item on the pointer, outlined red, for the person to move.
-With the whole flat selected, `beginAdd(product, null)` tries the rooms largest first and
+With the whole flat selected, `beginAdd(product, null)` tries the rooms the piece belongs in first
+(`roomsForPiece`: a washing machine a bathroom, then the hall, the kitchen, the balcony), then the rest, the largest first, and
 starts in the first with space. The items list opens on the whole flat as well, grouped under
 room names, and with no room in focus the finishes tray applies to every room.
 

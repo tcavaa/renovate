@@ -1232,8 +1232,7 @@ whole. `lib/design/matcher.ts` is in the coverage gate.
   WC opposite), 51 fridges under 60 cm (#407's 6.4 m² kitchen and #385's studio in every draw), 41
   shop wardrobes at 35–50 cm from the bed.
 - **A studio's washing machine by the table**: with no wall nearer its run it stands up to 2.6 m from
-  it (#386, #393). In the studio, a machine added for the whole flat (`beginAdd`) still starts in the
-  largest room with space, a living room as well.
+  it (#386, #393).
 - **A small bathroom whose door leaves no floor for a shower stays without one**: #381 r8, #384 r1
   (a 1.46 m door swinging in), #385 r3 and #386 r6 (short by 1–5 cm beside a 72–76 cm door's leaf) —
   84 of the 108 bathrooms without a shower or bath in 792 fixture flats, the other 24 one room 36 cm

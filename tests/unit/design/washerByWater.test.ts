@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutPlan } from '@/lib/design/autoLayout';
+import { layoutPlan, roomsForPiece } from '@/lib/design/autoLayout';
 import { box } from '@/lib/design/composition';
 import { partAt, studioParts } from '@/lib/design/studio';
 import { STYLE_IDS } from '@/lib/design/styles';
@@ -45,4 +45,14 @@ describe('a washing machine no bathroom took', () => {
       }
     }
   }, 30_000);
+
+  it('added by hand to the whole flat, is tried where it belongs before the largest room', () => {
+    const rooms = plans.get('#393')!.rooms;
+    const types = roomsForPiece('washer', rooms).map((r) => r.type);
+    expect(types[0]).toBe('bathroom');
+    const living = types.findIndex((t) => t === 'living_room' || t === 'bedroom');
+    expect(living).toBeGreaterThan(Math.max(types.lastIndexOf('hallway'), types.lastIndexOf('kitchen'), types.lastIndexOf('balcony')));
+    expect(roomsForPiece('bed_double', rooms)[0].type).toBe('bedroom');
+    expect(roomsForPiece('washer', rooms)).toHaveLength(rooms.length);
+  });
 });

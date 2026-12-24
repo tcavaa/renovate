@@ -16,32 +16,14 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 **read** = found in the code only. What is fixed is in the Done log. Items already listed elsewhere are left out.
 
 ### Critical
-- [ ] **A5 (seen)** Small rooms lose what they are for: no WC in 0.9–1.2 × 1.2–1.4 m toilets, no bed
-  in 2.0 × 2.6–2.8 m bedrooms. `doorKeepouts` (`autoLayout.ts:3261`) never relaxes the door's zone;
-  decision 12's last clause says it should.
 
 ### High
-- [ ] **A8 (seen)** The furniture budget hardly works: at 15,000 ₾ the mean flat costs 43,891 ₾, with no
-  budget 44,769 ₾; the AI's offer is drawn at a fixed `'balanced'` (`aiDesign.ts:493`, `aiReview.ts:308`).
-- [ ] **A10 (seen)** Pictures and mirrors wider than their wall go through it (93 in 792 flats, up to
-  1.55 m; `matcher.ts:904`); no check looks at hung pieces.
-- [ ] **A11 (seen)** Shop wardrobes that cannot open: 306 of 1,103 under 50 cm from the bed.
-- [ ] **A12 (seen)** No standing room after matching: 105 of 792 basins under 45 cm, 122 of 648 fridges
-  under 60 cm.
-- [ ] **A13 (seen)** Kitchens 1.6–1.8 m wide have no fridge (36 of 36).
 
 ### Medium
-- [ ] **A20 (seen)** Curtains run through wardrobes and bookcases (about 20 cm, three places in #427);
-  curtains are never tested against furniture.
-- [ ] **A21 (seen)** A washing machine boxed in the living room beside the table, away from any water (#427).
-- [ ] **A22 (seen)** Wall cabinets on a wall with no kitchen run (`kitchen_wall` has no `onlyAbove`).
-- [ ] **A23 (seen)** A TV hung at 1.83–2.01 m over a tall unit (the rule is 1.05 m).
 
 ### Low, visual and wording
 
 ### Structure and duplication
-- [ ] **A47** Rules stated twice with different numbers: dining to sofa 1.0 and 1.2 m. (Door width,
-  railing and ceiling have one number each now: `openingDefaults.ts`, `DEFAULT_CEILING_M`.)
 - [ ] **A49** `lib/design` is one folder of 104 files (39k lines): plan, layout, ai, technical, rules,
   finishes, pricing. (`lib/` imports no store or component any more and
   `lib/calculator` nothing of `lib/design`: lint rules hold both.)
@@ -223,3 +205,6 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 | The plan reader, the designer and the reviewer ask through one `askClaude` (`lib/ai/claude.ts`); the plan check shares its client | A46 | `001aba2c` |
 | A bay's sides and cut corners are read as slants and cut out of the room's corners; an overall size written as text is two dimension lines | A36 | `ebf12c19` |
 | One product card and drawer, one catalogue header and filters, one customer card on orders, one round2, unused exports removed; the store and worker forms hold different fields and stay two | A48 | `99429f2a` |
+| The dining table's two distances from the sofa — the wanted 1.2 m and the least 1 m — one beside the other in `rules.ts` | A47 | `57df0389` |
+| Tiny toilets keep their WC and tiny bedrooms their bed on the door's spare floor; a wardrobe opens, a basin and a fridge have standing room; 1.6–1.8 m kitchens have a fridge; a machine no bathroom took stands by its water, and one added by hand is tried where it belongs | A5, A11, A12, A13, A21 | `ab0b7fe3` |
+| The furniture budget held for the whole flat, the AI designer's too; pictures, mirrors and taps between their wall's ends; curtains drawn in beside what stands there; no wall cabinets without a run; no TV over a unit taller than 90 cm | A8, A10, A20, A22, A23 | `df198d21` |

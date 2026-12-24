@@ -57,7 +57,7 @@ import {
 } from '@/lib/design/planGeometry';
 import { applySwap, matchProducts, rehung, type CatalogProduct } from '@/lib/design/matcher';
 import { isAutoRoomName, nextRoomName, withRoomNames } from '@/lib/design/roomNames';
-import { placeAdditional } from '@/lib/design/autoLayout';
+import { placeAdditional, roomsForPiece } from '@/lib/design/autoLayout';
 import { getArchetype } from '@/lib/design/catalog';
 import { addOpening as addOpeningTo, mirrorHinge, mirrorSwing, moveOpening as moveOpeningIn, moveOpeningToWall as moveOpeningToWallIn, removeOpening as removeOpeningFrom, setOpeningProduct as setOpeningProductIn, setOpeningWall as setOpeningWallIn, twinOf, updateOpening as updateOpeningIn, withOpeningProducts, type WallTarget } from '@/lib/design/openings';
 import { addWalls, ensureWalls, moveNode as moveWallNodeIn, moveWallEnd as moveWallEndIn, offsetWall as offsetWallIn, offsetWallAlone as offsetWallAloneIn, planWallThickness, rebuildRooms, moveRooms as moveRoomsIn, roomCluster, resizeWall as resizeWallIn, updateWall as updateWallIn, wallsBoundingRoom, wallsForRectangle, withBounds } from '@/lib/design/walls';
@@ -1693,8 +1693,8 @@ function createDesignStore(storageName: string | null): DesignStoreBound {
               : archetype.size;
           // A free spot when there is one, so a click without moving already lands; otherwise
           // the middle of the room, shown red until the pointer carries it somewhere it fits.
-          // For the whole flat, the rooms are tried largest first and the first with space wins.
-          const candidates = roomId ? plan.rooms.filter((r) => r.id === roomId) : [...plan.rooms].sort((a, b) => b.areaM2 - a.areaM2);
+          // For the whole flat, the rooms the piece belongs in are tried first and the first with space wins.
+          const candidates = roomId ? plan.rooms.filter((r) => r.id === roomId) : roomsForPiece(kind, plan.rooms);
           if (candidates.length === 0) return null;
           let room = candidates[0];
           let found: PlacedItem | null = null;

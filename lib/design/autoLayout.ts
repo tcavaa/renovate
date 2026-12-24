@@ -757,6 +757,21 @@ function fridgeFronts(placed: readonly PlacedItem[]): Box[] {
 const WASHER_FALLBACK_ROOMS: RoomType[] = ['hallway', 'kitchen', 'balcony'];
 
 /**
+ * The rooms a piece added to the whole flat is tried in, in turn: the ones whose program has its kind
+ * of piece (a bathroom for a washing machine, then where the engine stands one no bathroom took), then
+ * the rest; the largest first of each. By size alone a machine went to the living room.
+ */
+export function roomsForPiece(kind: string, rooms: readonly PlanRoom[]): PlanRoom[] {
+  const slot = getArchetype(kind)?.slot;
+  const rank = (room: PlanRoom): number => {
+    if ((ROOM_PROGRAMS[room.type] ?? []).some((e) => getArchetype(e.kind)?.slot === slot)) return 0;
+    const fallback = slot === 'washer' ? WASHER_FALLBACK_ROOMS.indexOf(room.type) : -1;
+    return fallback >= 0 ? 1 + fallback : 1 + WASHER_FALLBACK_ROOMS.length;
+  };
+  return [...rooms].sort((a, b) => rank(a) - rank(b) || b.areaM2 - a.areaM2);
+}
+
+/**
  * A balcony laid out with the flat's washing machine (`layoutPlan`'s last resort): the machine
  * against a wall first, then the balcony's own program round it, from the balcony's own draw. Null
  * where no wall of it takes the machine.
