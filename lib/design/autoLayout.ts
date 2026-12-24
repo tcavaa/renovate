@@ -677,11 +677,14 @@ export function layoutPlan(rooms: PlanRoom[], given: LayoutOptions = {}): Placed
       // to keep (a flat keeps its washing machine).
       const whole = rooms.find((r) => r.id === area.room.id);
       const corner = whole ? kitchenCornerFloor(whole, placed) : [];
+      const water = washerWater(area.room, placed, options);
+      // A kitchen no run was laid in, with no pipe marked, has no water for it: the balcony's then.
+      if (type === 'kitchen' && water.length === 0) continue;
       const washer =
         // Off the floor the fridge's door opens onto besides, where there is such a wall.
-        additionalPiece(area.room, 'washer', placed, undefined, [...area.obstacles, ...corner, ...fridgeFronts(placed)], false) ??
-        (corner.length > 0 ? additionalPiece(area.room, 'washer', placed, undefined, [...area.obstacles, ...corner], false) : null) ??
-        placeAdditional(area.room, 'washer', placed, undefined, area.obstacles);
+        additionalPiece(area.room, 'washer', placed, undefined, [...area.obstacles, ...corner, ...fridgeFronts(placed)], false, water) ??
+        (corner.length > 0 ? additionalPiece(area.room, 'washer', placed, undefined, [...area.obstacles, ...corner], false, water) : null) ??
+        additionalPiece(area.room, 'washer', placed, undefined, area.obstacles, true, water);
       if (washer) {
         placed.push({ ...washer, id: `${area.room.id}-${area.idPrefix}washer-0` });
         break;
@@ -725,6 +728,19 @@ function areasOfType(rooms: PlanRoom[], type: RoomType, options: LayoutOptions):
     const keepouts = options.respectDoorSwing === false ? [] : doorKeepouts(room, roomEdges(room.polygon));
     return parts.filter((part) => part.type === type).map((part) => ({ room: partRoom(room, part), obstacles: [...obstacles, ...keepouts], idPrefix: `${partName(part)}-` }));
   });
+}
+
+/**
+ * Where a washing machine that no bathroom took finds its water: the technical points it wants in the
+ * room, else the kitchen's run — laid by its water — at its ends and its middle. By its own rule alone it
+ * stood on the wall it had most room on, in a studio by the dining table and the sofa.
+ */
+function washerWater(room: PlanRoom, placed: readonly PlacedItem[], options: LayoutOptions): TechnicalAnchor[] {
+  const points = anchorsFor('washer', options.anchors?.[room.id]);
+  if (points.length > 0) return points;
+  return placed
+    .filter((p) => p.roomId === room.id && p.slot === 'kitchen_run')
+    .flatMap((run) => [-0.5, 0, 0.5].map((at) => ({ kind: 'water_supply' as const, point: { x: run.position.x + Math.cos(run.rotation) * run.size.width * at, z: run.position.z - Math.sin(run.rotation) * run.size.width * at } })));
 }
 
 /** The floor before the fridges among `placed` that their doors open onto (`frontFloor`). */
@@ -1190,8 +1206,8 @@ export function placeAdditional(room: PlanRoom, kind: string, existing: PlacedIt
   return additionalPiece(room, kind, existing, size, obstacles, true);
 }
 
-/** `placeAdditional`; with `anywhere` off, only a spot the piece's own rule gives it — never the last resort of any free floor. */
-function additionalPiece(room: PlanRoom, kind: string, existing: PlacedItem[], size: PlacedItem['size'] | undefined, obstacles: Box[], anywhere: boolean): PlacedItem | null {
+/** `placeAdditional`; with `anywhere` off, only a spot the piece's own rule gives it — never the last resort of any free floor; by `anchors`, the pipes it wants, where given. */
+function additionalPiece(room: PlanRoom, kind: string, existing: PlacedItem[], size: PlacedItem['size'] | undefined, obstacles: Box[], anywhere: boolean, anchors: TechnicalAnchor[] = []): PlacedItem | null {
   const registered = getArchetype(kind);
   if (!registered) return null;
   // The spot is found for the real product when its size is known, not for the archetype's
@@ -1211,7 +1227,7 @@ function additionalPiece(room: PlanRoom, kind: string, existing: PlacedItem[], s
       .map((i) => boxFor({ position: i.position, rotation: i.rotation, size: i.size, elevationM: i.elevationM })),
   ];
   const index = placed.filter((i) => i.kind === kind).length;
-  const pose = resolvePose(archetype, index, room, edges, placed, occupied, { exact }) ?? (anywhere ? placeAnywhere(archetype, room, edges, occupied) : null);
+  const pose = resolvePose(archetype, index, room, edges, placed, occupied, { exact, anchors }) ?? (anywhere ? placeAnywhere(archetype, room, edges, occupied) : null);
   if (!pose) return null;
   return {
     id: `${room.id}-${kind}-extra-${index}`,

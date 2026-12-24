@@ -385,6 +385,10 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   room typed bathroom gets none. Where the machine stands the bathroom pass builds its column round
   it, with a dryer on it at the top budget, in any room (`fitBathrooms`, [decor.md](decor.md)) — the
   stacked washer-dryer Nini allows; a laundry closet is not built.
+  In a kitchen it stands by its water (`washerWater`: the pipes marked on the plan, else the run's ends
+  and middle), and a kitchen with neither — a studio's kitchen half no run fitted — is passed over for
+  the balcony. Where the door, the fridge's floor, the corner kept for the run's leg or the table
+  leaves no wall nearer, it stands up to 2.6 m from the run, still in the kitchen half.
 - **The kitchen run keeps 1.2 m of working floor** in front of it (`KITCHEN_CIRCULATION_M`, a
   keepout once the run stands): the table and its chairs go beyond it, the table as far from the
   run as the room allows — the short wall of a long kitchen (`placeCentre`). The run already takes
