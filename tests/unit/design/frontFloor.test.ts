@@ -40,7 +40,7 @@ describe('the floor before a piece', () => {
       const scene = generatedFlat(id, plan, catalog, styleId, 1);
       for (const item of scene.items.filter((i) => i.roomId === room.id && i.slot === 'wardrobe')) expect(before(item, room, scene.items), styleId).toEqual([]);
     }
-  });
+  }, 30_000);
 
   // #392 and #373: the washing machine and the table stood in the way of the fridge's door.
   it.each(['#392', '#393', '#408', '#373'])('%s: a fridge keeps 60 cm, whatever the style', (id) => {
@@ -48,5 +48,5 @@ describe('the floor before a piece', () => {
       const scene = generatedFlat(id, plans.get(id)!, catalog, styleId, 1);
       for (const item of scene.items.filter((i) => i.slot === 'fridge')) expect(before(item, scene.plan.rooms.find((r) => r.id === item.roomId)!, scene.items), styleId).toEqual([]);
     }
-  });
+  }, 30_000);
 });

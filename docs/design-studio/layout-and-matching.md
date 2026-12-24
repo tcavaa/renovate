@@ -48,11 +48,13 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   floor before it free of the wall and of what stands, and stands on no other piece's — chairs, stools
   and a coffee table are moved aside and do not count. In them a piece keeps its kind, and one that is
   only in another's way its own style's products; a basin whose top is off its height and a WC wider
-  than its slot (laid out of the door's sight at that width) are not taken for it. The layout lays a
+  than its slot (laid out of the door's sight at that width) are not taken for it, and the AI designer's
+  pick skips them: it gives way to what is kept clear, not to a preference. The layout lays a
   kitchen's or a studio's table, and the washing machine a kitchen gets, off a fridge's floor where they
-  have another spot (`fridgeFronts`). A bedroom's wardrobe laid with its front taken is looked for
+  have another spot (`fridgeFronts`). A bedroom's wardrobe laid with under 40 cm
+  before it (`LAID_FRONT_SHARE`: a shop's is often 10 cm shallower than its slot) is looked for
   again where it opens — at its usual size on any wall, then smaller (`SMALLER_WARDROBES_M`; decision
-  4, smaller before impossible) — and only where none opens stands as it was (`layWardrobe`). In two of the audit's rooms (#407's 6.4 m² kitchen, #385's
+  4, smaller before impossible), never facing the bed from its foot — and only where none opens stands as it was (`layWardrobe`). In two of the audit's rooms (#407's 6.4 m² kitchen, #385's
   studio) the fridge has less in every draw; small bathrooms leave a basin 35-45 cm.
 - **A WC or a bed on a door's clear floor, last** (decision 12's last clause — `DOOR_FLOOR_LAST_RESORT`,
   `doorLeastFloor` in `rules.ts`, `doorStillWorks` in `composition.ts`): only where a toilet or a
@@ -387,7 +389,7 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   stacked washer-dryer Nini allows; a laundry closet is not built.
   In a kitchen it stands by its water (`washerWater`: the pipes marked on the plan, else the run's ends
   and middle), and a kitchen with neither — a studio's kitchen half no run fitted — is passed over for
-  the balcony. Where the door, the fridge's floor, the corner kept for the run's leg or the table
+  the balcony. It is not drawn there where it would stand in the fridge's door. Where the door, the fridge's floor, the corner kept for the run's leg or the table
   leaves no wall nearer, it stands up to 2.6 m from the run, still in the kitchen half.
 - **The kitchen run keeps 1.2 m of working floor** in front of it (`KITCHEN_CIRCULATION_M`, a
   keepout once the run stands): the table and its chairs go beyond it, the table as far from the
@@ -1184,6 +1186,12 @@ whole. `lib/design/matcher.ts` is in the coverage gate.
 
 ## Known gaps
 
+- **Floor still short before a piece** (792 audit flats): 75 basins under 45 cm (small bathrooms, the
+  WC opposite), 51 fridges under 60 cm (#407's 6.4 m² kitchen and #385's studio in every draw), 41
+  shop wardrobes at 35–50 cm from the bed.
+- **A studio's washing machine by the table**: with no wall nearer its run it stands up to 2.6 m from
+  it (#386, #393). In the studio, a machine added for the whole flat (`beginAdd`) still starts in the
+  largest room with space, a living room as well.
 - **A small bathroom whose door leaves no floor for a shower stays without one**: #381 r8, #384 r1
   (a 1.46 m door swinging in), #385 r3 and #386 r6 (short by 1–5 cm beside a 72–76 cm door's leaf) —
   84 of the 108 bathrooms without a shower or bath in 792 fixture flats, the other 24 one room 36 cm

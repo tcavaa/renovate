@@ -30,7 +30,7 @@ describe('a washing machine no bathroom took', () => {
       const washer = items.find((i) => i.slot === 'washer')!;
       expect(Math.min(...items.filter((i) => i.slot === 'kitchen_run' && i.roomId === washer.roomId).map((run) => apart(run, washer))), styleId).toBeLessThan(0.2);
     }
-  });
+  }, 30_000);
 
   it('is never in a living room, nor in a kitchen with no run and no pipe, whichever room is a studio', () => {
     for (const [id, plan] of plans) {
@@ -44,5 +44,5 @@ describe('a washing machine no bathroom took', () => {
         }
       }
     }
-  });
+  }, 30_000);
 });

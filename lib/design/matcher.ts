@@ -397,6 +397,8 @@ export function matchProducts(
         const offer = offerAt(step);
         if (!offer) continue;
         const { chosen, ranked, roomKey, used } = offer;
+        // The designer's pick gives way to what must be kept clear, not to a preference.
+        if (pass.front && options.picks?.[roomKey] != null) continue;
         const piece = spot ? { ...offer.piece, position: spot.position, rotation: spot.rotation } : offer.piece;
         const placed = room ? placeFitting(piece, chosen, ranked, room, others, slots, settled, pass.keepClear, pass.asBuilt, within, pass.front) : { product: chosen, position: piece.position };
         if (!placed) continue;
