@@ -25,6 +25,7 @@ import type Anthropic from '@anthropic-ai/sdk';
 import type { RoomType } from '@/lib/calculator/types';
 import { DEFAULT_CEILING_M, ROOM_TYPES } from '@/lib/calculator/constants';
 import { askClaude, type ClaudeUsage } from '@/lib/ai/claude';
+import { cutCorners, runsAtSlant } from './slants';
 import { detectUnitSystem, parseArea, parseLength } from './measure';
 import { DEFAULT_WALL_M, solvePlan, withLines, type InkEdge, type NormBox, type PrintedDimension, type RoughRoom, type SolveResult } from './planSolver';
 import { SOLID, assignCells, boundaryRuns, ownerAt, roomAnchor, wallsFromRuns, type BoundaryRun, type Grid } from './planGrid';
@@ -118,6 +119,12 @@ export interface AiDimension {
   at: number;
 }
 
+/** A wall that runs neither across nor down: its two ends on the inner face. */
+export interface AiSlant {
+  from: AiPoint;
+  to: AiPoint;
+}
+
 export interface AiPlanReading {
   unitSystem: 'imperial' | 'metric';
   rooms: AiRoom[];
@@ -126,6 +133,8 @@ export interface AiPlanReading {
   dimensions?: AiDimension[];
   /** Absent in readings recorded before solid blocks were read. */
   voids?: AiVoid[];
+  /** Walls at a slant, each across a corner of its room. Absent in readings recorded before they were read. */
+  slants?: AiSlant[];
   /** The area of the whole flat as the drawing prints it ("54.6 m²"). Absent in older readings. */
   totalAreaLabel?: string | null;
   /** The flat's area without its balconies and terraces, when the drawing prints that too. Absent in older readings. */
@@ -150,7 +159,7 @@ const BOX_PROPERTIES = { x0: { type: 'number' }, y0: { type: 'number' }, x1: { t
 const PLAN_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['unitSystem', 'rooms', 'voids', 'openings', 'dimensions', 'totalAreaLabel', 'interiorAreaLabel', 'notes'],
+  required: ['unitSystem', 'rooms', 'slants', 'voids', 'openings', 'dimensions', 'totalAreaLabel', 'interiorAreaLabel', 'notes'],
   properties: {
     unitSystem: { type: 'string', enum: ['imperial', 'metric'], description: 'Which units the drawing is annotated in.' },
     rooms: {
@@ -185,6 +194,19 @@ const PLAN_SCHEMA = {
               },
             },
           },
+        },
+      },
+    },
+    slants: {
+      type: 'array',
+      description: 'Every wall that runs at a slant, neither across nor down: the two sides of a bay window, a corner cut off. Empty when there are none.',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['from', 'to'],
+        properties: {
+          from: { ...POINT_SCHEMA, description: 'One end of the slanted wall, on its inner face, on the ruler.' },
+          to: { ...POINT_SCHEMA, description: 'The other end, on the ruler.' },
         },
       },
     },
@@ -248,7 +270,7 @@ const SYSTEM_PROMPT = `You read architectural floor plans for a home-design tool
 
 1. **Rooms.** Report every room and space of the flat: rooms, kitchens, bathrooms, toilets, hallways and corridors, closets, storage, balconies and terraces. A space with a label is a room; an unlabelled corridor or entrance hall the doors open off is a room too (a hallway). Do not merge two rooms because the wall between them is thin, do not split a room because furniture stands in it, and do not invent a room where there is only furniture. One space labelled as two things at once ("Living Room and Kitchen", "Kitchen-Dining-Living") is one room of type studio.
 
-2. **Room shape.** Give each room as rectangles ("parts") that together cover exactly its floor, from the inner face of one wall to the inner face of the opposite one. A rectangular room is one part. An L-shaped room is two parts — the main body, then the leg that sticks out — a T or U shape three. Parts must not overlap each other, within a room or between rooms. Where two rooms share a wall, their edges sit either side of that same wall; where a room opens onto another with no wall, their edges meet on the line where one ends and the other begins — a thin or dashed line across open floor, a change of floor pattern, or the line of a wall's end carried on. A staircase is floor: its footprint belongs to the room it starts in.
+2. **Room shape.** Give each room as rectangles ("parts") that together cover exactly its floor, from the inner face of one wall to the inner face of the opposite one. A rectangular room is one part. An L-shaped room is two parts — the main body, then the leg that sticks out — a T or U shape three. Parts must not overlap each other, within a room or between rooms. Where two rooms share a wall, their edges sit either side of that same wall; where a room opens onto another with no wall, their edges meet on the line where one ends and the other begins — a thin or dashed line across open floor, a change of floor pattern, or the line of a wall's end carried on. A staircase is floor: its footprint belongs to the room it starts in. A wall that runs at a slant — the side of a bay window, a corner cut off — cuts a corner off a rectangle: give the part its full rectangle, as if that corner were square, reaching as far as the slant's farthest ends (a bay's part is as wide as its mouth and as deep as its front), and report the slanted wall in slants with its two ends. Windows in it are openings like any other, from and to on the slanted wall. The arc of a door or a slanted line of furniture is not a slanted wall.
 
 3. **Solid blocks.** A column, a shaft or duct (a small box, usually hatched, crossed or filled, in a corner or against a wall — or a corner of a bathroom or kitchen boxed off by its own thin walls), a chimney — anything solid standing in or against a room — is not floor. Report each in voids as its own rectangle, edge to edge, and do not count it as a room. Kitchen counters, cupboards, wardrobes, baths and other furniture and fixtures are not solid blocks.
 
@@ -256,6 +278,7 @@ const SYSTEM_PROMPT = `You read architectural floor plans for a home-design tool
    - A **dimension line**: a size between two arrows or tick marks, with extension lines running to the walls — usually chained along the outside of the plan, often with an overall size beyond the chain. Report every one in dimensions: each segment of a chain on its own, and the overall too. axis is across when it measures left to right, down when top to bottom; from and to are where its two ends are along that axis on the ruler (x for across, y for down) — where the arrows or ticks are, which is where the extension lines meet the walls; at is where the dimension line itself is drawn on the other axis (its y for across, its x for down). Do not attach these to rooms.
    - A **scale bar**: a short line or a strip of alternating blocks away from the plan with metres or feet beside it ("0 1 2 5 m"). Report it in dimensions too, once and over its full length: from its zero to its last mark, label the length at the last mark with its unit ("5 m"). Not a north arrow, and not a scale written as a ratio ("1:100").
    - A **size written in a room** (or in a table of rooms by name) with no dimension line — "3.50 x 4.20", "Bed 01: 3.5 x 3.0m": that room's clear inside size. Put it on the room's part, widthLabel for across and depthLabel for down, matching the two numbers to the room's shape.
+   - The **size of the whole building** written as text with no dimension line ("Size: 13.8 x 7.0m"): report it in dimensions as two lines, one across and one down, each from the outer face of the first outer wall to the outer face of the last, at the plan's own edge; the longer number goes with the longer side.
    - An **area printed in a room** (or beside its name in a table) — "10.8 m²", "10,8 მ²", "116 sq ft": copy it into that room's areaLabel exactly as printed. It is the area of that room's floor, wall face to wall face, so the room's parts should cover about that much: when the rectangles you have drawn are far from the printed area, look again at where the room ends. An area of the whole flat — a total, a line in a summary table — belongs to no room: copy it into totalAreaLabel (the total that counts every room drawn, balconies included, when several are printed), and never into a room. Many drawings carry a small table with the flat's number and three areas — the inside, the balcony (or "summer" area) and their sum: the inside goes to interiorAreaLabel, the sum to totalAreaLabel, and the balcony's to the balcony's own areaLabel when the flat has one balcony.
 
 5. **Openings.** Every door, window, archway, open connection and balcony railing, each once:
@@ -333,7 +356,7 @@ export async function reviewPlanReading(request: AiPlanRequest, review: AiPlanRe
     { type: 'image', source: { type: 'base64', media_type: 'image/png', data: review.drawnBase64 } },
     {
       type: 'text',
-      text: `The first image is a floor plan; the second is the same image with a first reading of it drawn over: every room rectangle outlined in violet with its room's number in a corner (${rooms}), solid blocks in grey, doors red, windows blue, archways and open connections orange, railings green. The reading itself:
+      text: `The first image is a floor plan; the second is the same image with a first reading of it drawn over: every room rectangle outlined in violet with its room's number in a corner (${rooms}), solid blocks in grey, doors red, windows blue, archways and open connections orange, railings green, slanted walls as thick violet lines across a rectangle's corner. The reading itself:
 
 ${JSON.stringify(review.reading)}
 
@@ -428,7 +451,13 @@ export function normaliseReading(reading: AiPlanReading): AiPlanReading {
     .map((v) => ({ box: box(v.box) }))
     .filter((v) => v.box.x1 - v.box.x0 > 0.004 && v.box.y1 - v.box.y0 > 0.004 && (v.box.x1 - v.box.x0) * (v.box.y1 - v.box.y0) < 0.03);
 
-  return { unitSystem: reading.unitSystem === 'imperial' ? 'imperial' : 'metric', rooms, voids, openings, dimensions, ...(reading.totalAreaLabel !== undefined ? { totalAreaLabel: label(reading.totalAreaLabel) } : {}), ...(reading.interiorAreaLabel !== undefined ? { interiorAreaLabel: label(reading.interiorAreaLabel) } : {}), notes: label(reading.notes) };
+  const slants = (reading.slants ?? []).flatMap((s) => {
+    const from = point(s?.from);
+    const to = point(s?.to);
+    return from && to ? [{ from, to }] : [];
+  });
+
+  return { unitSystem: reading.unitSystem === 'imperial' ? 'imperial' : 'metric', rooms, ...(slants.length > 0 ? { slants } : {}), voids, openings, dimensions, ...(reading.totalAreaLabel !== undefined ? { totalAreaLabel: label(reading.totalAreaLabel) } : {}), ...(reading.interiorAreaLabel !== undefined ? { interiorAreaLabel: label(reading.interiorAreaLabel) } : {}), notes: label(reading.notes) };
 }
 
 // ---------------------------------------------------------------------------
@@ -580,9 +609,10 @@ export function buildPlanFromReading(reading: AiPlanReading, options: BuildOptio
       if (opening.kind === 'open') openPairs.add(pairKey(a, b));
       if (opening.kind === 'door' || opening.kind === 'archway') passagePairs.add(pairKey(a, b));
     }
-    const walls = splitAtJunctions(
+    const square = splitAtJunctions(
       wallsFromRuns(runs, thicknessOf, (run) => openStretches(run, { ink, solve: solved, thicknessOf, openPairs, passagePairs }))
     );
+    const walls = cutCorners(square, (reading.slants ?? []).map((s) => ({ from: solved.toPlan(s.from), to: solved.toPlan(s.to) })));
 
     // The rooms those walls enclose, each given back its reading. The inside of a solid block
     // is a face of the wall graph too when the block is big, and is nobody's room.
@@ -1093,7 +1123,7 @@ function placeReadOpenings(rooms: PlanRoom[], reading: AiPlanReading, context: P
       other = null;
     }
 
-    const choice = chooseEdge(room, other, read.side, mid, rooms, thicknessBehind);
+    const choice = chooseEdge(room, other, read.side, mid, runsAtSlant(fromPlan, toPlan), rooms, thicknessBehind);
     if (!choice) continue;
     const { edge } = choice;
     // The wall decides who is behind it, not the reading: a "window to the outside" in the wall
@@ -1224,7 +1254,7 @@ function placeReadOpenings(rooms: PlanRoom[], reading: AiPlanReading, context: P
     if (!holdsRailings(room)) continue;
     for (const thin of thinSides) {
       if (thin.room !== index) continue;
-      const choice = chooseEdge(room, null, thin.side, solve.toPlan(thin.mid), rooms, thicknessBehind);
+      const choice = chooseEdge(room, null, thin.side, solve.toPlan(thin.mid), false, rooms, thicknessBehind);
       if (!choice || choice.behind || INWARD[thin.side].x * choice.edge.inward.x + INWARD[thin.side].z * choice.edge.inward.z < 0.9) continue;
       if (room.openings.some((o) => o.wallIndex === choice.edge.index)) continue;
       room.openings.push({
@@ -1300,6 +1330,7 @@ function chooseEdge(
   other: PlanRoom | null,
   side: PlanSide,
   point: Vec2,
+  slanted: boolean,
   rooms: PlanRoom[],
   thicknessBehind: (room: PlanRoom, edge: PlanEdge) => number
 ): { edge: PlanEdge; behind: PlanRoom | null } | null {
@@ -1311,7 +1342,8 @@ function chooseEdge(
     if (distance > 1.5) continue;
     const t = thicknessBehind(room, edge);
     const behind = rooms.find((r) => r !== room && facingEdge(r, edge, near, t)) ?? null;
-    const onSide = edge.inward.x * wanted.x + edge.inward.z * wanted.z > 0.9;
+    // An opening drawn at a slant is in a slanted wall, whichever side it was called.
+    const onSide = slanted ? !isSquare(edge) : edge.inward.x * wanted.x + edge.inward.z * wanted.z > 0.9;
     const score =
       distance +
       (onSide ? 0 : 0.6) +
@@ -1319,6 +1351,11 @@ function chooseEdge(
     if (!best || score < best.score) best = { edge, behind, score };
   }
   return best ? { edge: best.edge, behind: best.behind } : null;
+}
+
+/** Whether an edge runs across or down, as the ink is read. */
+function isSquare(edge: PlanEdge): boolean {
+  return Math.max(Math.abs(edge.dir.x), Math.abs(edge.dir.z)) > 0.99;
 }
 
 /** The point of `edge` nearest to `point`. */
@@ -1376,6 +1413,8 @@ interface EdgeGap {
  * little between lines the printed sizes and areas moved, and a door is not wider for that.
  */
 function edgeGaps(ink: InkImage, solve: SolveResult, edge: PlanEdge, thickness: number): EdgeGap[] {
+  // A slanted wall's ink is not read: its openings stay where they were seen.
+  if (!isSquare(edge)) return [];
   // The wall's centreline, half its thickness behind the room's face.
   const out = { x: -edge.inward.x * (thickness / 2), z: -edge.inward.z * (thickness / 2) };
   const a = solve.toImage({ x: edge.a.x + out.x, z: edge.a.z + out.z });

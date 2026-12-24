@@ -163,7 +163,7 @@ async function withRuler(bytes: Buffer): Promise<Buffer | null> {
  * The image the model was sent with a reading of it drawn over, for the second look
  * (`aiPlan.reviewPlanReading`): every room rectangle outlined in violet and numbered in its
  * corner (the room's place in the reading, from 1), solid blocks in grey, doors red, windows
- * blue, archways and open connections orange, railings green. Null when it cannot be drawn.
+ * blue, archways and open connections orange, railings green, slanted walls as thick violet lines. Null when it cannot be drawn.
  */
 export async function withReadingDrawn(vision: VisionInput, reading: AiPlanReading): Promise<string | null> {
   try {
@@ -191,6 +191,9 @@ export async function withReadingDrawn(vision: VisionInput, reading: AiPlanReadi
         marks.push(rulerLabel(String(r + 1), px(x0) + stroke + size * 0.8, py(y0) + stroke + size * 1.25, 'middle', size, '#7c3aed'));
       }
     });
+    for (const s of reading.slants ?? []) {
+      marks.push(`<line x1="${px(s.from.x)}" y1="${py(s.from.y)}" x2="${px(s.to.x)}" y2="${py(s.to.y)}" stroke="#7c3aed" stroke-width="${stroke * 4}" stroke-opacity="0.6"/>`);
+    }
     const colour = { door: '#dc2626', window: '#2563eb', archway: '#ea580c', open: '#ea580c', railing: '#16a34a' } as const;
     for (const o of reading.openings) {
       marks.push(`<line x1="${px(o.from.x)}" y1="${py(o.from.y)}" x2="${px(o.to.x)}" y2="${py(o.to.y)}" stroke="${colour[o.kind]}" stroke-width="${stroke * 2.5}" stroke-linecap="round"${o.kind === 'open' ? ' stroke-dasharray="8 8"' : ''}/>`);

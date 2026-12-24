@@ -496,6 +496,19 @@ neither counts as sealed in; windows go on walls only, never on a separator's op
   windows and railings back onto the drawing through the solve's mapping — the quickest way to
   see a wall off the drawing's wall.
 
+## Slanted walls
+
+A bay window's sides and cut-off corners are read on their own (`AiPlanReading.slants`: two ends each),
+because the grid the plan is laid out on knows only walls across and down. The room's rectangles keep
+their corners square and `cutCorners` (`lib/design/slants.ts`) then cuts them: the two walls meeting at
+the corner are shortened to the slant's ends, or go when the slant takes all of one, and the slant is a
+wall between them. It is done inside the area fit, so a room with a bay still measures what is printed
+in it. Only a corner of two walls is cut. An opening drawn at a slant goes into a slanted wall; the ink
+is not read along one, so its width is the reader's own.
+
+A building's overall size written as text ("Size: 13.8 x 7.0m") is reported as two dimension lines
+from outer face to outer face.
+
 ## What the reader was not sure of
 
 The upload card says so whether or not the plan has a size: the rooms marked `lowConfidence` by name,
