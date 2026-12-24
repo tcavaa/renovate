@@ -9,8 +9,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
  */
 
 const memory = new Map<string, string>();
-let saveCalculatorProject: typeof import('@/lib/calculator/saveProject').saveCalculatorProject;
-let saveDesign: typeof import('@/lib/design/saveDesign').saveDesign;
+let saveCalculatorProject: typeof import('@/store/saveProject').saveCalculatorProject;
+let saveDesign: typeof import('@/store/saveDesign').saveDesign;
 let calcStores: typeof import('@/store/calculatorStore');
 let designStores: typeof import('@/store/designStore');
 let sig: typeof import('@/lib/flow/autosaveSignature');
@@ -25,8 +25,8 @@ beforeAll(async () => {
       return memory.size;
     },
   });
-  ({ saveCalculatorProject } = await import('@/lib/calculator/saveProject'));
-  ({ saveDesign } = await import('@/lib/design/saveDesign'));
+  ({ saveCalculatorProject } = await import('@/store/saveProject'));
+  ({ saveDesign } = await import('@/store/saveDesign'));
   calcStores = await import('@/store/calculatorStore');
   designStores = await import('@/store/designStore');
   sig = await import('@/lib/flow/autosaveSignature');

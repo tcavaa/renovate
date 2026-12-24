@@ -15,7 +15,7 @@ import type { CatalogProduct } from '@/lib/design/matcher';
 import type { ShelfData } from '@/lib/design/shelf';
 import { nearestSlug, subtreeOfSlugs, type CategoryTree } from '@/lib/catalog/tree';
 import { loadCategoryTree, loadShelf } from '@/lib/catalog/queries';
-import type { PartnerStore } from '@/hooks/useDesignCatalog';
+import type { PartnerStore } from '@/lib/design/catalogWire';
 
 export interface DesignCatalog {
   products: CatalogProduct[];

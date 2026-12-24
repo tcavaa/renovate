@@ -8,7 +8,7 @@ import { useCalculatorStore } from '@/store/calculatorStore';
 import { calculatorEntryHref } from '@/lib/calculator/steps';
 import { useProjectId } from '@/components/projects/ProjectGate';
 import { designResumeStep } from '@/lib/flow/resume';
-import { handOffToDesign } from '@/lib/flow/openProject';
+import { handOffToDesign } from '@/store/openProject';
 import { designStepHref } from '@/lib/design/steps';
 import { useT } from '@/lib/i18n/client';
 

@@ -20,7 +20,7 @@ import { calculatorStepLabels, formatM2L } from '@/lib/i18n/labels';
 import { fill } from '@/lib/admin/list';
 import { cn, formatGEL, TIME_ZONE } from '@/lib/utils';
 import type { Dictionary } from '@/lib/i18n';
-import type { StudioStep } from '@/store/designStore';
+import type { StudioStep } from '@/lib/design/steps';
 
 export type HubJourney = 'calculator' | 'design';
 /** What the hub shows: the projects, the renders (`?view=renders`), the orders (`?view=orders`) or the person's own 3D pieces (`?view=models`). */

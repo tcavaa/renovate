@@ -1,8 +1,19 @@
 import type { DesignCost, FloorPlan } from '@/lib/design/types';
-import type { CheckoutPart } from '@/components/checkout/CheckoutDialog';
+import type { CheckoutKind } from '@/lib/finance/money';
 import { orderedLines, type ProductLine } from '@/lib/design/pricing';
 import { localizedName, type Locale } from '@/lib/i18n/labels';
 import { orderedCalculationLines, type CalculationInput } from '@/lib/summary/calculatorSheet';
+
+/** One half of a project as the dialog lists it: the products it would send. */
+export interface CheckoutPart {
+  kind: CheckoutKind;
+  /**
+   * `unitPrice` lets a line partly ordered before be shown as the units still to send, priced
+   * as the server prices them; `furniture` puts it under furniture rather than building
+   * materials (the budget line's `bucket`).
+   */
+  lines: Array<{ key: string; productId: number | null; name: string; qty: number; unitPrice?: number; total: number; where: string | null; furniture: boolean }>;
+}
 
 /**
  * The two halves of a project as the checkout dialog lists them. Both summary pages build the

@@ -69,7 +69,7 @@ export interface SavedProjectInput {
   status: 'draft' | 'saved' | 'submitted';
   /** The row's last write (ms). */
   updatedAt: number;
-  /** Each half's revision: what a browser's cache of it is compared with, and what a save is made from (`lib/flow/projectSync`). */
+  /** Each half's revision: what a browser's cache of it is compared with, and what a save is made from (`store/projectSync`). */
   calculatorRev: number;
   designRev: number;
   rooms: Room[];

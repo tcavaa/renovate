@@ -2,7 +2,8 @@
 
 import { StepStrip } from '@/components/flow/StepStrip';
 import { useT } from '@/lib/i18n/client';
-import { useDesignStore, type StudioStep } from '@/store/designStore';
+import { useDesignStore } from '@/store/designStore';
+import type { StudioStep } from '@/lib/design/steps';
 import { designStepHref, designStepOrder, walkedStep } from '@/lib/design/steps';
 import { useProjectId } from '@/components/projects/ProjectGate';
 

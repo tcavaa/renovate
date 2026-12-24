@@ -22,7 +22,7 @@ import { useCalculatorPlanStore, useDesignActions } from '@/store/designStore';
 import { useCalculatorPlan } from '@/hooks/useCalculatorPlan';
 import { useT } from '@/lib/i18n/client';
 import { calculatorStepHref } from '@/lib/calculator/steps';
-import { saveCalculatorProject } from '@/lib/calculator/saveProject';
+import { saveCalculatorProject } from '@/store/saveProject';
 import { HOME_STATES } from '@/lib/calculator/constants';
 import { buildsPartitions } from '@/lib/design/partitions';
 import { useProjectId } from '@/components/projects/ProjectGate';

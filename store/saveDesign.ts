@@ -14,10 +14,10 @@
 
 import { useDesignStore } from '@/store/designStore';
 import { activeProjectId } from '@/store/projectScope';
-import { markClean } from '@/lib/flow/projectSync';
+import { markClean } from '@/store/projectSync';
 import { DesignGeneratingError, enqueueSave, newSaveId, ProjectChangedError, useSaveProblems } from '@/lib/flow/saveQueue';
 import { DESIGN_GENERATING } from '@/lib/design/generationJob';
-import type { SavedRow } from '@/lib/calculator/saveProject';
+import type { SavedRow } from '@/store/saveProject';
 import type { DesignVersion } from '@/lib/design/types';
 import { jsonBody } from '@/lib/flow/jsonBody';
 import type { GoneProduct } from '@/lib/projects/goneProducts';

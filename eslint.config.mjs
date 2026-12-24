@@ -34,6 +34,14 @@ export default defineConfig([
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none', ignoreRestSiblings: true }],
     },
   },
+  {
+    // lib/ is what the stores and the components are built on: it knows neither. Code that reads a
+    // store lives in store/, code that draws in components/.
+    files: ['lib/**/*.ts', 'lib/**/*.tsx'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ group: ['@/store/*', '@/components/*', '@/app/*', '@/hooks/*'], message: 'lib/ does not import stores, components, hooks or routes.' }] }],
+    },
+  },
   globalIgnores([
     '.next/**',
     '.next-build/**',

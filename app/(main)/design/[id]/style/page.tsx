@@ -27,13 +27,13 @@ import { PlanBadge } from '@/components/plans/PlanBadge';
 import { usePlanStore } from '@/store/planStore';
 import type { PlanFeature } from '@/lib/plans/plans';
 import { MAX_AI_GENERATIONS } from '@/lib/design/aiProposal';
-import { dropCachedCopy } from '@/lib/flow/projectSync';
+import { dropCachedCopy } from '@/store/projectSync';
 import { fill } from '@/lib/admin/list';
 
 import { totalFloorAreaM2 } from '@/lib/design/planGeometry';
 import { scoreQuiz } from '@/lib/design/styleQuiz';
 import { designStepHref, designStepCount, designStepPosition, previousStepHref, technicalComesFirst } from '@/lib/design/steps';
-import { saveDesign } from '@/lib/design/saveDesign';
+import { saveDesign } from '@/store/saveDesign';
 
 /**
  * What the overlay is showing: the engine's flat being opened, or the server's job at its stage —

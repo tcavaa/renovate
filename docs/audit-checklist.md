@@ -43,7 +43,8 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 - [ ] **A47** Rules stated twice with different numbers: dining to sofa 1.0 and 1.2 m. (Door width,
   railing and ceiling have one number each now: `openingDefaults.ts`, `DEFAULT_CEILING_M`.)
 - [ ] **A49** `lib/design` is one folder of 104 files (39k lines): plan, layout, ai, technical, rules,
-  finishes, pricing. `lib/` imports stores and components; `lib/design` and `lib/calculator` import each other.
+  finishes, pricing. `lib/design` and `lib/calculator` import each other. (`lib/` imports no store or
+  component any more, and a lint rule holds it.)
 
 ## Top 10 by urgency
 

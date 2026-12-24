@@ -7,9 +7,10 @@ import { Button } from '@/components/ui/button';
 import { fill } from '@/lib/admin/list';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { localizedName } from '@/lib/i18n/labels';
-import { saveCalculatorProject } from '@/lib/calculator/saveProject';
-import { saveDesign } from '@/lib/design/saveDesign';
-import { forgetHalf, type ProjectHalf } from '@/lib/flow/projectSync';
+import { saveCalculatorProject } from '@/store/saveProject';
+import { saveDesign } from '@/store/saveDesign';
+import { forgetHalf } from '@/store/projectSync';
+import type { ProjectHalf } from '@/lib/flow/saveQueue';
 import { problemOf, unseenGoneProducts, useSaveProblems } from '@/lib/flow/saveQueue';
 import { CALCULATOR_HUB_HREF } from '@/lib/calculator/steps';
 import { DESIGN_HUB_HREF } from '@/lib/design/steps';
@@ -17,7 +18,7 @@ import { usePlanStore } from '@/store/planStore';
 
 /**
  * Says so when a half of the open project could not be saved, and offers the way out. The work
- * is never at risk meanwhile: it stays in this browser, marked unsaved (`lib/flow/projectSync`).
+ * is never at risk meanwhile: it stays in this browser, marked unsaved (`store/projectSync`).
  *
  *  - **Changed elsewhere** — the half was saved from another tab or computer since this copy
  *    was opened, and the server refused to write an older copy over it: take the latest

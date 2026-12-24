@@ -12,7 +12,7 @@
 import type { CalculatorStepNumber, HomeState } from '@/lib/calculator/types';
 import { CALCULATOR_STEPS } from '@/lib/calculator/steps';
 import type { DesignMode } from '@/lib/design/types';
-import type { StudioStep } from '@/store/designStore';
+import type { StudioStep } from '@/lib/design/steps';
 import { designStepOrder, walkedStep } from '@/lib/design/steps';
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, Math.round(value)));

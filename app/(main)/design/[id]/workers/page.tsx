@@ -15,7 +15,7 @@ import { useProjectId } from '@/components/projects/ProjectGate';
 import { useRateBook } from '@/hooks/useRateBook';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { formatM2L, localizedName, orderStatusLabel, workerSpecialtyLabel, workTypeLabel } from '@/lib/i18n/labels';
-import { saveDesign } from '@/lib/design/saveDesign';
+import { saveDesign } from '@/store/saveDesign';
 import type { OrderStatus } from '@/lib/finance/money';
 import { priceScene } from '@/lib/design/pricing';
 import { designStepHref, designStepCount, designStepPosition } from '@/lib/design/steps';

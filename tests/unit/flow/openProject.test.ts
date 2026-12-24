@@ -5,7 +5,7 @@ import type { Room } from '@/lib/calculator/types';
 import type { SavedProjectInput } from '@/lib/projects/saved';
 
 /**
- * Opening a project in the browser (`lib/flow/openProject`) and carrying a calculation into 3D:
+ * Opening a project in the browser (`store/openProject`) and carrying a calculation into 3D:
  *
  *  - each half opens from this browser's cache when that is current (unsaved work, or at the
  *    row's revision) and from the row otherwise — with its locks, its step and where it was;
@@ -15,8 +15,8 @@ import type { SavedProjectInput } from '@/lib/projects/saved';
  */
 
 const memory = new Map<string, string>();
-let flow: typeof import('@/lib/flow/openProject');
-let sync: typeof import('@/lib/flow/projectSync');
+let flow: typeof import('@/store/openProject');
+let sync: typeof import('@/store/projectSync');
 let stores: { calc: typeof import('@/store/calculatorStore'); design: typeof import('@/store/designStore') };
 
 beforeAll(async () => {
@@ -29,8 +29,8 @@ beforeAll(async () => {
       return memory.size;
     },
   });
-  flow = await import('@/lib/flow/openProject');
-  sync = await import('@/lib/flow/projectSync');
+  flow = await import('@/store/openProject');
+  sync = await import('@/store/projectSync');
   stores = { calc: await import('@/store/calculatorStore'), design: await import('@/store/designStore') };
 });
 

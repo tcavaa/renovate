@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { packCatalog, unpackCatalog, type DesignCatalogData } from '@/lib/design/catalogWire';
 import type { CatalogProduct } from '@/lib/design/matcher';
-import type { PartnerStore } from '@/hooks/useDesignCatalog';
+import type { PartnerStore } from '@/lib/design/catalogWire';
 import { EMPTY_SHELF } from '@/lib/design/shelf';
 
 const BASE = 'https://example.supabase.co/storage/v1/object/public/uploads/';

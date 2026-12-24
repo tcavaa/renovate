@@ -464,7 +464,7 @@ export const projects = pgTable('projects', {
    * How many times each half has been written. A save names the revision it was made from
    * and is refused (409) when the row has moved on — another tab, another computer — instead
    * of writing an older copy over a newer one; the browser's cache of a half is current when
-   * it is at the row's revision (`lib/flow/projectSync`). A rename or an order is neither.
+   * it is at the row's revision (`store/projectSync`). A rename or an order is neither.
    */
   calculatorRev: integer('calculator_rev').default(0).notNull(),
   designRev: integer('design_rev').default(0).notNull(),

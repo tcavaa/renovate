@@ -1,7 +1,7 @@
 /**
  * The plan as an architect's sheet: white rooms, solid black walls, the doors and windows in
  * them, the room labels and the flat's sizes chained outside the walls. The PDF export draws
- * its page with it (`lib/design/planPdfExport`) and the project cards their picture
+ * its page with it (`components/plan/planPdfExport`) and the project cards their picture
  * (`components/projects/PlanDrawing`), so the two cannot drift apart. Plain canvas, no React.
  */
 

@@ -1,5 +1,6 @@
 'use client';
 
+import type { CheckoutPart } from '@/lib/projects/checkoutParts';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, CheckCircle2, ChevronDown, Loader2, Send } from 'lucide-react';
@@ -11,20 +12,9 @@ import { useLocale, useT } from '@/lib/i18n/client';
 import { apiErrorMessage, localizedName } from '@/lib/i18n/labels';
 import { fill } from '@/lib/admin/list';
 import type { CheckoutPreview, CheckoutResult, ProjectOrderState } from '@/lib/finance/orders';
-import { lineTotal, type CheckoutKind } from '@/lib/finance/money';
+import { lineTotal } from '@/lib/finance/money';
 import { round2 } from '@/lib/round';
 import { cn, formatGEL, formatNumber } from '@/lib/utils';
-
-/** One half of a project as the dialog lists it: the products it would send. */
-export interface CheckoutPart {
-  kind: CheckoutKind;
-  /**
-   * `unitPrice` lets a line partly ordered before be shown as the units still to send, priced
-   * as the server prices them; `furniture` puts it under furniture rather than building
-   * materials (the budget line's `bucket`).
-   */
-  lines: Array<{ key: string; productId: number | null; name: string; qty: number; unitPrice?: number; total: number; where: string | null; furniture: boolean }>;
-}
 
 /** Where the thank-you sends the person, and how long it waits first. */
 const ORDERS_HREF = '/profile?view=orders';

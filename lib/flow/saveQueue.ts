@@ -1,13 +1,15 @@
 'use client';
 
 import { create } from 'zustand';
-import type { ProjectHalf } from '@/lib/flow/projectSync';
 import type { GoneProduct } from '@/lib/projects/goneProducts';
+
+/** The half of a project a store, a save or a problem is about. */
+export type ProjectHalf = 'calculator' | 'design';
 
 /**
  * One write at a time per half of a project. The autosave, the summary's "save", the checkout,
  * a photo and a booking all save the same half; each save names the revision it was made from
- * (`lib/flow/projectSync`), so two in flight at once would have the second refused as out of
+ * (`store/projectSync`), so two in flight at once would have the second refused as out of
  * date by the first. They go out one after another instead, each reading the revision the one
  * before it left.
  */

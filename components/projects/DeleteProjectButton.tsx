@@ -6,7 +6,7 @@ import { Loader2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/lib/i18n/client';
 import { apiErrorMessage } from '@/lib/i18n/labels';
-import { forgetProject } from '@/lib/flow/projectSync';
+import { forgetProject } from '@/store/projectSync';
 
 /**
  * Deletes one of the caller's projects. `null` when it went, else the API's error code.

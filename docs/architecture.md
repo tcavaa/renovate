@@ -151,7 +151,8 @@ lib/
                (images, GLB), a texture's colours, GLB optimization (browser + server)
   validations/ zod schemas per payload
   env.ts log.ts email.ts features.ts utils.ts
-store/         calculatorStore.ts designStore.ts projectScope.ts
+store/         calculatorStore.ts designStore.ts projectScope.ts, and what reads and writes them for a
+              whole project: openProject, projectSync, saveProject, saveDesign (lib/ imports no store, a lint rule)
 hooks/         useAutosave useCalculatorPlan useDesignCatalog usePickStores
                useProjectPayments useAccountContact useProducts (+ useCategories) useRateBook
 scripts/       seeds, migrate, 3D/texture pipelines, plan tools (see docs/operations.md, docs/3d-assets.md)

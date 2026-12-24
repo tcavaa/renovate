@@ -56,7 +56,7 @@ calculation in). The strip is `components/design/DesignSteps.tsx`; step URLs com
 - The catalogue is fetched once a page (`hooks/useDesignCatalog.ts` ← `GET /api/design/catalog`,
   packed by `lib/design/catalogWire.ts`, a 304 when the browser's copy is current) and matched on
   the client.
-- Saving: `lib/design/saveDesign.ts` → `POST /api/design/projects`, which reprices every product
+- Saving: `store/saveDesign.ts` → `POST /api/design/projects`, which reprices every product
   line from the catalogue ([project-flow.md §10](../project-flow.md)).
 
 ## The pipeline (`lib/design/` + `lib/design3d/`)

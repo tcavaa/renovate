@@ -23,11 +23,11 @@
  * board) and `design` (the studio).
  */
 
+import type { ProjectHalf } from '@/lib/flow/saveQueue';
 import { useCalculatorStore } from '@/store/calculatorStore';
 import { useCalculatorPlanStore, useDesignStore } from '@/store/designStore';
 import { cleanProjectsOldestFirst, safeLocalStorage, storedProjectIds, SYNC_PREFIX } from '@/lib/flow/storage';
 
-export type ProjectHalf = 'calculator' | 'design';
 
 export interface SyncInfo {
   dirty: boolean;

@@ -19,7 +19,7 @@
  * in memory only, which nothing persists.
  *
  * The server is the truth; these caches are the safety net for work the autosave has not
- * written yet (`lib/flow/projectSync`).
+ * written yet (`store/projectSync`).
  */
 
 import { create, type StoreApi, type UseBoundStore } from 'zustand';

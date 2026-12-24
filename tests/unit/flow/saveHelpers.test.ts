@@ -2,17 +2,17 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FloorPlan } from '@/lib/design/types';
 
 /**
- * What a save names (`lib/calculator/saveProject`, `lib/design/saveDesign`): the revision its
+ * What a save names (`store/saveProject`, `store/saveDesign`): the revision its
  * own copy was made from — kept with the content, never borrowed from another tab — and the
  * previous save when its answer never came back.
  */
 
 const memory = new Map<string, string>();
-let saveCalculatorProject: typeof import('@/lib/calculator/saveProject').saveCalculatorProject;
-let saveDesign: typeof import('@/lib/design/saveDesign').saveDesign;
+let saveCalculatorProject: typeof import('@/store/saveProject').saveCalculatorProject;
+let saveDesign: typeof import('@/store/saveDesign').saveDesign;
 let calcStores: typeof import('@/store/calculatorStore');
 let designStores: typeof import('@/store/designStore');
-let sync: typeof import('@/lib/flow/projectSync');
+let sync: typeof import('@/store/projectSync');
 
 beforeAll(async () => {
   vi.stubGlobal('localStorage', {
@@ -24,11 +24,11 @@ beforeAll(async () => {
       return memory.size;
     },
   });
-  ({ saveCalculatorProject } = await import('@/lib/calculator/saveProject'));
-  ({ saveDesign } = await import('@/lib/design/saveDesign'));
+  ({ saveCalculatorProject } = await import('@/store/saveProject'));
+  ({ saveDesign } = await import('@/store/saveDesign'));
   calcStores = await import('@/store/calculatorStore');
   designStores = await import('@/store/designStore');
-  sync = await import('@/lib/flow/projectSync');
+  sync = await import('@/store/projectSync');
 });
 
 let nextId = 500;
@@ -148,7 +148,7 @@ describe('the design’s kept versions', () => {
     // Not here yet: the placeholder is not written over the saved versions, and nothing can be kept.
     await saveDesign({ draft: true, projectId: id });
     expect(store.getState().saveVersion('too early')).toBe('');
-    const { loadDesignVersions } = await import('@/lib/design/saveDesign');
+    const { loadDesignVersions } = await import('@/store/saveDesign');
     await loadDesignVersions(id);
     expect(store.getState().versions.map((v) => v.id)).toEqual(['v1']);
     await saveDesign({ draft: true, projectId: id });

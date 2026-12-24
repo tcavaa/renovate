@@ -5,7 +5,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useAutosave } from '@/hooks/useAutosave';
 import { useCalculatorStore } from '@/store/calculatorStore';
 import { useCalculatorPlanStore } from '@/store/designStore';
-import { saveCalculatorProject } from '@/lib/calculator/saveProject';
+import { saveCalculatorProject } from '@/store/saveProject';
 import { autosaveSignature, BOARD_SAVED, CALCULATOR_SAVED, pickFields } from '@/lib/flow/autosaveSignature';
 
 /**

@@ -12,7 +12,23 @@
 import type { CatalogProduct } from './matcher';
 import type { SceneStore } from './types';
 import type { ShelfData } from './shelf';
-import type { PartnerStore } from '@/hooks/useDesignCatalog';
+
+export interface PartnerStore {
+  id: number;
+  nameKa: string;
+  nameEn: string | null;
+  nameRu: string | null;
+  descriptionKa: string | null;
+  logoUrl: string | null;
+  websiteUrl: string | null;
+  phone: string | null;
+  address: string | null;
+  city: string | null;
+  rating: number | null;
+  reviewCount: number | null;
+  deliveryDays: number | null;
+  deliveryFeeGel: number | null;
+}
 
 export interface DesignCatalogData {
   products: CatalogProduct[];

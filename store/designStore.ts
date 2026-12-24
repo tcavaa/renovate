@@ -14,6 +14,7 @@
  * records the present before applying the change, so Ctrl+Z always has somewhere to go.
  */
 
+import type { StudioStep } from '@/lib/design/steps';
 import { round2 } from '@/lib/round';
 import { projectScopedStore } from './projectScope';
 import { create, type StateCreator, type StoreApi, type UseBoundStore } from 'zustand';
@@ -113,7 +114,6 @@ import { boilerRoom, withBoilerCabinet } from '@/lib/design/boilerCabinet';
  * style test · 3D design · materials & finishes · budget · find the team. Steps 5 and 6
  * are the same studio page with a different tool in hand.
  */
-export type StudioStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 /** What the undo history remembers: everything that draws or costs. */
 export interface DesignSnapshot {
@@ -169,7 +169,7 @@ interface DesignState {
    * The design's revision on the server this copy was made from (`projects.design_rev`): what a
    * save names, so one made from an older copy than the row's is refused. It lives with the
    * content — a tab, a reload, another tab writing the same cache all carry the revision their
-   * own copy was made from (`lib/flow/projectSync`).
+   * own copy was made from (`store/projectSync`).
    */
   baseRev: number | null;
   /** A save sent and not yet confirmed: if it landed, the next save is not a conflict with itself. */

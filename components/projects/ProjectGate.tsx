@@ -6,8 +6,8 @@ import { Loader2 } from 'lucide-react';
 import { useActiveProject } from '@/store/projectScope';
 import { useCalculatorStore } from '@/store/calculatorStore';
 import { useDesignStore } from '@/store/designStore';
-import { openProjectStores, type Journey } from '@/lib/flow/openProject';
-import { pruneCaches } from '@/lib/flow/projectSync';
+import { openProjectStores, type Journey } from '@/store/openProject';
+import { pruneCaches } from '@/store/projectSync';
 import { claimBrowser } from '@/lib/flow/owner';
 import { calculatorStepFromPath } from '@/lib/calculator/steps';
 import { designStepFromPath } from '@/lib/design/steps';
@@ -54,7 +54,7 @@ export function useOptionalProjectMeta(): ProjectMeta | null {
  *
  * It opens the project in this browser before anything inside it renders: both halves of it
  * into the project's own stores, from this browser's cache when that is current and from the
- * row the server layout read otherwise (`lib/flow/openProject`); then it makes it the open
+ * row the server layout read otherwise (`store/openProject`); then it makes it the open
  * project (`store/projectScope`), so every store hook underneath reads this project and no
  * other. The steps render only once that is done, and only in the browser — what they show
  * lives in the browser's stores, so there is nothing for the server to render for them.

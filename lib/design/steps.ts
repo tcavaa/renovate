@@ -25,7 +25,9 @@
 import type { HomeState } from '@/lib/calculator/types';
 import type { TechnicalCheck } from '@/lib/design/technical';
 import type { DesignMode } from '@/lib/design/types';
-import type { StudioStep } from '@/store/designStore';
+
+/** The studio's steps, in the order they were numbered; which are walked depends on the mode (`designStepOrder`). */
+export type StudioStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 /** The hub: the design's intro and the person's projects. */
 export const DESIGN_HUB_HREF = '/design';

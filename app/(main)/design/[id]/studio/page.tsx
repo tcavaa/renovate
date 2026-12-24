@@ -55,7 +55,7 @@ import { lacksHousing } from '@/lib/design/fitted';
 import { kitchenLegLength, kitchenLegOf } from '@/lib/design/kitchenCorner';
 import { equipmentSignature } from '@/lib/design/equipment';
 import { isCustomKitchenItem, kitchenMaterialSignature } from '@/lib/design/kitchen';
-import { loadDesignVersions, saveDesign } from '@/lib/design/saveDesign';
+import { loadDesignVersions, saveDesign } from '@/store/saveDesign';
 import { DAYLIGHT_HOURS, type DaylightPreset } from '@/lib/design3d/daylight';
 import { designStepHref, nextStepHref, technicalCheckHref, technicalComesFirst } from '@/lib/design/steps';
 import { TechnicalChecksDialog, useTechnicalChecks } from '@/components/design/TechnicalChecks';

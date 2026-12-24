@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * What the browser knows about each project's caches (`lib/flow/projectSync`), and the storage
+ * What the browser knows about each project's caches (`store/projectSync`), and the storage
  * under them (`lib/flow/storage`): unsaved work is never evicted and always wins; a clean
  * cache wins only while it is at the row's revision; a full localStorage makes room from the
  * clean caches opened longest ago, never the one being written, never unsaved work.
@@ -12,7 +12,7 @@ const memory = new Map<string, string>();
 let quota = Infinity;
 const used = () => [...memory.values()].reduce((sum, v) => sum + v.length, 0);
 
-let sync: typeof import('@/lib/flow/projectSync');
+let sync: typeof import('@/store/projectSync');
 let storage: typeof import('@/lib/flow/storage');
 
 beforeAll(async () => {
@@ -29,7 +29,7 @@ beforeAll(async () => {
       return memory.size;
     },
   });
-  sync = await import('@/lib/flow/projectSync');
+  sync = await import('@/store/projectSync');
   storage = await import('@/lib/flow/storage');
 });
 

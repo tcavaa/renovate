@@ -1,5 +1,6 @@
 'use client';
 
+import type { PickerCategory } from '@/lib/admin/shelfRoomPages';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -9,7 +10,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import { NodeIcon } from '@/components/ui/node-icon';
-import type { IconNode } from '@/lib/admin/icons';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { apiErrorMessage, pickLocalizedName, roomTypeLabel } from '@/lib/i18n/labels';
 import { buildCategoryTree, flattenTree, pathOf } from '@/lib/catalog/tree';
@@ -22,19 +22,6 @@ const IconPicker = dynamic(() => import('@/components/admin/IconPicker').then((m
   ssr: false,
   loading: () => <div className="h-11 rounded-xl border border-line bg-bg-surface" />,
 });
-
-/** A category as the room's picker lists it. */
-export interface PickerCategory {
-  id: number;
-  parentId: number | null;
-  sortOrder: number | null;
-  nameKa: string;
-  nameEn: string | null;
-  nameRu: string | null;
-  icon: IconNode | null;
-  /** Products in its whole subtree. */
-  total: number;
-}
 
 export interface ShelfRoomValue {
   id: number;

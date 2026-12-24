@@ -461,7 +461,7 @@ the project opens furnished afterwards.
    (`GenerationOverlay` `stage`: the designer's steps while `designing`, never past them; the check
    while `checking`; the rest once `done`). Done, it lets go of this browser's copy of the design
    (`dropCachedCopy`) and loads the studio, which reads the design from the row — the way a
-   revision saved in another tab is taken (`lib/flow/projectSync`). **Opening the project while a
+   revision saved in another tab is taken (`store/projectSync`). **Opening the project while a
    job runs** lands on the style page (the design is not laid out yet), which finds the job and
    waits on it again; a job that finished meanwhile laid the flat out, so the project opens in the
    studio. What the page does with each answer is `generationAction`: `wait`, `reload` (the server's

@@ -18,7 +18,8 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { useCalculatorStore } from '@/store/calculatorStore';
-import { useDesignStore, type StudioStep } from '@/store/designStore';
+import { useDesignStore } from '@/store/designStore';
+import type { StudioStep } from '@/lib/design/steps';
 import { designStepHref, designStepPosition, designStepOrder } from '@/lib/design/steps';
 import { calculatorStepHref } from '@/lib/calculator/steps';
 import type { CalculatorStep } from '@/components/calculator/StepIndicator';

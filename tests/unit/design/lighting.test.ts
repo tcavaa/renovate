@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hallLightSpots, suggestElectrical } from '@/lib/design/electrical';
 import { lightingPlan } from '@/lib/design/lightingPlan';
-import { pdfOfImages } from '@/lib/design/planPdfExport';
+import { pdfOfImages } from '@/components/plan/planPdfExport';
 import { refreshRoom } from '@/lib/design/planGeometry';
 import type { FloorPlan, PlacedItem, PlanRoom } from '@/lib/design/types';
 import type { RoomType } from '@/lib/calculator/types';

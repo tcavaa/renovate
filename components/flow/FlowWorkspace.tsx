@@ -23,7 +23,7 @@ import { AlertCircle, ArrowLeft, ArrowUpRight, ChevronDown, Loader2 } from 'luci
 import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/utils';
 import { stageBriefRows } from '@/components/flow/StageBrief';
-import type { StudioStep } from '@/store/designStore';
+import type { StudioStep } from '@/lib/design/steps';
 
 /**
  * Where a full-screen board's own chrome may start (`PlanWorkspace`'s `bleed`), in px from its

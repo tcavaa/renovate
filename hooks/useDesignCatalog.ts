@@ -1,26 +1,10 @@
 'use client';
 
+import type { PartnerStore } from '@/lib/design/catalogWire';
 import { useEffect, useState } from 'react';
 import type { CatalogProduct } from '@/lib/design/matcher';
 import { EMPTY_SHELF, type ShelfData } from '@/lib/design/shelf';
 import { unpackCatalog, type PackedCatalog } from '@/lib/design/catalogWire';
-
-export interface PartnerStore {
-  id: number;
-  nameKa: string;
-  nameEn: string | null;
-  nameRu: string | null;
-  descriptionKa: string | null;
-  logoUrl: string | null;
-  websiteUrl: string | null;
-  phone: string | null;
-  address: string | null;
-  city: string | null;
-  rating: number | null;
-  reviewCount: number | null;
-  deliveryDays: number | null;
-  deliveryFeeGel: number | null;
-}
 
 interface CatalogData {
   products: CatalogProduct[];

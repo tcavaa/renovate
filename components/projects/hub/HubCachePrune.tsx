@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { claimBrowser } from '@/lib/flow/owner';
-import { pruneCaches } from '@/lib/flow/projectSync';
+import { pruneCaches } from '@/store/projectSync';
 import { activeProjectId } from '@/store/projectScope';
 
 /**

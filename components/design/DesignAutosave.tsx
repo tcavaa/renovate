@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useAutosave } from '@/hooks/useAutosave';
 import { useDesignStore } from '@/store/designStore';
-import { saveDesign, savedSignature } from '@/lib/design/saveDesign';
+import { saveDesign, savedSignature } from '@/store/saveDesign';
 import { autosaveSignature, DESIGN_SAVED, pickFields } from '@/lib/flow/autosaveSignature';
 
 /**

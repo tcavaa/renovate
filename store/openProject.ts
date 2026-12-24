@@ -4,7 +4,7 @@
  * Opening a project in this browser (`ProjectGate`): each half of it — the calculation (the
  * calculator and its drawing board) and the 3D design — is put into the project's own stores
  * (`store/projectScope`), from this browser's cache when that is current and from the server's
- * row otherwise (`lib/flow/projectSync`).
+ * row otherwise (`store/projectSync`).
  *
  * The studio opens the calculation too, when the project has one: "see it in 3D" carries it
  * into the design, and the design's budget orders it with the design; it is only ever read
@@ -18,7 +18,8 @@ import { useCalculatorStore } from '@/store/calculatorStore';
 import { useCalculatorPlanStore, useDesignStore } from '@/store/designStore';
 import { picksFromCalculator } from '@/lib/design/fromCalculator';
 import { withRoomFinishQuantities } from '@/lib/calculator/roomFinishes';
-import { cacheIsCurrent, isDirty, markClean, markDirty, touch, type ProjectHalf } from '@/lib/flow/projectSync';
+import { cacheIsCurrent, isDirty, markClean, markDirty, touch } from '@/store/projectSync';
+import type { ProjectHalf } from '@/lib/flow/saveQueue';
 import { picksFromScene, type SavedProjectInput } from '@/lib/projects/saved';
 import type { FloorPlan } from '@/lib/design/types';
 

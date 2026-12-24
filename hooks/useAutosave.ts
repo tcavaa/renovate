@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 import { useSession } from 'next-auth/react';
-import { isDirty, markClean, markDirty, type ProjectHalf } from '@/lib/flow/projectSync';
+import { isDirty, markClean, markDirty } from '@/store/projectSync';
+import type { ProjectHalf } from '@/lib/flow/saveQueue';
 import { SYNC_PREFIX } from '@/lib/flow/storage';
 import { problemOf, useSaveProblems } from '@/lib/flow/saveQueue';
 
@@ -27,7 +28,7 @@ if (typeof window !== 'undefined') {
  * (`lib/flow/saveQueue`), so an older one never lands after a newer.
  *
  * Nothing is lost in between. The moment there is something to write, this half of the project
- * is marked dirty in the browser (`lib/flow/projectSync`), so a reload, a closed tab or a save
+ * is marked dirty in the browser (`store/projectSync`), so a reload, a closed tab or a save
  * the server refused opens the project on this browser's copy — and writes it — instead of on
  * the server's older one; a write that lands while nothing newer is waiting marks it clean.
  * Leaving the project, hiding the tab or closing it sends whatever is waiting at once. A save

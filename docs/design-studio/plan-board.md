@@ -39,7 +39,7 @@ hallway type reads "დერეფანი / ჰოლი" ([design-rules.md](
 | `components/plan/draw.ts` | plain canvas drawing routines (rooms, walls, openings, chains, finishes) — shared with the PDF export |
 | `components/plan/palette.ts`, `icons.ts` | the board's colours (`EDITOR`: black walls, white floors, red doors, green railings, a black frame's walls still to build grey, dashed separators), room-type swatches for the lists, origin and system colours; one icon per technical system and electrical kind |
 | `components/plan/sheet.ts` | `drawPlanSheet`: the plan as an architect's sheet (rooms, solid walls, openings, labels, chains) — the PDF page and the project cards' picture (`PlanDrawing`) |
-| `lib/design/planPdfExport.ts` | the plan as an A4 PDF, and its lighting sheet (`lightingPlan`, `components/plan/lightingSheet.ts`) |
+| `components/plan/planPdfExport.ts` | the plan as an A4 PDF, and its lighting sheet (`lightingPlan`, `components/plan/lightingSheet.ts`) |
 | `lib/calculator/planSync.ts`, `hooks/useCalculatorPlan.ts` | keep the calculator's rooms in step with its board |
 
 ## Walls are lines; rooms are what they enclose (`lib/design/walls.ts`)
@@ -507,7 +507,7 @@ retyped rooms).
 
 ## The plan as a PDF
 
-**The plan leaves as a PDF** (`lib/design/planPdfExport.ts`) — with the design rules' warnings
+**The plan leaves as a PDF** (`components/plan/planPdfExport.ts`) — with the design rules' warnings
 listed along the foot of the sheet (`PlanPdfOptions.notes`, from `ruleNotes`: ten at most, the rest
 counted; the design summary, the calculator's summary and the project page pass them). The board already knows how to
 draw a plan — `components/plan/draw` is plain canvas over plain data — so the page is that

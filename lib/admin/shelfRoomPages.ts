@@ -9,7 +9,20 @@ import type { Locale } from '@/lib/i18n';
 import { flattenTree, subtreeCounts, subtreeIds } from '@/lib/catalog/tree';
 import { loadCategoryTree, roomTypesOf } from '@/lib/catalog/queries';
 import { iconNodeFor } from '@/lib/catalog/iconNodes';
-import type { PickerCategory } from '@/components/admin/ShelfRoomForm';
+import type { IconNode } from '@/lib/admin/icons';
+
+/** A category as the room's picker lists it. */
+export interface PickerCategory {
+  id: number;
+  parentId: number | null;
+  sortOrder: number | null;
+  nameKa: string;
+  nameEn: string | null;
+  nameRu: string | null;
+  icon: IconNode | null;
+  /** Products in its whole subtree. */
+  total: number;
+}
 
 /** The plan's room types a studio room can be for, in the order the plan lists them. */
 export const SHELF_ROOM_TYPES = Object.keys(ROOM_TYPES) as RoomType[];

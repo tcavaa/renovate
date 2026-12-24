@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { encode } from 'jpeg-js';
-import { pdfOfImage } from '@/lib/design/planPdfExport';
+import { pdfOfImage } from '@/components/plan/planPdfExport';
 
 /**
- * The PDF writer is written by hand (see `lib/design/planPdfExport`), and the part of a PDF
+ * The PDF writer is written by hand (see `components/plan/planPdfExport`), and the part of a PDF
  * most easily got wrong by hand is the cross-reference table: every byte offset in it has to
  * land exactly on its object, or a reader opens a blank page and says nothing useful. So the
  * file is parsed back with pdf.js — the real thing, the same library the app reads uploaded

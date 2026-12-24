@@ -1,7 +1,7 @@
 /**
  * What the autosave watches (docs/project-flow.md#autosave-hooksuseautosavets): the store fields
  * each half's save sends, by name, and the signature made of them. The save helpers
- * (`lib/calculator/saveProject.ts`, `lib/design/saveDesign.ts`) and these lists must agree —
+ * (`store/saveProject.ts`, `store/saveDesign.ts`) and these lists must agree —
  * a field the save sends and the signature leaves out is changed, sent with the next save of
  * something else, and lost if no other change follows (the calculator's board sockets were).
  * `tests/unit/flow/autosaveSignature.test.ts` reads what the saves actually send and fails on a

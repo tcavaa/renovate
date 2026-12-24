@@ -1,6 +1,6 @@
 /**
  * The browser storage the projects' caches live in (`store/projectScope`,
- * `lib/flow/projectSync`), and what happens when it is full.
+ * `store/projectSync`), and what happens when it is full.
  *
  * Every project keeps up to three caches (`renovate-calculator:<id>`,
  * `renovate-calculator-plan:<id>`, `renovate-design:<id>` — a design with its kept versions

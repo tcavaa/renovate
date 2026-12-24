@@ -11,7 +11,7 @@ import type { DesignScene, ElectricalPoint, FloorPlan, SurfaceFinish } from '@/l
 import { DAYLIGHT_HOURS, type DaylightPreset } from '@/lib/design3d/daylight';
 import { DEFAULT_WALL_MODE, type WallMode } from '@/lib/design3d/wallMode';
 import { DaylightMenu, WallModeMenu } from '@/components/design/StudioControls';
-import { downloadPlanPdf } from '@/lib/design/planPdfExport';
+import { downloadPlanPdf } from '@/components/plan/planPdfExport';
 import { totalFloorAreaM2 } from '@/lib/design/planGeometry';
 import { archetypeLabel } from '@/lib/design/catalog';
 import { useLocale, useT } from '@/lib/i18n/client';

@@ -317,7 +317,7 @@ SDK disabled and every capture is a no-op. `lib/env.ts` validates the DSN as a U
   prefetch (`prefetch={false}`).
 - **Plans**: Hobby is non-commercial; Supabase free pauses after a week idle and keeps no
   backups ([Where it runs](#where-it-runs)).
-- Only the plan exports as a PDF (`lib/design/planPdfExport.ts`); there is no PDF of the budget
+- Only the plan exports as a PDF (`components/plan/planPdfExport.ts`); there is no PDF of the budget
   sheet. No SMS.
 - `lib/log.ts` reads `LOG_FILE`, `LOG_STDOUT` and `LOG_LEVEL` straight from `process.env` (not
   through `env`), and a few other places do too (`lib/design/aiPlan.ts` for

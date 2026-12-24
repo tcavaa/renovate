@@ -11,7 +11,7 @@ import { ChevronDown } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/utils';
 import type { Dictionary } from '@/lib/i18n';
-import type { StudioStep } from '@/store/designStore';
+import type { StudioStep } from '@/lib/design/steps';
 
 /**
  * The five lines of one step, as [label, text] — for the fold under a step's title, and for

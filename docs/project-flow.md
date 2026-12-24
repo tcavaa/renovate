@@ -172,7 +172,7 @@ The server layout hands the owner's row (`savedProjectInput`, `lib/projects/save
    page, and `projectSync` would bring the design engine to the sign-in page).
    `releaseBrowser()` — signing out — forgets nothing. `components/providers/StoreOwnerGuard.tsx`
    (mounted in the root layout) claims or releases the browser on every session change.
-2. **`openProjectStores(journey, project)`** (`lib/flow/openProject.ts`):
+2. **`openProjectStores(journey, project)`** (`store/openProject.ts`):
    - the calculator journey loads **the calculation only** — it never opens the design's store.
      What its summary says about the design, and orders of it, it reads off the row
      (`useProjectMeta().snapshot`), so a design being edited in another tab is never written over
@@ -247,7 +247,7 @@ design (`handOffToDesign`), and opening a design-first project in the calculator
 design's plan — the plan alone, none of its furniture or finishes — on the board
 (`loadCalculatorHalf`).
 
-## 9. The browser's copy and the server's (`lib/flow/projectSync.ts`, `lib/flow/storage.ts`)
+## 9. The browser's copy and the server's (`store/projectSync.ts`, `lib/flow/storage.ts`)
 
 **The server is the truth; the browser's cache is the safety net.** Each half has a line
 `renovate-sync:<half>:<id>` = `{ dirty, usedAt }` — nothing else:
@@ -322,7 +322,7 @@ removing a cache (`safeLocalStorage.removeItem`, a store's `drop`) cancels its w
   (`RATE_RULES.autosave`, 400 an hour).
 - **A save the page made is not repeated.** The design's save helper records the signature of what
   it wrote when nothing changed while it was on its way (`savedSignature` in
-  `lib/design/saveDesign.ts`), and the design's autosave does not write that signature again
+  `store/saveDesign.ts`), and the design's autosave does not write that signature again
   (`alreadySaved` — on its timer and on leaving). The hinge's save, the summary's button and a
   photo's save used to be written twice, the second a moment later; before the server's generation
   job, the second write moved the revision the job writes over.
@@ -339,7 +339,7 @@ removing a cache (`safeLocalStorage.removeItem`, a store's `drop`) cancels its w
   it usually meets the job's own write as a conflict. The job's own writes do not go through the
   route.
 
-### The save helpers and the queue (`lib/calculator/saveProject.ts`, `lib/design/saveDesign.ts`, `lib/flow/saveQueue.ts`)
+### The save helpers and the queue (`store/saveProject.ts`, `store/saveDesign.ts`, `lib/flow/saveQueue.ts`)
 
 **Sending.**
 - `enqueueSave` sends one save at a time per half.
