@@ -111,6 +111,16 @@ per room now), so a count the fixes did not touch moves only within the draw's n
 | The app's own checks: door swing blocked · radiator blocked · socket in a splash zone · WC side tight | 161 · 98 · 51 · 5 | 46 · 19 · 0 · 0 |
 | A flat the save route would refuse | (not counted) | 0 |
 
+**Measured again on 24 Dec 2026** — `pnpm audit:generation`, 396 flats (33 plans × 4 styles × 3
+draws; 50 items open): no living room without a sofa or a TV unit and no bedroom without a bed. What rooms
+still end without: a shower or bath 60 of 372 bathrooms, a nightstand 14 of 636 bedrooms, a WC, basin or
+mirror 12 of 372 each, a dining table 12 of 216 kitchens, a washing machine 12 of 396 flats. What no rule
+allows: the TV not straight across from its sofa 72 (Nini's decision 3.3 lets it stand to the side),
+pieces clustered 42, a piece in a door's floor 25, on a floor kept clear 12, a curtain into a piece 3, a
+piece hung across an opening 3. The app's own checks: sofa–TV distance 152, a bed's side tight 112, a WC
+facing its door 110, a door's swing blocked 25, a shower too small 24, a basin's height 17, a radiator
+blocked 13, a kitchen facing the entrance 12.
+
 Measured outside the command, in the lanes' scripts: Modern balconies in laminate 150 of 150 → 0;
 flats with doors of two products 48 of 360 → 0 (one door and one window through a flat); calculator picks
 out of the room, in a piece or on a door's floor 45 % → 14 %; the AI designer's picks the engine
