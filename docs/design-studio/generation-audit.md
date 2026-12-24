@@ -284,12 +284,12 @@ Nothing after stage 4 re-runs the layout, and no stage verifies the flat as a wh
 | `catalog.ts` → `ARCHETYPES` | 42 kinds: size, placement rule with its numbers (18 clearances, 8 hanging heights, the coffee table's 0.42, the TV's 1.05), a minimum room area, `ghost` |
 | `catalog.ts` → `ROOM_PROGRAMS` | per room type: which kinds, in which order, how many, a second minimum area |
 | `autoLayout.ts` | the scoring of every wall spot (about 30 bonuses and penalties written inline), the wet-room orders and weights, optional-decor odds, table sizes, the island's ring, the door zone, TV-unit distances |
-| `matcher.ts` | strict-style kinds, what a slot can hold (`slotPool`: basin, bath, shower, island, towel shelf, TV, pendant, mirror), hanging heights, the weights of the draw |
+| `matcher.ts`, `matching/` | strict-style kinds, what a slot can hold (`slotPool`: basin, bath, shower, island, towel shelf, TV, pendant, mirror), hanging heights, the weights of the draw |
 | `bathroom.ts`, `hall.ts`, `bedroom.ts`, `kitchenCorner.ts`, `decor/joinery.ts`, `decor/housing.ts` | what is built round the furniture and its sizes |
 | `rules.ts` | the owner's numbers — meant to be the one place; about 95 constants, three of them unused |
 | `ruleChecks.ts`, `clearance.ts`, `aiReview.reviewFindings`, `manipulate.isPlacementValid` | four detectors of "something is wrong", each with its own geometry |
 | `aiDesign.ts`, `aiReview.ts` | two prompts that restate the rules in prose, numbers included |
-| `productRoles.ts`, `matcher.ts`, `electrical.ts`, `openings.ts` | about 20 regular expressions on product names that decide what a product is |
+| `productRoles.ts`, `matching/slotPool.ts`, `electrical.ts`, `openings.ts` | about 20 regular expressions on product names that decide what a product is |
 
 ### What each room gets (as the code has it)
 
@@ -459,7 +459,7 @@ Severity: **high** = seen by anyone who generates; **medium** = wrong in some ro
   (the 15 rugs are `rug`): the rug is laid in 77 % of bedrooms and dropped in all of them. The hall's
   `shoe_cabinet` has none either. The shelf, by contrast, groups by slot (`kindsForRoom`). *Partly:*
   the bedroom's rug is given a rug — a kind with no product of its own takes another kind's where
-  the matcher names the two as the same thing (`FILED_AS` in `matcher.ts`: `rug_bed` → `rug`, and
+  the matcher names the two as the same thing (`FILED_AS` in `matching/candidates.ts`: `rug_bed` → `rug`, and
   nothing else: a blind takes no curtain, a single bed no double): 412 of 564 bedrooms have their
   rug, and a bedroom where no bed was laid has none (it lay under the wardrobe: `placeUnder`, M4).
   *Left:* the hall's shoe cabinet has no product (264 slots in 360 flats stay empty until the

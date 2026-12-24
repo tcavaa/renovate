@@ -57,7 +57,7 @@ project there). Check a workflow change with
 - Test env: `NODE_ENV=test`, `LOG_FILE=false`, `LOG_STDOUT=false`, a test `AUTH_SECRET`.
 - **Coverage gate** (v8; lines/functions/statements 80 %, branches 65 %) over the modules that
   produce money figures or guard the API: `lib/calculator/**`, `lib/design/budget/pricing.ts`,
-  `lib/design/products/matcher.ts`, `lib/finance/money.ts`, `lib/finance/orderFlow.ts`, `lib/payments/flitt.ts`, `lib/payments/service.ts`,
+  `lib/design/products/matcher.ts` and `matching/**`, `lib/finance/money.ts`, `lib/finance/orderFlow.ts`, `lib/payments/flitt.ts`, `lib/payments/service.ts`,
   `lib/account/contact.ts`,
   `lib/storage/uploadKeys.ts`, `lib/api/**`, `lib/auth/**`,
   `app/api/projects/route.ts`, `app/api/design/projects/route.ts` (excluding

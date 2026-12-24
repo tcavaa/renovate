@@ -16,6 +16,7 @@
  * Pure: no React, no three.js.
  */
 
+import { axes } from '@/lib/design/layout/pieceGeometry';
 import { roomEdges } from '@/lib/design/plan/planGeometry';
 import type { PlacedItem, PlanRoom, Vec2 } from '@/lib/design/types';
 
@@ -43,8 +44,6 @@ export interface GlassPane {
   thicknessM: number;
   heightM: number;
 }
-
-const axes = (rotation: number) => ({ forward: { x: Math.sin(rotation), z: Math.cos(rotation) }, right: { x: Math.cos(rotation), z: -Math.sin(rotation) } });
 
 /** The shower's glass as it is: the person's, else the defaults. */
 export function glassOf(item: Pick<PlacedItem, 'glass'>): { thicknessM: number; heightM: number } {

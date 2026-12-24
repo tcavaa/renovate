@@ -12,7 +12,7 @@ import { WALL_UNIT_BOTTOM_M } from '@/lib/design/rules/rules';
 import { wallEdges, type PlanEdge } from '@/lib/design/plan/planGeometry';
 import { wallBehind as pieceWallBehind } from '@/lib/design/layout/pieceGeometry';
 import type { CatalogProduct } from '@/lib/design/products/matcher';
-import { toSceneProduct } from '@/lib/design/products/matcher';
+import { toSceneProduct } from '@/lib/design/products/matching/sceneProduct';
 import type { DecorFamily, DecorMaterial, DecorParams, DecorPiece, DecorPlacement, DecorSlot, Opening, PlacedItem, PlanRoom, SlotKind } from '@/lib/design/types';
 import { DECOR_FAMILIES, DECOR_FAMILY_LIST, decorSlots, slotTakes } from './families';
 import { freeSpans } from './layout';

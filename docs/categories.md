@@ -62,7 +62,7 @@ What a category carries beyond its names, slug and icon:
   that has no kind yet this one.
 
 **The kind is not the category.** `products.model3dKind` stays the studio's technical type:
-it decides size, placement and matching (`matcher.ts` matches by kind, never by category).
+it decides size, placement and matching (the matcher — `matching/candidates.ts` — matches by kind, never by category).
 The category decides where a product is listed. They usually agree — the starting tree has a
 subcategory per kind — but admin may file differently.
 

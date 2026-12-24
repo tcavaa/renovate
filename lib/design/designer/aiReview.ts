@@ -20,6 +20,7 @@ import { fitsRoom, pickPool, productLine, side, DESIGN_MODEL, type AiDesignUsage
 import { blocksWindow, floorFootprint, footprintInRoom, footprintOf, footprintsOverlap, pieceWall, PIECE_TOUCH_M } from '@/lib/design/layout/manipulate';
 import { decorDepth } from '@/lib/design/decor/layout';
 import { adoptHoused, housedIds } from '@/lib/design/decor/housing';
+import { axes } from '@/lib/design/layout/pieceGeometry';
 import { COMPANION_KINDS, companionsOf, tucksUnder } from '@/lib/design/layout/relations';
 import { wallEdges } from '@/lib/design/plan/planGeometry';
 import { round2 } from '@/lib/round';
@@ -112,11 +113,6 @@ const WIDE_KINDS = new Set(['wardrobe', 'dresser', 'sofa_3seat', 'tv_unit', 'con
 const ALTERNATIVES = 5;
 
 const cm = (m: number) => Math.round(m * 100);
-
-function axes(rotation: number) {
-  const forward = { x: Math.sin(rotation), z: Math.cos(rotation) };
-  return { forward, right: { x: forward.z, z: -forward.x } };
-}
 
 /**
  * What measuring each furnished room finds wrong, per room and item, in words the reviewer reads:

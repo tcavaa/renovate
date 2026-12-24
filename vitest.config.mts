@@ -26,6 +26,7 @@ export default defineConfig({
         'lib/design/finishes/roomFinishes.ts',
         'lib/design/budget/pricing.ts',
         'lib/design/products/matcher.ts',
+        'lib/design/products/matching/**/*.ts',
         'lib/finance/money.ts',
         'lib/finance/orderFlow.ts',
         'lib/payments/flitt.ts',

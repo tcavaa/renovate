@@ -20,7 +20,8 @@
  */
 
 import { round2 } from '@/lib/round';
-import { toSceneProduct, type CatalogProduct } from '@/lib/design/products/matcher';
+import { toSceneProduct } from '@/lib/design/products/matching/sceneProduct';
+import type { CatalogProduct } from '@/lib/design/products/matching/types';
 import { KITCHEN_MATERIAL_CATEGORY, isKitchenMaterial } from '@/lib/design/products/catalog';
 import type { PlacedItem, PlanRoom, SceneProduct, StyleId } from '@/lib/design/types';
 import { clampInsideRoom, footprintInRoom, footprintOf, footprintsOverlap } from './manipulate';

@@ -314,7 +314,7 @@ of a window does not fit there (`blocksWindow`): a shop's kitchen unit with its 
 to be eased onto the window wall when it was too long for its own. Decor centred on the swapped
 piece (the backsplash behind the run, slats behind the bed — `DecorPiece.anchor`) follows it to its
 wall (`reanchorDecor`). **A TV is put up again for its new product** (`rehung` in
-`lib/design/products/matcher.ts`): one on its stand onto the TV unit's top, a flat one onto the wall over
+`lib/design/products/matching/settle.ts`): one on its stand onto the TV unit's top, a flat one onto the wall over
 it — swapped as it was, a wall TV stood in mid-air where the standing one had been. Other hung
 pieces keep the height a person gave them. When it answers null the
 3D view gets the new piece on the pointer with the old one kept in `carryRestore`; Escape
@@ -443,7 +443,7 @@ a table, a table is set down or turned over its chairs, and the walls, the other
 everything else still hold both off. The matcher shares the rule but bounds it — only the
 engine's tucks, and only up to half the chair — because it puts products of other sizes into
 the engine's slots, where no person is looking
-([layout-and-matching.md](layout-and-matching.md#the-product-has-to-fit-the-slot-matcherts--placefitting)).
+([layout-and-matching.md](layout-and-matching.md#the-product-has-to-fit-the-slot-matchingfitts--placefitting)).
 
 **A piece covers the floor its model covers, not its box** (`lib/design/layout/footprintMasks.ts`,
 `lib/design3d/footprintFromModel.ts`). A corner sofa's bounding box includes the corner it

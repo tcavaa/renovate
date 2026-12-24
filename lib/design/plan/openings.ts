@@ -20,7 +20,8 @@ import { doorWidthFor, isFrontDoor } from '@/lib/design/rules/rules';
 import { OPENING_DEFAULTS } from './openingDefaults';
 import type { RoomType } from '@/lib/calculator/types';
 import { alongEdge, edgesParallel, roomEdges, pointOnEdge, wallEdges, type PlanEdge } from './planGeometry';
-import { toSceneProduct, type CatalogProduct } from '@/lib/design/products/matcher';
+import { toSceneProduct } from '@/lib/design/products/matching/sceneProduct';
+import type { CatalogProduct } from '@/lib/design/products/matching/types';
 import type { FloorPlan, Opening, OpeningKind, PlanRoom, StyleId, Vec2 } from '@/lib/design/types';
 
 /** Smallest gap kept between an opening's edge and the wall's corner, metres. */

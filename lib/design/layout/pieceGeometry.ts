@@ -31,6 +31,12 @@ export function distanceToEdge(p: Vec2, edge: Pick<PlanEdge, 'a' | 'b'>): number
   return distanceToSegment(p, edge.a, edge.b);
 }
 
+/** Forward and right unit vectors of a piece turned `rotation` (0 faces +Z). */
+export function axes(rotation: number): { forward: Vec2; right: Vec2 } {
+  const forward = { x: Math.sin(rotation), z: Math.cos(rotation) };
+  return { forward, right: { x: forward.z, z: -forward.x } };
+}
+
 /** The middle of a piece's back, on the floor. */
 export function backMiddle(item: Pick<PlacedItem, 'position' | 'rotation' | 'size'>): Vec2 {
   const forward = { x: Math.sin(item.rotation), z: Math.cos(item.rotation) };
