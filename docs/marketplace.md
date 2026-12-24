@@ -38,7 +38,7 @@ profile's phone and address) · [data-model.md](data-model.md) (`checkouts`, `or
 | `components/checkout/CheckoutDialog.tsx`, `BookingDialog.tsx`, `ContactFields.tsx`, `FeePaidNote.tsx` | ordering a project (three rows and the total, then a thank-you and the orders); booking a brigade; the contact and address block both share; the fee as paid on a summary |
 | `components/flow/HingeDialog.tsx` | the warning before "გამოთვლის დაწყება" and "დიზაინის გენერაცია" (no fee any more) |
 | `components/orders/OrderEditor.tsx` | the platform's order page: keep/strike lines, quantities, prices, delivery, add lines, status, message, staff note, "confirm and send" |
-| `components/orders/PartnerOrderView.tsx` | a partner's order: read-only lines, the next steps as buttons, the message to the customer |
+| `components/orders/PartnerOrderView.tsx` | a partner's order: read-only lines, the next steps as buttons, the message to the customer; who ordered is `OrderCustomerCard`, the platform's page's too |
 | `components/orders/OrderTimeline.tsx` | an order's history and the comments between the platform and the partner |
 | `components/orders/OrderReviewCard.tsx`, `ProjectOrdersReview.tsx` | the admin project page's orders: confirm each store's order right there |
 | `components/orders/ProjectOrders.tsx` (`OrderCards`), `OrderStatusBadge.tsx` (`OrderStageBadge`), `useOrderActions.ts` | the customer's view on the project page and on the hubs' orders list (every change shown against what was ordered); the stage badge; saving and confirming from the client |

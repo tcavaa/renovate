@@ -25,7 +25,7 @@ doors and windows) · [plan-board.md](plan-board.md) (the 2D view) ·
 | `components/studio/Trays.tsx` | `BuildTray`, `ElectricTray`, `TechnicalTray`, `FinishesTray` (with `StylePicker.tsx`), `BudgetTray` |
 | `components/studio/FinishCatalog.tsx` + `lib/design/finishBrowser.ts` | every finish as a modal, the finishes tray's "catalogue" ([finishes.md](finishes.md#browsing-finishes-the-shelfs-filters-and-the-catalogue-libdesignfinishbrowserts)) |
 | `components/studio/FurnitureTray.tsx` | the furniture shelf: admin's studio rooms → their categories (→ subcategories) → tiles, colour swatches, style chips (`lib/design/shelf.ts`, [../categories.md](../categories.md#the-studios-rooms-shelf_rooms-shelf_room_categories)) |
-| `components/studio/CatalogBrowser.tsx` + `lib/design/catalogBrowser.ts` | the whole catalogue as a modal (search, filters with counts, details, "place") |
+| `components/studio/CatalogBrowser.tsx` + `lib/design/catalogBrowser.ts` | the whole catalogue as a modal (search, filters with counts, details, "place"); its header and the style, colour, price and shop filters are `CatalogFilters.tsx`, shared with `FinishCatalog` |
 | `components/studio/OwnModelDialog.tsx` | adding a person's own furniture ([../catalog.md](../catalog.md)) |
 | `components/studio/FurnitureDrawer.tsx`, `RoomItemsPanel.tsx` | what is placed, by room, with its total (a made-to-measure kitchen at what it is made for — `itemCostGel`) |
 | `components/studio/PicksPanel.tsx` | the calculation's furniture picks: placed, moved to another room, or not in the 3D and why, with "place" ([below](#the-calculators-picks-in-the-studio)) |

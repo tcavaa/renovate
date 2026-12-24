@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { Ban, Loader2, MapPin, Phone, Plus, RotateCcw, Save, Send, Trash2 } from 'lucide-react';
+import { Ban, Loader2, Plus, RotateCcw, Save, Send, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { OrderCustomerCard } from '@/components/orders/OrderCustomerCard';
 import { OrderStageBadge } from '@/components/orders/OrderStatusBadge';
 import { useOrderActions } from '@/components/orders/useOrderActions';
 import { useLocale, useT } from '@/lib/i18n/client';
@@ -117,54 +118,7 @@ export function OrderEditor({ order, backHref }: { order: OrderData; backHref: s
 
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_320px]">
         {/* customer */}
-        <section className="rounded-2xl border border-line bg-bg-surface p-5">
-          <p className="eyebrow">{t.partner.customer}</p>
-          <p className="mt-2 font-display text-xl text-ink">{order.customerName}</p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted">
-            <a href={`tel:${order.customerPhone}`} className="inline-flex items-center gap-1.5 hover:text-ink">
-              <Phone className="h-3.5 w-3.5" />
-              {order.customerPhone}
-            </a>
-            {order.customerEmail && (
-              <a href={`mailto:${order.customerEmail}`} className="hover:text-ink">
-                {order.customerEmail}
-              </a>
-            )}
-          </p>
-          {order.deliveryAddress && (
-            <p className="mt-2 flex items-start gap-1.5 text-sm text-ink">
-              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden />
-              <span>
-                <span className="sr-only">{t.contact.deliverTo}: </span>
-                {order.deliveryAddress}
-              </span>
-            </p>
-          )}
-          {order.customerNote && (
-            <div className="mt-4 border-l-4 border-lime pl-3">
-              <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted">{t.partner.customerNote}</p>
-              <p className="mt-1 text-sm text-ink">{order.customerNote}</p>
-            </div>
-          )}
-          <dl className="mt-4 grid gap-2 text-xs text-ink-muted sm:grid-cols-2">
-            <div>
-              <dt className="uppercase tracking-wide">{t.partner.placedOn}</dt>
-              <dd className="mt-0.5 text-sm text-ink" suppressHydrationWarning>
-                {formatDateTime(order.createdAt)}
-              </dd>
-            </div>
-            {order.project && (
-              <div>
-                <dt className="uppercase tracking-wide">{t.partner.project}</dt>
-                <dd className="mt-0.5 text-sm text-ink">
-                  <Link href={`/admin/projects/${order.project.id}`} className="font-semibold underline decoration-lime decoration-2 underline-offset-2 hover:decoration-ink">
-                    {order.project.nameKa ?? `#${order.project.id}`} · {formatNumber(order.project.totalM2)} {t.units.m2}
-                  </Link>
-                </dd>
-              </div>
-            )}
-          </dl>
-        </section>
+        <OrderCustomerCard order={order} date={order.createdAt} projectHref={order.project ? `/admin/projects/${order.project.id}` : null} />
 
         {/* money and status */}
         <section className="rounded-2xl border border-line bg-bg-surface p-5">

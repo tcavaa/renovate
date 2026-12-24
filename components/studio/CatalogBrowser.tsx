@@ -16,7 +16,7 @@
 
 import Image from '@/components/ui/image';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ExternalLink, LayoutGrid, MousePointerClick, Package, Plus, Search, UserRound, X } from 'lucide-react';
+import { ExternalLink, LayoutGrid, MousePointerClick, Plus, UserRound } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { localizedName, styleLabel } from '@/lib/i18n/labels';
@@ -24,22 +24,12 @@ import { fill } from '@/lib/admin/list';
 import { archetypeLabel } from '@/lib/design/catalog';
 import { browseCatalog, hasCatalogFilters, initialCatalogBrowserState, productStyles, type CatalogBrowserState, type CatalogSort } from '@/lib/design/catalogBrowser';
 import { shelfIndex, shelfName, shelfTrail, type ShelfData, type ShelfRoomId } from '@/lib/design/shelf';
-import type { IconNode } from '@/lib/admin/icons';
-import { NodeIcon } from '@/components/ui/node-icon';
 import { COLOR_FAMILIES, productColorFamilies, type ColorFamily } from '@/lib/design/colors';
-import { STYLE_IDS } from '@/lib/design/styles';
 import type { CatalogProduct } from '@/lib/design/matcher';
 import type { StyleId } from '@/lib/design/types';
 import type { RoomType } from '@/lib/calculator/types';
 import { cn, formatGEL } from '@/lib/utils';
-
-/** A subcategory sits further in than the category above it. */
-const DEPTH_INDENT = ['pl-2', 'pl-5', 'pl-8'];
-
-/** An icon admin chose, or a plain package where there is none. */
-function ShelfIcon({ node }: { node: IconNode | null | undefined }) {
-  return node ? <NodeIcon node={node} className="h-3.5 w-3.5" /> : <Package className="h-3.5 w-3.5 shrink-0" />;
-}
+import { CatalogHeader, CategoryIcon, DEPTH_INDENT, FILTER_TITLE, SharedFilters, filterRow } from './CatalogFilters';
 
 /** Where a placed product goes: on the pointer in 3D, on the pointer on the board, or nowhere (the walk-through has no pointer to carry on). */
 export type CatalogPlaceMode = '2d' | '3d' | 'walk';
@@ -143,15 +133,11 @@ export function CatalogBrowser({
     const trail = browse.openRoom == null ? [] : shelfTrail(index, browse.openRoom, id);
     patch({ category: trail.at(-2) ?? null });
   };
-  const colorName = (family: ColorFamily) => (t.design.colorNames as Record<string, string>)[family] ?? family;
   const sortOptions: Array<{ id: CatalogSort; label: string }> = [
     { id: 'priceAsc', label: t.design.catalogSortPriceAsc },
     { id: 'priceDesc', label: t.design.catalogSortPriceDesc },
     { id: 'name', label: t.design.catalogSortName },
   ];
-  const toggle = <T,>(list: T[], value: T): T[] => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
-  const sectionTitle = 'mb-1.5 mt-4 px-1 text-[10px] font-bold uppercase tracking-wide text-ink-muted first:mt-0';
-  const filterRow = (active: boolean) => cn('flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-medium transition-colors', active ? 'bg-lime font-bold text-ink' : 'text-ink-soft hover:bg-mist hover:text-ink');
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -172,40 +158,24 @@ export function CatalogBrowser({
         <DialogTitle className="sr-only">{t.design.catalogTitle}</DialogTitle>
         <DialogDescription className="sr-only">{t.design.catalogDescription}</DialogDescription>
 
-        {/* ---- header: the title, the count, the search, the sort ---- */}
-        <div className="flex shrink-0 items-center gap-3 border-b border-line px-5 py-3 pr-14">
-          <LayoutGrid className="h-5 w-5 shrink-0 text-ink" aria-hidden />
-          <h2 className="shrink-0 font-display text-xl text-ink">{t.design.catalogTitle}</h2>
-          <span className="shrink-0 text-xs tabular-nums text-ink-muted">{fill(t.design.catalogResults, { n: browse.results.length })}</span>
-          <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
-            <input
-              ref={searchRef}
-              type="search"
-              value={state.query}
-              onChange={(e) => patch({ query: e.target.value })}
-              placeholder={t.design.searchFurniture}
-              aria-label={t.design.searchFurniture}
-              className="h-10 w-full rounded-full border border-transparent bg-mist-light pl-9 pr-3 text-sm text-ink placeholder:text-ink-faint focus:border-ink focus:bg-bg-surface focus:outline-none"
-            />
-          </div>
-          <label className="flex shrink-0 items-center gap-1.5 text-xs text-ink-muted">
-            <span className="hidden sm:inline">{t.design.catalogSort}</span>
-            <select value={state.sort} onChange={(e) => patch({ sort: e.target.value as CatalogSort })} className="h-10 rounded-full border border-line bg-bg-surface px-3 text-xs font-medium text-ink focus:border-ink focus:outline-none">
-              {sortOptions.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <CatalogHeader
+          icon={LayoutGrid}
+          title={t.design.catalogTitle}
+          count={fill(t.design.catalogResults, { n: browse.results.length })}
+          searchLabel={t.design.searchFurniture}
+          searchRef={searchRef}
+          query={state.query}
+          onQuery={(query) => patch({ query })}
+          sort={state.sort}
+          sortOptions={sortOptions}
+          onSort={(sort) => patch({ sort })}
+        />
 
         <div className="flex min-h-0 flex-1">
           {/* ---- left: the filters ---- */}
           <aside className="w-[236px] shrink-0 overflow-y-auto border-r border-line bg-bg-base p-3">
             {/* The person's own pieces: theirs to filter to, and the way to add one. */}
-            <p className={sectionTitle}>{t.design.ownMine}</p>
+            <p className={FILTER_TITLE}>{t.design.ownMine}</p>
             <button type="button" aria-pressed={state.mine} onClick={() => patch({ mine: !state.mine })} className={filterRow(state.mine)}>
               <UserRound className="h-3.5 w-3.5 shrink-0" />
               <span className="flex-1 truncate">{t.design.ownMine}</span>
@@ -218,7 +188,7 @@ export function CatalogBrowser({
               </button>
             )}
 
-            <p className={sectionTitle}>{t.design.shelfRooms}</p>
+            <p className={FILTER_TITLE}>{t.design.shelfRooms}</p>
             <button type="button" onClick={() => patch({ room: null, category: null })} className={filterRow(browse.openRoom === null)}>
               <span className="flex-1 truncate">{t.design.shelfAllRooms}</span>
               <span className="tabular-nums opacity-70">{browse.all}</span>
@@ -228,7 +198,7 @@ export function CatalogBrowser({
               return (
                 <div key={room.id}>
                   <button type="button" onClick={() => patch({ room: isOpen ? null : room.id, category: null })} className={filterRow(isOpen)}>
-                    <ShelfIcon node={roomDef(room.id)?.icon} />
+                    <CategoryIcon node={roomDef(room.id)?.icon} />
                     <span className="flex-1 truncate">{roomName(room.id)}</span>
                     <span className="tabular-nums opacity-70">{room.count}</span>
                   </button>
@@ -243,7 +213,7 @@ export function CatalogBrowser({
                         const active = browse.openCategory === c.id;
                         return (
                           <button key={`${c.depth}-${c.id}`} type="button" onClick={() => chooseCategory(c.id)} className={cn(filterRow(active), 'h-7', DEPTH_INDENT[c.depth] ?? DEPTH_INDENT[DEPTH_INDENT.length - 1])}>
-                            <ShelfIcon node={def?.icon} />
+                            <CategoryIcon node={def?.icon} />
                             <span className="flex-1 truncate">{def ? shelfName(def, locale) : ''}</span>
                             <span className="tabular-nums opacity-70">{c.count}</span>
                           </button>
@@ -255,101 +225,14 @@ export function CatalogBrowser({
               );
             })}
 
-            <p className={sectionTitle}>{t.design.styleTitle}</p>
-            <div className="flex flex-wrap gap-1">
-              {STYLE_IDS.map((id) => {
-                const active = state.styles.includes(id);
-                const own = id === styleId;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={active}
-                    title={own ? `${styleLabel(t, id)} · ${t.design.yourStyle}` : styleLabel(t, id)}
-                    onClick={() => patch({ styles: toggle(state.styles, id) })}
-                    className={cn('flex h-7 items-center gap-1 rounded-full px-2 text-[11px] font-semibold transition-colors', active && own ? 'bg-brand text-white' : active ? 'bg-ink text-white' : own ? 'text-ink ring-1 ring-inset ring-brand/40 hover:bg-mist-light' : 'text-ink-soft ring-1 ring-inset ring-line hover:bg-mist-light hover:text-ink')}
-                  >
-                    {own && <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', active ? 'bg-bg-surface' : 'bg-brand')} aria-hidden />}
-                    {styleLabel(t, id)}
-                  </button>
-                );
-              })}
-            </div>
-
-            {browse.swatches.length > 0 && (
-              <>
-                <p className={sectionTitle}>{t.design.shelfColors}</p>
-                <div className="flex flex-wrap items-center gap-1 px-1" role="group" aria-label={t.design.shelfColors}>
-                  {browse.swatches.map((swatch) => {
-                    const active = browse.wantedColors.includes(swatch.id);
-                    return (
-                      <button
-                        key={swatch.id}
-                        type="button"
-                        aria-pressed={active}
-                        title={`${colorName(swatch.id)} · ${swatch.count}`}
-                        aria-label={colorName(swatch.id)}
-                        onClick={() => patch({ colors: toggle(state.colors, swatch.id) })}
-                        className={cn('grid h-7 w-7 place-items-center rounded-full transition-shadow', active ? 'ring-2 ring-ink ring-offset-1' : 'hover:ring-2 hover:ring-line hover:ring-offset-1')}
-                      >
-                        <span className="block h-5 w-5 rounded-full border border-black/15" style={{ backgroundColor: swatch.hex }} />
-                      </button>
-                    );
-                  })}
-                  {browse.wantedColors.length > 0 && (
-                    <button type="button" onClick={() => patch({ colors: [] })} title={t.design.shelfNoColor} aria-label={t.design.shelfNoColor} className="grid h-7 w-7 place-items-center rounded-full text-ink-faint hover:text-ink">
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-              </>
-            )}
-
-            <p className={sectionTitle}>{t.design.catalogPrice}</p>
-            <div className="flex items-center gap-1.5 px-1">
-              <input
-                type="number"
-                inputMode="numeric"
-                min={0}
-                value={state.priceMin ?? ''}
-                onChange={(e) => patch({ priceMin: e.target.value === '' ? null : Math.max(0, Number(e.target.value)) })}
-                placeholder={browse.price ? String(Math.floor(browse.price.min)) : t.design.catalogPriceFrom}
-                aria-label={t.design.catalogPriceFrom}
-                className="h-8 w-full min-w-0 rounded-lg border border-line bg-bg-surface px-2 text-xs tabular-nums text-ink focus:border-ink focus:outline-none"
-              />
-              <span className="text-ink-faint">–</span>
-              <input
-                type="number"
-                inputMode="numeric"
-                min={0}
-                value={state.priceMax ?? ''}
-                onChange={(e) => patch({ priceMax: e.target.value === '' ? null : Math.max(0, Number(e.target.value)) })}
-                placeholder={browse.price ? String(Math.ceil(browse.price.max)) : t.design.catalogPriceTo}
-                aria-label={t.design.catalogPriceTo}
-                className="h-8 w-full min-w-0 rounded-lg border border-line bg-bg-surface px-2 text-xs tabular-nums text-ink focus:border-ink focus:outline-none"
-              />
-            </div>
-
-            {browse.stores.length > 0 && (
-              <>
-                <p className={sectionTitle}>{t.design.catalogStore}</p>
-                <select value={browse.storeId ?? ''} onChange={(e) => patch({ storeId: e.target.value === '' ? null : Number(e.target.value) })} aria-label={t.design.catalogStore} className="mx-1 h-8 w-[calc(100%-0.5rem)] rounded-lg border border-line bg-bg-surface px-2 text-xs text-ink focus:border-ink focus:outline-none">
-                  <option value="">{t.design.catalogAllStores}</option>
-                  {browse.stores.map(({ store, count }) => (
-                    <option key={store.id} value={store.id}>
-                      {localizedName(locale, store)} · {count}
-                    </option>
-                  ))}
-                </select>
-              </>
-            )}
-
-            {hasCatalogFilters(state) && (
-              <button type="button" onClick={() => onState({ ...initialCatalogBrowserState(), sort: state.sort, selectedId: state.selectedId })} className="mt-4 flex h-8 w-full items-center justify-center gap-1.5 rounded-full border border-line bg-bg-surface text-xs font-semibold text-ink-soft hover:border-ink hover:text-ink">
-                <X className="h-3.5 w-3.5" />
-                {t.design.catalogClear}
-              </button>
-            )}
+            <SharedFilters
+              browse={browse}
+              state={state}
+              patch={patch}
+              styleId={styleId}
+              priceTitle={t.design.catalogPrice}
+              onClear={hasCatalogFilters(state) ? () => onState({ ...initialCatalogBrowserState(), sort: state.sort, selectedId: state.selectedId }) : null}
+            />
           </aside>
 
           {/* ---- middle: the products ---- */}

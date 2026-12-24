@@ -563,5 +563,4 @@ over 15 cm). The board's room list repeats it on each marked room.
 - A studio read from a plan has no line of its own and reads the default kitchen line
   (`effectiveSplit`), not the one the drawing shows.
 - A read takes 20 s to 2 minutes at high effort, and the second look about as long again (the
-  upload card shows "reading" meanwhile); together they cost about twice the $0.05–0.30 of one read; the `lowConfidence` flag and the model's `notes` are returned but the upload card
-  shows neither yet.
+  upload card shows "reading" meanwhile); together they cost about twice the $0.05–0.30 of one read. The model's `notes` are returned and not shown.

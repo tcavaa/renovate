@@ -102,7 +102,7 @@ components/
                WalkControls ItemCard SwapPanel HoverCard FinishPanel StudioControls FloatingPanel
                PhotoDialog ProductPageLink DesignAutosave TechnicalChecks
   studio/      BuildBar Trays FurnitureTray FurnitureDrawer CatalogBrowser RoomItemsPanel
-               FixturePanel OpeningPanel ProductPanel OwnModelDialog StudioTopBar TutorialOverlay NavHelp
+               FixturePanel OpeningPanel ProductPanel CatalogFilters OwnModelDialog StudioTopBar TutorialOverlay NavHelp
                VersionsPanel dragImage.ts
   budget/      BudgetSheet lineName.ts
   projects/    ProjectGate SaveProblemBanner ProjectDetail FoldSection ProjectRenders PlanSketch
@@ -112,7 +112,7 @@ components/
                DeleteProjectButton · hub/ (ProjectHub HubShell HubTiles HubRenders HubOrders
                HubModels HubDate ProjectCardMenu HubCachePrune)
   checkout/    CheckoutDialog BookingDialog ContactFields FeePaidNote
-  orders/      OrderEditor PartnerOrderView OrderTimeline OrderReviewCard ProjectOrdersReview
+  orders/      OrderEditor PartnerOrderView OrderCustomerCard OrderTimeline OrderReviewCard ProjectOrdersReview
                ProjectOrders OrderStatusBadge (OrderStageBadge) useOrderActions.ts
   catalog/     ProductCard ProductGrid CatalogSidebar ProductModelDrawer SortSelect StyleFilter
   admin/       ProductForm (also the partner portal's) ModelUploader ImageUploader StoreForm
