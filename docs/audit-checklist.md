@@ -41,8 +41,6 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 ### Low, visual and wording
 
 ### Structure and duplication
-- [ ] **A46** Four copies of the Claude call (`aiPlan`, `planCheck`, `aiDesign`, `aiReview`): one
-  `lib/ai/claude.ts` (`structuredAnswer` is its first part).
 - [ ] **A47** Rules stated twice with different numbers: dining to sofa 1.0 and 1.2 m, door width 0.85
   and 0.9, railing 1.0 and 1.05, ceiling 2.7 and 2.8.
 - [ ] **A48** Copied UI: `CatalogBrowser`/`FinishCatalog`, `FixturePanel`/`OpeningPanel`,
@@ -224,3 +222,4 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 | Plain pages load without the design engine; the budget names the works it leaves out and a bare room gets its sockets; an empty AI answer and a review that only advises are refused; the placing preview is not rebuilt every frame; board labels do not cover each other; the room list scrolls; the dialogue before generation follows the flow | A17, A19, A24, A25, A35, A37, A39, A41 | `6e2383b2` |
 | Payments: an upgrade's credit is spent once and a failed settings read is never saved back or charged by (the charging routes in the commit after); AI routes have daily caps; saves say which products are gone; deadlines inside the functions; partner registration and reset links in one transaction; bad JSON answers 400; indexes | A14, A15, A29, A30, A32, A33, A34, A45 | `b7a040ec` |
 | The upload card and the room list say what the reader was not sure of, a plan with no sizes is sized by its rooms; saves, pages and the job read a project without its versions | A16, A18 | `f04628af` |
+| The plan reader, the designer and the reviewer ask through one `askClaude` (`lib/ai/claude.ts`); the plan check shares its client | A46 | `001aba2c` |
