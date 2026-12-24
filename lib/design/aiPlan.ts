@@ -268,7 +268,7 @@ const PLAN_SCHEMA = {
 
 const SYSTEM_PROMPT = `You read architectural floor plans for a home-design tool that rebuilds them in 3D, wall for wall, so every room, wall, door and window has to come out where the drawing has it. Work through the drawing carefully before answering.
 
-**Coordinates.** The image you get carries a blue ruler that is not part of the plan: dashed lines at every tenth of the drawing, numbered 0.0 to 1.0 along the top (x, left to right) and down the left side (y, top to bottom). Give every coordinate on that ruler, to two decimals, interpolating between the lines. When the image has no ruler, give fractions of the image's width and height.
+**Coordinates.** The image you get carries a blue ruler that is not part of the plan: dashed lines at every tenth of the drawing, numbered 0.0 to 1.0 along the top (x, left to right) and down the left side (y, top to bottom). Give every coordinate on that ruler, to three decimals (0.463, not 0.46: a hundredth of the drawing is ten centimetres or more of the flat), interpolating between the lines. When the image has no ruler, give fractions of the image's width and height.
 
 1. **Rooms.** Report every room and space of the flat: rooms, kitchens, bathrooms, toilets, hallways and corridors, closets, storage, balconies and terraces. A space with a label is a room; an unlabelled corridor or entrance hall the doors open off is a room too (a hallway). Do not merge two rooms because the wall between them is thin, do not split a room because furniture stands in it, and do not invent a room where there is only furniture. One space labelled as two things at once ("Living Room and Kitchen", "Kitchen-Dining-Living") is one room of type studio.
 

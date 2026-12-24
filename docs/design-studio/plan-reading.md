@@ -143,8 +143,9 @@ cut off or left the schema is never parsed — `structuredAnswer` in `lib/ai/cla
   model sees — dashed lines at every tenth of the drawing, numbered along the top and left, in a
   white margin — and the prompt asks for every coordinate on it. A model asked for "a fraction
   of the image" estimates; one given a ruler reads, and its doors land on the right stretch of
-  wall. The ruler spans the drawing, not the margin, so its coordinates are the ink's. Its
-  numbers are drawn as strokes (`rulerDigits.ts`), not `<text>`: sharp renders SVG text through
+  wall. The ruler spans the drawing, not the margin, so its coordinates are the ink's. They are
+  asked to three decimals: at two, a scale bar's ends alone moved a flat's size by a per cent. The
+  ruler's numbers are drawn as strokes (`rulerDigits.ts`), not `<text>`: sharp renders SVG text through
   the system's fonts, and a Vercel function has none — the ruler came out unnumbered there.
 
 **Which model** (`plan:ai --model`, 9 October 2026, four plans: the estate-agent plan above, the
