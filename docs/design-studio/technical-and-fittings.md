@@ -39,7 +39,7 @@ priced) · [../3d-assets.md](../3d-assets.md) (`models:fixtures`, `models:radiat
 | `lib/design3d/buildStructure.ts` | fittings (`buildElectrical` / `buildFitting`), radiators (`buildRadiators`), equipment (`buildEquipment`), `lightsFrom` |
 | `lib/design3d/buildScene.ts` → `buildOpeningTrim` / `attachOpeningModel` | door and window models in their holes |
 | `lib/design3d/fixtureManifest.ts`, `radiatorManifest.ts`, `equipmentManifest.ts` | the generated model lists (`FIXTURE_MODELS`, `RADIATOR_MODELS`, `EQUIPMENT_MODELS`) |
-| `components/studio/FixturePanel.tsx`, `OpeningPanel.tsx` | the selected fitting's and opening's cards |
+| `components/studio/FixturePanel.tsx`, `OpeningPanel.tsx`, `ProductPanel.tsx` | the selected fitting's and opening's cards; the product at their top and the drawer of alternatives they share |
 | `components/plan/ElementInspector.tsx`, `components/plan/icons.ts` | editing a point or opening on the board; one icon per system |
 | `app/(main)/design/[id]/technical/page.tsx` | step 3 of a finished home or a design only: the board with the kinds as tiles, the selected point, the checks' card and the hints; going on opens the checks. A renovation does the same in the studio's Technical section ([studio.md](studio.md)) |
 | `components/design/TechnicalChecks.tsx` | the step's checks: `TechnicalChecksDialog` (the modal over the plan), `TechnicalChecksCard` (the card on the step), `useTechnicalChecks` |

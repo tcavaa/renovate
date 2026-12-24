@@ -102,7 +102,7 @@ components/
                WalkControls ItemCard SwapPanel HoverCard FinishPanel StudioControls FloatingPanel
                PhotoDialog ProductPageLink DesignAutosave TechnicalChecks
   studio/      BuildBar Trays FurnitureTray FurnitureDrawer CatalogBrowser RoomItemsPanel
-               FixturePanel OpeningPanel OwnModelDialog StudioTopBar TutorialOverlay NavHelp
+               FixturePanel OpeningPanel ProductPanel OwnModelDialog StudioTopBar TutorialOverlay NavHelp
                VersionsPanel dragImage.ts
   budget/      BudgetSheet lineName.ts
   projects/    ProjectGate SaveProblemBanner ProjectDetail FoldSection ProjectRenders PlanSketch
