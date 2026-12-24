@@ -12,7 +12,7 @@
  * one to the same shop, which is what its basket and its delivery are made of.
  */
 
-import { FIXTURE_PRODUCT_KIND, withFixtureProduct } from '@/lib/design/technical/electrical';
+import { FIXTURE_PRODUCT_KIND, wallLampFits, withFixtureProduct } from '@/lib/design/technical/electrical';
 import { isEquipmentProductKind, pointProductKind, withEquipmentProduct, type EquipmentProductKind } from '@/lib/design/technical/equipment';
 import { toSceneProduct, type CatalogProduct } from '@/lib/design/products/matcher';
 import { frontDoor } from './openings';
@@ -27,7 +27,13 @@ import type { ElectricalPoint, FloorPlan, SurfaceFinish, TechnicalPoint } from '
  */
 export type PickTarget = 'door' | 'entrance_door' | 'window' | 'radiator' | 'skirting' | 'cornice' | { fixture: string } | { equipment: EquipmentProductKind };
 
-export function pickTarget(product: { model3dKind?: string | null; categorySlug?: string | null }): PickTarget | null {
+/** A fitting the catalogue gives no kind, by what its name calls it: without this it was charged beside the board's own. */
+const FITTING_WORDS: ReadonlyArray<[RegExp, string]> = [
+  [/\bswitch|ამომრთველ|ჩამრთველ|выключател/i, 'switch'],
+  [/\bsocket|როზეტ|розетк/i, 'socket'],
+];
+
+export function pickTarget(product: { model3dKind?: string | null; categorySlug?: string | null; nameKa?: string | null; nameEn?: string | null }): PickTarget | null {
   const kind = product.model3dKind ?? null;
   if (kind === 'door' || kind === 'entrance_door' || kind === 'window' || kind === 'radiator') return kind;
   if (kind && Object.values(FIXTURE_PRODUCT_KIND).includes(kind)) return { fixture: kind };
@@ -37,6 +43,10 @@ export function pickTarget(product: { model3dKind?: string | null; categorySlug?
   if (!kind && product.categorySlug === 'doors') return 'door';
   if (!kind && product.categorySlug === 'windows') return 'window';
   if (!kind && product.categorySlug === 'radiators') return 'radiator';
+  if (!kind && product.categorySlug === 'sockets-switches') {
+    const fixture = FITTING_WORDS.find(([words]) => words.test(`${product.nameKa ?? ''} ${product.nameEn ?? ''}`))?.[1];
+    if (fixture) return { fixture };
+  }
   return null;
 }
 
@@ -105,7 +115,9 @@ export function dressBoard(board: FloorPlan, electrical: ElectricalPoint[], prod
     } else {
       // Not a hanging lamp's outlet: its lamp is the furniture's, bought as the item, and the flat's
       // ceiling light is not hung at it as well (nor counted as put there).
-      const ofKind = (p: ElectricalPoint) => FIXTURE_PRODUCT_KIND[p.kind] === target.fixture && !(p.lampOutlet && !p.product);
+      // Nor a wall lamp where it would reach across the room (`wallLampFits`): that point keeps the style's.
+      const roomOf = new Map(plan.rooms.map((r) => [r.id, r]));
+      const ofKind = (p: ElectricalPoint) => FIXTURE_PRODUCT_KIND[p.kind] === target.fixture && !(p.lampOutlet && !p.product) && wallLampFits(product, roomOf.get(p.roomId));
       n = fittings.filter(ofKind).length;
       if (n > 0) fittings = fittings.map((p) => (ofKind(p) ? withFixtureProduct(p, product) : p));
     }

@@ -264,8 +264,6 @@ export function calculationCost(input: CalculationInput, options: { edited?: boo
     productLabels: input.productLabels,
     extraLines: ownLines(input.picks, dressed.placed, input.rooms, board, storeOf),
     counts: missingCounts(board, input.electrical ?? [], input.rooms),
-    // The calculation is priced as the calculator's engine prices it: the floor laid by the rooms' types.
-    floorLabourByRoomType: true,
   });
 }
 
@@ -274,9 +272,9 @@ export function calculationCost(input: CalculationInput, options: { edited?: boo
  * (`renovationEstimate` — the part of `priceScene` that is the works): what the materials step
  * shows, phase by phase.
  */
-export function calculationEstimate(input: Pick<CalculationInput, 'rooms' | 'homeState' | 'board' | 'electrical' | 'edits' | 'book'>): { phases: number[]; materials: MaterialItem[]; workerCosts: WorkerCost[] } {
+export function calculationEstimate(input: Pick<CalculationInput, 'rooms' | 'homeState' | 'board' | 'electrical' | 'edits' | 'book'> & { selectedProducts?: CalculatorPicks['selectedProducts'] }): { phases: number[]; materials: MaterialItem[]; workerCosts: WorkerCost[] } {
   const board = calculationBoard(input.rooms, input.board);
-  return renovationEstimate(board, input.electrical ?? [], { homeState: input.homeState, book: input.book, choices: input.edits?.choices ?? null, counts: missingCounts(board, input.electrical ?? [], input.rooms) });
+  return renovationEstimate(board, input.electrical ?? [], { homeState: input.homeState, book: input.book, choices: input.edits?.choices ?? null, counts: missingCounts(board, input.electrical ?? [], input.rooms), finishes: boardFinishesFromPicks(board, input.selectedProducts ?? {}) });
 }
 
 /**

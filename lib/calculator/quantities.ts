@@ -45,6 +45,8 @@ export function suggestedQuantity(categorySlug: string, totals: RoomTotals, mode
     case 'lighting':
       return Math.max(1, Math.round(totals.totalFloorM2 / 12));
     case 'sockets-switches':
+      // A flat has one TV point and one for data, not one every five square metres.
+      if (model3dKind === 'socket_tv' || model3dKind === 'socket_data') return 1;
       return Math.max(2, Math.round(totals.totalFloorM2 / 5));
     default:
       return 1;

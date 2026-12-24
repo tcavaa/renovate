@@ -303,7 +303,7 @@ Nothing after stage 4 re-runs the layout, and no stage verifies the flat as a wh
 | Hall | door mat (only with the front door) · coat rack · console · shoe cabinet (**no product**) · mirror · plant (8 m²) | pass: a built-in wardrobe by the front door from 1.2 m of width (replaces the coat rack and shoe cabinet), the mirror across from it |
 | Office | desk · chair · bookcase (14 m², from the archetype) · armchair (14 m²: **never placed**) · rug · pendant · floor lamp (9 m²) · print · curtains | desk beside the window |
 | Balcony | compact table · its chairs (two from 1.5 m deep, else one) · 2 planters, any size (`BALCONY_PROGRAM`; the shelf's program still lists an armchair and plants) | the table against a wall away from the door, its chairs facing each other along it; planters off the door and the windows (Nini's 3.6) |
-| Closet | 2 wardrobes (8 m², from the archetype) · mirror | — |
+| Closet | 2 wardrobes (any size, as many as fit) · mirror | — |
 | Storage | 2 open shelves | — |
 | Studio | the kitchen's program in one half, the living room's in the other | each half a room of its own |
 | Whole flat | a washing machine in the hall, else the kitchen, else the balcony, when no bathroom took one | only when the flat has a bathroom; on a balcony against a wall, the balcony laid round it |
@@ -452,8 +452,8 @@ Severity: **high** = seen by anyone who generates; **medium** = wrong in some ro
   one → 0). *So is the balcony's* (decision 3.6): the layout furnishes a balcony by a program of its
   own, of any size — a compact table, its chairs and planters (`BALCONY_PROGRAM`) — and every balcony
   of 792 flats has its table (616 of 672 were empty); the shelf's balcony program, an armchair and
-  plants, is what the studio's rooms were made from and stays. The office's armchair and bookcase and
-  the closet's wardrobes are left.
+  plants, is what the studio's rooms were made from and stays. *So are the closet's
+  wardrobes*: two in a closet of any size, as many as fit. The office's armchair and bookcase are left.
 - [ ] **M6 (medium) — Slots no product can fill.** Products are matched by exact kind
   (`candidatesFor`, `matcher.ts:698`). The bedroom's rug is kind `rug_bed`, which has **no product**
   (the 15 rugs are `rug`): the rug is laid in 77 % of bedrooms and dropped in all of them. The hall's
@@ -1479,9 +1479,8 @@ which product, and what the designer is offered.
   labour whatever the design lays: an open kitchen wears the flat's laminate, a Modern balcony too.
   Laminate bought with tiling labour in 438 of 720 flats, 8.5 m² a flat.
   *Fixed:* in a design's budget the floor's tiling and laying labour follow each room's
-  whole-floor products (`tiledShares` → `EstimateOptions.tiledShare`, an optional figure the
-  calculator never passes); the calculation's own sheet passes `floorLabourByRoomType` and is
-  priced as before, to the tetri. 720 flats (white frame, after F2/F3): tiling labour off the
+  whole-floor products (`tiledShares` → `EstimateOptions.tiledShare`, an optional figure); the
+  calculation's own sheet now follows the floors picked in it the same way. 720 flats (white frame, after F2/F3): tiling labour off the
   tiles laid outside the bathrooms in 600 flats, 9.9 m² of laminate a flat under tiling labour
   (studios' kitchen halves counted) → 0. A calculation whose kitchen was picked in laminate still
   charges tiling on its own sheet (budget.md, Known gaps).

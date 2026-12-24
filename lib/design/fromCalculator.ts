@@ -17,6 +17,7 @@ import { getArchetype, isKitchenMaterial } from '@/lib/design/products/catalog';
 import type { CatalogProduct } from '@/lib/design/products/matcher';
 import { builtFloor, placeFitting, quantityFor, rehung, sizeFromProduct, toSceneProduct } from '@/lib/design/products/matcher';
 import { floorFootprint, footprintInRoom, footprintOf, footprintsOverlap, PIECE_TOUCH_M, type Footprint } from '@/lib/design/layout/manipulate';
+import { hangFault } from '@/lib/design/layout/hanging';
 import { asPlacedKitchen } from '@/lib/design/layout/kitchen';
 import { finishFromProduct, isSurfaceProduct, isWetRoomType, surfaceSpecs } from '@/lib/design/finishes/surfaces';
 import { dressBoard, pickTarget } from '@/lib/design/plan/boardPicks';
@@ -149,7 +150,7 @@ export function placeFurniturePicks(items: PlacedItem[], plan: FloorPlan, picks:
     taken.add(placed.id);
     cabinetsOver(next, placed, found.slotItem).forEach((id) => dropped.add(id));
     reseatPlacedOff(next, placed, found.room, byId, keepClear[found.room.id] ?? []);
-    rehangOver(next, placed, found.slotItem, byId);
+    rehangOver(next, placed, found.slotItem, byId, found.room).forEach((id) => dropped.add(id));
     // Step 2's pieces, and what was placed off the piece the pick replaced that does not stand beside
     // it: moved, made smaller or taken out.
     const way = makeWay(next, placed, found.room, found.blockers, catalog, byId, keepClear[found.room.id] ?? [], solidIn(built, found.room, null), rearrange);
@@ -622,8 +623,11 @@ function reseatPlacedOff(items: PlacedItem[], anchor: PlacedItem, room: PlanRoom
  * What hangs over a piece a pick has just taken (`placement.above`: the TV over its unit, the mirror
  * over the basin, a print over the bed), stood or hung again for the piece it is over now
  * (`rehung`): a TV on its stand onto the new unit's top. Nothing a person placed in the studio is moved.
+ * Returns the prints and mirrors there is no wall left for — through the ceiling over a tall
+ * headboard, across a door — which are to be taken down.
  */
-function rehangOver(items: PlacedItem[], anchor: PlacedItem, before: PlacedItem | null, byId: ReadonlyMap<number, CatalogProduct>): void {
+function rehangOver(items: PlacedItem[], anchor: PlacedItem, before: PlacedItem | null, byId: ReadonlyMap<number, CatalogProduct>, room: PlanRoom): string[] {
+  const down: string[] = [];
   const under = [anchor, ...(before ? [before] : [])].map((piece) => footprintOf(piece.position, piece.size, piece.rotation));
   for (let i = 0; i < items.length; i++) {
     const piece = items[i];
@@ -633,8 +637,11 @@ function rehangOver(items: PlacedItem[], anchor: PlacedItem, before: PlacedItem 
     const box = footprintOf(piece.position, { ...piece.size, depth: Math.max(piece.size.depth, 0.05) }, piece.rotation);
     if (!under.some((footprint) => footprintsOverlap(box, footprint, 0))) continue;
     const product = byId.get(piece.product.productId);
-    if (product) items[i] = rehung(piece, piece, product, items.filter((_, j) => j !== i));
+    if (!product) continue;
+    items[i] = rehung(piece, piece, product, items.filter((_, j) => j !== i));
+    if ((piece.slot === 'artwork' || piece.slot === 'mirror') && hangFault(items[i], room)) down.push(piece.id);
   }
+  return down;
 }
 
 /** A product's own size, where the catalogue gives all three. */

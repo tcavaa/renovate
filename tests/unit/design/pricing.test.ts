@@ -215,8 +215,8 @@ describe('priceScene — the floor laid as the design lays it', () => {
   // A living room (20 m²), a kitchen (12 m²) and a balcony (3 m²): the calculator's engine tiles the kitchen and the balcony by their type.
   const flat: FloorPlan = { ...plan, rooms: [rect('living', 5, 4), rect('kitchen', 3, 4, 'kitchen'), rect('balcony', 3, 1, 'balcony'), rect('bath', 2, 2, 'bathroom')] };
   const floor = (roomId: string, categorySlug: string, share?: number): SurfaceFinish => ({ roomId, surface: 'floor', colorHex: '#fff', textureUrl: '/t.jpg', textureScaleM: 1, product: { ...product(20, 30, storeA), categorySlug, unit: 'm2' }, origin: 'style', ...(share != null ? { share } : {}) });
-  const laying = (finishes: SurfaceFinish[], byType = false) => {
-    const cost = priceScene(flat, { ...scene([], 'full'), finishes }, { homeState: 'white_frame', ...(byType ? { floorLabourByRoomType: true } : {}) });
+  const laying = (finishes: SurfaceFinish[]) => {
+    const cost = priceScene(flat, { ...scene([], 'full'), finishes }, { homeState: 'white_frame' });
     const qty = (key: string) => cost.lines.find((l) => l.section === 'labour' && l.key === key)?.qty ?? 0;
     return { tiling: qty('kitchen_tiling'), laying: qty('laminate_laying') };
   };
@@ -227,10 +227,6 @@ describe('priceScene — the floor laid as the design lays it', () => {
 
   it('lays a floor two products share in each by its share, and a floor with no product by its room’s type', () => {
     expect(laying([floor('living', 'laminate'), floor('kitchen', 'floor-tiles', 0.25), floor('kitchen', 'laminate', 0.75)])).toEqual({ tiling: 6, laying: 29 });
-  });
-
-  it('is laid by the rooms’ types on the calculation’s own sheet, as the calculator always prices it', () => {
-    expect(laying([floor('living', 'laminate'), floor('kitchen', 'laminate'), floor('balcony', 'floor-tiles')], true)).toEqual({ tiling: 15, laying: 20 });
   });
 });
 

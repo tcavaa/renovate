@@ -1056,6 +1056,23 @@ export function fixtureCandidates(kind: ElectricalKind, catalog: CatalogProduct[
   return catalog.filter((p) => !!p.model3dUrl && p.model3dKind === wanted).sort((a, b) => affinity(b) - affinity(a) || shape(b) - shape(a) || light(b) - light(a) || a.pricePerUnit - b.pricePerUnit);
 }
 
+/** The furthest a wall lamp may stand out where people pass close to the wall (m): a WC, a bathroom, a hall. */
+const NARROW_ROOM_LAMP_REACH_M = 0.45;
+const NARROW_LAMP_ROOMS: ReadonlySet<PlanRoom['type']> = new Set(['toilet', 'bathroom', 'hallway', 'closet', 'storage']);
+
+/**
+ * Whether a wall lamp has room to stand out from its wall: a swing-arm lamp 1.65 m deep hung in a
+ * 1.3 m WC goes through the wall across. Elsewhere it may take a third of the room's shorter side.
+ * Any other fitting, or a lamp that does not say its size, fits.
+ */
+export function wallLampFits(product: Pick<CatalogProduct, 'model3dKind' | 'depthCm'>, room: Pick<PlanRoom, 'type' | 'polygon'> | null | undefined): boolean {
+  if (product.model3dKind !== 'light_wall' || !product.depthCm || !room) return true;
+  const xs = room.polygon.map((p) => p.x);
+  const zs = room.polygon.map((p) => p.z);
+  const third = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 3;
+  return product.depthCm / 100 <= (NARROW_LAMP_ROOMS.has(room.type) ? Math.min(NARROW_ROOM_LAMP_REACH_M, third) : third);
+}
+
 /** What a cylinder light is called in a product's name or slug. */
 const CYLINDER_WORDS = /cylind|tube|tubular|track|ცილინდრ|цилиндр|трек/i;
 
@@ -1100,12 +1117,13 @@ export function withFixtureProduct(point: ElectricalPoint, product: CatalogProdu
  */
 export function withFixtureProducts(points: ElectricalPoint[], catalog: CatalogProduct[], styleId: StyleId, rooms: readonly PlanRoom[], items: readonly PlacedItem[]): ElectricalPoint[] {
   if (catalog.length === 0) return points;
-  const typeOf = new Map(rooms.map((r) => [r.id, r.type]));
+  const roomOf = new Map(rooms.map((r) => [r.id, r]));
   return points.map((point) => {
     if (isLampOutlet(point, items)) return point;
-    const candidates = fixtureCandidates(point.kind, catalog, styleId, typeOf.get(point.roomId));
+    const room = roomOf.get(point.roomId);
+    const candidates = fixtureCandidates(point.kind, catalog, styleId, room?.type);
     const current = point.product ? candidates.find((c) => c.id === point.product?.productId) : undefined;
-    const chosen = current ?? candidates[0] ?? null;
+    const chosen = current ?? candidates.find((c) => wallLampFits(c, room)) ?? candidates[0] ?? null;
     if (!chosen) return point.product ? withFixtureProduct(point, null) : point;
     const priced = withFixtureProduct(point, chosen);
     return priced.product?.qty === point.product?.qty && current ? point : priced;

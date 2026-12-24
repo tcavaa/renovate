@@ -172,6 +172,9 @@ from before across an open edge takes its type and height from it — off a livi
 a kitchen, off a kitchen a living room, off anything else the same kind. The room that kept the
 old room's identity (the face its centroid falls in) keeps its type.
 
+A room new after an edit with no room before it is guessed by its area (`guessType`): under 1.2 m² a
+closet (no WC fits), under 4 m² a bathroom, else a bedroom.
+
 **One room or two is the person's call.** Deleting a separator (`withoutWall`, the store's
 `removeWall`) joins the rooms, and the room that makes is kept whole (`PlanRoom.keepWhole`) for as
 long as a partial wall stands in it, or the app would only draw the separator back; the flag goes

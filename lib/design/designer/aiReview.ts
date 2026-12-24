@@ -27,7 +27,7 @@ import { tightSpotsByItem } from '@/lib/design/layout/clearance';
 import { randomSeed, seededRng, weightedOrder } from '@/lib/design/layout/random';
 import type { DecorPiece, FloorPlan, PlacedItem, PlanRoom, StyleId } from '@/lib/design/types';
 import { askClaude } from '@/lib/ai/claude';
-import { heldByMove } from './aiProposal';
+import { heldByMove, isPersonsPick } from './aiProposal';
 import { ruleProblem, ruleViolations } from '@/lib/design/rules/ruleChecks';
 import { KITCHEN_CIRCULATION_M } from '@/lib/design/rules/rules';
 import { ESSENTIALS } from '@/lib/design/layout/sceneAudit';
@@ -311,9 +311,10 @@ export function buildReviewBrief(request: AiReviewRequest): { text: string; offe
         const held = movable(item) ? heldByMove(item, items, plan.rooms) : [];
         const stays = !movable(item) ? ', stays where it is (made to its place)' : held.length ? `, stays on its wall (laid out with ${held.map((i) => i.id).join(', ')})` : '';
         if (movable(item) && offItsWall(item, room, built) != null) offWall.add(item.id);
-        lines.push(`  · ${item.id}: ${whereItStands(item, room)}${housing.length ? `, in what was built for it (${housing.map((d) => d.id).join(', ')})` : ''}${stays}${problems.length ? ` — PROBLEMS: ${problems.join('; ')}` : ''}`);
+        lines.push(`  · ${item.id}: ${whereItStands(item, room)}${housing.length ? `, in what was built for it (${housing.map((d) => d.id).join(', ')})` : ''}${stays}${isPersonsPick(item) ? ', chosen by the person (keep it: never replace or remove it)' : ''}${problems.length ? ` — PROBLEMS: ${problems.join('; ')}` : ''}`);
       }
-      if (NOT_REVIEWED.has(kind)) continue;
+      // The calculation's own picks are the person's choice: no other product is offered for one, nor for the set it is in.
+      if (NOT_REVIEWED.has(kind) || set.some(isPersonsPick)) continue;
       const troubled = set.some((i) => (findings.get(i.id) ?? []).length > 0);
       const current = first.product!.productId;
       // Another product the matcher would take for the slot as laid out (`pickPool`: the style's own for
@@ -464,6 +465,8 @@ export function validateReview(raw: RawReview, plan: FloorPlan, offer: ReviewOff
       // Fitted into the joinery or onto another piece: not moved or removed (a basin on its vanity neither).
       const fitted = FITTED_KINDS.has(item.kind) || (item.slot === 'sink' && item.elevationM > 0.3);
       if (fitted && fix.action !== 'replace') continue;
+      // The person's own choice is moved where it stands badly, never swapped or taken out.
+      if (isPersonsPick(item) && (fix.action === 'replace' || fix.action === 'remove')) continue;
       if (fix.action === 'replace') {
         if (!fix.product || !offer.alternatives.get(item.id)?.has(fix.product)) continue;
         for (const piece of [...offer.itemsById.values()].filter((i) => i.roomId === item.roomId && i.kind === item.kind)) {

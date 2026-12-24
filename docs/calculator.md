@@ -370,7 +370,7 @@ rubbish 5 ₾/m² (never with phase 0). Home states: `black_frame` 1–14; `whit
 doors hung); `old_renovation` 0, 2–13 (the walls stand; its own removal carries the rubbish).
 Where the team gave a range the middle is used. **"Bathroom" is `bathroom` + `toilet`**
 (`BATH_ROOM_TYPES`); the kitchen and balcony floors are tiled (`TILED_FLOOR_ROOM_TYPES`) —
-in the calculator's own estimate; a design's budget passes what it lays instead
+unless a floor was picked for the room: both halves then price the labour by what is laid
 (`EstimateOptions.tiledShare`, [budget.md](budget.md)).
 Laminate/parquet and plasterboard/stretch ceiling are `WorkChoices` — the calculator's store
 (`choices`, saved in `calculatorEdits.choices`) and the plan (`plan.technical.choices`), picked

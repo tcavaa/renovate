@@ -6,7 +6,7 @@ import { buildBrief, outlineText, programKinds } from '@/lib/design/designer/aiD
 import type { CatalogProduct } from '@/lib/design/products/matcher';
 import { generateScene, reviewedScene } from '@/lib/design/designer/generateScene';
 import { applyReviewFixes, proposalDecor, TALL_HEADBOARD_M, type AiProposal } from '@/lib/design/designer/aiProposal';
-import type { DecorIntent } from '@/lib/design/decor/resolve';
+import { resolveDecor, type DecorIntent } from '@/lib/design/decor/resolve';
 import { suggestElectrical } from '@/lib/design/technical/electrical';
 import { refreshRoom, roomEdges } from '@/lib/design/plan/planGeometry';
 import { footprintOf, footprintsOverlap } from '@/lib/design/layout/manipulate';
@@ -476,3 +476,39 @@ describe('the designer’s decor keeps off the engine’s joinery (W4)', () => {
   });
 });
 
+
+describe('the check leaves the person’s own picks as they are', () => {
+  const bedroom = room('r', 'bedroom', 4, 4);
+  const bed = { ...item('r', 'bed', 'bed_double', 2, 1.02, { width: 1.6, depth: 2, height: 1 }, 0, 0, 'bed'), origin: 'calculator' as const };
+  const other = { id: 9, slug: 'p-9', nameKa: 'x', nameEn: 'x', model3dKind: 'bed_double', model3dUrl: '/m/9.glb', widthCm: 150, depthCm: 200, heightCm: 100, pricePerUnit: 50, unit: 'piece', categorySlug: 'beds', styleTags: ['modern'] } as unknown as CatalogProduct;
+  const plan = planOf(bedroom);
+
+  it('offers no other product for one and says it is the person’s', () => {
+    const { text, offer } = buildReviewBrief({ plan, items: [bed], catalog: [other], styleId: 'modern', decor: [], locale: 'en', seed: 1 } as Parameters<typeof buildReviewBrief>[0]);
+    expect(offer.alternatives.has('bed')).toBe(false);
+    expect(text).toContain('chosen by the person');
+  });
+
+  it('drops a replacement and a removal of one, in the answer and where it is applied', () => {
+    const offer: ReviewOffer = { alternatives: new Map([['bed', new Set([9])]]), itemsById: new Map([['bed', bed]]) };
+    for (const fix of [{ target: 'bed', action: 'replace', product: 9 }, { target: 'bed', action: 'remove' }]) expect(validateReview({ rooms: [{ room: 'r', fixes: [fix] }] }, plan, offer, 'm').fixes).toEqual([]);
+    for (const action of ['replace', 'remove'] as const) {
+      const out = applyReviewFixes([bed], [], { model: 'm', notes: {}, fixes: [{ target: 'bed', action, productId: action === 'replace' ? 9 : null, wallIndex: null, reason: '' }] }, plan, [other]);
+      expect(out.items.map((i) => i.product?.productId)).toEqual([bed.product?.productId]);
+    }
+  });
+});
+
+describe('a niche wall and the furniture round the corner', () => {
+  it('starts clear of a sofa on the next wall whose arm reaches into it', () => {
+    // The sofa's back on the right wall, its arm 11 cm off the bottom one.
+    const living = room('l', 'living_room', 6, 4);
+    const sofa = item('l', 'sofa', 'sofa_3seat', 6 - 0.35, 0.11 + 0.8, { width: 1.6, depth: 0.7, height: 0.8 }, -Math.PI / 2, 0, 'sofa');
+    const edge = roomEdges(living.polygon).find((e) => Math.abs(e.a.z) < 0.01 && Math.abs(e.b.z) < 0.01)!;
+    const intent: DecorIntent = { family: 'niche', anchor: 'wall', wallIndex: edge.index, widthM: null, heightFromM: null, heightToM: null, params: {}, materials: [], referenceId: null, concept: null, note: null, placement: null };
+    const piece = resolveDecor(intent, living, [sofa], [], 'n')!;
+    const xs = [piece.span.from, piece.span.to].map((s) => edge.a.x + edge.dir.x * s);
+    expect(Math.max(...xs)).toBeLessThanOrEqual(6 - 0.7);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(4);
+  });
+});

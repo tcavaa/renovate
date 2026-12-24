@@ -33,6 +33,12 @@ describe('suggestedQuantity', () => {
     expect(suggestedQuantity('sanitary', flat, null)).toBe(1);
   });
 
+  it('buys one TV socket and one data socket for the flat, not one every five square metres', () => {
+    expect(suggestedQuantity('sockets-switches', totals, 'socket_tv')).toBe(1);
+    expect(suggestedQuantity('sockets-switches', totals, 'socket_data')).toBe(1);
+    expect(suggestedQuantity('sockets-switches', totals, 'socket')).toBeGreaterThan(1);
+  });
+
   it('never suggests zero', () => {
     const empty = aggregateRoomTotals([]);
     for (const slug of ['floor-tiles', 'laminate', 'wall-tiles', 'paint', 'doors', 'windows', 'sanitary', 'lighting', 'sockets-switches', 'anything']) {

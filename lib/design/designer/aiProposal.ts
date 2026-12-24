@@ -414,6 +414,9 @@ export function underCeilingDecor(items: PlacedItem[], electrical: ElectricalPoi
   };
 }
 
+/** A piece the person chose in the calculator: the check may move it, never replace it or take it out. */
+export const isPersonsPick = (item: Pick<PlacedItem, 'origin'>): boolean => item.origin === 'calculator';
+
 /**
  * The designer's check applied (`lib/design/aiReview`), and the room tidied after it:
  * - `remove`: the piece goes; `replace`: the new product goes where the old piece stood — its back
@@ -476,6 +479,7 @@ export function applyReviewFixes(items: PlacedItem[], decor: DecorPiece[], revie
     const item = out[index];
     const room = rooms.get(item.roomId);
     if (!room) continue;
+    if (isPersonsPick(item) && (fix.action === 'remove' || fix.action === 'replace')) continue;
     if (fix.action === 'remove') {
       out = out.filter((i) => i.id !== item.id);
       changed.add(`${item.roomId}|${item.slot}`);

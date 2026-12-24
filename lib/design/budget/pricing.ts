@@ -94,12 +94,6 @@ export interface PriceOptions {
    * has none drawn (`lib/calculator/boardCounts`). The design passes none.
    */
   counts?: Partial<EstimateCounts> | null;
-  /**
-   * The calculation's own sheet (`calculationCost`): the floor's laying labour by the rooms' types,
-   * as the calculator's engine always prices it. Unset — a design's budget — it follows what the
-   * design lays (`tiledShares`): a kitchen floored in laminate is laid as laminate.
-   */
-  floorLabourByRoomType?: boolean;
 }
 
 /** The categories laid as tiles (a wall tile laid on a floor too): tiling labour, not laying. */
@@ -446,7 +440,7 @@ export function priceScene(
   const outlets = new Set((scene.electrical ?? []).filter((p) => isLampOutlet(p, scene.items)).map((p) => p.id));
   const technical = technicalWork(plan, scene.electrical ?? [], full, phases, options.book, roomName, locale, have, productLabels, outlets);
   if (full && phases.length > 0) {
-    const { materials, workerCosts } = engineEstimate(plan, homeState, phases, technical.counts, options, options.floorLabourByRoomType ? null : tiledShares(scene.finishes));
+    const { materials, workerCosts } = engineEstimate(plan, homeState, phases, technical.counts, options, tiledShares(scene.finishes));
     for (const m of materials) {
       raw.push({ section: 'materials', bucket: 'materials', key: m.key, tick: tickFor.material(m.key), name: m.labelKa, qty: m.qty, unit: m.unit, unitPrice: m.estimatedPriceGEL ?? 0, total: round2(m.qty * (m.estimatedPriceGEL ?? 0)), estimated: true });
     }
@@ -875,13 +869,13 @@ function technicalWork(plan: FloorPlan, electrical: ElectricalPoint[], full: boo
  * its phases own, `countDoors`, `partitionArea`) or the caller's own counts where it knows the
  * plan says nothing. The part of `priceScene` the calculator's materials step shows on its own.
  */
-export function renovationEstimate(plan: FloorPlan, electrical: ElectricalPoint[], options: Pick<PriceOptions, 'homeState' | 'book' | 'works' | 'existing' | 'choices' | 'counts'> = {}): { phases: number[]; materials: MaterialItem[]; workerCosts: WorkerCost[] } {
+export function renovationEstimate(plan: FloorPlan, electrical: ElectricalPoint[], options: Pick<PriceOptions, 'homeState' | 'book' | 'works' | 'existing' | 'choices' | 'counts'> & { finishes?: SurfaceFinish[] } = {}): { phases: number[]; materials: MaterialItem[]; workerCosts: WorkerCost[] } {
   const homeState = options.homeState ?? 'white_frame';
   const have = alreadyHave(options.existing ?? plan.technical?.existing ?? defaultExistingForHomeState(homeState));
   const phases = withoutExisting(effectivePhases(homeState, options.works ?? plan.technical?.works ?? null), have);
   if (phases.length === 0) return { phases, materials: [], workerCosts: [] };
   const { counts } = technicalWork(plan, electrical, true, phases, options.book, new Map(), 'ka', have, DEFAULT_PRODUCT_LABELS);
-  return { phases, ...engineEstimate(plan, homeState, phases, counts, options) };
+  return { phases, ...engineEstimate(plan, homeState, phases, counts, options, options.finishes ? tiledShares(options.finishes) : null) };
 }
 
 function engineEstimate(plan: FloorPlan, homeState: HomeState, phases: number[], pointCounts: Pick<EstimateCounts, 'electricPoints' | 'plumbingPoints' | 'radiators'>, options: Pick<PriceOptions, 'book' | 'choices' | 'counts'>, tiledShare: Record<string, number> | null = null): { materials: MaterialItem[]; workerCosts: WorkerCost[] } {

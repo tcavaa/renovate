@@ -16,6 +16,7 @@ import type { DecorFamily, DecorMaterial, DecorParams, DecorPiece, DecorPlacemen
 import { DECOR_FAMILIES, DECOR_FAMILY_LIST, decorSlots, slotTakes } from './families';
 import { freeSpans } from './layout';
 import { LAID_TO_ANOTHER } from '@/lib/design/products/kinds';
+import { decorDepth } from './layout';
 import { decorMaterialKind, decorSpecs, defaultDecorMaterial, isDecorMaterial } from './materials';
 import { alongOverlaps, bandOverlaps, builtRectsOnWall, DECOR_PLACEMENTS, DEFAULT_PLACEMENT, MIN_ABOVE_M, OVER_BUILT_FAMILIES, type BuiltRect } from './overBuilt';
 
@@ -200,11 +201,26 @@ function fixturesOnWall(edge: PlanEdge, room: PlanRoom, items: PlacedItem[], ban
 const BUILT_OUT = new Set<string>(['niche']);
 
 /** What stands against this wall on the floor (the bath, the washing machine, a cabinet), as openings for `freeSpans`. */
-function floorPiecesOnWall(edge: PlanEdge, room: PlanRoom, items: PlacedItem[]): Opening[] {
+function floorPiecesOnWall(edge: PlanEdge, room: PlanRoom, items: PlacedItem[], depthM: number): Opening[] {
   return items
     .filter((i) => i.roomId === room.id && i.elevationM < 0.05 && !LAID_TO_ANOTHER.has(i.slot))
-    .filter((i) => wallBehind(i, room)?.index === edge.index)
-    .map((i) => ({ id: `piece-${i.id}`, kind: 'window' as const, wallIndex: edge.index, t: along(edge, i.position) / edge.length, widthM: i.size.width + 0.1, heightM: i.size.height, sillM: 0, roomId: room.id, exterior: false }));
+    .flatMap((i) => {
+      // Its back on this wall, or an end of it — a sofa on the next wall, its arm in this corner — within the build-out.
+      const right = { x: Math.cos(i.rotation), z: -Math.sin(i.rotation) };
+      const forward = { x: Math.sin(i.rotation), z: Math.cos(i.rotation) };
+      const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([w, d]) => ({
+        x: i.position.x + (right.x * w * i.size.width + forward.x * d * i.size.depth) / 2,
+        z: i.position.z + (right.z * w * i.size.width + forward.z * d * i.size.depth) / 2,
+      }));
+      const off = Math.min(...corners.map((c) => (c.x - edge.a.x) * edge.inward.x + (c.z - edge.a.z) * edge.inward.z));
+      if (wallBehind(i, room)?.index !== edge.index && off >= depthM) return [];
+      const s = corners.map((c) => along(edge, c));
+      const from = Math.min(...s);
+      const to = Math.max(...s);
+      // Round a corner of an L it stands past this wall's end.
+      if (to <= 0 || from >= edge.length) return [];
+      return [{ id: `piece-${i.id}`, kind: 'window' as const, wallIndex: edge.index, t: (from + to) / 2 / edge.length, widthM: to - from + 0.1, heightM: i.size.height, sillM: 0, roomId: room.id, exterior: false }];
+    });
 }
 
 /**
@@ -400,7 +416,7 @@ export function resolveDecor(intent: DecorIntent, room: PlanRoom, items: PlacedI
     const fit = (band: { from: number; to: number }, around: readonly BuiltRect[]): [number, number] | null => {
       const blocked = [
         ...(covers ? fixturesOnWall(wall, room, items, band) : []),
-        ...(BUILT_OUT.has(family) ? floorPiecesOnWall(wall, room, items) : []),
+        ...(BUILT_OUT.has(family) ? floorPiecesOnWall(wall, room, items, decorDepth({ family, params })) : []),
         ...[...keepOff.filter((r) => bandOverlaps(band, r)), ...around].map(asOpening),
       ];
       const spans = freeSpans(wall, [...room.openings, ...blocked], 0, wall.length, 0.1);

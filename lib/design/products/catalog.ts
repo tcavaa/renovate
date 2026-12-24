@@ -792,7 +792,8 @@ export const ROOM_PROGRAMS: Record<RoomType, ProgramEntry[]> = {
     { kind: 'plant', count: 2 },
   ],
   closet: [
-    { kind: 'wardrobe', count: 2 },
+    // Of any size, as the bedroom's: a closet under 8 m² had a mirror and nowhere to hang a coat.
+    { kind: 'wardrobe', count: 2, minAreaM2: 0 },
     { kind: 'mirror', count: 1 },
   ],
   // Never laid out as one room: a studio is furnished part by part, each part by its own

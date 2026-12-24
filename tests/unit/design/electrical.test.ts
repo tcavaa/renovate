@@ -233,6 +233,18 @@ describe('two fittings may not share the same piece of wall', () => {
   });
 });
 
+describe('a wall lamp’s reach', () => {
+  const square = (type: 'toilet' | 'bedroom', side: number) => ({ type, polygon: [P(0, 0), P(side, 0), P(side, side), P(0, side)] });
+  it('keeps a swing-arm lamp out of a WC and a small bedroom, and a sconce anywhere', async () => {
+    const { wallLampFits } = await import('@/lib/design/technical/electrical');
+    const swing = { model3dKind: 'light_wall', depthCm: 165 };
+    expect(wallLampFits(swing, square('toilet', 1.4))).toBe(false);
+    expect(wallLampFits(swing, square('bedroom', 3.4))).toBe(false);
+    expect(wallLampFits(swing, square('bedroom', 5.5))).toBe(true);
+    expect(wallLampFits({ model3dKind: 'light_wall', depthCm: 32 }, square('toilet', 1.4))).toBe(true);
+  });
+});
+
 describe('a lamp’s colour temperature', () => {
   const lamp = (id: number, cct: number | null, price = 50): import('@/lib/design/products/matcher').CatalogProduct =>
     ({ id, nameKa: `l${id}`, slug: `l${id}`, brand: null, categorySlug: 'lighting', pricePerUnit: price, unit: 'piece', imageUrl: null, colorHex: null, textureUrl: null, model3dKind: 'light_ceiling', model3dUrl: `/models/fixtures/l${id}.glb`, widthCm: 30, depthCm: 30, heightCm: 10, styleTags: [], tags: [], isFeatured: false, specs: cct ? { cct } : null, coveragePerUnit: null, store: null }) as unknown as import('@/lib/design/products/matcher').CatalogProduct;

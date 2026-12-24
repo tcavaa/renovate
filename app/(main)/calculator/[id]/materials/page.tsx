@@ -21,7 +21,7 @@ import { useProjectId } from '@/components/projects/ProjectGate';
 export default function MaterialsPage() {
   const t = useT();
   const projectId = useProjectId();
-  const { rooms, homeState, choices, setChoices } = useCalculatorStore();
+  const { rooms, homeState, choices, setChoices, selectedProducts } = useCalculatorStore();
   // The works as the summary prices them (`calculationEstimate`): the board's rooms, what it
   // holds counted as a design counts it — its points, doors and partition walls.
   const boardPlan = useCalculatorPlanStore((s) => s.plan);
@@ -31,9 +31,9 @@ export default function MaterialsPage() {
 
   const { materials, workerCosts, totals } = useMemo(() => {
     if (!ready) return { materials: [], workerCosts: [], totals: null };
-    const { materials, workerCosts } = calculationEstimate({ rooms, homeState, board: boardPlan, electrical: boardElectrical, edits: { choices }, book });
+    const { materials, workerCosts } = calculationEstimate({ rooms, homeState, board: boardPlan, electrical: boardElectrical, edits: { choices }, book, selectedProducts });
     return { materials, workerCosts, totals: aggregateRoomTotals(rooms) };
-  }, [rooms, homeState, ready, book, choices, boardPlan, boardElectrical]);
+  }, [rooms, homeState, ready, book, choices, boardPlan, boardElectrical, selectedProducts]);
   const phases = homeState ? HOME_STATES[homeState].includedPhases : [];
 
   if (!ready) {

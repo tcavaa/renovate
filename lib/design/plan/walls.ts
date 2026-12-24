@@ -351,7 +351,11 @@ function shortHash(polygon: Vec2[]): string {
   return `${Math.round(c.x * 10)}x${Math.round(c.z * 10)}`;
 }
 
+/** Under this no WC fits with room to stand (m²): a recess or a cupboard, not a room with water. */
+const SMALLEST_WET_ROOM_M2 = 1.2;
+
 function guessType(areaM2: number): RoomType {
+  if (areaM2 < SMALLEST_WET_ROOM_M2) return 'closet';
   if (areaM2 < 4) return 'bathroom';
   return 'bedroom';
 }

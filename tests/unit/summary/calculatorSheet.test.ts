@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculationCost, calculatorSheet, furnitureTicks, placedQuantity, boardWithPicks, type CalculationInput } from '@/lib/summary/calculatorSheet';
+import { calculationCost, calculationEstimate, calculatorSheet, furnitureTicks, placedQuantity, boardWithPicks, type CalculationInput } from '@/lib/summary/calculatorSheet';
 import { calculatorRoomsFromPlan, deriveOpenings } from '@/lib/design/plan/planGeometry';
 import { rebuildRooms } from '@/lib/design/plan/walls';
 import { suggestTechnical } from '@/lib/design/technical/autoTechnical';
@@ -209,6 +209,30 @@ describe('a calculation is priced as a design', () => {
     const both = calculatorSheet(input({ edits: { quantities: { [basinTick]: 2 }, excluded: [basinTick] } }));
     expect(both.lines.find((l) => l.tick === basinTick)?.excluded).toBe(true);
     expect(both.subtotalProducts).toBeCloseTo(sheet.subtotalProducts - 1080, 1);
+  });
+});
+
+describe('a pick goes on the board instead of beside it', () => {
+  it('puts a switch the catalogue gives no kind on every switch, charged once', () => {
+    const { plan, electrical } = standardFlat();
+    const legrand = pick(34, 22, { nameKa: 'ამომრთველი Legrand — ელეგანტი', categorySlug: 'sockets-switches', model3dKind: null });
+    const dressed = boardWithPicks(plan, electrical, { 'sockets-switches_global': legrand }, () => null);
+    const switches = electrical.filter((p) => p.kind === 'switch').length;
+    expect(switches).toBeGreaterThan(0);
+    expect(dressed.placed['sockets-switches_global']).toBe(switches);
+    const cost = calculationCost({ ...input(), picks: { selectedProducts: { 'sockets-switches_global': legrand }, selectedFurniture: {} } });
+    expect(cost.lines.filter((l) => l.section === 'products')).toHaveLength(0);
+  });
+
+  it('lays a floor as what was picked for it, on the sheet and at the materials step', () => {
+    const flat = drawnFlat();
+    const kitchen: FloorPlan = { ...flat, rooms: flat.rooms.map((r) => (r.id === 'liv' ? { ...r, type: 'kitchen' as const } : r)) };
+    const rooms = calculatorRoomsFromPlan(kitchen);
+    const given = { ...input({ board: kitchen, rooms, electrical: [] }), picks: { selectedProducts: { 'laminate_room:liv': laminate }, selectedFurniture: {} } };
+    const tiling = (lines: Array<{ key?: string; qty: number }>) => lines.find((l) => l.key === 'kitchen_tiling')?.qty ?? 0;
+    expect(tiling(calculationCost(given).lines.filter((l) => l.section === 'labour'))).toBe(0);
+    expect(tiling(calculationEstimate({ ...given, selectedProducts: given.picks.selectedProducts }).workerCosts)).toBe(0);
+    expect(tiling(calculationEstimate(given).workerCosts)).toBeGreaterThan(10);
   });
 });
 

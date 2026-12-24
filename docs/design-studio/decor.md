@@ -195,7 +195,8 @@ ceiling) and **what hangs over joinery** (a corner leg's wall cabinets) keep it 
 asked; **an open section** (the washer's column) **and a bath's box** — what stands in them stands
 against the wall and `clearOfDecor` would push it off its housing by the decor's depth — take full
 or partial as above. A niche wall is built out and keeps off everything standing against its wall,
-joinery included; mouldings and light lines are drawn as before. **Whatever the placement, decor keeps
+joinery included, and off a piece backed on the next wall whose end reaches into the build-out's depth
+(a sofa's arm in the corner); mouldings and light lines are drawn as before. **Whatever the placement, decor keeps
 clear of the fixtures** (`fixturesOnWall`): in a bathroom or a toilet everything hung on its wall for
 use — the mirror, the basin on its vanity, its tap, a bath's wall mixer, kept clear even when its top
 is up to 5 cm under the decor — the kitchen's wall cabinets, **a radiator** at the decor's height
@@ -656,7 +657,8 @@ the project opens furnished afterwards.
 4. **The designer checks the flat it furnished** (`runReviewStage`, in the second invocation's own
    300 s; `lib/design/designer/aiReview.ts`): the pieces as the row holds them (their products the
    catalogue's, repriced on the design write), every one with a product and a kind the engine
-   knows, and the decor. The brief describes each room as built — its walls with doors and windows, every piece
+   knows, and the decor. What the person picked in the calculator
+   (`isPersonsPick`) may be moved, never replaced or removed. The brief describes each room as built — its walls with doors and windows, every piece
    with its product, real size and where it stands (back to which wall, how far along, hung how
    high, or free-standing) — and what **measuring the room found wrong** (`reviewFindings`): pieces
    in each other or through a wall, a piece standing off the wall it backs onto (a WC in front of its
