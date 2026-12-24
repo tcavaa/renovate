@@ -127,11 +127,13 @@ export function fitHall(input: HallInput): HallResult {
     const stretch = freeStretch(hall, across, across.length / 2, items, [hung.id], 0.2);
     if (stretch && stretch[1] - stretch[0] >= HALL_MIRROR_WIDTH_M) {
       const at = pointOnEdge(across, (stretch[0] + stretch[1]) / 2 / across.length);
-      const full = hung.size.height >= 1.4 ? null : fullHeightMirror(catalog, styleId);
+      const width = stretch[1] - stretch[0];
+      const full = hung.size.height >= 1.4 ? null : fullHeightMirror(catalog, styleId, width);
       const mirror = full && full.widthCm && full.depthCm && full.heightCm ? { ...hung, product: toSceneProduct(full, quantityFor(hung)), size: { width: full.widthCm / 100, depth: full.depthCm / 100, height: full.heightCm / 100 } } : hung;
       const tall = mirror.size.height >= 1.4;
       const off = mirror.size.depth / 2 + 0.005;
-      items = items.map((i) =>
+      // One wider than the stretch stays where the matcher hung it: it would go past the wall or across a door.
+      if (mirror.size.width <= width) items = items.map((i) =>
         i.id === mirror.id ? { ...mirror, position: { x: at.x + across.inward.x * off, z: at.z + across.inward.z * off }, rotation: across.facing, elevationM: tall ? Math.max(0.03, Math.min(0.3, HALL_MIRROR_HEIGHT_M - mirror.size.height)) : Math.max(0.3, 1.5 - mirror.size.height / 2) } : i
       );
     }
@@ -139,9 +141,9 @@ export function fitHall(input: HallInput): HallResult {
   return { items, decor, housed: built.housed ?? null };
 }
 
-/** The catalogue's full-height mirror for a flat of this style: the style's own first, none the style keeps out. */
-function fullHeightMirror(catalog: CatalogProduct[], styleId: StyleId): CatalogProduct | null {
-  const all = candidatesFor('mirror', catalog, styleId).filter(isFullHeightMirror);
+/** The catalogue's full-height mirror for a flat of this style: the style's own first, none the style keeps out, none wider than the wall's free stretch. */
+function fullHeightMirror(catalog: CatalogProduct[], styleId: StyleId, stretchM: number): CatalogProduct | null {
+  const all = candidatesFor('mirror', catalog, styleId).filter((p) => isFullHeightMirror(p) && (p.widthCm ?? 0) / 100 <= stretchM);
   return all.find((p) => !styleRejects(p, styleId)) ?? all[0] ?? null;
 }
 

@@ -9,6 +9,7 @@
  * actually put the bed, the sofa or the TV unit (`lib/design/decor/resolve`).
  */
 
+import { hangFault } from './hanging';
 import { applySwap, isKitchenFurniture, PAIRED_SLOTS, rehungClear, settledPosition, workingFloor, type CatalogProduct } from './matcher';
 import { arrangedOff, companionsOf, hostOf, inFrontOf, laidOffSlots, placedOff, seatedAt } from './relations';
 import { getArchetype } from './catalog';
@@ -511,6 +512,8 @@ export function applyReviewFixes(items: PlacedItem[], decor: DecorPiece[], revie
       // A basin on its vanity stays on the vanity's top, where it stands (the rulebook's bathroom pass).
       const onVanity = item.slot === 'sink' && item.elevationM > 0.3;
       const hung = onVanity ? { ...swapped, elevationM: item.elevationM, position: item.position } : rehungClear(item, swapped, product, others, room);
+      // A print or a mirror wider than its wall, through the ceiling or across a door is not swapped in.
+      if (hangFault(hung, room) && !hangFault(item, room)) continue;
       placed = hung.elevationM >= 0.05 ? hung : fitSwapped(room, { ...hung, position: settledPosition(item, hung.size, room, others) }, others, plan.rooms);
     } else if (fix.action === 'to_wall' || fix.action === 'move_to_wall') {
       // What it takes along is in nothing's way of it; the rest of the room is, and so is the floor kept clear.

@@ -20,6 +20,7 @@
  * Pure and isomorphic: the generation (`generateScene`) runs it, and it adds items and decor.
  */
 
+import { hangFault } from './hanging';
 import { candidatesFor, MATCHED_ABOVE_GAP_M, matchProducts, settledElevation, toSceneProduct, type BudgetLevel, type CatalogProduct } from './matcher';
 import { footprintOf, footprintsOverlap, inDoorway, isPlacementValid, type Footprint } from './manipulate';
 import { floorTaken } from './shower';
@@ -75,10 +76,13 @@ export function fitBathrooms(input: BathroomInput): { items: PlacedItem[]; decor
   const gypsum = defaultDecorMaterial(catalog, ['gypsum']);
   const tile = defaultDecorMaterial(catalog, ['tile', 'stone']);
   const boxMaterials = { ...(gypsum ? { body: decorMaterialFrom(gypsum) } : {}), ...(tile ? { face: decorMaterialFrom(tile) } : {}) };
-  const pickWith = (draw: Rng | undefined) => (kind: string, keep: (p: CatalogProduct) => boolean = () => true): CatalogProduct | null => {
+  const poolFor = (kind: string, keep: (p: CatalogProduct) => boolean = () => true): CatalogProduct[] => {
     const all = candidatesFor(kind, catalog, styleId).filter(keep);
     const kept = all.filter((p) => !styleRejects(p, styleId));
-    const pool = kept.length > 0 ? kept : all;
+    return kept.length > 0 ? kept : all;
+  };
+  const pickWith = (draw: Rng | undefined) => (kind: string, keep: (p: CatalogProduct) => boolean = () => true): CatalogProduct | null => {
+    const pool = poolFor(kind, keep);
     if (pool.length === 0) return null;
     return draw ? weightedPick(pool, (p) => [1, 3, 10][styleAffinity(styleId, p.styleTags, p.tags)] ?? 1, draw) ?? pool[0] : pool[0];
   };
@@ -118,7 +122,16 @@ export function fitBathrooms(input: BathroomInput): { items: PlacedItem[]; decor
         // A tap that goes on the wall (no deck behind the basin) is a wall tap where the catalogue
         // has one — a deck mixer is not hung on a wall at its full height.
         if (tap && !isWallTap(tap) && tapSpot(basin, wall.edge, tap, vanityTop).wall) tap = pick('tap', (p) => isWallTap(p)) ?? tap;
-        if (tap) items.push(tapItem(room, basin, wall.edge, tap, vanityTop));
+        // One that would hang past the wall's end or across a window beside the basin (a 78 cm panel)
+        // gives way to the best that does not: a narrower wall tap, else one that stands on the deck,
+        // each over the bowl's middle, else moved along inside the basin's width.
+        if (tap) {
+          const { edge } = wall;
+          const drawn = tapItem(room, basin, edge, tap, vanityTop);
+          const others = () => [...poolFor('tap', (p) => isWallTap(p)), ...poolFor('tap', (p) => !isFloorTap(p) && !isWallTap(p))].map((p) => tapItem(room, basin, edge, p, vanityTop));
+          const along = (offs: readonly number[]) => offs.flatMap((off) => others().filter((t) => Math.abs(off) <= (basin.size.width - t.size.width) / 2).map((t) => slidAlong(t, edge, off)));
+          items.push(hangFault(drawn, room) ? along([0, 0.05, -0.05, 0.1, -0.1, 0.15, -0.15]).find((t) => !hangFault(t, room)) ?? drawn : drawn);
+        }
       }
     }
 
@@ -235,7 +248,11 @@ export function fitBathrooms(input: BathroomInput): { items: PlacedItem[]; decor
       const onWall = boxed && !!wall && isWallTap(mixer);
       const placed = bathMixerItem(room, bath, mixer, wall?.edge ?? null, head, onWall);
       if (onWall) {
-        items.push(placed);
+        // Past the wall's end, across a window or into the washer: the other end, then a narrower mixer, then moved along over the bath.
+        const wrong = (m: PlacedItem) => hangFault(m, room) != null || items.some((i) => i.roomId === room.id && i.id !== bath.id && hangsInto(m, i));
+        const others = () => [mixer, ...poolFor('bath_mixer', (p) => isWallTap(p))].flatMap((p) => [head, head === 1 ? -1 : 1].map((end) => bathMixerItem(room, bath, p, wall.edge, end as 1 | -1, true)));
+        const moved = () => [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.45, -0.45].flatMap((off) => others().filter((m) => Math.abs((m.position.x - bath.position.x) * wall.edge.dir.x + (m.position.z - bath.position.z) * wall.edge.dir.z + off) <= (bath.size.width - m.size.width) / 2).map((m) => slidAlong(m, wall.edge, off)));
+        items.push(wrong(placed) ? moved().find((m) => !wrong(m)) ?? placed : placed);
         continue;
       }
       // One standing on the floor stands clear — at the head, else at the other end; else a mixer
@@ -336,7 +353,7 @@ function mirrorClearOfColumn(mirror: PlacedItem, room: PlanRoom, items: readonly
     const size = sized(product, mirror.size);
     const slot = { ...mirror, size, elevationM: settledElevation(mirror, size, product, rest), product: toSceneProduct(product, 1) };
     const hung = hungClearOfBasin(slot, room, items);
-    if (hung.elevationM + size.height <= room.heightM && !under.some((u) => hangsInto(hung, u))) return hung;
+    if (hung.elevationM + size.height <= room.heightM && !hangFault(hung, room) && !under.some((u) => hangsInto(hung, u))) return hung;
   }
   return mirror;
 }
@@ -404,6 +421,9 @@ function sized(product: CatalogProduct, fallback: { width: number; depth: number
     height: product.heightCm ? product.heightCm / 100 : fallback.height,
   };
 }
+
+/** A piece on a wall moved `off` metres along it. */
+const slidAlong = (item: PlacedItem, edge: PlanEdge, off: number): PlacedItem => (off === 0 ? item : { ...item, position: { x: item.position.x + edge.dir.x * off, z: item.position.z + edge.dir.z * off } });
 
 function newItem(room: PlanRoom, kind: string, id: string, product: CatalogProduct, position: PlacedItem['position'], rotation: number, elevationM: number, size: PlacedItem['size']): PlacedItem {
   return { id, roomId: room.id, slot: getArchetype(kind)!.slot, kind, position, rotation, elevationM: round3(elevationM), size, product: toSceneProduct(product, 1), origin: 'style' };

@@ -8,6 +8,7 @@
  * Pure: it reads a scene and returns what it found.
  */
 
+import { hangFault } from './hanging';
 import { arrangedOff, tucksUnder } from './relations';
 import { LIES_FLAT } from './kinds';
 import { getArchetype } from './catalog';
@@ -22,7 +23,7 @@ import { blocksWindow, clearsUnder, footprintInRoom, footprintOf, inDoorway, pie
 import { isOpenEdge, roomEdges } from './planGeometry';
 import { DEFAULT_SECTION_WIDTH_M, radiatorPoints, radiatorSections, radiatorWallSpot } from './radiators';
 import { RADIATOR_HEIGHT_M, radiatorKeepouts, ruleViolations, type RuleCode } from './ruleChecks';
-import { footprintQuad, quadsOverlap, RADIATOR_FLOOR_GAP_M, rayToPolygon, TOWEL_RAIL_BOTTOM_M, TOWEL_RAIL_HEIGHT_M, TOWEL_RAIL_WIDTH_M } from './rules';
+import { footprintQuad, quadsOverlap, RADIATOR_FLOOR_GAP_M, rayToPolygon, TOWEL_RAIL_BOTTOM_M, TOWEL_RAIL_HEIGHT_M, TOWEL_RAIL_WIDTH_M, underCeiling } from './rules';
 import { showerArea } from './shower';
 import type { DecorPiece, ElectricalPoint, FloorPlan, PlacedItem, PlanRoom, SlotKind, Vec2 } from './types';
 import { columnFootprints } from './walls';
@@ -59,6 +60,10 @@ export type SceneIssueCode =
   | 'hung_clash'
   /** A hung piece into what stands below it: a mirror into the console, a pendant into a canopy bed. */
   | 'hung_into_floor'
+  /** A piece on a wall past the wall's end — through the next one — or through the ceiling (`hangFault`). */
+  | 'hung_past_wall'
+  /** A piece on a wall across a door, a window or an archway in it (`hangFault`). */
+  | 'hung_across_opening'
   /** A socket inside a radiator's body. */
   | 'socket_in_radiator'
   /** A hanging lamp and a ceiling point that is a light of its own (not the lamp's outlet) at one spot: two main lights. */
@@ -311,6 +316,13 @@ export function auditScene(scene: AuditedScene): SceneIssue[] {
       if (!getArchetype(item.kind)?.ghost && !footprintInRoom(box(item), room.polygon)) say('out_of_room', item.kind, item.id);
       if (blocksWindow(item, room)) say('across_window', item.kind, item.id);
       if (keepClear.some((k) => !clearsUnder(k, item.size.height) && depthIn(k, box(item)) > TOUCH_M * 2)) say('on_keep_clear', item.kind, item.id);
+    }
+
+    // --- pieces on a wall: past its end, through the ceiling, across an opening in it
+    const underIt = underCeiling(room, plan);
+    for (const item of inRoom) {
+      const fault = hangFault(item, underIt);
+      if (fault) say(fault === 'across_opening' ? 'hung_across_opening' : 'hung_past_wall', `${item.kind} ${cm(item.size.width)} × ${cm(item.size.height)}, ${fault.replace('_', ' ')}`, item.id);
     }
 
     // --- hung pieces: into each other, into what stands under them

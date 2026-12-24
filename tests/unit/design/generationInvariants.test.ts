@@ -49,6 +49,9 @@ describe('generating whole flats', () => {
       // No spot under a hanging lamp, every lamp over what it lights (Nini, decision 10b).
       'spot_under_pendant',
       'pendant_off_surface',
+      // Nothing hangs past its wall's end, through the ceiling or across a door or a window (`hangFault`).
+      'hung_past_wall',
+      'hung_across_opening',
       'missing:living_room:sofa',
       // Every bedroom has its bed and its wardrobe (Nini, decision 3.2: the bed's ladder, the wardrobe a must).
       'missing:bedroom:bed',

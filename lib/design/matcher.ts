@@ -12,6 +12,7 @@
 
 import { isBidet, isBuiltInBath, isRectangularBath, isShowerDoor } from './productRoles';
 import { blockingItems, blocksWindow, clampInsideRoom, clearsUnder, floorFootprint, footprintInRoom, footprintOf, footprintsOverlap, inDoorway, isPlacementValid, pieceWall, PIECE_TOUCH_M, type Footprint, type KeepClear } from './manipulate';
+import { hangFault, hangingWall } from './hanging';
 import { followsWhenMatched, isTuckingChair, measuredRule, seatedTogether, tucksUnder } from './relations';
 import { getArchetype, isKitchenMaterial, type Archetype } from './catalog';
 import { isPlausibleForGeneration } from './plausibility';
@@ -441,10 +442,12 @@ function fitPasses(keepClear: readonly KeepClear[]): Array<{ keepClear: readonly
  */
 function placedWith(piece: PlacedItem, placed: { product: CatalogProduct; position: Vec2 }, settled: PlacedItem[], room: PlanRoom | undefined): PlacedItem {
   const size = sizeFromProduct(placed.product, piece);
-  const elevationM = hungClearOfHung(piece, size, settledElevation(piece, size, placed.product, settled), settled, room);
+  // What hangs is hung from where it was found to fit: its slot's place, or along the wall from it (`hangFitting`).
+  const at = hangsOnWall(piece) ? { ...piece, position: placed.position } : piece;
+  const elevationM = hungClearOfHung(at, size, settledElevation(at, size, placed.product, settled), settled, room);
   return {
     ...piece,
-    position: hungPosition(piece, size, elevationM, settled) ?? placed.position,
+    position: hungPosition(at, size, elevationM, settled) ?? placed.position,
     product: toSceneProduct(placed.product, quantityFor(piece)),
     size,
     elevationM,
@@ -622,6 +625,66 @@ function liesWithinRoom(item: PlacedItem): boolean {
   return item.slot === 'door_mat' || getArchetype(item.kind)?.placement.type === 'ceiling';
 }
 
+/** A piece hung on a wall at its product's own size — a print, a mirror: not the TV over its unit nor the cabinets over a run, which the layout and `slotPool` size. */
+function hangsOnWall(item: PlacedItem): boolean {
+  const rule = getArchetype(item.kind)?.placement;
+  return rule?.type === 'wall-mounted' && !rule.stretch && !rule.onlyAbove && item.elevationM >= 0.05;
+}
+
+/** How far a hung piece is moved along its wall at a time to find where it fits, metres. */
+const HANG_STEP_M = 0.05;
+/** How far off the middle of what it hangs over a piece may be moved, metres: a print still over its bed, a mirror over its basin. */
+const HANG_OFF_ANCHOR_M = 0.3;
+
+/**
+ * The first of `products` that hangs right in a wall slot, and where: between its wall's ends,
+ * under the ceiling and across no door, window or archway (`hangFault`), in nothing that hangs or
+ * stands there. Over a piece (a print over the bed, a mirror over the basin) every product is tried
+ * in the slot's place first and only then moved along, up to `HANG_OFF_ANCHOR_M`, and a print none of
+ * which hangs there (over a four-poster) goes to the nearest free place on that wall; on a free wall
+ * each is moved along to the nearest place it fits before the next is tried. Moved, it keeps clear of
+ * the room's slots still to be matched as well. Null when none fits anywhere: nothing hangs there —
+ * but a mirror over a piece none clears stays, where the wall itself takes it.
+ */
+function hangFitting(item: PlacedItem, products: CatalogProduct[], room: PlanRoom, others: PlacedItem[], settled: PlacedItem[]): { product: CatalogProduct; position: Vec2 } | null {
+  const wall = hangingWall(item, room);
+  const inRoom = others.filter((other) => other.roomId === room.id && other.id !== item.id && !LAID_TO_ANOTHER.has(other.slot) && !getArchetype(other.kind)?.ghost);
+  const standing = inRoom.filter((other) => settled.includes(other));
+  const hangsAt = (product: CatalogProduct, off: number): Vec2 | null => {
+    const position = off === 0 || !wall ? item.position : { x: item.position.x + wall.edge.dir.x * off, z: item.position.z + wall.edge.dir.z * off };
+    const size = sizeFromProduct(product, item);
+    const at = { ...item, position };
+    const elevationM = hungClearOfHung(at, size, settledElevation(at, size, product, settled), settled, room);
+    const hung = { ...at, size, elevationM, position: hungPosition(at, size, elevationM, settled) ?? position };
+    // Slid past the wall's end it is on no wall at all.
+    if (hangFault(hung, room) || (off !== 0 && !hangingWall(hung, room))) return null;
+    const box = footprintOf(hung.position, { ...size, depth: Math.max(size.depth, 0.05) }, hung.rotation);
+    const into = (off === 0 ? standing : inRoom).some(
+      (other) => other.elevationM + other.size.height > elevationM + 0.02 && other.elevationM < elevationM + size.height - 0.02 && footprintsOverlap(box, footprintOf(other.position, { ...other.size, depth: Math.max(other.size.depth, 0.05) }, other.rotation), 0.01)
+    );
+    return into ? null : position;
+  };
+  const rule = getArchetype(item.kind)?.placement;
+  const over = rule?.type === 'wall-mounted' && rule.above ? (Array.isArray(rule.above) ? rule.above : [rule.above]) : [];
+  const anchored = standingBelow(item, item.size, settled).some((piece) => over.includes(piece.slot));
+  if (anchored || !wall) for (const product of products) if (hangsAt(product, 0)) return { product, position: item.position };
+  if (!wall) return null;
+  const along = wall.to - wall.from;
+  // A mirror over a basin or a console is that piece's: it hangs over it or not at all.
+  const reaches = !anchored ? [along] : item.slot === 'mirror' ? [HANG_OFF_ANCHOR_M] : [HANG_OFF_ANCHOR_M, along];
+  for (const reach of reaches) for (const product of products) {
+    for (let step = anchored ? 1 : 0; step * HANG_STEP_M <= reach; step++) {
+      for (const off of step === 0 ? [0] : [step * HANG_STEP_M, -step * HANG_STEP_M]) {
+        const position = hangsAt(product, off);
+        if (position) return { product, position };
+      }
+    }
+  }
+  // A catalogue with no mirror that clears the console keeps the one it has, as long as the wall takes it.
+  const kept = anchored && item.slot === 'mirror' ? products.find((p) => !hangFault({ ...item, size: sizeFromProduct(p, item), elevationM: settledElevation(item, sizeFromProduct(p, item), p, settled) }, room)) : undefined;
+  return kept ? { product: kept, position: item.position } : null;
+}
+
 /** The kitchen's own pieces: the run, what hangs over it and what stands at its end or before it. */
 export function isKitchenFurniture(item: Pick<PlacedItem, 'slot'>): boolean {
   return item.slot === 'fridge' || isCustomKitchenSlot(item.slot);
@@ -668,6 +731,7 @@ export function placeFitting(
   within: PlanRoom = room
 ): { product: CatalogProduct; position: Vec2 } | null {
   if (!fitMatters(item)) {
+    if (hangsOnWall(item)) return hangFitting(item, [preferred, ...ranked.filter((other) => other.id !== preferred.id)], room, others, settled);
     if (!liesWithinRoom(item)) return { product: preferred, position: item.position };
     // A door mat lies inside its room — its edge by the door, eased in like any piece — and a
     // hanging lamp hangs within it, where it was hung: the first product that does takes the slot.

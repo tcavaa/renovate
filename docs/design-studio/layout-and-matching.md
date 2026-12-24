@@ -743,6 +743,18 @@ other place to stand). With the door's clear floor by room (23 Nov) it is 51 in 
 dining chairs and a few nightstands: a chair re-seated round a smaller real table where none of
 its table's seats keeps clear stands in the way in the last passes (`fitPasses`).
 
+**What hangs on a wall at its own size** (`hangFitting`: a print, a mirror) is tested too, by the
+wall (`hangFault`, `lib/design/hanging.ts`): between the wall's two ends (edges in line are one
+wall), under the ceiling, across no door, window or archway, and in nothing that hangs or stands
+there. Over a bed, a sofa, a basin or a console every product is tried centred first, then moved
+along up to 30 cm (`HANG_OFF_ANCHOR_M`); a print none of which hangs there (a four-poster) goes to
+the nearest free place on that wall, a mirror stays with its basin or console. On a free wall each
+is moved along to the nearest place it fits. When none fits, nothing hangs. The bathroom pass
+holds a wall tap and a bath's wall mixer to the same test (a 78 cm waterfall panel beside a window
+gives way to a narrower one, else to one moved along inside the basin's or the bath's width), the hall's full-height mirror is no wider than its stretch, and the AI check's
+swap of a hung piece is dropped where it would fail it. The whole-flat check counts
+`hung_past_wall` (through the next wall or the ceiling) and `hung_across_opening`.
+
 **The other pieces are the ones that stand**: those already matched at the size they got, those
 still to be matched at their archetype's. A slot that got no product is not there — it is in no
 later piece's way, nothing is measured off it and nothing hangs clear of it (`settled` holds the
