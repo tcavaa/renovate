@@ -41,7 +41,7 @@ vi.mock('@/lib/i18n/server', async () => {
   const { ka } = await import('@/lib/i18n/ka');
   return { getT: async () => ka, getLocale: async () => 'ka' };
 });
-vi.mock('@/lib/finance/settings', () => ({ loadPlatformSettings: async () => state.settings }));
+vi.mock('@/lib/finance/settings', () => ({ readPlatformSettings: async () => state.settings }));
 vi.mock('@/lib/plans/server', async () => {
   const actual = await vi.importActual<typeof import('@/lib/plans/server')>('@/lib/plans/server');
   return {

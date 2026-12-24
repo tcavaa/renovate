@@ -47,7 +47,7 @@ import {
 import { awaitsConfirmation, summariseEdit } from './orderFlow';
 import { notifyCustomerCheckout, notifyCustomerOrderUpdate, notifyPartnerNewOrder } from './notify';
 import { addressOf, type CustomerContact } from '@/lib/account/contact';
-import { loadPlatformSettings } from './settings';
+import { readPlatformSettings } from './settings';
 import { calculationInput, projectKind } from '@/lib/projects/saved';
 import { calculatorSheet, sheetLabour } from '@/lib/summary/calculatorSheet';
 import { planProductIds } from '@/lib/api/productPrices';
@@ -251,7 +251,7 @@ export function orderCustomer(order: Pick<Order, 'customerName' | 'customerPhone
  * "nothing yet" and send everything twice. The second now waits, and finds nothing left to order.
  */
 export async function createCheckoutForProject(project: Project, customer: CustomerContact, userId: number | null): Promise<CheckoutResult> {
-  const settings = await loadPlatformSettings();
+  const settings = await readPlatformSettings();
   const kind = projectKind(project);
 
   // A half left before it was calculated or generated is neither charged for nor ordered: its
@@ -477,7 +477,7 @@ export interface CheckoutPreview {
 }
 
 export async function checkoutPreview(project: Project, state: ProjectOrderState): Promise<CheckoutPreview> {
-  const settings = await loadPlatformSettings();
+  const settings = await readPlatformSettings();
   const sheet = await projectSheet(project);
   const drafts = materialDrafts(sheet.lines);
   const grouped = materialLinesByStore(drafts, settings.materialsStoreId, state.orderedMaterials);
@@ -505,7 +505,7 @@ export interface BookingResult {
  */
 export async function createWorkerBooking(args: { worker: Worker; project: Project | null; customer: CustomerContact; userId: number | null }): Promise<BookingResult> {
   const { worker, project, customer, userId } = args;
-  const settings = await loadPlatformSettings();
+  const settings = await readPlatformSettings();
   const commissionPct = effectiveCommissionPct(worker.commissionRate, settings.workerCommissionPct);
 
   let lines: OrderLineDraft[] = [];
@@ -555,7 +555,7 @@ export async function createWorkerBooking(args: { worker: Worker; project: Proje
  */
 export async function createTeamBooking(args: { team: Team; project: Project | null; customer: CustomerContact; userId: number | null }): Promise<BookingResult> {
   const { team, project, customer, userId } = args;
-  const settings = await loadPlatformSettings();
+  const settings = await readPlatformSettings();
   const commissionPct = effectiveCommissionPct(team.commissionRate, settings.workerCommissionPct);
 
   let lines: OrderLineDraft[] = [];

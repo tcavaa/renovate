@@ -5,7 +5,7 @@ import type { Room } from '@/lib/calculator/types';
 import type { FloorPlan } from '@/lib/design/types';
 import { cardLast4 } from '@/lib/payments/flitt';
 import { feeAreaM2, feePerM2For, platformFee, type CheckoutKind } from './money';
-import { loadPlatformSettings } from './settings';
+import { readPlatformSettings } from './settings';
 
 /**
  * The platform's fee for one half of a project, paid before that half's hinge — "start the
@@ -90,7 +90,7 @@ export async function projectFees(projectId: number): Promise<RecordedFee[]> {
 
 /** The fee for a half of the project as it is saved now. */
 export async function paymentQuote(project: Pick<Project, 'rooms' | 'plan'>, kind: CheckoutKind): Promise<PaymentQuote> {
-  const settings = await loadPlatformSettings();
+  const settings = await readPlatformSettings();
   const feePerM2 = feePerM2For(kind, settings);
   const totalM2 = feeAreaM2(kind, { rooms: (project.rooms as Room[] | null) ?? [], plan: (project.plan as FloorPlan | null) ?? null });
   return { kind, feePerM2, totalM2, amount: platformFee(totalM2, feePerM2) };

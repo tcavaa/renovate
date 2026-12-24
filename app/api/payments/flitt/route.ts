@@ -1,7 +1,7 @@
 import { RATE_RULES, rateLimited } from '@/lib/api/rateLimit';
 import { API_ERRORS, fail, handle, ok, requireSession } from '@/lib/api/route';
 import { fill } from '@/lib/admin/list';
-import { loadPlatformSettings } from '@/lib/finance/settings';
+import { readPlatformSettings } from '@/lib/finance/settings';
 import { getLocale, getT } from '@/lib/i18n/server';
 import { log } from '@/lib/log';
 import { FlittError } from '@/lib/payments/flittApi';
@@ -33,7 +33,7 @@ export const POST = handle('POST /api/payments/flitt', 'Failed to start the paym
   if (!parsed.success) return fail(parsed.error.message, 400);
   const userId = Number(session.user.id);
   const account = { id: userId, role: session.user.role };
-  const [settings, t, locale] = await Promise.all([loadPlatformSettings(), getT(), getLocale()]);
+  const [settings, t, locale] = await Promise.all([readPlatformSettings(), getT(), getLocale()]);
   const body = parsed.data;
 
   try {

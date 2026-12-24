@@ -19,7 +19,7 @@ import { inspectGlb, unsupportedExtension } from '@/lib/uploads/glb';
 import { optimizeUploadedModel } from '@/lib/uploads/glbOptimizeServer';
 import { slugify } from '@/lib/utils';
 import { log } from '@/lib/log';
-import { loadPlatformSettings } from '@/lib/finance/settings';
+import { readPlatformSettings } from '@/lib/finance/settings';
 import { claimPaidCredit, releasePaidCredit, spendOwnItemCredit } from '@/lib/payments/service';
 import { requirePlanFeature } from '@/lib/plans/server';
 
@@ -101,7 +101,7 @@ export const POST = handle('POST /api/design/models', 'Upload failed', async (re
   } else if (bytes.length > OWN_PHOTO_MAX_BYTES) {
     return fail(API_ERRORS.IMAGE_TOO_LARGE, 400);
   }
-  if ((await loadPlatformSettings()).ownItemPrice > 0) {
+  if ((await readPlatformSettings()).ownItemPrice > 0) {
     credit = await claimPaidCredit(userId, 'own_item');
     if (credit === null) return fail(API_ERRORS.PAYMENT_REQUIRED, 402);
   }

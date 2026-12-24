@@ -9,7 +9,7 @@ import { safeKey, storage } from '@/lib/storage';
 import { claimUpload } from '@/lib/uploads/claim';
 import { IMAGE_EXTENSION, sniffImage } from '@/lib/uploads/sniff';
 import { log } from '@/lib/log';
-import { loadPlatformSettings } from '@/lib/finance/settings';
+import { readPlatformSettings } from '@/lib/finance/settings';
 import { claimPaidCredit, releasePaidCredit } from '@/lib/payments/service';
 import { recordPaidRender, releaseUsage, requirePlanFeature, takeFreeRender } from '@/lib/plans/server';
 
@@ -65,7 +65,7 @@ export const POST = handle('POST /api/design/renders', 'Failed to save the photo
   const account = { id: userId, role: session.user.role };
   const free = await takeFreeRender(account, projectId);
   let credit: number | null = null;
-  if (!free && (await loadPlatformSettings()).renderPrice > 0) {
+  if (!free && (await readPlatformSettings()).renderPrice > 0) {
     credit = await claimPaidCredit(userId, 'render');
     if (credit === null) return fail(API_ERRORS.PAYMENT_REQUIRED, 402);
   }
