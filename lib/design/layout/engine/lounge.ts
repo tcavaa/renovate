@@ -9,13 +9,14 @@ import type { PlacedItem, PlanRoom, SlotKind } from '@/lib/design/types';
 import { anchorsFor } from '@/lib/design/technical/technical';
 import {
   CONSOLE_BEHIND_SOFA_M, quadsOverlap, rayToPolygon, SMALL_COFFEE_TABLE_M, SOFA_OPEN_LINE_WAY_M, SOFA_TV_M,
-  TV_CENTRE_M, TV_SIDE_MIN_M, TV_UNIT_CLEAR_M, TV_UNIT_CLEAR_MIN_M, TV_UNIT_NARROW_M, TWO_SEAT_SOFA_M, type Quad,
+  TV_CENTRE_M, TV_SIDE_MIN_M, TV_UNIT_CLEAR_M, TV_UNIT_CLEAR_MIN_M, TV_UNIT_NARROW_M, TV_UNIT_SHALLOW_M, TWO_SEAT_SOFA_M, type Quad,
 } from '@/lib/design/rules/rules';
+import { sofaFacesScreen } from '../composition';
 import { blocksWindow } from '../manipulate';
 import { backMiddle, QUAD_TOUCH_M } from '../pieceGeometry';
 import type { Rng } from '../random';
 import type { Box, LayoutOptions, LayoutState, Pose, RuleContext, TrialStep } from './types';
-import { boxFor, facesWay, fitsInRoom, inflate, inTheWay, overlapsAny, sampleAlong } from './geometry';
+import { boxFor, facesWay, fitsInRoom, fitsToCorner, inflate, inTheWay, overlapsAny, sampleAlong } from './geometry';
 import { coversOpening, openingPoints } from './openings';
 import { copyState, rulesFrom } from './trials';
 import { passagePaths, standingWall, TV_TOP_M, viewingQuad } from './screen';
@@ -33,17 +34,26 @@ export interface LoungeRung {
   side: boolean;
   /** Floor kept between the coffee table and the unit. */
   clearM: number;
+  /** The unit anywhere on the wall the sofa faces, within its line of sight (`frontWallSpots`), not only in line with its middle. */
+  facing?: boolean;
+  /** The unit's depth, metres, where it is not the usual one (`TV_UNIT_SHALLOW_M`). */
+  unitDepthM?: number;
+  /** A small coffee table (`SMALL_COFFEE_TABLE_M`) from the start, so that the unit has its floor straight ahead in a shallow room. */
+  smallTable?: boolean;
   /** No coffee table: a console table behind the sofa (`CONSOLE_BEHIND_SOFA_M`). */
   console: boolean;
 }
 
 /**
- * The ways a living room's sofa and TV are tried, in Nini's order (decision 3.3), the first that
- * stands the TV on a wall taken (`layoutLounge`): the room as it was always laid; a 1.2 m TV unit
- * (`TV_UNIT_NARROW_M`); a smaller sofa — a corner sofa's three-seat, then a two-seat; the unit on
- * another wall in front of the sofa, a side wall too; 45 cm between the coffee table and the unit
- * (`TV_UNIT_CLEAR_MIN_M`); a TV on the wall with no unit; and last no coffee table, a console table
- * behind the sofa. Each fallback is tried on its own first, then with the ones before it.
+ * The ways a living room's sofa and TV are tried, the first that stands the TV on a wall taken
+ * (`layoutLounge`): the room as it was always laid; a 1.2 m TV unit (`TV_UNIT_NARROW_M`); a smaller
+ * sofa — a corner sofa's three-seat, then a two-seat; the unit anywhere on the wall the sofa faces
+ * (`facing`), then with a small coffee table and 45 cm before it, then a shallow unit
+ * (`TV_UNIT_SHALLOW_M`); the unit on another wall in front of the sofa, a side wall too; 45 cm between
+ * the coffee table and the unit (`TV_UNIT_CLEAR_MIN_M`); a TV on the wall with no unit; and last no
+ * coffee table, a console table behind the sofa. Nini's order (decision 3.3) but for the `facing` ones,
+ * put before the side wall at the owner's word (24 Dec 2026): the TV straight across from the sofa
+ * wherever a unit fits there. Each fallback is tried on its own first, then with the ones before it.
  */
 export function loungeRungs(sofaKind: string): LoungeRung[] {
   const base: LoungeRung = { sofa: 'own', unitM: ARCHETYPES.tv_unit.size.width, side: false, clearM: TV_UNIT_CLEAR_M, console: false };
@@ -55,6 +65,12 @@ export function loungeRungs(sofaKind: string): LoungeRung[] {
     ...(corner ? [{ ...base, sofa: 'three' as const }, { ...base, sofa: 'three' as const, unitM: narrow }] : []),
     { ...base, sofa: 'two' },
     { ...base, sofa: 'two', unitM: narrow },
+    { ...base, facing: true },
+    { ...base, facing: true, unitM: narrow },
+    { ...base, facing: true, unitM: narrow, smallTable: true, clearM: TV_UNIT_CLEAR_MIN_M },
+    { ...base, facing: true, unitM: narrow, smallTable: true, clearM: TV_UNIT_CLEAR_MIN_M, sofa: 'two' },
+    { ...base, facing: true, unitM: narrow, unitDepthM: TV_UNIT_SHALLOW_M, smallTable: true, clearM: TV_UNIT_CLEAR_MIN_M },
+    { ...base, facing: true, unitM: narrow, unitDepthM: TV_UNIT_SHALLOW_M, smallTable: true, clearM: TV_UNIT_CLEAR_MIN_M, sofa: 'two' },
     { ...base, side: true },
     { ...base, side: true, unitM: narrow, sofa: 'two' },
     { ...base, clearM: TV_UNIT_CLEAR_MIN_M },
@@ -180,9 +196,10 @@ export function layoutLounge(ctx: {
     const keep = way ? [way] : [];
     into.occupied.push(...keep);
     if (!rung.console && coffee) {
-      const pose = resolvePose(coffee.archetype, 0, room, edges, into.placed, inTheWay(into.occupied, coffee.archetype.size.height));
+      const archetype = rung.smallTable ? { ...coffee.archetype, size: { ...coffee.archetype.size, ...SMALL_COFFEE_TABLE_M } } : coffee.archetype;
+      const pose = resolvePose(archetype, 0, room, edges, into.placed, inTheWay(into.occupied, archetype.size.height));
       if (pose) {
-        put(into, steps, { kind: coffee.kind, archetype: coffee.archetype, pose });
+        put(into, steps, { kind: coffee.kind, archetype, pose });
         table = true;
       }
     }
@@ -199,12 +216,12 @@ export function layoutLounge(ctx: {
     }
     if (!unitPiece) return bare;
 
-    const unitArchetype = rung.unitM === unitPiece.archetype.size.width ? unitPiece.archetype : { ...unitPiece.archetype, size: { ...unitPiece.archetype.size, width: rung.unitM } };
+    const unitArchetype = { ...unitPiece.archetype, size: { ...unitPiece.archetype.size, width: rung.unitM, depth: rung.unitDepthM ?? unitPiece.archetype.size.depth } };
     const occupied = inTheWay(into.occupied, unitArchetype.size.height);
     // As the engine always stood it — the wall straight ahead (`placeRelative`) — then any wall in front.
     const ahead = placeRelative(unitArchetype, 0, room, into.placed, occupied, rung.clearM);
     const coffeeBox = into.placed.filter((p) => p.slot === 'coffee_table').map((p) => boxFor({ position: p.position, rotation: p.rotation, size: p.size, elevationM: 0 }));
-    const tries = [...(ahead ? [ahead] : []), ...(rung.side ? frontWallSpots(unitArchetype, sofaPose, room, walled, into.placed, occupied, rung.clearM, false, coffeeBox).map((s) => s.pose) : [])];
+    const tries = [...(ahead ? [ahead] : []), ...(rung.side || rung.facing ? frontWallSpots(unitArchetype, sofaPose, room, walled, into.placed, occupied, rung.clearM, false, coffeeBox).filter((s) => rung.side || (s.ahead && sofaFacesScreen(sofaPose, s.pose))).map((s) => s.pose) : [])];
     let found: { steps: TrialStep[]; unit: Pose; tv: boolean; good: boolean } | null = null;
     for (const unitPose of tries) {
       const withUnit = copyState(into);
@@ -384,6 +401,23 @@ function freeSofaSpots(size: Size3, room: PlanRoom, edges: PlanEdge[], occupied:
 }
 
 /**
+ * Where a piece stands hard against an end of what takes a wall's floor — a door's clear floor, a
+ * piece — as positions along the wall: a stretch between two doors exactly as wide as the unit falls
+ * between the evenly spaced ones (`sampleAlong`).
+ */
+function flushSpots(edge: PlanEdge, width: number, depth: number, occupied: Box[]): number[] {
+  const out: number[] = [];
+  for (const box of occupied) {
+    const corners = [{ x: box.minX, z: box.minZ }, { x: box.maxX, z: box.minZ }, { x: box.maxX, z: box.maxZ }, { x: box.minX, z: box.maxZ }];
+    if (Math.min(...corners.map((c) => (c.x - edge.a.x) * edge.inward.x + (c.z - edge.a.z) * edge.inward.z)) > depth + 0.02) continue;
+    const along = corners.map((c) => (c.x - edge.a.x) * edge.dir.x + (c.z - edge.a.z) * edge.dir.z);
+    // Half a millimetre off it, clear of the arithmetic's own noise.
+    out.push(Math.min(...along) - width / 2 - 0.0005, Math.max(...along) + width / 2 + 0.0005);
+  }
+  return out.map((a) => a / edge.length).filter((t) => t * edge.length >= width / 2 && (1 - t) * edge.length >= width / 2);
+}
+
+/**
  * The spots on the walls in front of a sofa for its TV unit — or, `hung`, its TV with no unit — best
  * first (the living room's third and fifth fallbacks): on a wall facing the sofa or across its line of
  * sight (a side wall), ahead of the sofa's front and at least `TV_SIDE_MIN_M` from its middle; a unit
@@ -400,7 +434,7 @@ function frontWallSpots(archetype: Archetype, sofa: Pose, room: PlanRoom, walls:
     const facing = facesWay(edge.facing, sofa.rotation + Math.PI);
     if (!facing && !facesWay(edge.facing, sofa.rotation + Math.PI / 2) && !facesWay(edge.facing, sofa.rotation - Math.PI / 2)) continue;
     const blocked = room.openings.filter((o) => o.wallIndex === edge.index);
-    for (const t of sampleAlong(edge, width)) {
+    for (const t of [...sampleAlong(edge, width), ...(hung ? [] : flushSpots(edge, width, depth, occupied))]) {
       const anchor = pointOnEdge(edge, t);
       const out = depth / 2 + (hung ? 0.01 : 0.02);
       const pose: Pose = { position: { x: anchor.x + edge.inward.x * out, z: anchor.z + edge.inward.z * out }, rotation: edge.facing, size: archetype.size, elevationM: hung ? TV_CENTRE_M - height / 2 : 0 };
@@ -411,7 +445,7 @@ function frontWallSpots(archetype: Archetype, sofa: Pose, room: PlanRoom, walls:
       if (hung) {
         if (coversOpening(edge, t, width, TV_CENTRE_M + height / 2, blocked) || hangsIntoFloorPiece(pose, placed)) continue;
       } else {
-        if (!fitsInRoom(pose, room.polygon) || overlapsAny(boxFor(pose), occupied)) continue;
+        if (!fitsToCorner(pose, room.polygon) || overlapsAny(boxFor(pose), occupied)) continue;
         if (keepFrom.length > 0 && overlapsAny(inflate(boxFor(pose), clearM - 0.01), keepFrom)) continue;
         if (coversOpening(edge, t, width, height, blocked)) continue;
         if (blocksWindow({ ...pose, slot: archetype.slot, size: { ...pose.size, height: TV_TOP_M } }, room)) continue;

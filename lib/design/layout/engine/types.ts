@@ -118,6 +118,8 @@ export interface WetFallback {
   acrossFirst?: boolean;
   withoutBath?: boolean;
   compact?: boolean;
+  /** The smaller WC alone, the basin as it is: to stand the WC out of the door's sight (`wcOutOfSight`). */
+  compactWc?: boolean;
   smallShower?: boolean;
   /**
    * Last, only where the room still has no WC: the WC on the door's clear floor, clear of what the door

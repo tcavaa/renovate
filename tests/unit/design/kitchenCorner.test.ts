@@ -68,6 +68,9 @@ describe('a kitchen’s corner leg', () => {
     expect(kitchenLegLength(kitchenLeg(inCorner, kitchen([window(1, 0.5, 0.9)]), 'right', [inCorner], [])[0])).toBe(1.8);
     expect(kitchenLeg(inCorner, kitchen([window(1, 0.5, 0.5)]), 'right', [inCorner], [])).toEqual([]);
     expect(kitchenLeg(inCorner, kitchen([door(1, 0.25)]), 'right', [inCorner], [])).toEqual([]);
+    // Beside a door it stops at the door's clear floor, 10 cm off the opening (1.7 m along), not at the frame.
+    expect(along(kitchenLeg(inCorner, kitchen([door(1, 0.7)]), 'right', [inCorner], [])[0])[1]).toBeCloseTo(1.595, 2);
+    expect(along(kitchenLeg(inCorner, kitchen([door(1, 0.7)]), 'right', [inCorner], [])[0])[1]).toBeLessThan(1.6);
     expect(along(kitchenLeg(inCorner, room, 'right', [inCorner, fridge(1.5)], [])[0])).toEqual([0.6, 1.2]);
     // A corner that is an open side of a studio is no corner.
     expect(kitchenLeg(inCorner, { ...room, open: [1] }, 'right', [inCorner], [])).toEqual([]);

@@ -6,12 +6,12 @@
 import { getArchetype, ROOM_PROGRAMS, type ProgramEntry } from '@/lib/design/products/catalog';
 import { pointOnEdge, roomEdges } from '@/lib/design/plan/planGeometry';
 import type { PlacedItem, PlanRoom } from '@/lib/design/types';
-import { BATH_PASSAGE_MIN_M, SPLASH_ZONE_M, WC_BOX_DEPTH_M, type Quad } from '@/lib/design/rules/rules';
+import { BASIN_COMPACT_M, BATH_PASSAGE_MIN_M, SPLASH_ZONE_M, WC_BOX_DEPTH_M, type Quad } from '@/lib/design/rules/rules';
 import { wallBehind } from '../pieceGeometry';
 import { streamRng } from '../random';
 import { doorStillWorks } from '../composition';
 import type { Box, LayoutArea, LayoutOptions, WetFallback } from './types';
-import { boxFor, clearanceBox, distanceToBox, overlaps } from './geometry';
+import { boxFor, clearanceBox, distanceToBox, inSight, overlaps } from './geometry';
 import { WET_FIXTURES } from './program';
 import { ranksAbove } from './trials';
 
@@ -166,6 +166,49 @@ function basinSocketDry(room: PlanRoom, items: PlacedItem[]): boolean {
   return false;
 }
 
+/** Whether the door opens onto the WC, as it will stand with the box of its cistern behind it. */
+function wcSeen(items: PlacedItem[], doorBands: Quad[]): boolean {
+  return items.some((i) => i.slot === 'toilet' && inSight({ position: i.position, rotation: i.rotation, size: i.size, elevationM: 0 }, doorBands));
+}
+
+/** The fallbacks a WC's place out of the door's sight is looked for with (`wcOutOfSight`): a compact WC last, every other fixture as large as it was. */
+const SIGHT_FALLBACKS: WetFallback[] = [{}, { acrossFirst: true }, { compactWc: true }, { acrossFirst: true, compactWc: true }];
+
+/**
+ * A bathroom or a toilet as laid whose door opens onto its WC (BA-4: never where another spot
+ * fits): laid again in every order and with a few draws, by `SIGHT_FALLBACKS` in turn, and the best
+ * of those that keep every piece and the shower's size, hide the WC, leave a way to each fixture and
+ * the basin's socket dry. The room as it was where there is none — a room not much wider than its
+ * door has no such spot.
+ */
+function wcOutOfSight(layoutArea: LayoutArea, room: PlanRoom, options: LayoutOptions, idPrefix: string, doorBands: Quad[], laid: PlacedItem[]): PlacedItem[] {
+  if (!wcSeen(laid, doorBands)) return laid;
+  const program = ROOM_PROGRAMS[room.type] ?? [];
+  const blocked = blockedFixtures(laid);
+  const showerSide = (items: PlacedItem[]) => Math.min(...items.filter((i) => i.slot === 'shower').map((i) => Math.min(i.size.width, i.size.depth)));
+  const seed = Math.round(laid.reduce((sum, i) => sum + i.position.x * 7919 + i.position.z * 104729 + i.rotation * 31, 0) * 1000);
+  // A basin the room's fallbacks made small stays small here: nothing larger was found to fit.
+  const small = laid.some((i) => i.slot === 'sink' && i.size.width <= BASIN_COMPACT_M.width + 0.001);
+  for (const [level, way] of SIGHT_FALLBACKS.entries()) {
+    const relax = small ? { ...way, compact: true } : way;
+    let best: { items: PlacedItem[]; score: number } | null = null;
+    for (const candidate of fallbackOrders(program, relax)) {
+      const key = `sight:${level}:${candidate.map((e) => e.kind).join(',')}`;
+      const draws: LayoutOptions[] = [{ ...options, rng: undefined }, ...(options.rng ? FALLBACK_DRAWS.map((k) => ({ ...options, rng: streamRng(seed, `${key}:${k}`) })) : [])];
+      for (const drawn of draws) {
+        const items = layoutArea(room, drawn, idPrefix, doorBands, candidate, relax);
+        if (!items.some((i) => i.slot === 'toilet') || wcSeen(items, doorBands)) continue;
+        if (!laid.every((i) => items.some((k) => k.slot === i.slot)) || showerSide(items) < showerSide(laid) - 0.01) continue;
+        if (blockedFixtures(items) > blocked || !basinSocketDry(room, items)) continue;
+        const score = wetScore(items);
+        if (!best || score > best.score) best = { items, score };
+      }
+    }
+    if (best) return best.items;
+  }
+  return laid;
+}
+
 /**
  * A wet room's fixtures as the engine lays them: in whichever of a few orders gives the best room
  * (`wetScore`), as always; and where that room goes without an essential, Nini's fallbacks in turn
@@ -182,7 +225,8 @@ export function wetLayout(layoutArea: LayoutArea, room: PlanRoom, options: Layou
     const score = wetScore(items);
     if (!best || score > best.score) best = { items, score };
   }
-  if (!best || !missesEssential(room, best.items)) return best?.items ?? [];
+  if (!best) return [];
+  if (!missesEssential(room, best.items)) return wcOutOfSight(layoutArea, room, options, idPrefix, doorBands, best.items);
   const only = (options.bathrooms ?? 1) <= 1;
   // The room as laid gives way only to a layout with more of what it must have; one fallback's
   // layout to another's with as much and a better `wetScore` too.
@@ -210,5 +254,5 @@ export function wetLayout(layoutArea: LayoutArea, room: PlanRoom, options: Layou
     // higher still (a bath given up for the mirror may come back without the shower beside it).
     if (!missesEssential(room, kept.items) && best.items.every((i) => !WET_FIXTURES.has(i.slot) || kept.items.some((k) => k.slot === i.slot))) break;
   }
-  return kept.items;
+  return wcOutOfSight(layoutArea, room, options, idPrefix, doorBands, kept.items);
 }

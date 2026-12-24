@@ -88,6 +88,13 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   still, no shop WC in its box leaving the door working (door swinging in): toilets 1.2-1.3 m deep and
   0.9-1.2 m wide, 1.1 × 1.4 m, and 0.9 m ones with the door in the middle of the long side (at its end
   too up to 1.6 m long, where only a 47 cm WC would fit); without a bed: a bedroom 2.0 m wide with its door in the middle of the short wall.
+- **The dining group settled** (`settleDining`, `layout/diningGroup.ts`, run in `layOutFlat` after the
+  calculator's picks and before the pendants): a bought table is another size than its slot, so a
+  chair can land in a doorway or before a radiator. The table and its chairs move as one, up to 1.5 m
+  (along its wall only, where it stands against one; a quarter turn where it stands free), to the
+  nearest place with the fewest of them at fault — in the room, in no piece or joinery, 60 cm (else
+  50) kept to what it was not nearer to already, not into the sitting group. A chair no place takes
+  out of a door's way goes, where the table keeps two others; a locked group stays.
 - **A door's clear floor, one rule by room** (the owner's decision 12 —
   [design-rules.md](design-rules.md#the-fourth-round-generation-decisions-nini-23-nov-2026);
   `doorClearFloor` / `doorZones` in `rules.ts`, drawn by `doorFloor`): in a bathroom or a toilet 70 cm
@@ -98,9 +105,9 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   on the hall's side and 70 on the bathroom's. In a bathroom or a toilet a door that swings into it
   (`swing` not `out`) keeps its leaf's sweep free besides — its width across and deep — where that
   reaches past the 70 cm (a 75 or 80 cm door): the 70 cm is "where the door still opens". Elsewhere
-  90 cm is a single leaf's depth; a wider door (a double door, a front door over 90 cm) is kept to
-  the 90 cm — its whole leaf there cost studios their kitchen run (1.46 m double doors) for no
-  gain. One rule for the engine (`doorKeepouts`, each rectangle squared onto the room's axes), the
+  a single leaf wider than the 90 cm, up to 1.2 m (`SINGLE_LEAF_MAX_M`), keeps its sweep too (a bed
+  stood in a 1.16 m door's swing); a wider one is a double door, kept to the 90 cm — its whole width
+  there cost studios their kitchen run and a bedroom its nightstand (1.46 m doors) for no gain. One rule for the engine (`doorKeepouts`, each rectangle squared onto the room's axes), the
   later passes, the matcher and the whole-flat check (`inDoorway`: the axis box of each rectangle)
   and generation's joinery (`cornerClearance`, `freeStretch` — the door's own wall too, its 10 cm
   either side, and the axis box so joinery keeps clear of what `inDoorway` tests). Before it the
@@ -235,7 +242,10 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   spot against a wall or standing free is good, her fallbacks in her order (`loungeRungs`), each on
   its own first and then with the ones before it: a 1.2 m TV unit (`TV_UNIT_NARROW_M`); a smaller
   sofa — a corner sofa's three-seat, then a two-seat (the three-seat's slot laid 1.6 then 1.3 m wide,
-  `TWO_SEAT_SOFA_M`: the catalogue files its loveseats as three-seats); the unit on any wall in front
+  `TWO_SEAT_SOFA_M`: the catalogue files its loveseats as three-seats); **the unit straight across**
+  (`facing`, the owner's change of 24 Dec 2026, before her side wall): anywhere on the wall the sofa
+  faces where the two still face each other within 30° (`sofaFacesScreen`), then with a small coffee
+  table and 45 cm before it, then a shallow unit (`TV_UNIT_SHALLOW_M`, 30 cm); the unit on any wall in front
   of the sofa, a side wall too (`frontWallSpots`: ahead of the sofa's front, 1.8 m or more from its
   middle, scored 2.5–3.5 m off, squarely and — on a wall facing it — near its line of sight); 45 cm
   between the coffee table and the unit (`TV_UNIT_CLEAR_MIN_M`; the 1.5 m of floor before the sofa
@@ -300,6 +310,12 @@ scene ──tightSpots──▶ amber warnings (not a rule)
   `PlacedItem.glass`), drawn on the board and in 3D; the card resizes the tray and the glass, and so do the arrows on
   the selected shower in 3D (`showerHandleSpots`, `dragShowerHandle`: a free side, the front, the
   top of the glass — a side on a wall has none and stays on it).
+- **The WC out of the door's sight, searched for** (`wcOutOfSight`, BA-4): a bathroom or toilet whose
+  door opens onto its WC as laid is laid again in every order with a few draws, then with the shower across
+  the end, then with a compact WC; the best that keeps every piece, the basin's and the shower's size, a way
+  to each fixture and a dry socket is taken. The WC is judged by its own width, not the 80 cm its spot is
+  looked for as. It needs about 60 cm of wall beside the door's line (40 to the WC's middle and half its
+  width): a room not much wider than its door has no such spot, and keeps its warning.
 - **A small bathroom's fallbacks** (Nini's decision 3.1 of the fourth round, `wetLayout`): tried only
   where the room as laid (the orders above, by `wetScore`) goes without an essential — the WC, the
   basin, its mirror, a bathroom's shower or bath (`missesEssential`) — so a room that has them all is
@@ -1253,10 +1269,12 @@ whole. `lib/design/products/matcher.ts` and `lib/design/products/matching/` are 
 - **Floor still short before a piece** (792 audit flats): 75 basins under 45 cm (small bathrooms, the
   WC opposite), 51 fridges under 60 cm (#407's 6.4 m² kitchen and #385's studio in every draw), 41
   shop wardrobes at 35–50 cm from the bed.
-- **A TV to the side of its sofa in a shallow room** (72 of 396 audit flats, `sofa_tv_off_axis`): where no
-  spot faces a TV at a fit distance — a living half 3.1 m deep with a radiator on the sofa's wall — the
-  unit goes on a side wall, or further along the wall ahead, before a TV on the wall straight ahead with
-  no unit is tried. That is Nini's order (decision 3.3, `loungeRungs`); turning the two round is hers to decide.
+- **A TV to the side of its sofa** (24 of 396 audit flats, `sofa_tv_off_axis`, from 72; #384's studio and
+  #408): no unit of any size fits straight across without a dining chair or the unit itself given up. A TV
+  hung there with no unit comes after the side wall, as in Nini's order.
+- **Half a room's corners take no piece** (`fitsInRoom`): a piece hard in a corner comes out a rounding
+  error past two of the room's four walls. `fitsToCorner` allows for it for the bathroom's fixtures and the
+  TV unit alone — given to every piece, more of them stood in curtains (5 → 18) and doors' ways (17 → 27).
 - **A studio's washing machine by the table**: with no wall nearer its run it stands up to 2.6 m from
   it (#386, #393).
 - **A small bathroom whose door leaves no floor for a shower stays without one**: #381 r8, #384 r1

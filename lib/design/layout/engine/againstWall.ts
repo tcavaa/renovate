@@ -19,7 +19,7 @@ import { pickNearBest, type Rng } from '../random';
 import { frontFloor } from '../composition';
 import type { Box, Pose, RuleContext } from './types';
 import {
-  acrossOverlap, boxCentre, boxFor, boxSize, clearanceBox, facesWay, fitsInRoom, inSight, LAID_FRONT_SHARE,
+  acrossOverlap, boxCentre, boxFor, boxSize, clearanceBox, facesWay, fitsInRoom, fitsToCorner, inSight, LAID_FRONT_SHARE,
   minDistance, overlapsAny, sampleAlong,
 } from './geometry';
 import { coversOpening, openingPoints, worksAtDoor } from './openings';
@@ -166,7 +166,7 @@ function bestAlongWalls(
         elevationM: 0,
       };
 
-      if (!fitsInRoom(pose, room.polygon)) continue;
+      if (!(wetFixture ? fitsToCorner : fitsInRoom)(pose, room.polygon)) continue;
       if (overlapsAny(boxFor(pose), solid)) continue;
       if (leaves.length > 0 && !worksAtDoor({ ...pose, size: { ...size, width: Math.min(width, archetype.size.width) } }, archetype, room, leaves, rules)) continue;
       if (coversOpening(edge, t, width, height, blocked)) continue;
@@ -222,7 +222,9 @@ function bestAlongWalls(
 
       // Seen straight through a doorway: a WC never when anything else fits (below), a bed rather
       // not — though it is no fault if it is.
-      const seen = inSight(pose, rules?.doorBands ?? []);
+      // The WC itself, not the 80 cm its spot is looked for as (`WC_SIDE_M`): the corner beside the
+      // door's line hid it, and was never taken for its elbow room showing.
+      const seen = inSight(archetype.slot === 'toilet' ? { ...pose, size: { ...size, width: archetype.size.width } } : pose, rules?.doorBands ?? []);
       if (seen && archetype.slot === 'bed') score -= 12;
       // Opening a bathroom's door one sees the basin, the shower or the bath; and the long walls
       // take the basin and the bath, the WC the rest.

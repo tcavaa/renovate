@@ -115,11 +115,12 @@ per room now), so a count the fixes did not touch moves only within the draw's n
 draws; 50 items open): no living room without a sofa or a TV unit and no bedroom without a bed. What rooms
 still end without: a shower or bath 60 of 372 bathrooms, a nightstand 14 of 636 bedrooms, a WC, basin or
 mirror 12 of 372 each, a dining table 12 of 216 kitchens, a washing machine 12 of 396 flats. What no rule
-allows: the TV not straight across from its sofa 72 (Nini's decision 3.3 lets it stand to the side),
-pieces clustered 42, a piece in a door's floor 25, on a floor kept clear 12, a curtain into a piece 3, a
-piece hung across an opening 3. The app's own checks: sofa–TV distance 152, a bed's side tight 112, a WC
-facing its door 110, a door's swing blocked 25, a shower too small 24, a basin's height 17, a radiator
-blocked 13, a kitchen facing the entrance 12.
+allows: pieces clustered 39, the TV not straight across from its sofa 24 (72 before the owner had it stand
+straight across first), a piece in a door's floor 9, on a floor kept clear 6, a curtain into a piece 3, a
+piece hung across an opening 3. The app's own checks: sofa–TV distance 192 (152 before: a room under 2.5 m
+from sofa to wall now has its TV straight across and near, not to the side), a bed's side tight 112, a WC
+facing its door 87, a shower too small 24, a basin's height 19, a door's swing blocked 16, a kitchen
+facing the entrance 12, a radiator blocked 10.
 
 Measured outside the command, in the lanes' scripts: Modern balconies in laminate 150 of 150 → 0;
 flats with doors of two products 48 of 360 → 0 (one door and one window through a flat); calculator picks

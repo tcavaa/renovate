@@ -24,6 +24,7 @@ import { unplacedPicksOf, type PickOutcome } from '@/lib/design/layout/pickFit';
 import { dressWindows } from '@/lib/design/layout/curtains';
 import { budgetLevel, matchProducts, type BudgetLevel, type CatalogProduct, type MatchOptions } from '@/lib/design/products/matcher';
 import { fitBathrooms } from '@/lib/design/layout/bathroom';
+import { settleDining } from '@/lib/design/layout/diningGroup';
 import { fitHall } from '@/lib/design/layout/hall';
 import { withHousedBoiler } from '@/lib/design/technical/boilerCabinet';
 import { fitWardrobes } from '@/lib/design/layout/bedroom';
@@ -172,6 +173,9 @@ export function layOutFlat(input: Pick<GenerateSceneInput, 'plan' | 'styleId' | 
       items = withoutOrphans(items, placeableOnly(picked.items), plan.rooms);
       picks = standingOutcomes(picked.outcomes, items);
     }
+    // The dining table with its chairs, off the doors' ways and the radiators where the bought table's
+    // size put a chair there.
+    items = settleDining(items, plan.rooms, kept, [...fitted.decor, ...hall.decor, ...wardrobes.decor]);
     // The pendants as matched, over what they light as it now stands: one large lamp, or two or three
     // small ones down a long table or island (Nini, decision 10b) — the AI designer's lamp too.
     items = hangPendants(items, underCeilings);

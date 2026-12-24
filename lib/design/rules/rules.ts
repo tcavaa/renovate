@@ -314,9 +314,9 @@ export function doorWidthFor(type: PlanRoom['type'], other: PlanRoom['type'] | n
  * archway 55 cm deep. A door between a hall and a bathroom keeps 70 cm on the bathroom's side and
  * 90 cm on the hall's. In a bathroom or a toilet a door that swings into it keeps its leaf's sweep
  * free besides — its width across, its width deep — where that reaches past the 70 cm (a 75 or
- * 80 cm door): the owner's 70 cm is "where the door still opens". Elsewhere the 90 cm is a single
- * leaf's depth (a wider door is a double door or a front door: kept to the 90 cm, as the layout
- * kept 95 before; the app's swing check still reads its whole width). One rule for the
+ * 80 cm door): the owner's 70 cm is "where the door still opens". Elsewhere a single leaf wider
+ * than the 90 cm (up to `SINGLE_LEAF_MAX_M`) keeps its sweep too; a wider door is a double door,
+ * kept to the 90 cm (the app's swing check still reads its whole width). One rule for the
  * layout engine (`doorKeepouts`), the later passes, the matcher and the whole-flat check
  * (`inDoorway`) and the joinery (`cornerClearance`, `freeStretch`). The app's door-swing check
  * (`doorSwings`) and a tight passage (`tightSpots`) test other things and keep their own measures.
@@ -326,6 +326,8 @@ export const WET_DOOR_FLOOR_DEPTH_M = 0.7;
 export const ARCHWAY_FLOOR_DEPTH_M = 0.55;
 /** Past either side of the door, outside a bathroom or toilet. */
 export const DOOR_FLOOR_SIDE_M = 0.1;
+/** The widest door of one leaf, metres: a wider one is a double door, each half sweeping less than the 90 cm. */
+export const SINGLE_LEAF_MAX_M = 1.2;
 
 /** A rectangle of a door's clear floor: `widthAlong` across the opening (centred on it, metres along its wall), `depth` into the room. */
 export interface DoorClearRect {
@@ -335,14 +337,15 @@ export interface DoorClearRect {
 
 /**
  * The clear floor in front of an opening, in a room of `roomType`, as one or two rectangles
- * centred on it: the zone, and in a bathroom or a toilet the leaf's sweep of a door that swings
- * into it where it reaches deeper (a door swinging `out` swings into the other room).
+ * centred on it: the zone, and the leaf's sweep of a door that swings into the room where it reaches deeper,
+ * but for a double door outside a bathroom or toilet (a door swinging `out` swings into the other room).
  */
 export function doorClearFloor(roomType: PlanRoom['type'], opening: Pick<Opening, 'kind' | 'widthM' | 'swing'>): DoorClearRect[] {
   const wet = WET_ROOM_TYPES.includes(roomType);
   const depth = opening.kind === 'archway' ? ARCHWAY_FLOOR_DEPTH_M : wet ? WET_DOOR_FLOOR_DEPTH_M : DOOR_FLOOR_DEPTH_M;
   const zone = { widthAlong: opening.widthM + (wet ? 0 : 2 * DOOR_FLOOR_SIDE_M), depth };
-  const leaf = wet && opening.kind === 'door' && opening.swing !== 'out' && opening.widthM > depth ? [{ widthAlong: opening.widthM, depth: opening.widthM }] : [];
+  const single = wet || opening.widthM <= SINGLE_LEAF_MAX_M + 1e-6;
+  const leaf = opening.kind === 'door' && single && opening.swing !== 'out' && opening.widthM > depth ? [{ widthAlong: opening.widthM, depth: opening.widthM }] : [];
   return [zone, ...leaf];
 }
 
@@ -561,6 +564,8 @@ export function tvInchesFor(distanceM: number): number {
  * sofa instead (`CONSOLE_BEHIND_SOFA_M`).
  */
 export const TV_UNIT_NARROW_M = 1.2;
+/** …and a shallow one's depth, metres, where a room is too shallow for the usual one straight across from the sofa: a slim 1.2 m TV bench. */
+export const TV_UNIT_SHALLOW_M = 0.3;
 export const TWO_SEAT_SOFA_M: readonly number[] = [1.6, 1.3];
 export const TV_UNIT_CLEAR_MIN_M = 0.45;
 /** The console table behind the sofa that stands in for the coffee table (Nini: "integrated behind the sofa"), width × depth. */

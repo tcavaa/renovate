@@ -8,7 +8,7 @@ import type { Size3 } from '@/lib/design/products/catalog';
 import { boxInPolygon, polygonBounds, type PlanEdge } from '@/lib/design/plan/planGeometry';
 import type { PlacedItem, PlanRoom, Vec2 } from '@/lib/design/types';
 import { footprintQuad, quadsOverlap, type Quad } from '@/lib/design/rules/rules';
-import { clearsUnder } from '../manipulate';
+import { clearsUnder, OUTLINE_NOISE_M } from '../manipulate';
 import { axisBox, boxesOverlap, QUAD_TOUCH_M } from '../pieceGeometry';
 import { frontFloor } from '../composition';
 import type { Box, Pose } from './types';
@@ -146,6 +146,18 @@ export function overlapsAny(box: Box, boxes: Box[]): boolean {
  */
 export function fitsInRoom(pose: Pose, polygon: Vec2[]): boolean {
   return boxInPolygon(boxFor(pose), polygon);
+}
+
+/**
+ * `fitsInRoom` less the outline's rounding noise (`OUTLINE_NOISE_M`, as the studio's own test takes
+ * it): a piece hard in a corner comes out a hair past two of a room's four walls, so without it half
+ * the corners take nothing. For the bathroom's fixtures and the wall a TV unit stands on, which need
+ * those corners; the other pieces taking them too put more of them into curtains and doors' ways.
+ */
+export function fitsToCorner(pose: Pose, polygon: Vec2[]): boolean {
+  const e = OUTLINE_NOISE_M;
+  const b = boxFor(pose);
+  return boxInPolygon({ minX: b.minX + e, maxX: b.maxX - e, minZ: b.minZ + e, maxZ: b.maxZ - e }, polygon);
 }
 
 export function minDistance(point: Vec2, others: Vec2[]): number {

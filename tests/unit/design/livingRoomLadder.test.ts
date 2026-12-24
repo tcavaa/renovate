@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { layoutRoom, loungeRungs } from '@/lib/design/layout/autoLayout';
 import { resolveVariant } from '@/lib/design/products/catalog';
+import { sofaFacesScreen } from '@/lib/design/layout/composition';
 import { pieceWall } from '@/lib/design/layout/manipulate';
 import { matchProducts, tvInches, type CatalogProduct } from '@/lib/design/products/matcher';
 import { isOpenEdge, refreshRoom } from '@/lib/design/plan/planGeometry';
@@ -160,11 +161,18 @@ describe('a sofa standing free, its back to the open side (decision 2)', () => {
 describe('the living room\'s fallbacks, in Nini\'s order (decision 3.3)', () => {
   it('tries them in her order, each on its own before with the ones before it', () => {
     const rungs = loungeRungs('sofa_3seat');
-    expect(rungs.map((r) => `${r.sofa} ${r.unitM ?? 'wall'} ${r.side ? 'side' : 'ahead'} ${r.clearM} ${r.console ? 'console' : 'table'}`)).toEqual([
+    expect(rungs.map((r) => `${r.sofa} ${r.unitM ?? 'wall'} ${r.side ? 'side' : r.facing ? 'facing' : 'ahead'}${r.unitDepthM ? ' shallow' : ''} ${r.clearM} ${r.console ? 'console' : 'table'}`)).toEqual([
       'own 1.8 ahead 0.6 table',
       'own 1.2 ahead 0.6 table',
       'two 1.8 ahead 0.6 table',
       'two 1.2 ahead 0.6 table',
+      // The owner's change to her order (24 Dec 2026): straight across wherever a unit fits, then a side wall.
+      'own 1.8 facing 0.6 table',
+      'own 1.2 facing 0.6 table',
+      'own 1.2 facing 0.45 table',
+      'two 1.2 facing 0.45 table',
+      'own 1.2 facing shallow 0.45 table',
+      'two 1.2 facing shallow 0.45 table',
       'own 1.8 side 0.6 table',
       'two 1.2 side 0.6 table',
       'own 1.8 ahead 0.45 table',
@@ -177,6 +185,19 @@ describe('the living room\'s fallbacks, in Nini\'s order (decision 3.3)', () => 
     expect(loungeRungs('sofa_corner').slice(2, 4).map((r) => r.sofa)).toEqual(['three', 'three']);
     expect(TV_UNIT_NARROW_M).toBe(1.2);
     expect(TV_UNIT_CLEAR_MIN_M).toBe(0.45);
+  });
+
+  it('keeps the TV unit straight across from the sofa in a shallow room, not on a side wall', () => {
+    // T5's living room, 2.84 × 4.44 m: the unit stood on the side of the sofa's line for want of 60 cm before the table.
+    const r = room(rect(2.84, 4.44), [window(0, 0.5, 1.8), door(2, 0.5)]);
+    for (const rng of [undefined, ...SEEDS]) {
+      const items = layoutRoom(r, rng ? { rng } : {});
+      const [sofa] = of(items, 'sofa');
+      const [unit] = of(items, 'tv_unit');
+      expect(unit).toBeDefined();
+      expect(sofaFacesScreen(sofa, unit)).toBe(true);
+      expect(of(items, 'coffee_table')).toHaveLength(1);
+    }
   });
 
   it('stands a 1.2 m unit beside a door where a 1.8 m one does not fit', () => {

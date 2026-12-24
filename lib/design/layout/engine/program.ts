@@ -95,11 +95,11 @@ export function programPiece(entry: ProgramEntry, room: PlanRoom, options: Pick<
   return { kind, archetype };
 }
 
-/** A small bathroom's fourth fallback (`WetFallback.compact`): the WC 48 cm deep, the basin 45 × 35 cm; anything else as it is. */
+/** A small bathroom's fourth fallback (`WetFallback.compact`): the WC 48 cm deep, the basin 45 × 35 cm (`compactWc`: the WC alone); anything else as it is. */
 export function compacted(piece: { kind: string; archetype: Archetype } | null, relax: WetFallback): { kind: string; archetype: Archetype } | null {
-  if (!piece || !relax.compact) return piece;
+  if (!piece || !(relax.compact || relax.compactWc)) return piece;
   const { archetype } = piece;
   if (archetype.slot === 'toilet') return { ...piece, archetype: { ...archetype, size: { ...archetype.size, depth: WC_COMPACT_DEPTH_M } } };
-  if (archetype.slot === 'sink') return { ...piece, archetype: { ...archetype, size: { ...archetype.size, ...BASIN_COMPACT_M } } };
+  if (archetype.slot === 'sink' && relax.compact) return { ...piece, archetype: { ...archetype, size: { ...archetype.size, ...BASIN_COMPACT_M } } };
   return piece;
 }

@@ -10,7 +10,7 @@ import { slotPool, type CatalogProduct } from '@/lib/design/products/matcher';
 import { refreshRoom } from '@/lib/design/plan/planGeometry';
 import { seededRng } from '@/lib/design/layout/random';
 import { ruleViolations } from '@/lib/design/rules/ruleChecks';
-import { BASIN_COMPACT_M, MIRROR_NEAR_BASIN_M, SHOWER_LAST_RESORT_M, SHOWER_MIN_M, WC_COMPACT_DEPTH_M, footprintQuad, quadsOverlap } from '@/lib/design/rules/rules';
+import { BASIN_COMPACT_M, MIRROR_NEAR_BASIN_M, SHOWER_LAST_RESORT_M, SHOWER_MIN_M, WC_COMPACT_DEPTH_M, footprintQuad, quadsOverlap, roomSightBands } from '@/lib/design/rules/rules';
 import { showerArea, showerGlass } from '@/lib/design/layout/shower';
 import type { Opening, PlacedItem, PlanRoom } from '@/lib/design/types';
 
@@ -33,7 +33,23 @@ const window = (wallIndex: number, widthM = 0.9, sillM = 0.9): Omit<Opening, 'ro
 const of = (items: PlacedItem[], slot: string) => items.find((i) => i.slot === slot);
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
 
+/** Whether the room's door opens onto its WC (`wc_faces_door`). */
+const seenFromDoor = (items: PlacedItem[], room: PlanRoom) => roomSightBands(room).some((band) => quadsOverlap(footprintQuad(of(items, 'toilet')!), band.quad, 0.01));
+
 describe('a small bathroom\'s fallbacks', () => {
+  it('keeps the WC out of the door\'s sight wherever another spot takes it, losing nothing for it', () => {
+    // The strip beside the door's line is 75 cm one side, 65 the other: the WC goes there, hard in a corner.
+    for (const wall of [0, 1, 2, 3]) {
+      const across = wall % 2 === 0;
+      const room = bathroom(across ? 2.2 : 2.6, across ? 2.6 : 2.2, [door(wall, 0.52, 0.8)]);
+      for (const seed of SEEDS) {
+        const items = layoutRoom(room, { rng: seededRng(seed) });
+        for (const slot of ['toilet', 'sink', 'shower', 'mirror']) expect(of(items, slot), `${slot}, wall ${wall}, seed ${seed}`).toBeDefined();
+        expect(seenFromDoor(items, room), `wall ${wall}, seed ${seed}`).toBe(false);
+      }
+    }
+  });
+
   it('lays the shower across the end of a narrow bathroom, wall to wall, its glass only in front', () => {
     // 1.3 m across, the door in a short wall: no corner shower leaves the WC and the basin room, the far end does.
     const room = bathroom(1.3, 2.8, [door(0, 0.2)]);
@@ -42,8 +58,9 @@ describe('a small bathroom\'s fallbacks', () => {
     expect(shower.areaM!.width).toBeCloseTo(1.28, 2);
     expect(shower.areaM!.depth).toBeGreaterThanOrEqual(SHOWER_MIN_M);
     expect(showerGlass(shower, room)).toHaveLength(1);
-    // The WC and the basin at their usual sizes, and the mirror over the basin.
-    expect(of(items, 'toilet')!.size.depth).toBeGreaterThan(WC_COMPACT_DEPTH_M);
+    // The basin at its usual size with the mirror over it; the WC a compact one, which the door does not open onto.
+    expect(of(items, 'toilet')!.size.depth).toBeCloseTo(WC_COMPACT_DEPTH_M, 3);
+    expect(seenFromDoor(items, room)).toBe(false);
     expect(of(items, 'sink')!.size.width).toBeGreaterThan(BASIN_COMPACT_M.width);
     expect(of(items, 'mirror')).toBeDefined();
     // Nothing stands in the shower's tray.

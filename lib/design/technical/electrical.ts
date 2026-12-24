@@ -321,7 +321,8 @@ function composeCeiling(b: Builder, from: number, room: PlanRoom, items: readonl
     let nearest: { point: ElectricalPoint; distance: number } | null = null;
     for (const point of mine()) {
       if (point.kind !== 'light_ceiling' || point.lampOutlet || taken.has(point)) continue;
-      const distance = Math.hypot(point.position.x - lamp.position.x, point.position.z - lamp.position.z);
+      // By the nearest lamp of the group: a room's light over the second of two lamps was left beside it.
+      const distance = Math.min(...group.map((l) => Math.hypot(point.position.x - l.position.x, point.position.z - l.position.z)));
       if ((ownLight || distance < LAMP_OUTLET_NEAR_M) && (!nearest || distance < nearest.distance)) nearest = { point, distance };
     }
     if (!nearest) continue;

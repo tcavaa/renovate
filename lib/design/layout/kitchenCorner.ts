@@ -27,9 +27,9 @@ import { freeStretch } from '@/lib/design/decor/joinery';
 import { footprintInRoom, footprintOf, footprintsOverlap, type Footprint } from './manipulate';
 import { getArchetype } from '@/lib/design/products/catalog';
 import { isCustomKitchenItem, kitchenFacadeM2, LOWER_UNIT_HEIGHT_M } from './kitchen';
-import { roomEdges, type PlanEdge } from '@/lib/design/plan/planGeometry';
+import { isPassage, roomEdges, type PlanEdge } from '@/lib/design/plan/planGeometry';
 import { RADIATOR_HEIGHT_M, radiatorKeepouts } from '@/lib/design/rules/ruleChecks';
-import { RADIATOR_FLOOR_GAP_M } from '@/lib/design/rules/rules';
+import { DOOR_FLOOR_SIDE_M, RADIATOR_FLOOR_GAP_M } from '@/lib/design/rules/rules';
 import type { DecorPiece, FloorPlan, PlacedItem, PlanRoom } from '@/lib/design/types';
 
 export type KitchenCorner = 'left' | 'right';
@@ -202,7 +202,8 @@ export function kitchenLeg(run: PlacedItem, room: PlanRoom, corner: KitchenCorne
   const depth = Math.min(0.9, Math.max(0.3, run.size.depth));
   // A window with its sill at the worktop or over it is no obstacle to base units (a sill at 90 cm
   // over a 90 cm worktop is how kitchens are built).
-  const under = { ...room, openings: room.openings.filter((o) => !(o.kind === 'window' && o.sillM >= height - 0.03)) };
+  // A door or an archway is as wide as its clear floor (`DOOR_FLOOR_SIDE_M` either side, of which the stretch keeps 5 cm), and half a centimetre so that the leg is off it, not on its line.
+  const under = { ...room, openings: room.openings.filter((o) => !(o.kind === 'window' && o.sillM >= height - 0.03)).map((o) => (isPassage(o) ? { ...o, widthM: o.widthM + 2 * (DOOR_FLOOR_SIDE_M - 0.05) + 0.01 } : o)) };
   const probe = spot.start + spot.grows * 0.3;
   const stretch = freeStretch(under, spot.next, probe, others, [], depth + clearM, decor);
   if (!stretch) return [];

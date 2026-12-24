@@ -70,7 +70,7 @@ const ANGLE_SNAP_RAD = (14 * Math.PI) / 180;
 /** Dragged positions land on a 5 cm grid, which is how furniture is actually measured. */
 const GRID_M = 0.05;
 /** How far past its room's outline a piece may reach and still be in it: floating-point noise, not a wall. */
-const OUTLINE_NOISE_M = 1e-9;
+export const OUTLINE_NOISE_M = 1e-9;
 
 // ---------------------------------------------------------------------------
 // Footprints and collision

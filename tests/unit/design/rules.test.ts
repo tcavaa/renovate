@@ -181,9 +181,12 @@ describe('a door\'s clear floor', () => {
 
   it('keeps the leaf of a wider door that opens into a bathroom free too, so the door still opens', () => {
     expect(doorClearFloor('bathroom', opening('door', 0.8))).toEqual([{ widthAlong: 0.8, depth: 0.7 }, { widthAlong: 0.8, depth: 0.8 }]);
-    // One that opens into the other room keeps the 70 cm; a wide door elsewhere keeps the 90 cm.
+    // One that opens into the other room keeps the 70 cm.
     expect(doorClearFloor('bathroom', opening('door', 0.8, 'out'))).toEqual([{ widthAlong: 0.8, depth: 0.7 }]);
-    expect(doorClearFloor('hallway', opening('door', 1.2))).toEqual([{ widthAlong: 1.4, depth: 0.9 }]);
+    // Elsewhere a single leaf up to 1.2 m keeps its sweep past the 90 cm; a double door keeps the 90 cm.
+    expect(doorClearFloor('bedroom', opening('door', 1.2))).toEqual([{ widthAlong: 1.4, depth: 0.9 }, { widthAlong: 1.2, depth: 1.2 }]);
+    expect(doorClearFloor('bedroom', opening('door', 1.2, 'out'))).toHaveLength(1);
+    expect(doorClearFloor('bedroom', opening('door', 1.5))).toEqual([{ widthAlong: 1.7, depth: 0.9 }]);
   });
 
   it('lies in the room it is measured in: a door between a hall and a toilet keeps 90 cm on the hall\'s side, 70 on the toilet\'s', () => {
