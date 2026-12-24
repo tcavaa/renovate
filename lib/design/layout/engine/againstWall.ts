@@ -20,8 +20,7 @@ import { frontFloor } from '../composition';
 import type { Box, Pose, RuleContext } from './types';
 import {
   acrossOverlap, boxCentre, boxFor, boxSize, clearanceBox, facesWay, fitsInRoom, fitsToCorner, inSight, LAID_FRONT_SHARE,
-  minDistance, overlapsAny, sampleAlong,
-} from './geometry';
+  minDistance, overlapsAny, sampleAlong, flushSpots } from './geometry';
 import { coversOpening, openingPoints, worksAtDoor } from './openings';
 import { WET_FIXTURES } from './program';
 import { passagePaths, standingWall, TV_TOP_M, viewingQuad } from './screen';
@@ -152,7 +151,10 @@ function bestAlongWalls(
     // Hard against an end of the piece it goes beside, when that piece stands on this wall.
     const ends = beside ? besideSpots(edge, beside, width) : [];
 
-    for (const t of [...ends, ...sampleAlong(edge, width)]) {
+    // A table for one with its chair in front (deeper than wide, `placeCompactTable`) tries the ends of
+    // what takes its wall's floor too: the gap it goes in is often its own size.
+    const flush = archetype.slot === 'dining_table' && depth > width ? flushSpots(edge, width, depth, occupied) : [];
+    for (const t of [...ends, ...sampleAlong(edge, width), ...flush]) {
       const anchor = pointOnEdge(edge, t);
       const centre = {
         x: anchor.x + edge.inward.x * (depth / 2 + 0.02),

@@ -13,14 +13,17 @@ import { settleFitted } from '@/lib/design/layout/fitted';
 import { fitKitchenCorners } from '@/lib/design/layout/kitchenCorner';
 import { applyReviewFixes, clearOfDecor, proposalDecor, proposalNotes, proposalPicks, settleToWalls, standsAfterMove, underCeilingDecor, withoutArtOverDecor, withProposalFinishes, type AiProposal } from './aiProposal';
 import type { AiReview } from './aiReview';
-import { layoutPlan } from '@/lib/design/layout/autoLayout';
+import { layoutPlan, layoutRoom } from '@/lib/design/layout/autoLayout';
 import { composeStudios } from '@/lib/design/layout/studioLayout';
 import { furnitureCost } from '@/lib/design/budget/budget';
 import { hoodsOverHobs } from '@/lib/design/technical/autoTechnical';
 import { hangPendants } from '@/lib/design/technical/ceilingLights';
 import { suggestElectrical, withFixtureProducts } from '@/lib/design/technical/electrical';
-import { applyBoardPicks, applyFinishPicks, placeFurniturePicks, type CalculatorPicks } from '@/lib/design/fromCalculator';
-import { unplacedPicksOf, type PickOutcome } from '@/lib/design/layout/pickFit';
+import { applyBoardPicks, applyFinishPicks, ownSize, placeFurniturePicks, type CalculatorPicks, type ReservedPlace } from '@/lib/design/fromCalculator';
+import { pickPoses, unplacedPicksOf, yieldsToPick, type PickOutcome } from '@/lib/design/layout/pickFit';
+import { polygonCentroid } from '@/lib/design/plan/planGeometry';
+import { LIES_FLAT } from '@/lib/design/products/kinds';
+import { diningCluster, sofaFacesScreen } from '@/lib/design/layout/composition';
 import { dressWindows } from '@/lib/design/layout/curtains';
 import { budgetLevel, matchProducts, type BudgetLevel, type CatalogProduct, type MatchOptions } from '@/lib/design/products/matcher';
 import { fitBathrooms } from '@/lib/design/layout/bathroom';
@@ -38,7 +41,7 @@ import { withGeneratedPartitions } from '@/lib/design/plan/autoPartitions';
 import { radiatorKeepouts } from '@/lib/design/rules/ruleChecks';
 import { radiatorBodies } from '@/lib/design/technical/radiators';
 import { entranceSightBands, underCeiling, type Quad } from '@/lib/design/rules/rules';
-import type { Footprint, KeepClear } from '@/lib/design/layout/manipulate';
+import { footprintInRoom, footprintOf, footprintsOverlap, inDoorway, type Footprint, type KeepClear } from '@/lib/design/layout/manipulate';
 import { isBaseFinish } from '@/lib/design/finishes/zones';
 import type { DecorPiece, ElectricalPoint, FloorPlan, GenerationRecord, PlacedItem, PlanRoom, StyleId, SurfaceFinish } from '@/lib/design/types';
 import { wcBoxes } from '@/lib/design/decor/wcBox';
@@ -135,17 +138,20 @@ export function layOutFlat(input: Pick<GenerateSceneInput, 'plan' | 'styleId' | 
   // Laid out under the ceiling: a pendant hangs from a new ceiling, a curtain runs from just under it.
   const underCeilings = plan.rooms.map((r) => underCeiling(r, plan));
   // The flat furnished with `spend` GEL for what the matcher buys.
-  const furnish = (spend: number | null): LaidOutFlat => {
+  const furnish = (spend: number | null, reserved: Record<string, ReservedTable> = {}, by: AiProposal | null = proposal): LaidOutFlat => {
+    const taken = Object.fromEntries(Object.entries(obstacles).map(([id, boxes]) => [id, reserved[id] ? [...boxes, reserved[id].box] : boxes]));
     // A slot no partner product can fill is dropped rather than shown as a stand-in — and with it
     // what the engine arranged off it (`withoutOrphans`: no coffee table before a sofa that is not
     // there). The AI designer's product picks go in where they fit their slot (`MatchOptions.picks`).
-    const { placed, matchOptions, items: matched, kept } = laidOutAndMatched(obstacles, (clear) => {
+    const { placed, matchOptions, items: matched, kept: keptWith } = laidOutAndMatched(taken, (clear) => {
       // Each try draws afresh from the seed's own streams (`layout`, `match`): the one kept is the flat's draw.
       const draws = rngStreams(input.seed);
       const laid = layoutPlan(underCeilings, { anchors, obstacles: clear, roomRng: roomStreams(draws, 'layout'), entranceSight, styleId, sofaFree: composed.sofaFree });
-      const options = { styleId, budgetGel: spend, giveUpDecor: true, rooms: underCeilings, roomRng: roomStreams(draws, 'match'), picks: proposalPicks(proposal), keepClear: clear };
+      const options = { styleId, budgetGel: spend, giveUpDecor: true, rooms: underCeilings, roomRng: roomStreams(draws, 'match'), picks: proposalPicks(by), keepClear: clear };
       return { kept: clear, placed: laid, matchOptions: options, items: withoutOrphans(laid, placeableOnly(matchProducts(laid, catalog, options)), underCeilings) };
     });
+    // What was kept for a picked table is the table's: clear for nothing else only while the room was laid out.
+    const kept = Object.fromEntries(Object.entries(keptWith).map(([id, boxes]) => [id, reserved[id] ? boxes.slice(0, -1) : boxes]));
     let items = matched;
     const level = budgetLevel(placed, catalog, matchOptions);
     // The bathrooms finished as a joiner and a plumber would (the rulebook): a vanity made to measure
@@ -169,7 +175,7 @@ export function layOutFlat(input: Pick<GenerateSceneInput, 'plan' | 'styleId' | 
     // (Nini's decision 13) — clear of the joinery built so far.
     let picks: PickOutcome[] = [];
     if (calculatorPicks) {
-      const picked = placeFurniturePicks(items, plan, calculatorPicks, catalog, { keepClear: kept, built: [...fitted.decor, ...hall.decor, ...wardrobes.decor] });
+      const picked = placeFurniturePicks(items, plan, calculatorPicks, catalog, { keepClear: kept, built: [...fitted.decor, ...hall.decor, ...wardrobes.decor], reserved });
       items = withoutOrphans(items, placeableOnly(picked.items), plan.rooms);
       picks = standingOutcomes(picked.outcomes, items);
     }
@@ -190,17 +196,120 @@ export function layOutFlat(input: Pick<GenerateSceneInput, 'plan' | 'styleId' | 
   // leg round the corner, the calculation's picks: what they take over it is taken off what the
   // matcher may spend, and the flat furnished again from the same draws. Not when the matcher
   // already could not keep to it: the flat is then as cheap as it gets.
-  let flat = furnish(budgetGel);
+  // Chosen with the engine's own products, whatever the AI designer picked: the slots it was briefed
+  // with are the slots the flat has.
+  const tablePicked = !!calculatorPicks?.furniture.some((pick) => catalog.some((p) => p.id === pick.productId && p.model3dKind === 'dining_table'));
+  let flat = furnish(budgetGel, {}, tablePicked ? null : proposal);
+  // A dining table picked for a living room that has no place of its own for one can land against the
+  // sofa, or nowhere: the lounge is then laid out again round a place kept for the table.
+  let reserved: Record<string, ReservedTable> = {};
+  for (const room of crowdedByPick(flat, catalog)) {
+    let best: { flat: LaidOutFlat; place: ReservedTable; cost: number } | null = null;
+    const draws = () => roomStreams(rngStreams(input.seed), 'layout');
+    const layAgain = (box: KeepClear) => layoutRoom(room, { anchors, obstacles: { ...obstacles, [room.id]: [...(obstacles[room.id] ?? []), box] }, roomRng: draws(), entranceSight, styleId, sofaFree: composed.sofaFree });
+    for (const place of tablePlaces(flat, room, catalog, obstacles[room.id] ?? [], layAgain)) {
+      const tried = furnish(budgetGel, { ...reserved, [room.id]: place }, null);
+      const lost = lostToPick(tried.items, flat.items, room);
+      if (lost == null || crowdedByPick(tried, catalog).some((r) => r.id === room.id)) continue;
+      const cost = lost + 10 * Math.max(0, roomFaults(tried.items, room) - roomFaults(flat.items, room));
+      if (cost >= (best?.cost ?? Infinity)) continue;
+      best = { flat: tried, place, cost };
+      if (cost === 0) break;
+    }
+    if (!best) continue;
+    reserved = { ...reserved, [room.id]: best.place };
+    flat = best.flat;
+  }
+  if (tablePicked && proposal) flat = furnish(budgetGel, reserved);
   if (!budgetGel || budgetGel <= 0) return flat;
   let spend = budgetGel;
   for (let tries = 0, last = flat; tries < BUDGET_TRIES; tries++) {
     const over = furnitureCost(last.items) - budgetGel;
     if (over <= 0 || furnitureCost(last.matched) > spend) break;
     spend = Math.max(1, spend - over - budgetGel * 0.01);
-    last = furnish(spend);
+    last = furnish(spend, reserved);
     if (furnitureCost(last.items) < furnitureCost(flat.items)) flat = last;
   }
   return flat;
+}
+
+/** A place kept for a picked dining table while its room is laid out, and the floor it takes. */
+type ReservedTable = ReservedPlace & { box: KeepClear };
+
+/** How many places for a picked table the flat is furnished with at most. */
+const TABLE_TRIES = 8;
+/** The places along a wall tried, metres apart. */
+const TABLE_STEP_M = 0.3;
+
+/** The dining table picked in the calculator for a living room no slot was laid out for one in: where it stands, or — one that fits nowhere — with no item. */
+function pickedTable(flat: LaidOutFlat, room: PlanRoom, catalog: readonly CatalogProduct[]): { product: CatalogProduct; item: PlacedItem | null } | null {
+  if (room.type !== 'living_room' || flat.placed.some((i) => i.roomId === room.id && i.slot === 'dining_table')) return null;
+  for (const pick of flat.picks ?? []) {
+    if (pick.roomId !== room.id || pick.step === 'held' || pick.step === 'other_room') continue;
+    const product = catalog.find((p) => p.id === pick.productId);
+    if (product?.model3dKind !== 'dining_table') continue;
+    return { product, item: flat.items.find((i) => i.id === pick.itemId) ?? null };
+  }
+  return null;
+}
+
+/** The rooms whose picked dining table stands in the sitting group (`diningCluster`), or nowhere. */
+function crowdedByPick(flat: LaidOutFlat, catalog: readonly CatalogProduct[]): PlanRoom[] {
+  return flat.rooms.filter((room) => {
+    const picked = pickedTable(flat, room, catalog);
+    return !!picked && (!picked.item || !!diningCluster(room, flat.items)?.clustered);
+  });
+}
+
+/** How many of a room's pieces a flat laid out round a pick has lost — null where one is not a piece that makes way for a pick (`yieldsToPick`, decision 13). */
+function lostToPick(items: readonly PlacedItem[], before: readonly PlacedItem[], room: PlanRoom): number | null {
+  const own = (list: readonly PlacedItem[], slot: string) => list.filter((i) => i.roomId === room.id && i.product && i.slot === slot);
+  let lost = 0;
+  for (const slot of new Set(before.filter((i) => i.roomId === room.id && i.product).map((i) => i.slot))) {
+    const had = own(before, slot);
+    const gone = had.length - own(items, slot).length;
+    if (gone <= 0) continue;
+    if (had.filter((i) => yieldsToPick(i, room, [...before])).length < gone) return null;
+    lost += gone;
+  }
+  return lost;
+}
+
+/** What stands wrong in a room round a picked table: pieces in a door's way, a TV the sofa does not face. */
+function roomFaults(items: readonly PlacedItem[], room: PlanRoom): number {
+  const own = items.filter((i) => i.roomId === room.id);
+  const sofa = own.find((i) => i.slot === 'sofa');
+  const screen = own.find((i) => i.slot === 'tv_unit') ?? own.find((i) => i.slot === 'tv');
+  return own.filter((i) => !LIES_FLAT.has(i.slot) && i.slot !== 'curtain' && inDoorway(i, room)).length + (sofa && screen && !sofaFacesScreen(sofa, screen) ? 1 : 0);
+}
+
+/**
+ * Where a picked dining table could stand with the lounge laid out again round it: along the walls,
+ * off the doors' ways and the floor kept clear, the sofa, the TV and its unit and the coffee table
+ * all still laid and the table out of the sitting group. The least taken from the room first.
+ */
+function tablePlaces(flat: LaidOutFlat, room: PlanRoom, catalog: readonly CatalogProduct[], clear: readonly KeepClear[], layAgain: (box: KeepClear) => PlacedItem[]): ReservedTable[] {
+  const picked = pickedTable(flat, room, catalog);
+  if (!picked) return [];
+  const size = ownSize(picked.product);
+  if (!size) return [];
+  const table: PlacedItem = picked.item ?? { id: `${room.id}-table`, roomId: room.id, slot: 'dining_table', kind: 'dining_table', position: polygonCentroid(room.polygon), rotation: 0, elevationM: 0, size, product: null };
+  const count = (items: readonly PlacedItem[], slot: string) => items.filter((i) => i.roomId === room.id && i.slot === slot).length;
+  const lounge = ['sofa', 'tv_unit', 'tv', 'coffee_table'];
+  const had = flat.placed.filter((i) => i.roomId === room.id).length;
+  const seen: PlacedItem[] = [];
+  const found: Array<{ place: ReservedTable; lost: number }> = [];
+  for (const pose of pickPoses(room, 'dining_table', table.size, table.position)) {
+    const item: PlacedItem = { ...table, ...pose };
+    if (seen.some((s) => Math.abs(Math.sin(s.rotation - item.rotation)) < 0.1 && Math.hypot(s.position.x - item.position.x, s.position.z - item.position.z) < TABLE_STEP_M - 1e-6)) continue;
+    seen.push(item);
+    const box = footprintOf(item.position, item.size, item.rotation);
+    if (!footprintInRoom(box, room.polygon) || inDoorway(item, room) || clear.some((k) => footprintsOverlap(box, k))) continue;
+    const laid = layAgain(box);
+    if (lounge.some((slot) => count(laid, slot) < count(flat.placed, slot)) || diningCluster(room, [...laid, item])?.clustered) continue;
+    found.push({ place: { ...pose, productId: picked.product.id, box }, lost: had - laid.length });
+  }
+  return found.sort((a, b) => a.lost - b.lost).slice(0, TABLE_TRIES).map((f) => f.place);
 }
 
 /** How often a flat is furnished again to make up for what is bought after the matcher. */

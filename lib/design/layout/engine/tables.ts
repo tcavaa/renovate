@@ -18,7 +18,8 @@ import { placeAgainstWall } from './againstWall';
  * (`seatSlots`, along a square table's sides) face each other along the wall, its back to the wall
  * seating nobody. Looked for with the floor of a chair either side of it free along the wall
  * (`COMPACT_SEAT_M`), else of one chair beside it — the chairs then sit where the matcher seats them,
- * not pushed under the table past a door's clear floor. Never a table no chair can sit at.
+ * not pushed under the table past a door's clear floor. In a kitchen, last, one chair in front of the
+ * table instead. Never a table no chair can sit at.
  */
 export function placeCompactTable(archetype: Archetype, room: PlanRoom, walled: PlanEdge[], occupied: Box[], prefer: Parameters<typeof placeAgainstWall>[4], clearanceM: number, rng: Rng | undefined, rules: RuleContext): Pose | null {
   for (const seats of [2, 1]) {
@@ -31,6 +32,14 @@ export function placeCompactTable(archetype: Archetype, room: PlanRoom, walled: 
       const position = { x: group.position.x - right.x * shift, z: group.position.z - right.z * shift };
       return { ...group, position, rotation: group.rotation + Math.PI / 2, size: { width: side, depth: side, height: archetype.size.height } };
     }
+  }
+  // A kitchen too narrow for that: the chair in front of the table, facing the wall.
+  if (room.type !== 'kitchen') return null;
+  for (const side of COMPACT_TABLE_SIDES_M) {
+    const group = placeAgainstWall({ ...archetype, size: { width: side, depth: side + COMPACT_SEAT_M, height: archetype.size.height } }, room, walled, occupied, prefer, 0, true, [], rng, undefined, rules);
+    if (!group) continue;
+    const back = { x: -Math.sin(group.rotation), z: -Math.cos(group.rotation) };
+    return { ...group, position: { x: group.position.x + (back.x * COMPACT_SEAT_M) / 2, z: group.position.z + (back.z * COMPACT_SEAT_M) / 2 }, size: { width: side, depth: side, height: archetype.size.height } };
   }
   return null;
 }

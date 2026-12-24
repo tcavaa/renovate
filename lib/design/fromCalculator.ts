@@ -76,6 +76,13 @@ export interface PickOptions {
    * laid out is the person's and only what was arranged off the piece a pick replaced moves.
    */
   rearrange?: boolean;
+  /** Per room, the place its lounge was laid out round for a picked dining table (`reservedTables`): tried first. */
+  reserved?: Readonly<Record<string, ReservedPlace>>;
+}
+
+/** The place kept for a pick: the product and how it stands. */
+export interface ReservedPlace extends PickPose {
+  productId: number;
 }
 
 /** The pieces with the picks in them, as `placeFurniturePicks` lays them. */
@@ -176,7 +183,7 @@ export function placeFurniturePicks(items: PlacedItem[], plan: FloorPlan, picks:
       outcomes.push({ roomId: pick.roomId, productId: pick.productId, step: 'unplaced', itemId: null, placedIn: null });
       continue;
     }
-    const context: PlaceContext = { items: next, taken, keepClear, built, rearrange };
+    const context: PlaceContext = { items: next, taken, keepClear, built, rearrange, reserved: options.reserved };
     // Steps 0–2 in its own room, then step 3 in each other room of its type, the largest first —
     // keeping a door's way and the kept-clear floor clear; only then all of it again by the room and
     // the pieces alone: a door's way is part of where a piece can go (the doors, the circulation).
@@ -246,6 +253,7 @@ interface PlaceContext {
   keepClear: Record<string, Footprint[]>;
   built: readonly DecorPiece[];
   rearrange: boolean;
+  reserved?: PickOptions['reserved'];
   /** This slot and no other (a whole-flat pick goes into each slot of its kind in turn). */
   slotId?: string;
 }
@@ -303,6 +311,10 @@ function findPlace(room: PlanRoom, kind: string, product: CatalogProduct, contex
   const floor = standsOnFloor(base);
   const poses = floor ? pickPoses(room, base.slot, sizeFromProduct(product, base), slotItem?.position ?? polygonCentroid(room.polygon)) : [];
   const at = (pose: PickPose): PlacedItem => ({ ...base, position: pose.position, rotation: pose.rotation, elevationM: 0 });
+  // The place the room was laid out round for it.
+  const kept = context.reserved?.[room.id];
+  const atKept = kept && kept.productId === product.id ? fit(at(kept), others, clear) : null;
+  if (atKept) return found(atKept, 'spot');
   // At its slot, else at the spot its kind's rule gives it, at its own size.
   const atSlot = slotItem ? fit(slotItem, others, clear) : null;
   if (atSlot) return found(atSlot, 'slot');
@@ -652,7 +664,7 @@ function rehangOver(items: PlacedItem[], anchor: PlacedItem, before: PlacedItem 
 }
 
 /** A product's own size, where the catalogue gives all three. */
-function ownSize(product: CatalogProduct): PlacedItem['size'] | undefined {
+export function ownSize(product: CatalogProduct): PlacedItem['size'] | undefined {
   return product.widthCm && product.depthCm && product.heightCm ? { width: product.widthCm / 100, depth: product.depthCm / 100, height: product.heightCm / 100 } : undefined;
 }
 

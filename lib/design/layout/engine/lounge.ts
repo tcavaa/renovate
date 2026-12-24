@@ -16,7 +16,7 @@ import { blocksWindow } from '../manipulate';
 import { backMiddle, QUAD_TOUCH_M } from '../pieceGeometry';
 import type { Rng } from '../random';
 import type { Box, LayoutOptions, LayoutState, Pose, RuleContext, TrialStep } from './types';
-import { boxFor, facesWay, fitsInRoom, fitsToCorner, inflate, inTheWay, overlapsAny, sampleAlong } from './geometry';
+import { boxFor, facesWay, fitsInRoom, fitsToCorner, inflate, inTheWay, overlapsAny, sampleAlong, flushSpots } from './geometry';
 import { coversOpening, openingPoints } from './openings';
 import { copyState, rulesFrom } from './trials';
 import { passagePaths, standingWall, TV_TOP_M, viewingQuad } from './screen';
@@ -398,23 +398,6 @@ function freeSofaSpots(size: Size3, room: PlanRoom, edges: PlanEdge[], occupied:
     }
   }
   return out;
-}
-
-/**
- * Where a piece stands hard against an end of what takes a wall's floor — a door's clear floor, a
- * piece — as positions along the wall: a stretch between two doors exactly as wide as the unit falls
- * between the evenly spaced ones (`sampleAlong`).
- */
-function flushSpots(edge: PlanEdge, width: number, depth: number, occupied: Box[]): number[] {
-  const out: number[] = [];
-  for (const box of occupied) {
-    const corners = [{ x: box.minX, z: box.minZ }, { x: box.maxX, z: box.minZ }, { x: box.maxX, z: box.maxZ }, { x: box.minX, z: box.maxZ }];
-    if (Math.min(...corners.map((c) => (c.x - edge.a.x) * edge.inward.x + (c.z - edge.a.z) * edge.inward.z)) > depth + 0.02) continue;
-    const along = corners.map((c) => (c.x - edge.a.x) * edge.dir.x + (c.z - edge.a.z) * edge.dir.z);
-    // Half a millimetre off it, clear of the arithmetic's own noise.
-    out.push(Math.min(...along) - width / 2 - 0.0005, Math.max(...along) + width / 2 + 0.0005);
-  }
-  return out.map((a) => a / edge.length).filter((t) => t * edge.length >= width / 2 && (1 - t) * edge.length >= width / 2);
 }
 
 /**

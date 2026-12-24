@@ -50,6 +50,18 @@ describe('a kitchen\'s rank (decision 3.5)', () => {
 });
 
 describe('a kitchen\'s fallbacks (decision 3.5)', () => {
+  it('stands a table for one at the end of a kitchen too narrow for a chair beside it, the chair in front', () => {
+    // 1.88 × 4.44 m, the window at one end and the door at the other: past the run the wall has 71 cm
+    // between the radiator's floor and the run's working floor.
+    const kitchen = room('k', 'kitchen', 1.88, 4.44, [window(0, 0.5, 1.1), door(2, 0.5)]);
+    const items = layoutRoom(kitchen, { obstacles: { k: [{ minX: 0.69, maxX: 1.19, minZ: 0, maxZ: 0.4 }] } });
+    for (const slot of ['kitchen_run', 'fridge', 'dining_table']) expect(of(items, slot), slot).toHaveLength(1);
+    expect(of(items, 'dining_chair').length).toBeGreaterThan(0);
+    const table = of(items, 'dining_table')[0];
+    expect(COMPACT_TABLE_SIDES_M).toContain(table.size.width);
+    for (const other of ['kitchen_run', 'fridge']) expect(apart(box(table), box(of(items, other)[0]))).toBeGreaterThanOrEqual(-0.001);
+  });
+
   it('puts the run on another wall so the table fits (the 2.6 × 4.2 m kitchen)', () => {
     // On the long wall the run and its 1.2 m of working floor left a 76 cm strip and no table.
     const kitchen = room('k', 'kitchen', 2.6, 4.2, [door(0, 0.5)]);

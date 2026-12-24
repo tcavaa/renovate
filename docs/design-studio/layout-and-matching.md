@@ -592,8 +592,9 @@ from it is in [overview.md](overview.md#generation-versions-and-undo).
   two-seat table** (`smallTable`, with each of those and alone: the table and chairs laid in a kitchen
   of any size, a table for four tried first, then `COMPACT_TABLE_SIDES_M` — 80 then 70 cm square —
   against a wall turned a quarter so its two seats face each other along it, looked for with a
-  chair's floor free either side (`COMPACT_SEAT_M`), else one, never a table no chair sits at:
-  `placeCompactTable`). A fallback is kept only when it ranks above what the kitchen had, takes none
+  chair's floor free either side (`COMPACT_SEAT_M`), else one, else — a kitchen's last — one in
+  front of the table, hard against what takes the wall's floor (`flushSpots`: the gap is often the
+  table's own size), never a table no chair sits at: `placeCompactTable`). A fallback is kept only when it ranks above what the kitchen had, takes none
   of its pieces (`keepsEveryPiece`, kind by kind) and leaves the worktop no shorter than the room's
   least (1.5 m, a studio's kitchen half 1.2 m — a 1.2 m run with a 1.4 m leg is 2.6 m of worktop)
   where it was longer; the first level that gives the kitchen everything ends the ladder. A studio's
@@ -883,6 +884,15 @@ never resized, and — Nini's decision 13 ([design-rules.md](design-rules.md#the
 — never out of its room or in another object. `placeFurniturePicks` (`applyFurniturePicks` is its
 items alone) puts each pick into the laid-out flat after the bathroom, hall and bedroom passes and
 the corner kitchens, in her order, each step tried only when the one before has no place:
+
+A dining table picked for a **living room** with no slot of its own for one can end up against the
+sofa (`diningCluster`) or nowhere. The lounge is then laid out again round a place kept for it
+(`tablePlaces` in `generateScene.ts`: along the walls, off the doors' ways, the sofa, the TV, its unit
+and the coffee table all still laid, the table out of the sitting group), up to eight places
+furnished whole and the best kept: only pieces that make way for a pick (`yieldsToPick`) may go,
+the fewest, and no piece put in a door's way nor the TV off the sofa where another place avoids it.
+The place is chosen with the engine's own products, so the AI designer's slots stay those it was
+briefed with. The pick then tries that place first (`PickOptions.reserved`).
 
 0. **Its slot, else its kind's spot** — the room's slot of its kind (or its slot kind) through the
    matcher's fit test (`fitPick` → `placeFitting` as built), else the spot its kind's rule gives it
