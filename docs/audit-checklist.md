@@ -36,7 +36,6 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 - [ ] **A21 (seen)** A washing machine boxed in the living room beside the table, away from any water (#427).
 - [ ] **A22 (seen)** Wall cabinets on a wall with no kitchen run (`kitchen_wall` has no `onlyAbove`).
 - [ ] **A23 (seen)** A TV hung at 1.83–2.01 m over a tall unit (the rule is 1.05 m).
-- [ ] **A36 (seen)** Bay and diagonal walls are read as rectangles; the size table ("13.8 x 7.0m") is unused.
 
 ### Low, visual and wording
 
@@ -223,3 +222,4 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 | Payments: an upgrade's credit is spent once and a failed settings read is never saved back or charged by (the charging routes in the commit after); AI routes have daily caps; saves say which products are gone; deadlines inside the functions; partner registration and reset links in one transaction; bad JSON answers 400; indexes | A14, A15, A29, A30, A32, A33, A34, A45 | `b7a040ec` |
 | The upload card and the room list say what the reader was not sure of, a plan with no sizes is sized by its rooms; saves, pages and the job read a project without its versions | A16, A18 | `f04628af` |
 | The plan reader, the designer and the reviewer ask through one `askClaude` (`lib/ai/claude.ts`); the plan check shares its client | A46 | `001aba2c` |
+| A bay's sides and cut corners are read as slants and cut out of the room's corners; an overall size written as text is two dimension lines | A36 | `ebf12c19` |
