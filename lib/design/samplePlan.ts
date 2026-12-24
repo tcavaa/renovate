@@ -12,6 +12,7 @@
  * (`designStore.setPlan` → `ensureWalls` cuts the walls and the doors' twins). Pure.
  */
 
+import { OPENING_DEFAULTS } from './openingDefaults';
 import { DEFAULT_CEILING_M } from '@/lib/calculator/constants';
 import type { RoomType } from '@/lib/calculator/types';
 import { refreshRoom, roomEdges } from './planGeometry';
@@ -81,12 +82,12 @@ const OPENINGS: SampleOpening[] = [
   // from the facade, so its three outer sides are railings — the front and both ends.
   { kind: 'door', room: 'r2', to: 'r9', at: [10.8, 0], widthM: 0.9, heightM: 2.2, sillM: 0 },
   { kind: 'door', room: 'r4', to: 'r10', at: [2.5, 0], widthM: 0.9, heightM: 2.2, sillM: 0 },
-  { kind: 'railing', room: 'r9', to: null, at: [10.8, -1.6], widthM: 3.6, heightM: 1.05, sillM: 0 },
-  { kind: 'railing', room: 'r9', to: null, at: [9, -0.8], widthM: 1.6, heightM: 1.05, sillM: 0 },
-  { kind: 'railing', room: 'r9', to: null, at: [12.6, -0.8], widthM: 1.6, heightM: 1.05, sillM: 0 },
-  { kind: 'railing', room: 'r10', to: null, at: [2.5, -1.5], widthM: 3, heightM: 1.05, sillM: 0 },
-  { kind: 'railing', room: 'r10', to: null, at: [1, -0.75], widthM: 1.5, heightM: 1.05, sillM: 0 },
-  { kind: 'railing', room: 'r10', to: null, at: [4, -0.75], widthM: 1.5, heightM: 1.05, sillM: 0 },
+  { kind: 'railing', room: 'r9', to: null, at: [10.8, -1.6], widthM: 3.6, heightM: OPENING_DEFAULTS.railing.heightM, sillM: 0 },
+  { kind: 'railing', room: 'r9', to: null, at: [9, -0.8], widthM: 1.6, heightM: OPENING_DEFAULTS.railing.heightM, sillM: 0 },
+  { kind: 'railing', room: 'r9', to: null, at: [12.6, -0.8], widthM: 1.6, heightM: OPENING_DEFAULTS.railing.heightM, sillM: 0 },
+  { kind: 'railing', room: 'r10', to: null, at: [2.5, -1.5], widthM: 3, heightM: OPENING_DEFAULTS.railing.heightM, sillM: 0 },
+  { kind: 'railing', room: 'r10', to: null, at: [1, -0.75], widthM: 1.5, heightM: OPENING_DEFAULTS.railing.heightM, sillM: 0 },
+  { kind: 'railing', room: 'r10', to: null, at: [4, -0.75], widthM: 1.5, heightM: OPENING_DEFAULTS.railing.heightM, sillM: 0 },
   // Windows on the outside walls.
   { kind: 'window', room: 'r2', to: null, at: [8, 0], widthM: 1.8, ...WINDOW },
   { kind: 'window', room: 'r2', to: null, at: [14, 3], widthM: 1.8, ...WINDOW },

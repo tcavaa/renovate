@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { checkouts, projectPayments, type Payment, type Project, type ProjectPayment } from '@/lib/db/schema';
 import type { Room } from '@/lib/calculator/types';
@@ -117,14 +117,4 @@ export async function recordHalfPayment(payment: Payment, tx: Pick<typeof db, 'i
     cardLast4: cardLast4(payment.maskedCard),
     reference: payment.orderId,
   });
-}
-
-/** A half's payment, if it has one. */
-export async function halfPayment(projectId: number, kind: CheckoutKind): Promise<PaymentView | null> {
-  const [row] = await db
-    .select()
-    .from(projectPayments)
-    .where(and(eq(projectPayments.projectId, projectId), eq(projectPayments.kind, kind)))
-    .limit(1);
-  return row ? paymentView(row) : null;
 }

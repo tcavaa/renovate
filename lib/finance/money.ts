@@ -1,3 +1,4 @@
+import { round2 } from '@/lib/round';
 import type { HomeState, ProjectSummary, Room, SelectedProduct } from '@/lib/calculator/types';
 import type { DesignCost, DesignScene, FloorPlan } from '@/lib/design/types';
 import { FREE_DELIVERY_THRESHOLD_GEL, orderedLines, priceScene } from '@/lib/design/pricing';
@@ -55,10 +56,6 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
 export type CheckoutKind = 'calculator' | 'design';
 export type OrderStatus = 'new' | 'confirmed' | 'in_progress' | 'done' | 'cancelled';
 export const ORDER_STATUSES: readonly OrderStatus[] = ['new', 'confirmed', 'in_progress', 'done', 'cancelled'];
-
-export function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
 
 export function feePerM2For(kind: CheckoutKind, settings: PlatformSettings): number {
   return kind === 'design' ? settings.designFeePerM2 : settings.calculatorFeePerM2;

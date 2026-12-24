@@ -80,11 +80,6 @@ export const DECOR_FAMILIES: Record<DecorFamily, DecorFamilySpec> = {
   },
 };
 
-/** A piece's knobs with its family's defaults under them. */
-export function decorParams(family: DecorFamily, params: DecorParams | undefined): DecorParams {
-  return { ...DECOR_FAMILIES[family].params, ...(params ?? {}) };
-}
-
 /** The slots a family has, in the order they are listed. */
 export function decorSlots(family: DecorFamily): DecorSlot[] {
   return Object.keys(DECOR_FAMILIES[family].slots) as DecorSlot[];

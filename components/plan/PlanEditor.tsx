@@ -25,6 +25,7 @@
  * page's viewer.
  */
 
+import { round2 } from '@/lib/round';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
 import { cn } from '@/lib/utils';
@@ -32,7 +33,8 @@ import { archetypeLabel } from '@/lib/design/catalog';
 import { beamAt, columnAt, pointElementAt, polygonsOverlap, pressMoves, roomUnderRect, snapPoint, snapRectangle, snapRoomMove, snapWallOffset, wallAt, type BoardMoves, type BoardTarget, type SnapGuide } from '@/lib/design/drawing';
 import { DEFAULT_SECTION_WIDTH_M, radiatorSections, radiatorWallSpot } from '@/lib/design/radiators';
 import { isLight } from '@/lib/design/electrical';
-import { MIN_RAILING_M, OPENING_DEFAULTS, alignAcross, cornerMargin, distanceToSegment, holdsRailings, nearestWall, openingWorldPoint, projectToEdge, railingClash, railingFits, type WallTarget } from '@/lib/design/openings';
+import { OPENING_DEFAULTS } from '@/lib/design/openingDefaults';
+import { MIN_RAILING_M, alignAcross, cornerMargin, distanceToSegment, holdsRailings, nearestWall, openingWorldPoint, projectToEdge, railingClash, railingFits, type WallTarget } from '@/lib/design/openings';
 import { wallsToBuild } from '@/lib/design/partitions';
 import { pointInPolygon, pointOnEdge, roomEdges, type PlanEdge } from '@/lib/design/planGeometry';
 import { roomAtPoint, snapPlacement } from '@/lib/design/manipulate';
@@ -1793,8 +1795,3 @@ function normaliseRect(a: Vec2, b: Vec2): { x: number; z: number; width: number;
 function roundCm(p: Vec2): Vec2 {
   return { x: round2(p.x), z: round2(p.z) };
 }
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-

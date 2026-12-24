@@ -34,7 +34,8 @@ import {
   type Quad,
 } from './rules';
 import { floorTaken, showerArea } from './shower';
-import { distanceToSegment, doorFloor, QUAD_TOUCH_M, round2 } from './pieceGeometry';
+import { distanceToSegment, doorFloor, QUAD_TOUCH_M } from './pieceGeometry';
+import { round2 } from '@/lib/round';
 import type { KeepClear } from './manipulate';
 import { BATH_OR_SHOWER, LIES_FLAT } from './kinds';
 import type { ElectricalPoint, FloorPlan, PlacedItem, PlanRoom, TechnicalPoint, Vec2 } from './types';

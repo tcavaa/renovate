@@ -5,6 +5,7 @@
  * figures) all measure with it.
  */
 
+import { round2 } from '@/lib/round';
 import type { DecorPiece, DecorSlot, PlanRoom, SceneProduct } from '@/lib/design/types';
 import { hasLed } from './families';
 import { decorDepth, decorWall, fitField, fitLight, fitMoulding, fitNiche, fitSlats, paramsOf } from './layout';
@@ -18,8 +19,6 @@ export interface DecorUse {
   m: number;
   pcs: number;
 }
-
-const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Every slot the piece measures, whether or not a material is chosen for it yet. */
 export function decorUses(piece: DecorPiece, room: PlanRoom): DecorUse[] {
@@ -120,11 +119,6 @@ export function piecePurchases(piece: DecorPiece, room: PlanRoom): DecorPurchase
     lines.push({ pieceId: piece.id, slot: use.slot, product, qty, unit: product.unit, total: round2(qty * product.pricePerUnit) });
   }
   return lines;
-}
-
-/** What a piece costs in its materials. */
-export function pieceCost(piece: DecorPiece, room: PlanRoom): number {
-  return round2(piecePurchases(piece, room).reduce((sum, line) => sum + line.total, 0));
 }
 
 /** A material bought across the whole flat: every piece's use of it folded into one line. */

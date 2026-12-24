@@ -10,6 +10,7 @@
  * wall), and where the line runs on the plan. Pure; tested in `tests/unit/design/studio.test.ts`.
  */
 
+import { round2 } from '@/lib/round';
 import type { RoomPart, RoomSplit, RoomType } from '@/lib/calculator/types';
 import { ON_LINE_M, ONTO_WINDOW_M, alongEdge, isOpenEdge, pointOnEdge, polygonAreaM2, polygonBounds, roomEdges, type PlanEdge } from './planGeometry';
 import { clipPolygon } from './zones';
@@ -350,8 +351,4 @@ export function withPartType(room: Outline, index: 0 | 1, type: RoomType): RoomS
   const parts: [RoomType, RoomType] = [...split.parts];
   parts[index] = isPartType(type) ? type : parts[index];
   return { ...split, parts };
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
 }

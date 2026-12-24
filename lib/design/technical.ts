@@ -11,6 +11,7 @@
  * Pure data and pure functions; the editor and the layout engine read them.
  */
 
+import { round2 } from '@/lib/round';
 import type { HomeState, RoomType } from '@/lib/calculator/types';
 import { CEILING_PHASE, FLOOR_PHASE, HOME_STATES } from '@/lib/calculator/constants';
 import { pointInPolygon, roomEdges, wallEdges } from './planGeometry';
@@ -88,10 +89,6 @@ export function technicalElevation(kind: TechnicalKind, room?: { heightM?: numbe
   if (kind !== 'ac_unit') return info.defaultElevationM;
   const ceiling = room?.heightM ?? DEFAULT_WALL_HEIGHT_M;
   return round2(Math.max(AC_MIN_ELEVATION_M, ceiling - AC_CEILING_GAP_M - AC_UNIT_HEIGHT_M));
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
 }
 
 /** The works a renovation may need, in the order they happen; `phase` is the calculator's phase number. */

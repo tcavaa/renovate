@@ -48,16 +48,8 @@ export const OWN_PHOTO_MAX_BYTES = UPLOAD_KINDS.own_photo.maxBytes;
 /** How long a granted upload may take to arrive and be claimed. */
 export const UPLOAD_TTL_MS = 30 * 60_000;
 
-export function isUploadKind(value: unknown): value is UploadKindName {
-  return typeof value === 'string' && (UPLOAD_KIND_NAMES as readonly string[]).includes(value);
-}
-
 /** The type the staging object is stored under: what the browser declared when it is one this kind takes, else opaque bytes. */
 export function stagingContentType(kind: UploadKindName, declared: string | undefined): string {
   const type = (declared ?? '').toLowerCase().split(';')[0].trim();
   return UPLOAD_KINDS[kind].types.includes(type) ? type : 'application/octet-stream';
-}
-
-export function formatMegabytes(bytes: number): string {
-  return `${Math.round(bytes / MB)} MB`;
 }

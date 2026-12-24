@@ -20,6 +20,7 @@
  * Pure: plain data in, plain data out.
  */
 
+import { round2 } from '@/lib/round';
 import { clearOf, nearestClear, wallBlocks, type WallBlock } from './wallClear';
 import { freeSpans } from './decor/layout';
 import { pointOnEdge, polygonCentroid, roomEdges, wallEdges, type PlanEdge } from './planGeometry';
@@ -563,8 +564,4 @@ function nearestRoom(plan: FloorPlan, point: Vec2): PlanRoom | null {
     if (!best || distance < best.distance) best = { room, distance };
   }
   return best && best.distance < 8 ? best.room : null;
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
 }

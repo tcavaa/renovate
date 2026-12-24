@@ -246,8 +246,6 @@ export type PlanPurchase =
   /** A lower plan while a higher one is in force: it would be paid for and not used. */
   | { ok: false; reason: 'lower'; until: Date };
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
-
 /**
  * The unused value of the subscriptions an upgrade replaces: each row's price × the share of its
  * time still to come (a renewal not started yet counts whole).
@@ -361,4 +359,5 @@ export function projectsLeft(plan: PlanId, counted: number, config: PlanConfig =
 /** The month's free renders still to use; none on a plan without renders. */
 export function freeRendersLeft(plan: PlanId, usedThisMonth: number, config: PlanConfig = DEFAULT_PLAN_CONFIG): number {
   return Math.max(0, freeRendersOf(plan, config) - usedThisMonth);
-}
+}import { round2 } from '@/lib/round';
+

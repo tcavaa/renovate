@@ -11,7 +11,8 @@ import { useLocale, useT } from '@/lib/i18n/client';
 import { apiErrorMessage, localizedName } from '@/lib/i18n/labels';
 import { fill } from '@/lib/admin/list';
 import type { CheckoutPreview, CheckoutResult, ProjectOrderState } from '@/lib/finance/orders';
-import { lineTotal, round2, type CheckoutKind } from '@/lib/finance/money';
+import { lineTotal, type CheckoutKind } from '@/lib/finance/money';
+import { round2 } from '@/lib/round';
 import { cn, formatGEL, formatNumber } from '@/lib/utils';
 
 /** One half of a project as the dialog lists it: the products it would send. */

@@ -19,6 +19,7 @@
  * Pure arithmetic over the placed items; no React, no THREE.
  */
 
+import { round2 } from '@/lib/round';
 import { toSceneProduct, type CatalogProduct } from './matcher';
 import { KITCHEN_MATERIAL_CATEGORY, isKitchenMaterial } from './catalog';
 import type { PlacedItem, PlanRoom, SceneProduct, StyleId } from './types';
@@ -309,8 +310,4 @@ export function kitchenTotals(measures: KitchenMeasure[]): KitchenTotals {
     }),
     { lengthM: 0, lowerM2: 0, upperM2: 0, worktopM: 0, totalM2: 0, totalGel: 0 }
   );
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
 }

@@ -18,6 +18,7 @@
  * a pick is asked of `storeOf` — the calculator's snapshots carry no shop.
  */
 
+import { round2 } from '@/lib/round';
 import type { HomeState, MaterialItem, Room, SelectedProduct, WorkChoices, WorkerCost } from '@/lib/calculator/types';
 import type { RateBook } from '@/lib/calculator/rates';
 import { ROOM_POINTS, WASHING_MACHINE_POINTS } from '@/lib/calculator/constants';
@@ -94,8 +95,6 @@ export interface CalculationInput {
   surfaceLabels?: Partial<SurfaceLabels>;
   productLabels?: Partial<ProductLabels>;
 }
-
-const round2 = (n: number): number => Math.round(n * 100) / 100;
 
 /** A calculator pick as the product snapshot a sheet line carries. */
 function snapshot(pick: SelectedProduct, store: SceneStore | null): SceneProduct {

@@ -12,6 +12,7 @@
  * like coats of paint, and only the top coat shows (`visibleFinishes`).
  */
 
+import { round2 } from '@/lib/round';
 import { cellSquare, cellsAreaM2, patchAreaM2, patchesAreaM2, patchSpans, spanAreaM2 } from './paint';
 import { polygonAreaM2, wallEdges } from './planGeometry';
 import { wallAreaM2 } from './surfaces';
@@ -34,11 +35,6 @@ export function finishQuantity(room: PlanRoom, finish: Pick<SurfaceFinish, 'surf
   // A floor two products share: this one's part of it.
   const share = finish.surface === 'floor' && finish.share != null ? Math.min(1, Math.max(0, finish.share)) : 1;
   return Math.round(room.areaM2 * share * 100) / 100;
-}
-
-/** The unit a finish is bought in: mouldings by the running metre, everything else by the square metre. */
-export function finishUnit(finish: Pick<SurfaceFinish, 'surface'>): 'm2' | 'linear_m' {
-  return isTrimSurface(finish.surface) ? 'linear_m' : 'm2';
 }
 
 /**
@@ -157,8 +153,4 @@ function hiddenAreas(finishes: SurfaceFinish[], rooms: PlanRoom[]): Map<SurfaceF
 
 function areaOf(polygon: Vec2[]): number {
   return polygon.length >= 3 ? polygonAreaM2(polygon) : 0;
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
 }

@@ -115,11 +115,6 @@ export async function claimUpload(id: unknown, kinds: readonly UploadKindName[],
   }
 }
 
-/** The route's `{ data, error }` answer for an `UploadError`, or null for anything else. */
-export function uploadErrorCode(e: unknown): { code: ApiErrorCode; status: number } | null {
-  return e instanceof UploadError ? { code: e.code, status: e.status } : null;
-}
-
 /** The daily sweep: rows long used or expired, and staged files nobody claimed. */
 export async function sweepUploads(olderThan: Date): Promise<{ rows: number; files: number }> {
   const gone = await db

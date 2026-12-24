@@ -8,7 +8,7 @@
  */
 
 import { WALL_UNIT_BOTTOM_M } from '@/lib/design/rules';
-import { roomEdges, wallEdges, type PlanEdge } from '@/lib/design/planGeometry';
+import { wallEdges, type PlanEdge } from '@/lib/design/planGeometry';
 import { wallBehind as pieceWallBehind } from '@/lib/design/pieceGeometry';
 import type { CatalogProduct } from '@/lib/design/matcher';
 import { toSceneProduct } from '@/lib/design/matcher';
@@ -531,9 +531,4 @@ export function withPlacement(piece: DecorPiece, placement: DecorPlacement, room
   const fitted = resolveDecor(intent, room, items, [], piece.id, context);
   if (!fitted || fitted.wallIndex !== piece.wallIndex) return null;
   return { ...piece, span: fitted.span, height: fitted.height, placement: fitted.placement ?? placement, origin: 'studio' };
-}
-
-/** A piece's wall edge — for the builders and the panel. */
-export function pieceEdge(piece: Pick<DecorPiece, 'wallIndex'>, room: Pick<PlanRoom, 'polygon'>): PlanEdge | null {
-  return piece.wallIndex == null ? null : roomEdges(room.polygon).find((e) => e.index === piece.wallIndex) ?? null;
 }

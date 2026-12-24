@@ -1,3 +1,4 @@
+import { round2 } from '@/lib/round';
 import type {
   Room,
   RoomPart,
@@ -438,8 +439,4 @@ export function buildProjectSummary(
 
 function sum(arr: number[]): number {
   return arr.reduce((a, b) => a + b, 0);
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
 }

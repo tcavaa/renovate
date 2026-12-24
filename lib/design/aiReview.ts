@@ -21,7 +21,7 @@ import { decorDepth } from './decor/layout';
 import { adoptHoused, housedIds } from './decor/housing';
 import { COMPANION_KINDS, companionsOf, tucksUnder } from './relations';
 import { wallEdges } from './planGeometry';
-import { round2 } from './pieceGeometry';
+import { round2 } from '@/lib/round';
 import { tightSpotsByItem } from './clearance';
 import { randomSeed, seededRng, weightedOrder } from './random';
 import type { DecorPiece, FloorPlan, PlacedItem, PlanRoom, StyleId } from './types';

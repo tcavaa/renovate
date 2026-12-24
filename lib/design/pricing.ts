@@ -23,6 +23,7 @@
  * nobody an order for them.
  */
 
+import { round2 } from '@/lib/round';
 import type { RateBook } from '@/lib/calculator/rates';
 import { calculateMaterials, calculateWorkerCosts, type EstimateCounts, type EstimateOptions } from '@/lib/calculator/materials';
 import type { HomeState, MaterialItem, Room, SelectedProduct, WorkChoices, WorkerCost } from '@/lib/calculator/types';
@@ -930,7 +931,3 @@ export function budgetSummary(cost: DesignCost): { materials: number; products: 
 }
 
 export type { FinishCoverage };
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}

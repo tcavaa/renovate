@@ -14,6 +14,7 @@
  * records the present before applying the change, so Ctrl+Z always has somewhere to go.
  */
 
+import { round2 } from '@/lib/round';
 import { projectScopedStore } from './projectScope';
 import { create, type StateCreator, type StoreApi, type UseBoundStore } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -2331,10 +2332,6 @@ function besideCopy(room: PlanRoom, source: PlacedItem, items: PlacedItem[], roo
     if (isPlacementValid(room, candidate, items, rooms)) return candidate;
   }
   return { ...base, position: { x: source.position.x + 0.5, z: source.position.z + 0.5 } };
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
 }
 
 // ---------------------------------------------------------------------------

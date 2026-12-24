@@ -42,7 +42,6 @@ import { ROOM_TINT_STRONG, TECHNICAL_COLOR } from './palette';
 import { underCeiling } from '@/lib/design/rules';
 import { boilerCabinetCandidates, boilerCabinetFacadeM2, boilerCabinetSize, isOutdoorCabinet } from '@/lib/design/boilerCabinet';
 
-export const MATERIALS: BuildMaterial[] = ['concrete', 'brick', 'block', 'drywall', 'wood', 'metal', 'aluminium', 'pvc', 'glass'];
 const MATERIAL_KEY: Record<BuildMaterial, keyof Dictionary['build']> = {
   concrete: 'matConcrete',
   brick: 'matBrick',

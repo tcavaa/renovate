@@ -28,11 +28,6 @@ export function formatGEL(amount: number, withDecimals = false): string {
   return `${groupDigits(amount, withDecimals ? 2 : 0)}\u00A0₾`;
 }
 
-export function formatM2(value: number): string {
-  if (!Number.isFinite(value)) return '—';
-  return `${value.toFixed(2)} მ²`;
-}
-
 export function formatNumber(value: number, fractionDigits = 2): string {
   if (!Number.isFinite(value)) return '—';
   // Trim trailing zeros so 4.30 reads 4,3 and 18.00 reads 18.

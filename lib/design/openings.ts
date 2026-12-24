@@ -16,18 +16,11 @@
  * Pure functions over `PlanRoom[]`; the store wraps them.
  */
 import { doorWidthFor, isFrontDoor } from './rules';
+import { OPENING_DEFAULTS } from './openingDefaults';
 import type { RoomType } from '@/lib/calculator/types';
 import { alongEdge, edgesParallel, roomEdges, pointOnEdge, wallEdges, type PlanEdge } from './planGeometry';
 import { toSceneProduct, type CatalogProduct } from './matcher';
 import type { FloorPlan, Opening, OpeningKind, PlanRoom, StyleId, Vec2 } from './types';
-
-export const OPENING_DEFAULTS: Record<OpeningKind, { widthM: number; heightM: number; sillM: number }> = {
-  door: { widthM: 0.9, heightM: 2.05, sillM: 0 },
-  window: { widthM: 1.4, heightM: 1.4, sillM: 0.9 },
-  archway: { widthM: 1.6, heightM: 2.2, sillM: 0 },
-  // A balcony railing is a metre high; its width is what was drawn (the whole wall from a card).
-  railing: { widthM: 1.2, heightM: 1.0, sillM: 0 },
-};
 
 /** Smallest gap kept between an opening's edge and the wall's corner, metres. */
 const CORNER_MARGIN_M = 0.15;
@@ -624,15 +617,6 @@ const PRIVATE_ROOMS: ReadonlyArray<PlanRoom['type']> = ['bedroom', 'bathroom', '
 /** A door of glass, or mostly glass (its name says so). */
 export function isGlassDoor(product: { nameEn?: string | null; nameKa?: string | null }): boolean {
   return /\bglass|glazed|მინის/i.test(`${product.nameEn ?? ''} ${product.nameKa ?? ''}`);
-}
-
-/** The opening with `product` as what it is (or none). One of it: an interior door is one leaf however many halves it has. */
-export function withOpeningProduct(opening: Opening, product: CatalogProduct | null): Opening {
-  if (!product) {
-    const { product: _dropped, ...rest } = opening;
-    return rest;
-  }
-  return { ...opening, product: toSceneProduct(product, 1) };
 }
 
 /** Whether somebody chose the product on this opening: it has one, and it is not the one the style laid there (`Opening.styleProductId`). */

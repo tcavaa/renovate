@@ -1,3 +1,4 @@
+import { round2 } from '@/lib/round';
 import { and, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import { asc, desc } from '@/lib/db/order';
 import { db } from '@/lib/db';
@@ -38,7 +39,6 @@ import {
   type OrderedMaterials,
   type OrderedQuantities,
   orderTotals,
-  round2,
   type CheckoutKind,
   type LinesByStore,
   type OrderLineDraft,
@@ -93,10 +93,6 @@ export async function recordOrderEvent(
   meta: Record<string, unknown> | null = null
 ): Promise<void> {
   await runner.insert(orderEvents).values({ orderId, userId: actor.userId, actorRole: actor.role.slice(0, 20), actorName: actor.name?.slice(0, 255) ?? null, kind, body, meta });
-}
-
-export function checkoutKindOf(project: Pick<Project, 'plan'>): CheckoutKind {
-  return project.plan ? 'design' : 'calculator';
 }
 
 export interface CheckoutResult {
@@ -997,4 +993,3 @@ export async function ordersForProject(projectId: number) {
 }
 
 export type ProjectOrder = Awaited<ReturnType<typeof ordersForProject>>[number];
-

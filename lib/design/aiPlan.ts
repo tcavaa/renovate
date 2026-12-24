@@ -21,6 +21,7 @@
  * talks to the network.
  */
 
+import { round2 } from '@/lib/round';
 import type Anthropic from '@anthropic-ai/sdk';
 import type { RoomType } from '@/lib/calculator/types';
 import { DEFAULT_CEILING_M, ROOM_TYPES } from '@/lib/calculator/constants';
@@ -32,7 +33,8 @@ import { SOLID, assignCells, boundaryRuns, ownerAt, roomAnchor, wallsFromRuns, t
 import { MAX_AREA_DRIFT, areaStep, squeezedPairs } from './planAreas';
 import { bareRuns, blockBox, gapsAlong, inkShare, wallBandNear, withoutInk, type InkImage, type LineStretch } from './planInk';
 import { alongEdge, deriveOpenings, pointInPolygon, pointOnEdge, polygonAreaM2, polygonCentroid, roomEdges, wallEdges, type PlanEdge } from './planGeometry';
-import { OPENING_DEFAULTS, cornerMargin, holdsRailings, mirrorHinge, mirrorSwing, projectToEdge } from './openings';
+import { OPENING_DEFAULTS } from './openingDefaults';
+import { cornerMargin, holdsRailings, mirrorHinge, mirrorSwing, projectToEdge } from './openings';
 import { roomsFromWalls, splitAtJunctions, withBounds } from './walls';
 import { nextRoomName, withRoomNames } from './roomNames';
 import type { FloorPlan, Opening, OpeningKind, PlanRoom, Vec2, Wall } from './types';
@@ -325,10 +327,6 @@ export type AiPlanUsage = ClaudeUsage;
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 /** Longest edge the API keeps before downscaling itself; sending more only costs upload time. */
 export const MAX_IMAGE_EDGE_PX = 1568;
-
-export async function readPlanWithClaude(request: AiPlanRequest): Promise<AiPlanReading> {
-  return (await readPlanWithClaudeDetailed(request)).reading;
-}
 
 /** Same call, with the usage figures alongside the reading. */
 export async function readPlanWithClaudeDetailed(request: AiPlanRequest): Promise<{ reading: AiPlanReading; usage: AiPlanUsage }> {
@@ -1553,10 +1551,6 @@ function inferMissingOpenings(rooms: PlanRoom[], reading: AiPlanReading, walls: 
   if (!reading.openings.some((o) => o.kind === 'window')) {
     for (const room of rooms) for (const o of inferredOf(room)) if (o.kind === 'window') add(room, o);
   }
-}
-
-function round2(value: number): number {
-  return Math.round(value * 100) / 100;
 }
 
 function clamp01(value: number): number {

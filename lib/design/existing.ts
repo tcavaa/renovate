@@ -55,6 +55,3 @@ export function alreadyHave(keys: readonly string[] | null | undefined): Already
     surface: (surface) => EXISTING_KEYS.some((key) => set.has(key) && (SURFACES[key] ?? []).includes(surface)),
   };
 }
-
-/** Nothing is already there — the reader a design-only project and every unticked flat gets. */
-export const HAVE_NOTHING: AlreadyHave = alreadyHave([]);

@@ -17,11 +17,6 @@ import type { PlacedItem, Vec2 } from './types';
 // Small measures
 // ---------------------------------------------------------------------------
 
-/** Rounded to the centimetre. */
-export function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
 /** How far a point is from the segment `a`–`b`. */
 export function distanceToSegment(p: Vec2, a: Vec2, b: Vec2): number {
   const dx = b.x - a.x;

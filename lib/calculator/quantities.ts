@@ -139,16 +139,6 @@ export function surfaceOfPick(pick: Pick<SelectedProduct, 'surface' | 'categoryS
   return pick.surface ?? SURFACE_OF_SLUG[pick.categorySlug ?? ''] ?? null;
 }
 
-/**
- * A room's area of one surface: its floor, or its walls as the estimate counts them — the
- * walled perimeter at the room's height less every door, window and opening in it
- * (`roomWallAreaM2`, read off the board with the room), the same figure the engine prices the
- * plaster and the painting by, in the calculator and the design alike.
- */
-export function roomSurfaceAreaM2(room: Pick<Room, 'floorM2' | 'wallM2'>, surface: FinishSurface): number {
-  return surface === 'floor' ? room.floorM2 : room.wallM2;
-}
-
 type RoomGeometry = Pick<Room, 'floorM2' | 'wallM2' | 'width' | 'length' | 'height' | 'walls' | 'wallsM2'>;
 
 /**

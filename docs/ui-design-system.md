@@ -29,7 +29,7 @@ Related: [architecture.md](architecture.md) (i18n: every string in the dictionar
 ## Rules
 
 - Tailwind theme tokens only; headings use `font-display` (never a weight class beside it — it
-  is 800 by itself); money through `formatGEL()`, areas through `formatM2()` (`lib/utils.ts`).
+  is 800 by itself); money through `formatGEL()`, areas through `formatM2L()` (`lib/i18n/labels.ts`).
 - Corners are generous everywhere: buttons, chips and segmented controls are pills, cards and
   panels `rounded-2xl` (24 px), tiles and inputs `rounded-xl`, dialogues `rounded-3xl`.
 - **What each colour means** — keep to it, it is what makes the pages read as one product:

@@ -132,6 +132,7 @@ lib/
   account/     a person's contact: the rule an order's contact is built by (contact.ts, pure)
                and its reads and writes (server.ts)
   teams/       brigade queries
+  ai/          how the app asks Claude: the client, one streamed call, its answer and its cost
   api/         route helpers (handle, guards), rate limiting, repricing, who sees a product
                (productAccess), what the public sees of a partner (publicPartners), design
                catalogue, rate book
@@ -295,7 +296,7 @@ All shared route vocabulary is in `lib/api/route.ts`:
 4. Product ↔ material linkage is by **category slug** (`linkedCategorySlug`), not by id.
 5. Tailwind theme tokens only ([ui-design-system.md](ui-design-system.md)); headings use
    `font-display`.
-6. Money is always rendered with `formatGEL()`; areas with `formatM2()`.
+6. Money is always rendered with `formatGEL()`; areas with `formatM2L()`.
 7. Three.js code must be in `'use client'` components and dynamically imported with
    `ssr: false` — the geometry/layout libs under `lib/` stay isomorphic and testable.
 8. Run `pnpm type-check` before considering a change complete.

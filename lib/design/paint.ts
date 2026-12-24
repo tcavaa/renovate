@@ -16,6 +16,7 @@
  * Pure geometry over plain data; the store, the 2D board and the 3D view all call in here.
  */
 
+import { round2 } from '@/lib/round';
 import { openingSpanUp, pointInPolygon, polygonAreaM2, polygonBounds, roomEdges, wallEdges, type PlanEdge } from './planGeometry';
 import { finishFromProduct } from './surfaces';
 import { clipPolygon } from './zones';
@@ -399,10 +400,6 @@ export function paintedProductAt(finishes: SurfaceFinish[], target: PaintTarget)
 function pricedByArea(finish: SurfaceFinish, areaM2: number): SurfaceFinish {
   if (!finish.product) return finish;
   return { ...finish, product: { ...finish.product, qty: areaM2, totalPrice: round2(finish.product.pricePerUnit * areaM2) } };
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
 }
 
 function round3(n: number): number {

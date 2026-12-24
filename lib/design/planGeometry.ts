@@ -8,8 +8,9 @@
  * *left* of each directed edge and the inward normal of edge (dx, dz) is (-dz, dx).
  */
 
+import { OPENING_DEFAULTS } from './openingDefaults';
 import { doorWidthFor } from './rules';
-import { round2 } from './pieceGeometry';
+import { round2 } from '@/lib/round';
 import type { Room, RoomPart, RoomType } from '@/lib/calculator/types';
 import { DEFAULT_CEILING_M, WATER_ROOM_TYPES } from '@/lib/calculator/constants';
 import { effectiveSplit, partAt, roomPartsFor } from './studio';
@@ -497,11 +498,11 @@ export function classifyRooms(rooms: Array<{ polygon: Vec2[] }>): RoomType[] {
 // Openings
 // ---------------------------------------------------------------------------
 
-const DOOR_WIDTH_M = 0.85;
-const DOOR_HEIGHT_M = 2.05;
-const WINDOW_WIDTH_M = 1.4;
-const WINDOW_HEIGHT_M = 1.4;
-const WINDOW_SILL_M = 0.9;
+const DOOR_WIDTH_M = OPENING_DEFAULTS.door.widthM;
+const DOOR_HEIGHT_M = OPENING_DEFAULTS.door.heightM;
+const WINDOW_WIDTH_M = OPENING_DEFAULTS.window.widthM;
+const WINDOW_HEIGHT_M = OPENING_DEFAULTS.window.heightM;
+const WINDOW_SILL_M = OPENING_DEFAULTS.window.sillM;
 
 /**
  * Places doors where two rooms share a wall, and windows on the remaining exterior walls.

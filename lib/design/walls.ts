@@ -25,6 +25,7 @@
  * Pure geometry: no React, no THREE, no `window`. Tested in `tests/unit/design/walls.test.ts`.
  */
 
+import { round2 } from '@/lib/round';
 import { DEFAULT_CEILING_M } from '@/lib/calculator/constants';
 import type { RoomType } from '@/lib/calculator/types';
 import { pointInPolygon, polygonAreaM2, polygonCentroid, polygonPerimeterM, roomEdges, signedArea, type PlanEdge } from './planGeometry';
@@ -34,7 +35,7 @@ import type { Column, ElementOrigin, FloorPlan, Opening, PlanRoom, Vec2, Wall } 
 
 /** The thicknesses the wall tool offers, metres — the usual block, brick and concrete walls. */
 export const WALL_THICKNESS_OPTIONS_M = [0.1, 0.12, 0.15, 0.2, 0.25] as const;
-export const DEFAULT_WALL_HEIGHT_M = 2.8;
+export const DEFAULT_WALL_HEIGHT_M = DEFAULT_CEILING_M;
 /** Two wall ends closer than this are one junction. */
 export const NODE_TOL_M = 0.02;
 /** Edges of neighbouring rooms further apart than this are two walls, not one. */
@@ -1230,8 +1231,4 @@ export function wallNodes(walls: Wall[]): Vec2[] {
     }
   }
   return nodes;
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
 }

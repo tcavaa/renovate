@@ -40,10 +40,10 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 ### Low, visual and wording
 
 ### Structure and duplication
-- [ ] **A47** Rules stated twice with different numbers: dining to sofa 1.0 and 1.2 m, door width 0.85
-  and 0.9, railing 1.0 and 1.05, ceiling 2.7 and 2.8.
+- [ ] **A47** Rules stated twice with different numbers: dining to sofa 1.0 and 1.2 m. (Door width,
+  railing and ceiling have one number each now: `openingDefaults.ts`, `DEFAULT_CEILING_M`.)
 - [ ] **A48** Copied UI: `CatalogBrowser`/`FinishCatalog`, `FixturePanel`/`OpeningPanel`,
-  `OrderEditor`/`PartnerOrderView`, `StoreForm`/`WorkerForm`; `round2` twenty times; about 17 dead exports.
+  `OrderEditor`/`PartnerOrderView`, `StoreForm`/`WorkerForm`. (`round2` is one function in `lib/round.ts`; the unused exports are gone.)
 - [ ] **A49** `lib/design` is one folder of 104 files (39k lines): plan, layout, ai, technical, rules,
   finishes, pricing. `lib/` imports stores and components; `lib/design` and `lib/calculator` import each other.
 

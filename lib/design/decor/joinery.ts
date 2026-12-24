@@ -163,13 +163,6 @@ export function cabinetFacadeM2(piece: Pick<DecorPiece, 'params' | 'span' | 'hei
   return Math.round(m2 * 100) / 100;
 }
 
-/** How deep a cabinet stands off its wall: its deepest section. */
-export function cabinetDepth(piece: Pick<DecorPiece, 'params'>): number {
-  const sections = piece.params.sections ?? [];
-  const deepest = sections.length > 0 ? Math.max(...sections.map((s) => s.depthMm)) : piece.params.depthMm ?? 600;
-  return Math.min(0.9, Math.max(0.1, deepest / 1000));
-}
-
 /** Decor that takes floor — a cabinet, a box, a niche wall: what joinery may not be built into. */
 const SOLID_DECOR = new Set<string>(['cabinet', 'box', 'niche']);
 /** The little a window round the corner keeps (a door keeps its clear floor, `doorClearFloor`). */

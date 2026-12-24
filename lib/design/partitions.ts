@@ -18,6 +18,8 @@
  * Pure; tested in `tests/unit/design/partitions.test.ts`.
  */
 
+import { DEFAULT_CEILING_M } from '@/lib/calculator/constants';
+import { round2 } from '@/lib/round';
 import type { EstimateCounts } from '@/lib/calculator/materials';
 import { pointInPolygon } from './planGeometry';
 import { wallLength } from './walls';
@@ -41,14 +43,12 @@ export function standsAlready(room: Pick<PlanRoom, 'type'>): boolean {
   return room.type === 'balcony';
 }
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
-
 /** How far past a wall's face its sides are looked at for a room. */
 const PROBE_M = 0.05;
 
 /** The height a partition is priced at: its own, else the flat's, else the rooms' average. */
 function heightOf(plan: FloorPlan, wall: Wall): number {
-  const fallback = plan.wallHeightM ?? (plan.rooms.length > 0 ? plan.rooms.reduce((s, r) => s + r.heightM, 0) / plan.rooms.length : 2.7);
+  const fallback = plan.wallHeightM ?? (plan.rooms.length > 0 ? plan.rooms.reduce((s, r) => s + r.heightM, 0) / plan.rooms.length : DEFAULT_CEILING_M);
   return wall.heightM ?? fallback;
 }
 

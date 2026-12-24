@@ -155,7 +155,7 @@ install` before running anything.
    AI designer, proposes the generated flat (products, finishes, wall decor) — and without it the
    CV parser and the engine do the same work; card payments fall back to Flitt's public sandbox
    merchant ([docs/payments.md](docs/payments.md)).
-9. Tailwind theme tokens only; money through `formatGEL()`, areas through `formatM2()`, dates
+9. Tailwind theme tokens only; money through `formatGEL()`, areas through `formatM2L()` (`lib/i18n/labels.ts`), dates
    through `formatDateTime()` or a `toLocale…` call with `{ timeZone: TIME_ZONE }` (Tbilisi, on
    both sides — `lib/utils.ts`); pictures through `@/components/ui/image`, never optimized
    (`/_next/image` is billed on Vercel). **Files never go through a function**: the browser sends

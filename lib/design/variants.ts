@@ -17,6 +17,7 @@
  * Pure and isomorphic.
  */
 
+import { round2 } from '@/lib/round';
 import type { CatalogProduct } from './matcher';
 import type { PlacedItem, SceneProduct } from './types';
 
@@ -140,8 +141,6 @@ export function variantUnitPrice(basePrice: number, variant: Pick<ProductVariant
 export function sceneVariant(variant: ProductVariant): SceneVariant {
   return { id: variant.id, nameKa: variant.nameKa, nameEn: variant.nameEn ?? null, nameRu: variant.nameRu ?? null, colorHex: variant.colorHex, slots: variant.slots };
 }
-
-const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
  * A snapshot in a variant (or in the product's own look, `null`): the variant's price, its photo

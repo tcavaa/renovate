@@ -2,7 +2,8 @@ import { and, eq, gte, lt, ne, sql } from 'drizzle-orm';
 import { desc } from '@/lib/db/order';
 import { db } from '@/lib/db';
 import { checkouts, orderItems, orders, products, projectPayments, stores, workers } from '@/lib/db/schema';
-import { eachDay, round2, type DateRange, type OrderStatus } from './money';
+import { eachDay, type DateRange, type OrderStatus } from './money';
+import { round2 } from '@/lib/round';
 
 /**
  * The admin's revenue report for one window: what the platform earned (fees + commissions),

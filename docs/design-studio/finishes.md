@@ -25,7 +25,7 @@ per-room floor and wall picks, carried into 3D).
 | `lib/design/zones.ts` | finishes on part of a surface: one wall (`wallIndex`), floor zones (`halfZone`, `wallStripZone`, `zoneFromRect`, clipped to the room), `wallFinishFor`, `finishCoverage`, `isBaseFinish` |
 | `lib/design/paint.ts` | the brush: floor cells, wall strips (`span`) and wall patches (`cells` as [column, row]) — `paintCell`, `paintSpan`, `paintPatch`, `patchAt`, `patchSpans`, `patchSpansOnWall`, `erasePatchFromStrip`, `patchesAreaM2` |
 | `lib/design/trims.ts` | skirting and cornice specs (`trimOutline` profiles, `hasTrims`, `trimLengthM`, `STYLE_TRIMS`, `trimFromProduct`, `defaultTrim`), the style's moulding as a product (`styleTrimProduct`, `styleTrim`) |
-| `lib/design/finishQuantity.ts` | `finishQuantity` / `finishUnit` — what a finish covers, shared by the store and the save route; `visibleFinishes` — what of it shows, which is what the budget buys |
+| `lib/design/finishQuantity.ts` | `finishQuantity` — what a finish covers, shared by the store and the save route; `visibleFinishes` — what of it shows, which is what the budget buys |
 | `lib/design/finishBrowser.ts` | `FinishSurface`, `finishOptions` (a surface's finishes, best first), `finishUnitPrice` (per m², per m for a moulding), `narrowFinishShelf` (the tray's style and colour filters), `browseFinishes` (the catalogue's filters with counts) |
 | `lib/design3d/wallGeometry.ts` | spans on a wall face (`buildWallGeometry`), `buildMouldingGeometry` |
 | `components/studio/Trays.tsx` → `FinishesTray` | surfaces (floor · walls · skirting · cornice), scopes, the colour swatches, the style picker (`StylePicker.tsx`), the catalogue button, swatches; `finishScopeChips` / `SURFACE_TABS` shared with the catalogue |
