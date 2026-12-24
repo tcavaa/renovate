@@ -24,9 +24,6 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 ### Low, visual and wording
 
 ### Structure and duplication
-- [ ] **A49** `lib/design` is one folder of 104 files (39k lines): plan, layout, ai, technical, rules,
-  finishes, pricing. (`lib/` imports no store or component any more and
-  `lib/calculator` nothing of `lib/design`: lint rules hold both.)
 
 ## Top 10 by urgency
 
@@ -208,3 +205,4 @@ flats measured, the code read for security, duplication and speed. **Seen** = ru
 | The dining table's two distances from the sofa — the wanted 1.2 m and the least 1 m — one beside the other in `rules.ts` | A47 | `57df0389` |
 | Tiny toilets keep their WC and tiny bedrooms their bed on the door's spare floor; a wardrobe opens, a basin and a fridge have standing room; 1.6–1.8 m kitchens have a fridge; a machine no bathroom took stands by its water, and one added by hand is tried where it belongs | A5, A11, A12, A13, A21 | `ab0b7fe3` |
 | The furniture budget held for the whole flat, the AI designer's too; pictures, mirrors and taps between their wall's ends; curtains drawn in beside what stands there; no wall cabinets without a run; no TV over a unit taller than 90 cm | A8, A10, A20, A22, A23 | `df198d21` |
+| `lib/design` in a folder an area, its map in architecture.md; `lib/` imports no store or component and `lib/calculator` nothing of `lib/design`, held by lint | A49 | `7c01df13` |
