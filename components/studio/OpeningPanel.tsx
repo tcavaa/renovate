@@ -70,7 +70,8 @@ export function OpeningPanel({ opening, room, front, catalog, styleId, locked, o
       {/* A door: which jamb, which way, how far open in 3D. */}
       {opening.kind === 'door' && (
         <>
-          <div className="grid grid-cols-2 gap-2">
+          {/* One under the other: two pairs of Georgian words do not fit beside each other here. */}
+          <div className="grid gap-2">
             <Field label={t.build.hinge}>
               <div className="flex gap-1">
                 {(['left', 'right'] as const).map((h) => (

@@ -1,3 +1,4 @@
+import { shownSpecs } from '@/lib/catalog/shownSpecs';
 import { deliveryFeeFor } from '@/lib/finance/money';
 import { Fragment, cache } from 'react';
 import { notFound } from 'next/navigation';
@@ -81,8 +82,7 @@ export default async function ProductDetailPage(props: { params: Promise<{ slug:
   const categoryName = category ? pickLocalizedName(locale, category.nameKa, category.nameEn, category.nameRu) : null;
   const imageUrl = product.imageUrl || `https://placehold.co/1200x900/E9E1D5/6F6A63/png?text=${encodeURIComponent(name.split(' ')[0])}`;
   const gallery = Array.isArray(product.images) ? (product.images as string[]).filter((u) => typeof u === 'string' && u && u !== product.imageUrl) : [];
-  const specs = (product.specs ?? {}) as Record<string, unknown>;
-  const specEntries = Object.entries(specs).filter(([, v]) => typeof v === 'string' || typeof v === 'number');
+  const specEntries = shownSpecs(product.specs);
   const styleTags = Array.isArray(product.styleTags) ? (product.styleTags as string[]) : [];
   const dims = [product.widthCm, product.depthCm, product.heightCm];
   const hasDims = dims.some((d) => d != null);
@@ -198,7 +198,7 @@ export default async function ProductDetailPage(props: { params: Promise<{ slug:
                 {styleTags.length > 0 && <Spec label={t.catalog.styles} value={styleTags.map((s) => styleLabel(t, s)).join(', ')} />}
                 {product.sku && <Spec label={t.catalog.sku} value={product.sku} />}
                 {specEntries.map(([k, v]) => (
-                  <Spec key={k} label={k} value={String(v)} />
+                  <Spec key={k} label={k} value={v} />
                 ))}
               </dl>
             </div>

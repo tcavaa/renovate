@@ -304,6 +304,8 @@ or the approval state; a store it does not list is a 404 ([auth-and-roles.md](au
   plain three.js loaded on demand, the product's materials as shipped) and a link into the
   studio at the bottom. The drawer's content is portalled, so the host element is a callback
   ref in state — an effect keyed on `open` alone ran before the host existed.
+  Of `specs` it lists only what people wrote (`shownSpecs`, `lib/catalog/shownSpecs.ts`): a key that is a
+  code identifier (`triangles`, `source`, `normalUrl`) is the engine's.
 - **Catalogue** (`/catalog`): server-rendered with a real sidebar — the category tree, each
   top group with its categories and the deeper levels opening along the path the visitor is on,
   every category with its icon (drawn on the server) and the count of its whole subtree,
