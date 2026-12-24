@@ -30,7 +30,8 @@ export function hangingWall(item: Hung, room: PlanRoom): { edge: PlanEdge; along
 
 /** What is wrong with where a piece on a wall hangs; null for one that hangs right, or on no wall. */
 export function hangFault(item: Hung, room: PlanRoom): HangFault | null {
-  if (getArchetype(item.kind)?.placement.type !== 'wall-mounted') return null;
+  // A bath's mixer is placed off the bath, and hangs on the wall all the same when it is a wall mixer.
+  if (getArchetype(item.kind)?.placement.type !== 'wall-mounted' && !(item.kind === 'bath_mixer' && item.elevationM >= 0.05)) return null;
   const wall = hangingWall(item, room);
   if (!wall) return null;
   const from = wall.along - item.size.width / 2;

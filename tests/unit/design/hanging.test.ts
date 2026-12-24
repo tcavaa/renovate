@@ -72,5 +72,9 @@ describe('the whole-flat check of what hangs', () => {
     expect(found(print(0.2), room)).toEqual(['hung_past_wall']);
     expect(found({ ...print(0.5), elevationM: 2.3 }, room)).toEqual(['hung_past_wall']);
     expect(found(print(1.4), room)).toEqual(['hung_across_opening']);
+    // A bath's wall mixer hangs too; one standing on the floor does not.
+    const mixer = slot('bath_mixer', 'bath_mixer', 0.2, [1, 0.1, 0.2], 0.6);
+    expect(hangFault(mixer, room)).toBe('past_wall');
+    expect(hangFault({ ...mixer, elevationM: 0 }, room)).toBeNull();
   });
 });
