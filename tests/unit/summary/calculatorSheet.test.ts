@@ -121,6 +121,43 @@ describe('a balcony and the doors on the sheet', () => {
   });
 });
 
+describe('what the flat already has', () => {
+  const withExisting = (existing: string[], extra: Partial<CalculationInput> = {}) => {
+    const base = input(extra);
+    return calculatorSheet({ ...base, board: { ...base.board!, technical: { ...base.board!.technical!, existing } } });
+  };
+
+  it('leaves the doors and windows out with their fitting, by one tick', () => {
+    const all = calculatorSheet(input());
+    const sheet = withExisting(['openings']);
+    expect(all.lines.some((l) => l.section === 'openings')).toBe(true);
+    expect(sheet.lines.some((l) => l.section === 'openings' || l.key === 'door_install')).toBe(false);
+    expect(sheet.grandTotal).toBeLessThan(all.grandTotal);
+  });
+
+  it('charges a green frame for its doors once they are unticked', () => {
+    const kept = calculatorSheet(input({ homeState: 'green_frame' }));
+    const sheet = withExisting(['electrical', 'plumbing', 'heating'], { homeState: 'green_frame' });
+    expect(sheet.cost.openingsTotal).toBeGreaterThan(0);
+    expect(sheet.lines.some((l) => l.key === 'door_install')).toBe(true);
+    // Nothing else of the flat is redone for it.
+    const others = (s: typeof sheet) => s.lines.filter((l) => l.section !== 'openings' && l.key !== 'door_install' && l.section !== 'delivery').map((l) => `${l.key}:${l.total}`);
+    expect(others(sheet)).toEqual(others(kept));
+  });
+
+  it('leaves out a pick the board has no place for, too, and keeps the picks that are none of it', () => {
+    const base = input();
+    const bare = { ...base.board!, rooms: base.board!.rooms.map((r) => ({ ...r, openings: [] })), technical: { points: [] as never[] } };
+    const picks = { selectedProducts: { doors_global: door, radiators_global: radiator, sanitary_global: basin }, selectedFurniture: {} };
+    const ticks = (existing: string[]) => calculatorSheet({ ...base, picks, electrical: [], board: { ...bare, technical: { points: [], existing } } }).lines.map((l) => l.tick);
+    expect(ticks([])).toEqual(expect.arrayContaining([tickFor.pick('doors_global'), tickFor.pick('radiators_global'), tickFor.pick('sanitary_global')]));
+    const left = ticks(['openings', 'heating']);
+    expect(left).toContain(tickFor.pick('sanitary_global'));
+    expect(left).not.toContain(tickFor.pick('doors_global'));
+    expect(left).not.toContain(tickFor.pick('radiators_global'));
+  });
+});
+
 describe('a calculation is priced as a design', () => {
   it('comes to the same sheet as a design of the same flat with the same products — furniture aside', () => {
     const calculation = input({ picks: { selectedProducts: { ...finishes, ...wholeFlat }, selectedFurniture: {} } });

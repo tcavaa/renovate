@@ -29,10 +29,12 @@ import { roomIdFromKey } from '@/lib/calculator/quantities';
 import { orderedLines, priceScene, renovationEstimate, type BudgetLine, type ProductLabels, type ProductLine, type SurfaceLabels } from '@/lib/design/budget/pricing';
 import { boardPartitionCounts } from '@/lib/design/plan/partitions';
 import { FIXTURE_PRODUCT_KIND } from '@/lib/design/technical/electrical';
+import { worksWithReplaced } from '@/lib/design/technical/technical';
 import { MIN_ROOM_M2 } from '@/lib/design/technical/autoTechnical';
 import { MIN_HEATED_ROOM_M2 } from '@/lib/design/technical/radiators';
 import { ELECTRICAL_LABOUR, electricPointsOf, TECHNICAL_RATES } from '@/lib/design/technical/technicalRates';
-import { dressBoard, pickTarget, type DressedBoard } from '@/lib/design/plan/boardPicks';
+import { alreadyHave, effectiveExisting, type AlreadyHave } from '@/lib/design/plan/existing';
+import { dressBoard, existingKeyOf, pickTarget, type DressedBoard } from '@/lib/design/plan/boardPicks';
 import { planFromCalculatorRooms } from '@/lib/design/plan/planGeometry';
 import { ensureWalls } from '@/lib/design/plan/walls';
 import { tickFor, type Quantities, type Tick } from '@/lib/design/budget/ticks';
@@ -237,6 +239,9 @@ function withStore(product: SceneProduct | null | undefined, storeOf: (productId
   return store ? { ...product, store } : product;
 }
 
+/** The board's works, with those of what the person said is to be replaced (`worksWithReplaced`). */
+const replacedWorks = (homeState: HomeState, board: FloorPlan) => worksWithReplaced(homeState, board.technical?.works, board.technical?.existing);
+
 /** The calculation priced as a design (`priceScene`), with the person's edits laid over it — or not. */
 export function calculationCost(input: CalculationInput, options: { edited?: boolean } = {}): DesignCost {
   const storeOf = input.storeOf ?? (() => null);
@@ -261,12 +266,13 @@ export function calculationCost(input: CalculationInput, options: { edited?: boo
   };
   return priceScene(plan, scene, {
     homeState: input.homeState,
+    works: replacedWorks(input.homeState, board),
     book: input.book,
     choices: input.edits?.choices ?? null,
     locale: input.locale,
     surfaceLabels: input.surfaceLabels,
     productLabels: input.productLabels,
-    extraLines: ownLines(input.picks, dressed.placed, input.rooms, board, storeOf),
+    extraLines: ownLines(input.picks, dressed.placed, input.rooms, board, storeOf, alreadyHave(effectiveExisting(board, input.homeState))),
     counts: missingCounts(board, input.electrical ?? [], input.rooms),
   });
 }
@@ -278,7 +284,7 @@ export function calculationCost(input: CalculationInput, options: { edited?: boo
  */
 export function calculationEstimate(input: Pick<CalculationInput, 'rooms' | 'homeState' | 'board' | 'electrical' | 'edits' | 'book'> & { selectedProducts?: CalculatorPicks['selectedProducts'] }): { phases: number[]; materials: MaterialItem[]; workerCosts: WorkerCost[] } {
   const board = calculationBoard(input.rooms, input.board);
-  return renovationEstimate(board, input.electrical ?? [], { homeState: input.homeState, book: input.book, choices: input.edits?.choices ?? null, counts: missingCounts(board, input.electrical ?? [], input.rooms), finishes: boardFinishesFromPicks(board, input.selectedProducts ?? {}) });
+  return renovationEstimate(board, input.electrical ?? [], { homeState: input.homeState, works: replacedWorks(input.homeState, board), book: input.book, choices: input.edits?.choices ?? null, counts: missingCounts(board, input.electrical ?? [], input.rooms), finishes: boardFinishesFromPicks(board, input.selectedProducts ?? {}) });
 }
 
 /**
@@ -286,11 +292,14 @@ export function calculationEstimate(input: Pick<CalculationInput, 'rooms' | 'hom
  * flat that is none of the board's doors, fittings and mouldings (or found none of them to go
  * on) — and the furniture, picked room by room.
  */
-function ownLines(picks: CalculatorPicks, placed: Record<string, number>, rooms: Room[], board: FloorPlan, storeOf: (productId: number) => SceneStore | null | undefined): BudgetLine[] {
+function ownLines(picks: CalculatorPicks, placed: Record<string, number>, rooms: Room[], board: FloorPlan, storeOf: (productId: number) => SceneStore | null | undefined, have: AlreadyHave): BudgetLine[] {
   const roomName = new Map([...board.rooms.map((r) => [r.id, r.name] as const), ...rooms.map((r) => [r.id, r.nameKa] as const)]);
   const lines: BudgetLine[] = [];
   for (const [key, pick] of Object.entries(picks.selectedProducts)) {
     if (placed[key] || roomIdFromKey(key)) continue;
+    // A door the board has no place for, in a flat that already has its doors, is not bought either.
+    const existing = existingKeyOf(pickTarget(pick));
+    if (existing && have.has(existing)) continue;
     lines.push({
       section: 'products',
       bucket: 'products',

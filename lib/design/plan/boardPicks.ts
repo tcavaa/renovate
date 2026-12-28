@@ -15,7 +15,9 @@
 import { FIXTURE_PRODUCT_KIND, wallLampFits, withFixtureProduct } from '@/lib/design/technical/electrical';
 import { isEquipmentProductKind, pointProductKind, withEquipmentProduct, type EquipmentProductKind } from '@/lib/design/technical/equipment';
 import { toSceneProduct, type CatalogProduct } from '@/lib/design/products/matcher';
+import type { ExistingKey } from './existing';
 import { frontDoor } from './openings';
+import { TECHNICAL_RATES } from '@/lib/design/technical/technicalRates';
 import { withRadiatorProduct } from '@/lib/design/technical/radiators';
 import { hasTrims, trimFromProduct } from '@/lib/design/finishes/trims';
 import type { ElectricalPoint, FloorPlan, SurfaceFinish, TechnicalPoint } from '@/lib/design/types';
@@ -32,6 +34,17 @@ const FITTING_WORDS: ReadonlyArray<[RegExp, string]> = [
   [/\bswitch|ამომრთველ|ჩამრთველ|выключател/i, 'switch'],
   [/\bsocket|როზეტ|розетк/i, 'socket'],
 ];
+
+/** What the flat would already have for a product to be left out of the estimate (`plan.technical.existing`), or null. */
+export function existingKeyOf(target: PickTarget | null): ExistingKey | null {
+  if (!target) return null;
+  if (target === 'door' || target === 'entrance_door' || target === 'window') return 'openings';
+  if (target === 'radiator') return 'heating';
+  if (target === 'skirting' || target === 'cornice') return 'trim';
+  if ('fixture' in target) return target.fixture.startsWith('light_') ? 'lighting' : 'electrical';
+  // A hood and a fan are the two products of an extractor's point; the rest are named as their points are.
+  return TECHNICAL_RATES[target.equipment === 'cooker_hood' || target.equipment === 'bathroom_fan' ? 'extractor' : target.equipment].section;
+}
 
 export function pickTarget(product: { model3dKind?: string | null; categorySlug?: string | null; nameKa?: string | null; nameEn?: string | null }): PickTarget | null {
   const kind = product.model3dKind ?? null;

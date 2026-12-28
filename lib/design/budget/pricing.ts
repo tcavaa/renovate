@@ -34,7 +34,7 @@ import { countDoors, frontDoor } from '@/lib/design/plan/openings';
 import { partitionArea } from '@/lib/design/plan/partitions';
 import { planToCalculatorRooms } from '@/lib/design/plan/planGeometry';
 import { effectivePhases } from '@/lib/design/technical/technical';
-import { alreadyHave, defaultExistingForHomeState, EXISTING_KEYS, type AlreadyHave, type ExistingKey } from '@/lib/design/plan/existing';
+import { alreadyHave, defaultExistingForHomeState, EXISTING_KEYS, PHASES_ALREADY_DONE, type AlreadyHave } from '@/lib/design/plan/existing';
 import { localizedName } from '@/lib/i18n/labels';
 import { ELECTRICAL_LABOUR, electricPointsOf, ELECTRICAL_MATERIAL_GEL, ENTRANCE_DOOR_GEL, OPENING_ESTIMATE_GEL, OPENING_MATERIAL_FACTOR, TECHNICAL_LABOUR_DEFAULT_GEL, TECHNICAL_RATES, TRIM_INSTALL_DEFAULT_GEL, type TechnicalLabourKey } from '@/lib/design/technical/technicalRates';
 import { isTrimSurface } from '@/lib/design/finishes/trims';
@@ -672,17 +672,7 @@ const PHASE_OF_LABOUR: Partial<Record<TechnicalLabourKey, number>> = {
   heating_piping: HEATING_PHASE,
 };
 
-/** The phases that would redo what the flat already has (`lib/design/existing`). */
-const PHASES_ALREADY_DONE: Partial<Record<ExistingKey, number[]>> = {
-  electrical: [ELECTRICAL_PHASE],
-  plumbing: [PLUMBING_PHASE],
-  heating: [HEATING_PHASE],
-  openings: [DOORS_PHASE],
-  floor: [10, 11],
-  wall: [6],
-  ceiling: [12],
-};
-
+/** The phases left to do once what the flat already has is not done again (`PHASES_ALREADY_DONE`). */
 function withoutExisting(phases: number[], have: AlreadyHave): number[] {
   const done = new Set(EXISTING_KEYS.flatMap((key) => (have.has(key) ? PHASES_ALREADY_DONE[key] ?? [] : [])));
   return phases.filter((phase) => !done.has(phase));

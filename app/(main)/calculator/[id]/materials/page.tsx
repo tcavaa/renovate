@@ -11,7 +11,8 @@ import { useCalculatorStore } from '@/store/calculatorStore';
 import { useCalculatorPlanStore } from '@/store/designStore';
 import { aggregateRoomTotals } from '@/lib/calculator/materials';
 import { calculationEstimate } from '@/lib/summary/calculatorSheet';
-import { CEILING_PHASE, FLOOR_PHASE, HOME_STATES } from '@/lib/calculator/constants';
+import { CEILING_PHASE, FLOOR_PHASE } from '@/lib/calculator/constants';
+import { AlreadyHaveSection } from '@/components/calculator/AlreadyHaveSection';
 import { WorkChoicesPicker } from '@/components/calculator/WorkChoicesPicker';
 import { useT } from '@/lib/i18n/client';
 import { formatM2L, homeStateLabel } from '@/lib/i18n/labels';
@@ -29,12 +30,11 @@ export default function MaterialsPage() {
   const { book } = useRateBook();
   const ready = !!homeState && rooms.length > 0;
 
-  const { materials, workerCosts, totals } = useMemo(() => {
-    if (!ready) return { materials: [], workerCosts: [], totals: null };
-    const { materials, workerCosts } = calculationEstimate({ rooms, homeState, board: boardPlan, electrical: boardElectrical, edits: { choices }, book, selectedProducts });
-    return { materials, workerCosts, totals: aggregateRoomTotals(rooms) };
+  const { phases, materials, workerCosts, totals } = useMemo(() => {
+    if (!ready) return { phases: [] as number[], materials: [], workerCosts: [], totals: null };
+    const { phases, materials, workerCosts } = calculationEstimate({ rooms, homeState, board: boardPlan, electrical: boardElectrical, edits: { choices }, book, selectedProducts });
+    return { phases, materials, workerCosts, totals: aggregateRoomTotals(rooms) };
   }, [rooms, homeState, ready, book, choices, boardPlan, boardElectrical, selectedProducts]);
-  const phases = homeState ? HOME_STATES[homeState].includedPhases : [];
 
   if (!ready) {
     return (
@@ -78,6 +78,8 @@ export default function MaterialsPage() {
             <WorkChoicesPicker value={choices} onChange={setChoices} floor={phases.includes(FLOOR_PHASE)} ceiling={phases.includes(CEILING_PHASE)} />
           </section>
         )}
+
+        <AlreadyHaveSection className="mt-6" />
 
         <div className="mt-12">
           <MaterialsTable materials={materials} workerCosts={workerCosts} />

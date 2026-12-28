@@ -18,6 +18,7 @@
 import { useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck, Flame, House, ListChecks, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { ExistingChecklist } from '@/components/calculator/ExistingChecklist';
 import { WorkChoicesPicker } from '@/components/calculator/WorkChoicesPicker';
 import { technicalLabel } from '@/components/plan/PlanToolbar';
 import { TECHNICAL_COLOR } from '@/components/plan/palette';
@@ -32,23 +33,9 @@ import { cn } from '@/lib/utils';
 import { CEILING_PHASE, FLOOR_PHASE, workChoices } from '@/lib/calculator/constants';
 import type { HomeState } from '@/lib/calculator/types';
 import { defaultWorksForHomeState, normalizeWorks, phasesForWorks, technicalChecks, TECHNICAL_KIND_LIST, uncheckedTechnical, WORK_STAGES, worksForStage, type TechnicalCheck, type WorkStage } from '@/lib/design/technical/technical';
-import { EXISTING_KEYS, effectiveExisting, type ExistingKey } from '@/lib/design/plan/existing';
+import { effectiveExisting } from '@/lib/design/plan/existing';
 import { isHeatedRoom, radiatorPoints, radiatorRoom, radiatorSections, roomHeatDemandW, sectionsForRoom } from '@/lib/design/technical/radiators';
 import type { FloorPlan } from '@/lib/design/types';
-
-/** One label per thing a flat can already have; the budget leaves each ticked one out. */
-const EXISTING_LABEL = {
-  floor: 'haveFloor',
-  wall: 'haveWall',
-  ceiling: 'haveCeiling',
-  trim: 'haveTrim',
-  openings: 'haveOpenings',
-  electrical: 'haveElectrical',
-  lighting: 'haveLighting',
-  plumbing: 'havePlumbing',
-  heating: 'haveHeating',
-  climate: 'haveClimate',
-} as const satisfies Record<ExistingKey, string>;
 
 /** The line under each stage's title in the works checklist: where it takes the house from and to. */
 const STAGE_DESC = {
@@ -485,37 +472,11 @@ function ChoicesCheck({ onTouch }: { onTouch: () => void }) {
 
 /** Ten ticks for what is already standing; the budget leaves each ticked one out. */
 function ExistingCheck({ onTouch }: { onTouch: () => void }) {
-  const t = useT();
   const setExisting = useDesignStore((s) => s.setExisting);
   const { existing } = useTechnicalChecks();
   const set = (keys: string[]) => {
     setExisting(keys);
     onTouch();
   };
-  return (
-    <div className="rounded-xl border border-line bg-bg-surface p-3">
-      <div className="flex justify-end gap-2 text-[11px]">
-        <button type="button" onClick={() => set([...EXISTING_KEYS])} className="font-medium text-ink-soft hover:text-ink">
-          {t.build.stageAll}
-        </button>
-        <span className="text-ink-faint">·</span>
-        <button type="button" onClick={() => set([])} className="font-medium text-ink-soft hover:text-ink">
-          {t.build.stageNone}
-        </button>
-      </div>
-      <ul className="mt-1 grid gap-0.5 md:grid-cols-2">
-        {EXISTING_KEYS.map((key) => {
-          const checked = existing.includes(key);
-          return (
-            <li key={key}>
-              <label className={cn('flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-colors', checked ? 'bg-lime-soft font-medium text-ink' : 'text-ink-soft hover:bg-mist-light')}>
-                <input type="checkbox" checked={checked} onChange={() => set(checked ? existing.filter((k) => k !== key) : [...existing, key])} className="accent-ink" />
-                {t.build[EXISTING_LABEL[key]]}
-              </label>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
+  return <ExistingChecklist value={existing} onChange={set} />;
 }

@@ -105,6 +105,8 @@ export interface GenerationActions {
     /** The fittings on that drawing, as the calculation priced them. */
     electrical?: ElectricalPoint[];
     floorPlanUrl?: string | null;
+    /** What was ticked off the calculation's sheet (`ticksFromCalculator`). */
+    excluded?: readonly Tick[];
     /** Laminate or parquet, plasterboard or a stretch ceiling, as the calculator priced them. */
     choices?: Partial<WorkChoices>;
   }) => 'studio' | 'style' | 'resume';
@@ -212,8 +214,8 @@ export interface ElectricalActions {
    * calculator's automatic placement. With the catalogue each is a product. Returns what went in.
    */
   placeByStandards: (catalog?: CatalogProduct[]) => { technical: number; radiators: number; electrical: number };
-  /** Gives every door, window, radiator, piece of equipment and fitting without a product the catalogue's best — no history entry (the calculator's board, priced like a design). */
-  ensureBoardProducts: (catalog: CatalogProduct[]) => void;
+  /** Gives every door, window, radiator, piece of equipment and fitting without a product the catalogue's best — no history entry (the calculator's board, priced like a design). With a style, in that one from then on: the doors and windows another style laid are laid again. */
+  ensureBoardProducts: (catalog: CatalogProduct[], styleId?: StyleId) => void;
   addElectricalPoint: (kind: ElectricalKind, position: Vec2, roomId: string, catalog?: CatalogProduct[]) => string | null;
   updateElectricalPoint: (id: string, patch: Partial<Omit<ElectricalPoint, 'id'>>) => void;
   /** Another kind of fitting: the usual height for it, and a product of that kind when the catalogue has one. */

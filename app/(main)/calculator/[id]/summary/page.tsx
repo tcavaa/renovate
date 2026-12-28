@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { CALCULATOR_STEPS, StepIndicator } from '@/components/calculator/StepIndicator';
+import { AlreadyHaveSection } from '@/components/calculator/AlreadyHaveSection';
 import { SummaryCard } from '@/components/calculator/SummaryCard';
 import { BudgetSheet, type SheetActions } from '@/components/budget/BudgetSheet';
 import { calculatorSheet, type CalculationInput } from '@/lib/summary/calculatorSheet';
@@ -254,6 +255,8 @@ export default function SummaryPage() {
             </div>
           }
         />
+
+        <AlreadyHaveSection className="no-print mt-8" />
 
         <div className="mt-8">
           <SummaryCard

@@ -1,7 +1,9 @@
 /** The style and the whole flat at once: laid out, emptied, started from nothing, or carried in from the calculator. */
 
-import { defaultFinishes, generateScene, keptClear, placeableOnly } from '@/lib/design/designer/generateScene';
-import { applyBoardPicks, applyFinishPicks, picksFromCalculator, placeFurniturePicks } from '@/lib/design/fromCalculator';
+import { defaultFinishes, generatedTicks, generateScene, keptClear, placeableOnly } from '@/lib/design/designer/generateScene';
+import { applyBoardPicks, applyFinishPicks, picksFromCalculator, pickTicks, placeFurniturePicks } from '@/lib/design/fromCalculator';
+import { carriedTicks, ticksFromCalculator } from '@/lib/design/budget/carryTicks';
+import { worksWithReplaced } from '@/lib/design/technical/technical';
 import { emptyHistory } from '@/lib/design/history';
 import { unplacedPicksOf } from '@/lib/design/layout/pickFit';
 import { randomSeed } from '@/lib/design/layout/random';
@@ -84,6 +86,7 @@ export const generationActions = ({ set, get, commit }: DesignContext): Generati
         decor: laid.decor,
         generation: laid.generation,
         electrical: laid.electrical,
+        excluded: generatedTicks(s.excluded, { plan, electrical: s.electrical }, laid, calculatorPicks),
         // The studio opens on the whole flat. A room picked out on the plan or the
         // technical board is that board's selection; kept, it showed the new layout one
         // room at a time.
@@ -114,7 +117,7 @@ export const generationActions = ({ set, get, commit }: DesignContext): Generati
       carryRestore: null,
     })),
 
-  startFromCalculator: ({ rooms, homeState, selectedProducts, selectedFurniture, projectId, plan: fromCalculator = null, electrical: fromCalculatorElectrical = [], floorPlanUrl = null, choices }) => {
+  startFromCalculator: ({ rooms, homeState, selectedProducts, selectedFurniture, projectId, plan: fromCalculator = null, electrical: fromCalculatorElectrical = [], floorPlanUrl = null, choices, excluded = [] }) => {
     let landing: 'studio' | 'style' | 'resume' = 'style';
     set((s) => {
       // A plan uploaded or drawn in the calculator keeps its real walls; rooms typed by
@@ -149,11 +152,21 @@ export const generationActions = ({ set, get, commit }: DesignContext): Generati
         const kept = new Set(plan.rooms.map((r) => r.id));
         plan = { ...plan, technical: { ...s.plan.technical, points: (s.plan.technical.points ?? []).filter((p) => p.roomId == null || kept.has(p.roomId)) } };
       }
-      // The calculator's floor and ceiling choices price the same works in the studio.
-      if (choices && Object.keys(choices).length > 0) plan = { ...plan, technical: { ...plan.technical, points: plan.technical?.points ?? [], choices: { ...plan.technical?.choices, ...choices } } };
+      // The calculator's floor and ceiling choices, and what it was told the flat already has, price
+      // the same works in the studio.
+      const existing = fromCalculator?.technical?.existing;
+      const withAnswers = (p: FloorPlan): FloorPlan => {
+        const chosen = choices && Object.keys(choices).length > 0;
+        if (!chosen && !existing) return p;
+        const works = homeState ? worksWithReplaced(homeState, p.technical?.works, existing) : null;
+        return { ...p, technical: { ...p.technical, points: p.technical?.points ?? [], ...(works ? { works } : {}), ...(chosen ? { choices: { ...p.technical?.choices, ...choices } } : {}), ...(existing ? { existing } : {}) } };
+      };
+      plan = withAnswers(plan);
+      // What was ticked off the calculation's sheet is off the design's.
+      const calculation = { plan: fromCalculator, electrical: fromCalculatorElectrical };
       // Each room's floor and walls travel as that room's picks (`roomProducts`), with the
       // surface each was chosen for.
-      const calculatorPicks = picksFromCalculator(selectedProducts, selectedFurniture);
+      const calculatorPicks = picksFromCalculator(selectedProducts, selectedFurniture, excluded);
       // The project already has a design: keep it — its own plan, whatever the studio did
       // to the walls and the rooms since, its furniture, fittings, finishes and versions —
       // and let the calculator's picks into it rather than laying the flat out again. A
@@ -161,11 +174,12 @@ export const generationActions = ({ set, get, commit }: DesignContext): Generati
       const designExists = !onlyCalculatorCopy && s.projectId === projectId && !!s.plan && (s.generated || s.plan.rooms.length > 0 || (s.plan.walls?.length ?? 0) > 0 || s.items.length > 0);
       if (designExists && s.plan) {
         landing = s.generated ? 'studio' : 'resume';
-        const keptPlan = choices && Object.keys(choices).length > 0 ? { ...s.plan, technical: { ...s.plan.technical, points: s.plan.technical?.points ?? [], choices: { ...s.plan.technical?.choices, ...choices } } } : s.plan;
+        const keptPlan = withAnswers(s.plan);
         // Renovation + design now, priced against the calculation's home state; the picks
         // wait for the studio's catalogue, or for the generation when there is none yet.
-        return { plan: keptPlan, mode: 'full', modeChosen: true, emptyStart: false, homeState, calculatorPicks, pendingPicks: s.generated };
+        return { plan: keptPlan, mode: 'full', modeChosen: true, emptyStart: false, homeState, calculatorPicks, pendingPicks: s.generated, excluded: ticksFromCalculator(excluded, calculation, { plan: keptPlan, electrical: s.electrical }, s.excluded) };
       }
+      const electrical = current === fromCalculator ? fromCalculatorElectrical : [];
       return {
         plan,
         floorPlanUrl: floorPlanUrl ?? s.floorPlanUrl,
@@ -180,7 +194,8 @@ export const generationActions = ({ set, get, commit }: DesignContext): Generati
         items: [],
         decor: [],
         // The calculation's fittings on its own drawing; generating re-wires the flat for its furniture.
-        electrical: current === fromCalculator ? fromCalculatorElectrical : [],
+        electrical,
+        excluded: ticksFromCalculator(excluded, calculation, { plan, electrical }),
         finishes: defaultFinishes(plan, s.styleId),
         focusRoomId: null,
         selectedItemId: null,
@@ -197,7 +212,7 @@ export const generationActions = ({ set, get, commit }: DesignContext): Generati
   },
 
   applyPendingPicks: (catalog) => {
-    const { plan, styleId, items, finishes, electrical, decor, generation, calculatorPicks, pendingPicks } = get();
+    const { plan, styleId, items, finishes, electrical, decor, generation, calculatorPicks, pendingPicks, excluded } = get();
     if (!pendingPicks) return;
     if (!plan || !calculatorPicks) {
       set({ pendingPicks: false });
@@ -210,8 +225,10 @@ export const generationActions = ({ set, get, commit }: DesignContext): Generati
     // place in its room, nor in another of its type, is left out and listed as such.
     const picked = placeFurniturePicks(items, plan, calculatorPicks, catalog, { keepClear: keptClear(plan, styleId), built: decor, rearrange: false });
     const unplacedPicks = unplacedPicksOf(picked.outcomes);
+    const placed = placeableOnly(picked.items);
     set({
-      items: placeableOnly(picked.items),
+      items: placed,
+      excluded: [...new Set([...carriedTicks(excluded, { plan, electrical }, dressed), ...pickTicks(placed, dressed.plan, calculatorPicks)])],
       ...(generation ? { generation: { ...generation, unplacedPicks } } : {}),
       finishes: applyFinishPicks(finishes, plan, calculatorPicks, catalog),
       ...(dressed.plan !== plan ? { plan: dressed.plan } : {}),

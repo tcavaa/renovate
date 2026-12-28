@@ -35,9 +35,11 @@ export const electricalActions = ({ set, get, commit }: DesignContext): Electric
     });
     return placed;
   },
-  ensureBoardProducts: (catalog) => {
-    const { plan, electrical, styleId, items } = get();
+  ensureBoardProducts: (catalog, style) => {
+    const { plan, electrical, items } = get();
+    const styleId = style ?? get().styleId;
     if (!plan || catalog.length === 0) return;
+    if (styleId !== get().styleId) set({ styleId });
     const withRadiators = withEquipmentProducts(withRadiatorProducts(plan, catalog, styleId), catalog, styleId);
     const rooms = withOpeningProducts(withRadiators.rooms, catalog, styleId);
     const nextPlan = rooms !== withRadiators.rooms ? { ...withRadiators, rooms } : withRadiators;

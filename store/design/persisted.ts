@@ -22,8 +22,9 @@ export const persistedSchema = z.object({
   projectId: z.number().int().positive().nullable().optional(),
   calculatorPicks: z
     .object({
-      furniture: z.array(z.object({ roomId: z.string(), productId: z.number().int() })),
+      furniture: z.array(z.object({ roomId: z.string(), productId: z.number().int(), out: z.boolean().optional() })),
       productIds: z.array(z.number().int()),
+      outProductIds: z.array(z.number().int()).optional(),
       roomProducts: z.array(z.object({ roomId: z.string(), productId: z.number().int(), surface: z.enum(['floor', 'wall']).optional(), share: z.number().min(0).max(1).optional(), walls: z.array(z.number().int().min(0)).optional() })).optional(),
     })
     .nullable(),

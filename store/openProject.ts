@@ -130,7 +130,7 @@ export function loadDesignHalf(project: SavedProjectInput): LoadedFrom {
 /** The project's calculator picks as the studio applies them. */
 function calculatorPicksOf(id: number) {
   const calc = useCalculatorStore.for(id).getState();
-  return picksFromCalculator(calc.selectedProducts, calc.selectedFurniture);
+  return picksFromCalculator(calc.selectedProducts, calc.selectedFurniture, calc.excluded);
 }
 
 /** Opens a project's halves for `journey`: the calculator its own; the studio the calculation first (the design reads it), then its own. */
@@ -159,7 +159,8 @@ export function calculatorReady(id: number): boolean {
  * "See it in 3D": the project's calculation into its design — its rooms (its drawing when it
  * has one), home state, choices and every pick. A design the project already has is kept and
  * the picks are put into it (`startFromCalculator`); an empty one is laid out from the
- * calculation on the style step. Returns where to go, or null when there is no calculation to
+ * calculation on the style step. What the calculation was told the flat already has, and the lines
+ * ticked off its sheet, are off the design's too. Returns where to go, or null when there is no calculation to
  * carry. The design is marked unsaved, so it is written straight away rather than taken for
  * what the server already has.
  */
@@ -180,6 +181,7 @@ export function handOffToDesign(id: number): 'studio' | 'style' | 'resume' | nul
     electrical: dressed?.electrical ?? board.electrical,
     floorPlanUrl: board.floorPlanUrl,
     choices: calc.choices,
+    excluded: calc.excluded,
   });
   markDirty('design', id);
   return landing;

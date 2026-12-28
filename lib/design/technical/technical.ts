@@ -14,6 +14,7 @@
 import { round2 } from '@/lib/round';
 import type { HomeState, RoomType } from '@/lib/calculator/types';
 import { CEILING_PHASE, FLOOR_PHASE, HOME_STATES } from '@/lib/calculator/constants';
+import { defaultExistingForHomeState, PHASES_ALREADY_DONE } from '@/lib/design/plan/existing';
 import { pointInPolygon, roomEdges, wallEdges } from '@/lib/design/plan/planGeometry';
 import { closestOnSegment, DEFAULT_WALL_HEIGHT_M } from '@/lib/design/plan/walls';
 import { BATH_OR_SHOWER } from '@/lib/design/products/kinds';
@@ -169,6 +170,20 @@ export function phasesForWorks(works: string[]): number[] {
 export function effectivePhases(homeState: HomeState, works?: string[] | null): number[] {
   const ticked = works && works.length > 0 ? phasesForWorks(works) : [];
   return ticked.length > 0 ? ticked : HOME_STATES[homeState].includedPhases;
+}
+
+/**
+ * The works once the person has said, in the calculator, that the flat does *not* have something its
+ * home state comes with: a green frame whose doors are unticked is a flat whose doors are replaced, so
+ * the doors' work is one of its works. The calculator asks no list of works, only what is there; the
+ * studio asks both and keeps them apart. Null when nothing is replaced — the home state's works stand.
+ */
+export function worksWithReplaced(homeState: HomeState, works: readonly string[] | null | undefined, existing: readonly string[] | null | undefined): string[] | null {
+  if (!existing) return null;
+  const replaced = new Set(defaultExistingForHomeState(homeState).filter((key) => !existing.includes(key)).flatMap((key) => PHASES_ALREADY_DONE[key] ?? []));
+  if (replaced.size === 0) return null;
+  const stored = normalizeWorks(works ?? []);
+  return normalizeWorks([...(stored.length > 0 ? stored : defaultWorksForHomeState(homeState)), ...WORK_ITEMS.filter((w) => replaced.has(w.phase)).map((w) => w.key)]);
 }
 
 // ---------------------------------------------------------------------------

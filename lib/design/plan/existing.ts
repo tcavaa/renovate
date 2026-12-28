@@ -26,6 +26,17 @@ const SURFACES: Partial<Record<ExistingKey, Array<SurfaceFinish['surface']>>> = 
   trim: ['skirting', 'cornice'],
 };
 
+/** The phases of the estimate (`lib/calculator/constants`) that would redo what the flat already has. */
+export const PHASES_ALREADY_DONE: Partial<Record<ExistingKey, number[]>> = {
+  electrical: [4],
+  plumbing: [7],
+  heating: [2],
+  openings: [13],
+  floor: [10, 11],
+  wall: [6],
+  ceiling: [12],
+};
+
 /**
  * What a flat in this condition already has, before the person says otherwise. A green frame,
  * as the renovation team defines it, is wired, plumbed and heated and has its doors — and

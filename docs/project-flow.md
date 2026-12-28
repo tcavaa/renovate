@@ -617,6 +617,15 @@ simply resumes it, carrying no picks. The handoff:
   nothing placed) is rebuilt from the calculation as it is now, keeping the technical points whose
   rooms survive and the versions — its plan steps are shut, so a room added in the calculator
   since could never reach it otherwise.
+- **What was ticked off the calculation is off the design's budget too**, and what the flat already has
+  (`plan.technical.existing`, with `worksWithReplaced`) goes with it. Ticks follow the element: a door's,
+  a fitting's or a radiator's by its id — or by its kind, where the design has one the calculation did not
+  and every one of that kind was off — and a line is off only when everything on it was
+  (`carryTicks.ts`); a material's or a trade's keeps its key; a piece of furniture or another pick
+  travels on the picks (`CalculatorPicks.furniture[].out`, `outProductIds`) and is ticked off once it is
+  placed (`pickTicks`). It holds through generation, in the browser and in the server's job
+  (`generatedTicks`). Onto a design already there the ticks are **added** to its own: nothing the design
+  has off is put back, so a line ticked on again in the calculator is ticked on by hand in the design.
 - The handoff marks the design dirty, so it is written at once. A calculation with no rooms or
   home state yet has nothing to carry: the entry sends it back to the calculator.
 - On `generate`, `placeFurniturePicks` puts each furniture pick into its room's slot of the same

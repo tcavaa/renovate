@@ -19,7 +19,9 @@ import { furnitureCost } from '@/lib/design/budget/budget';
 import { hoodsOverHobs } from '@/lib/design/technical/autoTechnical';
 import { hangPendants } from '@/lib/design/technical/ceilingLights';
 import { suggestElectrical, withFixtureProducts } from '@/lib/design/technical/electrical';
-import { applyBoardPicks, applyFinishPicks, ownSize, placeFurniturePicks, type CalculatorPicks, type ReservedPlace } from '@/lib/design/fromCalculator';
+import { carriedTicks, type TickedBoard } from '@/lib/design/budget/carryTicks';
+import type { Tick } from '@/lib/design/budget/ticks';
+import { applyBoardPicks, applyFinishPicks, ownSize, pickTicks, placeFurniturePicks, type CalculatorPicks, type ReservedPlace } from '@/lib/design/fromCalculator';
 import { pickPoses, unplacedPicksOf, yieldsToPick, type PickOutcome } from '@/lib/design/layout/pickFit';
 import { polygonBounds, polygonCentroid } from '@/lib/design/plan/planGeometry';
 import { viewingQuad } from '@/lib/design/layout/engine/screen';
@@ -67,6 +69,15 @@ export interface GenerateSceneInput {
   at: string;
   /** The AI runs the design has had, this one included — capped per design (`MAX_AI_GENERATIONS`). */
   aiCount: number;
+}
+
+/**
+ * What was ticked off the budget, on the flat just laid out: the doors and fittings by themselves,
+ * whatever the style bought for them this time (`carriedTicks`), and the pieces the calculation's
+ * sheet had off (`pickTicks`).
+ */
+export function generatedTicks(excluded: readonly Tick[], before: TickedBoard, laid: Pick<GeneratedScene, 'plan' | 'electrical' | 'items'>, picks: CalculatorPicks | null | undefined): Tick[] {
+  return [...new Set([...carriedTicks(excluded, before, laid), ...(picks ? pickTicks(laid.items, laid.plan, picks) : [])])];
 }
 
 export interface GeneratedScene {

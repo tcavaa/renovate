@@ -2721,7 +2721,7 @@ export const en: Dictionary = {
     byStoreHint: 'Products by store — each one receives its own order',
     otherLinesHint: 'The rest: materials, labour and lines no store sells',
     alreadyHaveTitle: 'What do you already have?',
-    alreadyHaveHint: 'Anything ticked is already in the flat and is left out of the estimate. A green frame starts with everything ticked — untick whatever you mean to replace.',
+    alreadyHaveHint: 'Anything ticked is already in the flat and is left out of the estimate. A green frame starts with its doors and windows, sockets, water and heating ticked — untick whatever you mean to replace.',
     haveFloor: 'Floor finishes',
     haveWall: 'Wall finishes',
     haveCeiling: 'Ceiling finishes',

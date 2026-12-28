@@ -488,6 +488,25 @@ strings by hand.
   throttling.
 - `lib/calculator/**` is in the coverage gate ([testing.md](testing.md)).
 
+## What the flat already has, and the design's style
+
+- **"What do you already have?"** (`AlreadyHaveSection`, on the materials and summary steps; the studio's
+  technical checks show the same `ExistingChecklist`): ten ticks kept on the calculator's board
+  (`plan.technical.existing`), each leaving a part of the estimate out with its work — "doors and
+  windows" is the products and their fitting in one tick. Every condition but a green frame starts with
+  none ticked, so new doors and windows are charged until the person says otherwise (the owner's decision,
+  28 Dec 2026). A pick the board has no place for is left out by the same tick (`existingKeyOf`).
+- **Unticking what a green frame comes with replaces it**: its work joins the calculation's works
+  (`worksWithReplaced`) — a green frame has no doors' phase of its own, so without this the doors stayed
+  free. The studio keeps "already has" and the works list as two answers.
+- **Both travel into the design** (`handOffToDesign`): the list and its works, and every line ticked off
+  the sheet — see [project-flow.md](project-flow.md).
+- **Doors and windows nobody chose are the design's** once a design was laid out:
+  `useCalculatorBoardProducts` dresses the board in that design's style (`ensureBoardProducts(catalog,
+  styleId)`), Scandinavian before there is one, and leaves an ordered project alone. The style is read off
+  the project's row as the steps were opened. A door ticked off stays off in its new product
+  (`carriedTicks`, `lib/design/budget/carryTicks.ts`: ticks follow the element, not the product).
+
 ## Known gaps
 
 - A floor in two products says how much of the floor each covers, not where: both are bought,
@@ -504,14 +523,9 @@ strings by hand.
   their wiring in the electrician's points (`suggestElectrical`). A room the person wired by
   hand keeps exactly its points and gets none for its furniture. The shops' free delivery
   (2 000 ₾ a basket) can then change with the furniture's baskets.
-- **Doors and windows nobody chose differ in price between the halves**: the calculator has no style,
-  so its board dresses them in the store's default one (`ensureBoardProducts`, Scandinavian), the design
-  in the chosen style's. Both charge them (the owner's decision, 28 Dec 2026: every condition but a green
-  frame is charged for new doors and windows until the person unticks them).
-- **What is ticked off the calculation's sheet is not carried into the design** (`handOffToDesign` passes
-  no `excluded`): doors the flat already has are unticked there again, or ticked under "already has" in
-  the studio's technical checks. The calculator has no such list, only its lines, where the doors and
-  their fitting (`door_install`) are two.
+- A quantity changed on the calculation's sheet is not carried into the design, and one changed on a
+  door's line is lost when the design's style gives the door another product (a line ticked off is kept
+  by both).
 - "See it in 3D" again, onto a design already laid out, puts the calculation's doors, windows,
   radiators and fittings for the whole flat over the design's (`applyPendingPicks`) — also over
   one chosen in the studio since, which a floor or a wall chosen in the studio is protected
