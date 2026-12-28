@@ -190,6 +190,18 @@ describe('a generation job', () => {
     expect(project().scene.items.filter((i) => i.kind === 'nightstand')).toHaveLength(designed.scene.items.filter((i) => i.kind === 'nightstand').length - 1);
   });
 
+  it('keeps off the budget what the calculation had off, the picked bed with it', async () => {
+    const room = project().plan.rooms.find((r) => r.type === 'bedroom')!.id;
+    const bed = { productId: 102, nameKa: 'bed', pricePerUnit: 100, unit: 'piece', qty: 1, totalPrice: 100, imageUrl: null };
+    Object.assign(rows.project, { selectedProducts: {}, selectedFurniture: { [room]: [bed] }, calculatorEdits: { excluded: [`furniture:${room}:102:0`] } });
+    project().scene = { ...project().scene, excluded: ['labour:tiling'], progress: { ...project().scene.progress!, planFromCalculator: true } };
+    await start();
+    await runDesignStage(1, 'https://app.test');
+    await settled();
+    const placed = project().scene.items.find((i) => i.product?.productId === 102 && i.roomId === room)!;
+    expect(project().scene.excluded).toEqual(['labour:tiling', `item:${placed.id}`]);
+  });
+
   it('lays the flat out with the engine, in one write, when the designer fails', async () => {
     claude.design = async () => {
       throw new Error('The designer declined');
