@@ -37,6 +37,25 @@ describe('computeRoomAreas', () => {
   });
 });
 
+describe("a balcony's works", () => {
+  const balcony = computeRoomAreas({ id: 'b', type: 'balcony', nameKa: 'აივანი', width: 1.5, length: 4, height: 2.7 });
+  const works = (list: typeof rooms, ceiling: 'gypsum' | 'barisol' = 'gypsum') =>
+    Object.fromEntries([...calculateWorkerCosts(list, 'black_frame', undefined, { choices: { ceiling } }), ...calculateMaterials(list, 'black_frame', undefined, { choices: { ceiling } })].map((l) => [l.key, l.qty]));
+
+  it('counts no ceiling, of either kind', () => {
+    for (const ceiling of ['gypsum', 'barisol'] as const) {
+      const without = works([bedroom], ceiling);
+      const withIt = works([bedroom, balcony], ceiling);
+      for (const key of Object.keys(without).filter((k) => k.startsWith('ceiling_'))) expect(withIt[key], key).toBe(without[key]);
+      expect(Object.keys(works([balcony], ceiling)).filter((k) => k.startsWith('ceiling_'))).toEqual([]);
+    }
+  });
+
+  it('counts its floor and its walls whole', () => {
+    expect(works([balcony])).toMatchObject({ floor_screed: 6, kitchen_tiling: 6, plaster_walls: balcony.wallM2, paint_walls: balcony.wallM2 });
+  });
+});
+
 describe('aggregateRoomTotals', () => {
   const totals = aggregateRoomTotals(rooms);
 

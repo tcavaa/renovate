@@ -11,6 +11,7 @@ import type {
   UnitType,
 } from './types';
 import {
+  BARE_CEILING_ROOM_TYPES,
   BATH_ROOM_TYPES,
   DEFAULT_FIRST_SHARE,
   DEFAULT_STUDIO_PARTS,
@@ -140,7 +141,7 @@ export function aggregateRoomTotals(input: Room[], counts?: OpeningCounts | null
   const rooms = expandStudios(input);
   const totalFloorM2 = sum(rooms.map((r) => r.floorM2));
   const totalWallM2 = sum(rooms.map((r) => r.wallM2));
-  const totalCeilingM2 = sum(rooms.map((r) => r.ceilingM2));
+  const totalCeilingM2 = sum(rooms.filter((r) => !BARE_CEILING_ROOM_TYPES.includes(r.type)).map((r) => r.ceilingM2));
   const totalPerimeterM = sum(rooms.map((r) => r.perimeterM));
   const wetRooms = rooms.filter((r) => r.isWetRoom);
   const totalWetRoomM2 = sum(wetRooms.map((r) => r.floorM2));
@@ -153,6 +154,7 @@ export function aggregateRoomTotals(input: Room[], counts?: OpeningCounts | null
   return {
     totalFloorM2: round2(totalFloorM2),
     totalWallM2: round2(totalWallM2),
+    /** Every ceiling that is finished: a balcony's is left as it is. */
     totalCeilingM2: round2(totalCeilingM2),
     totalPerimeterM: round2(totalPerimeterM),
     totalWetRoomM2: round2(totalWetRoomM2),

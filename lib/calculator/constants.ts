@@ -84,6 +84,12 @@ export const BATH_ROOM_TYPES: RoomType[] = ['bathroom', 'toilet'];
 export const TILED_FLOOR_ROOM_TYPES: RoomType[] = ['kitchen', 'balcony'];
 
 /**
+ * Rooms whose ceiling no work is done on (the owner's decision, 28 Dec 2026): a balcony's floor is
+ * laid and its walls — never its railings — plastered and painted, its ceiling left as it is.
+ */
+export const BARE_CEILING_ROOM_TYPES: RoomType[] = ['balcony'];
+
+/**
  * How many electrical points (sockets, switches, lights), plumbing points and radiators a room
  * of each type usually has — what the calculator counts with, since it has no plan to count
  * from. The studio counts the points actually placed instead (`EstimateCounts`).

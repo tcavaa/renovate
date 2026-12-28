@@ -369,7 +369,10 @@ rubbish 5 ₾/m² (never with phase 0). Home states: `black_frame` 1–14; `whit
 (walls built and plastered, floor screeded); `green_frame` 6, 9–12, 14 (wired, plumbed, heated,
 doors hung); `old_renovation` 0, 2–13 (the walls stand; its own removal carries the rubbish).
 Where the team gave a range the middle is used. **"Bathroom" is `bathroom` + `toilet`**
-(`BATH_ROOM_TYPES`); the kitchen and balcony floors are tiled (`TILED_FLOOR_ROOM_TYPES`) —
+(`BATH_ROOM_TYPES`). **A balcony's floor and walls are finished, its ceiling is not** (the owner's
+decision, 28 Dec 2026): its floor is screeded and tiled, its walls less the railings plastered and
+painted, and phase 12 counts no ceiling there (`BARE_CEILING_ROOM_TYPES`), in the calculation and the
+design alike. The kitchen and balcony floors are tiled (`TILED_FLOOR_ROOM_TYPES`) —
 unless a floor was picked for the room: both halves then price the labour by what is laid
 (`EstimateOptions.tiledShare`, [budget.md](budget.md)).
 Laminate/parquet and plasterboard/stretch ceiling are `WorkChoices` — the calculator's store
@@ -500,7 +503,15 @@ strings by hand.
   furniture brings: its lamps, the sockets beside the bed, the television and the worktop, and
   their wiring in the electrician's points (`suggestElectrical`). A room the person wired by
   hand keeps exactly its points and gets none for its furniture. The shops' free delivery
-  (2 000 ₾ a basket) can then change with the furniture's baskets. Nothing else differs.
+  (2 000 ₾ a basket) can then change with the furniture's baskets.
+- **Doors and windows nobody chose differ in price between the halves**: the calculator has no style,
+  so its board dresses them in the store's default one (`ensureBoardProducts`, Scandinavian), the design
+  in the chosen style's. Both charge them (the owner's decision, 28 Dec 2026: every condition but a green
+  frame is charged for new doors and windows until the person unticks them).
+- **What is ticked off the calculation's sheet is not carried into the design** (`handOffToDesign` passes
+  no `excluded`): doors the flat already has are unticked there again, or ticked under "already has" in
+  the studio's technical checks. The calculator has no such list, only its lines, where the doors and
+  their fitting (`door_install`) are two.
 - "See it in 3D" again, onto a design already laid out, puts the calculation's doors, windows,
   radiators and fittings for the whole flat over the design's (`applyPendingPicks`) — also over
   one chosen in the studio since, which a floor or a wall chosen in the studio is protected

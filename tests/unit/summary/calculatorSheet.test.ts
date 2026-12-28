@@ -76,6 +76,51 @@ function input(extra: Partial<CalculationInput> = {}): CalculationInput {
   };
 }
 
+describe('a balcony and the doors on the sheet', () => {
+  /** The drawn flat with its second room a balcony, open (a railing) along its outer side. */
+  function withBalcony(): FloorPlan {
+    const plan = drawnFlat();
+    const rooms = plan.rooms.map((r) => {
+      if (r.id !== 'bath') return r;
+      const side = r.polygon.findIndex((p, i) => p.x > 7 && r.polygon[(i + 1) % r.polygon.length].x > 7);
+      const a = r.polygon[side];
+      const b = r.polygon[(side + 1) % r.polygon.length];
+      const railing = { id: 'rail', roomId: 'bath', kind: 'railing' as const, wallIndex: side, t: 0.5, widthM: Math.abs(b.z - a.z), heightM: 1, sillM: 0, exterior: true };
+      return { ...r, type: 'balcony' as const, name: 'აივანი', openings: [...r.openings.filter((o) => o.wallIndex !== side), railing] };
+    });
+    return { ...plan, rooms };
+  }
+
+  it('finishes its floor and its walls less the railing, and no ceiling', () => {
+    const plan = withBalcony();
+    const rooms = calculatorRoomsFromPlan(plan);
+    const [living, balcony] = ['liv', 'bath'].map((id) => rooms.find((r) => r.id === id)!);
+    const qty = (key: string) => calculatorSheet({ rooms, homeState: 'black_frame', picks: { selectedProducts: {}, selectedFurniture: {} }, board: plan }).lines.find((l) => l.key === key)?.qty;
+    const railing = plan.rooms.find((r) => r.id === 'bath')!.openings.find((o) => o.kind === 'railing')!;
+    // The railing's side is no wall at all, floor to ceiling.
+    expect(balcony.wallM2).toBeLessThanOrEqual(balcony.perimeterM * 2.7 - railing.widthM * 2.7 + 0.01);
+    expect(qty('ceiling_gypsum')).toBeCloseTo(living.floorM2, 2);
+    expect(qty('ceiling_board')).toBeCloseTo(living.floorM2, 2);
+    expect(qty('floor_screed')).toBeCloseTo(living.floorM2 + balcony.floorM2, 2);
+    expect(qty('paint_walls')).toBeCloseTo(living.wallM2 + balcony.wallM2, 2);
+    expect(qty('plaster_walls')).toBeCloseTo(living.wallM2 + balcony.wallM2, 2);
+  });
+
+  it('charges the doors and windows in every condition but a green frame, and none that is ticked off', () => {
+    for (const homeState of ['white_frame', 'black_frame', 'old_renovation'] as const) {
+      const sheet = calculatorSheet(input({ homeState }));
+      const theirs = sheet.lines.filter((l) => l.section === 'openings' || l.key === 'door_install');
+      expect(sheet.cost.openingsTotal, homeState).toBeGreaterThan(0);
+      expect(theirs.some((l) => l.key === 'door_install')).toBe(true);
+      const off = calculatorSheet(input({ homeState, edits: { excluded: theirs.map((l) => l.tick!) } }));
+      expect(off.cost.openingsTotal).toBe(0);
+      expect(off.grandTotal).toBeLessThan(sheet.grandTotal);
+      expect(off.lines.find((l) => l.key === 'door_install')?.excluded).toBe(true);
+    }
+    expect(calculatorSheet(input({ homeState: 'green_frame' })).cost.openingsTotal).toBe(0);
+  });
+});
+
 describe('a calculation is priced as a design', () => {
   it('comes to the same sheet as a design of the same flat with the same products — furniture aside', () => {
     const calculation = input({ picks: { selectedProducts: { ...finishes, ...wholeFlat }, selectedFurniture: {} } });
