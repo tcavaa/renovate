@@ -13,7 +13,7 @@ import { MAX_AI_GENERATIONS, type AiProposal } from '@/lib/design/designer/aiPro
 import { getArchetype } from '@/lib/design/products/catalog';
 import { picksFromCalculator } from '@/lib/design/fromCalculator';
 import { hoodsOverHobs } from '@/lib/design/technical/autoTechnical';
-import { generatedTicks, generateScene, layOutFlat, reviewedScene } from '@/lib/design/designer/generateScene';
+import { carriedEdits, generateScene, layOutFlat, reviewedScene } from '@/lib/design/designer/generateScene';
 import { DESIGN_DEADLINE_MS, REVIEW_DEADLINE_MS, REVIEW_START_MS, calledDesigner, isLive, isStale, jobError, wroteDesignersFlat, type GenerationJobView, type GenerationStage, type GenerationStatus, type JobErrorCode, type PlanRefusal } from '@/lib/design/designer/generationJob';
 import { randomSeed } from '@/lib/design/layout/random';
 import { ensureWalls } from '@/lib/design/plan/walls';
@@ -99,7 +99,7 @@ function laidOutProgress(progress: DesignProgress | undefined): DesignProgress {
 /** A flat carried in from the calculator applies the calculation's picks, as the browser's store does (`loadDesignHalf`). */
 function calculatorPicksOf(project: ProjectRow, scene: DesignScene) {
   if (!scene.progress?.planFromCalculator || project.selectedProducts == null) return null;
-  return picksFromCalculator(project.selectedProducts as Record<string, SelectedProduct>, (project.selectedFurniture ?? {}) as Record<string, SelectedProduct[]>, (project.calculatorEdits as CalculatorEdits | null)?.excluded);
+  return picksFromCalculator(project.selectedProducts as Record<string, SelectedProduct>, (project.selectedFurniture ?? {}) as Record<string, SelectedProduct[]>, (project.calculatorEdits as CalculatorEdits | null) ?? {});
 }
 
 /**
@@ -285,7 +285,7 @@ export async function runDesignStage(jobId: number, origin: string): Promise<voi
       finishes: laid.finishes,
       decor: laid.decor,
       electrical: laid.electrical,
-      excluded: generatedTicks(saved.excluded ?? [], { plan, electrical: saved.electrical ?? [] }, laid, calculatorPicks),
+      ...carriedEdits({ excluded: saved.excluded ?? [], quantities: saved.quantities ?? {} }, { plan, electrical: saved.electrical ?? [] }, laid, calculatorPicks),
       generation: laid.generation,
       // Laid out only once it is checked: until then a page that opens the project waits on the
       // style step, and the check's write is the generation's own (`refusedSceneChange`).

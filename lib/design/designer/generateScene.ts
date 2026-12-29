@@ -19,9 +19,9 @@ import { furnitureCost } from '@/lib/design/budget/budget';
 import { hoodsOverHobs } from '@/lib/design/technical/autoTechnical';
 import { hangPendants } from '@/lib/design/technical/ceilingLights';
 import { suggestElectrical, withFixtureProducts } from '@/lib/design/technical/electrical';
-import { carriedTicks, type TickedBoard } from '@/lib/design/budget/carryTicks';
-import type { Tick } from '@/lib/design/budget/ticks';
-import { applyBoardPicks, applyFinishPicks, ownSize, pickTicks, placeFurniturePicks, type CalculatorPicks, type ReservedPlace } from '@/lib/design/fromCalculator';
+import { carriedQuantities, carriedTicks, type TickedBoard } from '@/lib/design/budget/carryTicks';
+import type { Quantities, Tick } from '@/lib/design/budget/ticks';
+import { applyBoardPicks, applyFinishPicks, ownSize, pickEdits, placeFurniturePicks, type CalculatorPicks, type ReservedPlace } from '@/lib/design/fromCalculator';
 import { pickPoses, unplacedPicksOf, yieldsToPick, type PickOutcome } from '@/lib/design/layout/pickFit';
 import { polygonBounds, polygonCentroid } from '@/lib/design/plan/planGeometry';
 import { viewingQuad } from '@/lib/design/layout/engine/screen';
@@ -71,13 +71,23 @@ export interface GenerateSceneInput {
   aiCount: number;
 }
 
+/** The person's edits of a budget: lines ticked off, quantities of their own. */
+export interface BudgetEdits {
+  excluded: readonly Tick[];
+  quantities: Quantities;
+}
+
 /**
- * What was ticked off the budget, on the flat just laid out: the doors and fittings by themselves,
- * whatever the style bought for them this time (`carriedTicks`), and the pieces the calculation's
- * sheet had off (`pickTicks`).
+ * What the person made of the budget, on the flat just laid out: the doors and fittings by
+ * themselves, whatever the style bought for them this time (`carriedTicks`, `carriedQuantities`),
+ * and the pieces the calculation's sheet had off or in another quantity (`pickEdits`).
  */
-export function generatedTicks(excluded: readonly Tick[], before: TickedBoard, laid: Pick<GeneratedScene, 'plan' | 'electrical' | 'items'>, picks: CalculatorPicks | null | undefined): Tick[] {
-  return [...new Set([...carriedTicks(excluded, before, laid), ...(picks ? pickTicks(laid.items, laid.plan, picks) : [])])];
+export function carriedEdits({ excluded, quantities }: BudgetEdits, before: TickedBoard, laid: Pick<GeneratedScene, 'plan' | 'electrical' | 'items'>, picks: CalculatorPicks | null | undefined): { excluded: Tick[]; quantities: Quantities } {
+  const own = picks ? pickEdits(laid.items, laid.plan, picks) : { excluded: [], quantities: {} };
+  return {
+    excluded: [...new Set([...carriedTicks(excluded, before, laid), ...own.excluded])],
+    quantities: { ...carriedQuantities(quantities, before, laid), ...own.quantities },
+  };
 }
 
 export interface GeneratedScene {

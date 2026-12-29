@@ -4,7 +4,7 @@
  */
 
 import type { HomeState, Room, RoomSplit, RoomType, SelectedProduct, WorkChoices } from '@/lib/calculator/types';
-import type { Tick } from '@/lib/design/budget/ticks';
+import type { Quantities, Tick } from '@/lib/design/budget/ticks';
 import type { DecorPlace } from '@/lib/design/decor/resize';
 import type { AiProposal } from '@/lib/design/designer/aiProposal';
 import type { PaintTarget } from '@/lib/design/finishes/paint';
@@ -107,6 +107,8 @@ export interface GenerationActions {
     floorPlanUrl?: string | null;
     /** What was ticked off the calculation's sheet (`ticksFromCalculator`). */
     excluded?: readonly Tick[];
+    /** The quantities changed on it (`quantitiesFromCalculator`). */
+    quantities?: Quantities;
     /** Laminate or parquet, plasterboard or a stretch ceiling, as the calculator priced them. */
     choices?: Partial<WorkChoices>;
   }) => 'studio' | 'style' | 'resume';

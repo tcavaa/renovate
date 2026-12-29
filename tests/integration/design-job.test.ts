@@ -202,6 +202,18 @@ describe('a generation job', () => {
     expect(project().scene.excluded).toEqual(['labour:tiling', `item:${placed.id}`]);
   });
 
+  it('keeps the quantities changed on the calculation, the picked bed’s with them', async () => {
+    const room = project().plan.rooms.find((r) => r.type === 'bedroom')!.id;
+    const bed = { productId: 102, nameKa: 'bed', pricePerUnit: 100, unit: 'piece', qty: 1, totalPrice: 100, imageUrl: null };
+    Object.assign(rows.project, { selectedProducts: {}, selectedFurniture: { [room]: [bed] }, calculatorEdits: { quantities: { [`furniture:${room}:102:0`]: 2 } } });
+    project().scene = { ...project().scene, quantities: { 'material:cement': 12 }, progress: { ...project().scene.progress!, planFromCalculator: true } };
+    await start();
+    await runDesignStage(1, 'https://app.test');
+    await settled();
+    const placed = project().scene.items.find((i) => i.product?.productId === 102 && i.roomId === room)!;
+    expect(project().scene.quantities).toEqual({ 'material:cement': 12, [`item:${placed.id}`]: 2 });
+  });
+
   it('lays the flat out with the engine, in one write, when the designer fails', async () => {
     claude.design = async () => {
       throw new Error('The designer declined');

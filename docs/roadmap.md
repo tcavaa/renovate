@@ -200,7 +200,7 @@ at runtime yet; the last one was seen on the sample plan.
 - **Calculator ↔ design**: a door, window, radiator or fitting chosen in the studio has no mark
   of it, so carrying the calculation into a laid-out design again puts the calculation's whole-flat
   pick over it (floors and walls are protected) ([calculator.md](calculator.md#known-gaps)).
-  A quantity changed on the calculation's sheet is not carried into the design (same place).
+  An edit taken back in the calculator stays in the design (same place).
 - **Orders**: nobody on the staff is told when a store order arrives for review (the queue, the
   dashboard and the sidebar's count are the signal); the customer cannot cancel or message from
   the project page; one supplier for every construction material

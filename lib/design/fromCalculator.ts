@@ -10,6 +10,8 @@
  */
 
 import type { SelectedProduct } from '@/lib/calculator/types';
+import { groupBy } from '@/lib/groupBy';
+import { round2 } from '@/lib/round';
 import { categorySlugFromKey, surfaceOfPick } from '@/lib/calculator/quantities';
 import { calculatorSurfaceFinishes, type LaidFinish } from '@/lib/design/finishes/roomFinishes';
 import { placeAdditional } from '@/lib/design/layout/autoLayout';
@@ -20,7 +22,7 @@ import { floorFootprint, footprintInRoom, footprintOf, footprintsOverlap, inDoor
 import { doorsUsable } from '@/lib/design/layout/composition';
 import { hangFault } from '@/lib/design/layout/hanging';
 import { asPlacedKitchen, measureKitchens } from '@/lib/design/layout/kitchen';
-import { tickedOff, tickFor, type Tick } from '@/lib/design/budget/ticks';
+import { tickedOff, tickFor, type Quantities, type Tick } from '@/lib/design/budget/ticks';
 import { finishFromProduct, isSurfaceProduct, isWetRoomType, surfaceSpecs } from '@/lib/design/finishes/surfaces';
 import { dressBoard, pickTarget } from '@/lib/design/plan/boardPicks';
 import { hasTrims, trimFromProduct } from '@/lib/design/finishes/trims';
@@ -32,12 +34,14 @@ import { pickPoses, yieldsToPick, type PickOutcome, type PickPose, type PickStep
 import type { DecorPiece, ElectricalPoint, FloorPlan, PlacedItem, PlanRoom, SurfaceFinish } from './types';
 
 export interface CalculatorPicks {
-  /** Furniture chosen per room on /calculator/furniture; `out` where its line was ticked off the calculation's sheet. */
-  furniture: Array<{ roomId: string; productId: number; out?: boolean }>;
+  /** Furniture chosen per room on /calculator/furniture; `out` where its line was ticked off the calculation's sheet, `qty` how many this piece's line buys where the quantity was changed on it. */
+  furniture: Array<{ roomId: string; productId: number; out?: boolean; qty?: number }>;
   /** Materials chosen for the whole flat on the catalogue step (a finish there is from before every room took its own). */
   productIds: number[];
   /** Those of them whose own line was ticked off the calculation's sheet. */
   outProductIds?: number[];
+  /** And those whose quantity was changed on it, with the quantity. */
+  productQty?: Array<{ productId: number; qty: number }>;
   /**
    * Each room's floor and walls from the catalogue step (`lib/calculator/roomFinishes`): the
    * product and the surface it was chosen for, with its share of a floor two products share or
@@ -47,14 +51,33 @@ export interface CalculatorPicks {
   roomProducts?: Array<{ roomId: string; productId: number; surface?: 'floor' | 'wall'; share?: number; walls?: number[] }>;
 }
 
+/**
+ * A changed quantity over the pieces one line stands for: more than there are is bought on the first
+ * piece's line, fewer leaves the last ones unbought (0).
+ */
+function spread(wanted: number, each: readonly number[]): number[] {
+  let rest = wanted;
+  const out = each.map((qty) => {
+    const taken = Math.min(qty, rest);
+    rest = round2(rest - taken);
+    return taken;
+  });
+  if (rest > 0 && out.length > 0) out[0] = round2(out[0] + rest);
+  return out;
+}
+
 export function picksFromCalculator(
   selectedProducts: Record<string, SelectedProduct>,
   selectedFurniture: Record<string, SelectedProduct[]>,
-  excluded: readonly Tick[] = []
+  { excluded = [], quantities = {} }: { excluded?: readonly Tick[]; quantities?: Quantities } = {}
 ): CalculatorPicks {
   const entries = Object.entries(selectedProducts);
   const isOut = tickedOff(excluded);
   const outProductIds = entries.filter(([key, p]) => !p.roomId && isOut(tickFor.pick(key))).map(([, p]) => p.productId);
+  const productQty = entries.flatMap(([key, p]) => {
+    const qty = p.roomId ? undefined : quantities[tickFor.pick(key)];
+    return qty == null ? [] : [{ productId: p.productId, qty }];
+  });
   return {
     // As many as were picked: four chairs sold by the piece are four chairs; a rug sold by the m² is one rug.
     furniture: Object.entries(selectedFurniture).flatMap(([roomId, list]) => {
@@ -63,12 +86,18 @@ export function picksFromCalculator(
       return list.flatMap((p) => {
         const n = seen.get(p.productId) ?? 0;
         seen.set(p.productId, n + 1);
-        const out = isOut(tickFor.furniture(roomId, p.productId, n));
-        return Array.from({ length: p.unit === 'piece' ? Math.max(1, Math.round(p.qty)) : 1 }, () => ({ roomId, productId: p.productId, ...(out ? { out } : {}) }));
+        const tick = tickFor.furniture(roomId, p.productId, n);
+        const each: number[] = p.unit === 'piece' ? Array.from({ length: Math.max(1, Math.round(p.qty)) }, () => 1) : [p.qty];
+        const wanted = quantities[tick] == null ? each : spread(quantities[tick], each);
+        return each.map((qty, i) => {
+          const out = isOut(tick) || wanted[i] === 0;
+          return { roomId, productId: p.productId, ...(out ? { out } : wanted[i] !== qty ? { qty: wanted[i] } : {}) };
+        });
       });
     }),
     productIds: entries.filter(([, p]) => !p.roomId).map(([, p]) => p.productId),
     ...(outProductIds.length > 0 ? { outProductIds } : {}),
+    ...(productQty.length > 0 ? { productQty } : {}),
     roomProducts: entries
       .filter(([, p]) => !!p.roomId)
       .map(([key, p]) => {
@@ -79,25 +108,37 @@ export function picksFromCalculator(
 }
 
 /**
- * The ticks of the pieces the calculation's sheet had off: a sofa picked there and ticked out of the
- * order stands in the design and is not bought in it either. A pick is the piece placed for its room
- * (`pickedFor` where it went to another), copy by copy.
+ * What the calculation's sheet said of its own pieces, on the pieces they are in the design: a sofa
+ * picked there and ticked out of the order stands in the design and is not bought in it either, and a
+ * chair bought six times is bought six times. A pick is the piece placed for its room (`pickedFor`
+ * where it went to another), copy by copy. A kitchen made to measure is bought at what the design
+ * measures it to be, not at a figure given before there was one to measure.
  */
-export function pickTicks(items: readonly PlacedItem[], plan: FloorPlan, picks: CalculatorPicks): Tick[] {
+export function pickEdits(items: readonly PlacedItem[], plan: FloorPlan, picks: CalculatorPicks): { excluded: Tick[]; quantities: Quantities } {
   const kitchens = new Set(measureKitchens(items as PlacedItem[], plan.rooms).map((k) => k.itemId));
-  const tickOf = (item: PlacedItem) => (kitchens.has(item.id) ? tickFor.kitchen(item.id) : tickFor.item(item.id));
   const used = new Set<string>();
-  const out: Tick[] = [];
+  const excluded: Tick[] = [];
+  const quantities: Quantities = {};
+  const edit = (item: PlacedItem, out: boolean, qty: number | undefined) => {
+    if (out) excluded.push(kitchens.has(item.id) ? tickFor.kitchen(item.id) : tickFor.item(item.id));
+    else if (qty != null && !kitchens.has(item.id)) quantities[tickFor.item(item.id)] = qty;
+  };
   for (const pick of picks.furniture) {
     const same = items.filter((i) => !used.has(i.id) && (i.pickedFor ?? i.roomId) === pick.roomId && i.product?.productId === pick.productId);
     const item = same.find((i) => i.origin === 'calculator') ?? same[0];
     if (!item) continue;
     used.add(item.id);
-    if (pick.out) out.push(tickOf(item));
+    edit(item, !!pick.out, pick.qty);
   }
-  const whole = new Set(picks.outProductIds ?? []);
-  for (const item of items) if (!used.has(item.id) && item.origin === 'calculator' && item.product && whole.has(item.product.productId)) out.push(tickOf(item));
-  return out;
+  const placed = groupBy(items.filter((i) => !used.has(i.id) && i.origin === 'calculator' && i.product), (i) => i.product!.productId);
+  for (const id of new Set(picks.outProductIds ?? [])) for (const item of placed.get(id) ?? []) edit(item, true, undefined);
+  for (const { productId, qty } of picks.productQty ?? []) {
+    if (picks.outProductIds?.includes(productId)) continue;
+    const pieces = placed.get(productId) ?? [];
+    const each = pieces.map((i) => i.product!.qty);
+    spread(qty, each).forEach((n, i) => edit(pieces[i], n === 0, n !== each[i] ? n : undefined));
+  }
+  return { excluded, quantities };
 }
 
 /** How a calculation's furniture picks are put into a flat (`placeFurniturePicks`). */

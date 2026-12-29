@@ -281,20 +281,23 @@ describe('carrying the calculation into 3D', () => {
     expect(design(id).plan?.technical?.points.map((p) => p.kind)).toEqual(['water_supply']);
   });
 
-  it('carries what was ticked off the calculation, and what the flat already has', () => {
+  it('carries what was ticked off the calculation, the quantities changed on it, and what the flat already has', () => {
     const id = nextId;
     ready(id);
     const board = { ...planOf(['a', 'b']), source: 'manual' as const, technical: { points: [], existing: ['openings'] } };
     stores.design.useCalculatorPlanStore.for(id).setState({ plan: board });
     calc(id).setLinesExcluded(['labour:tiling', 'furniture:a:7:0'], true);
+    calc(id).setQuantity('material:cement', 12);
     expect(flow.handOffToDesign(id)).toBe('style');
     // The furniture's own line is the piece's in the design: it travels with the picks.
     expect(design(id).excluded).toEqual(['labour:tiling']);
+    expect(design(id).quantities).toEqual({ 'material:cement': 12 });
     expect(design(id).plan?.technical?.existing).toEqual(['openings']);
     // Onto a design laid out since, the calculation's ticks are added to the design's own.
-    stores.design.useDesignStore.for(id).setState({ generated: true, excluded: ['item:s1'], items: [sofa('s1', 'a', 7)] });
+    stores.design.useDesignStore.for(id).setState({ generated: true, excluded: ['item:s1'], quantities: { 'material:cement': 9, 'finish:3': 20 }, items: [sofa('s1', 'a', 7)] });
     expect(flow.handOffToDesign(id)).toBe('studio');
     expect(design(id).excluded).toEqual(['item:s1', 'labour:tiling']);
+    expect(design(id).quantities).toEqual({ 'material:cement': 12, 'finish:3': 20 });
   });
 
   it('carries nothing from a calculation that has no rooms or home state yet', () => {
