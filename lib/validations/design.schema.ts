@@ -339,7 +339,7 @@ export const decorPieceSchema = z.object({
         .optional(),
     })
     .strip(),
-  materials: z.record(decorSlotEnum, decorMaterialSchema),
+  materials: z.partialRecord(decorSlotEnum, decorMaterialSchema),
   reference: z.object({ entryId: z.string().max(64), concept: z.string().max(300) }).nullable().optional(),
   note: z.string().max(600).nullable().optional(),
   origin: z.enum(['ai', 'studio']).optional(),
@@ -365,7 +365,7 @@ export const generationRecordSchema = z.object({
 const styleIdSchema = z.enum(['modern', 'scandinavian', 'industrial', 'vintage']);
 
 export const styleProfileSchema = z.object({
-  answers: z.record(z.string().max(40)),
+  answers: z.record(z.string(), z.string().max(40)),
   scores: z.object({ modern: z.number(), scandinavian: z.number(), industrial: z.number(), vintage: z.number() }),
   direct: z.boolean().optional(),
 });

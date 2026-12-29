@@ -104,9 +104,9 @@ export const platformSettingsSchema = z.object({
   /** What each plan includes (docs/subscriptions.md): its features, projects (null: no limit) and free renders a month. */
   planConfig: z
     .object({
-      features: z.record(z.enum(['free', 'premium', 'professional']), z.array(z.enum(['planUpload', 'catalog', 'moveFurniture', 'walk', 'renders', 'ownItems'])).max(6)),
-      projects: z.record(z.enum(['free', 'premium', 'professional']), z.number().int().min(0).max(10000).nullable()),
-      freeRenders: z.record(z.enum(['free', 'premium', 'professional']), z.number().int().min(0).max(10000)),
+      features: z.partialRecord(z.enum(['free', 'premium', 'professional']), z.array(z.enum(['planUpload', 'catalog', 'moveFurniture', 'walk', 'renders', 'ownItems'])).max(6)),
+      projects: z.partialRecord(z.enum(['free', 'premium', 'professional']), z.number().int().min(0).max(10000).nullable()),
+      freeRenders: z.partialRecord(z.enum(['free', 'premium', 'professional']), z.number().int().min(0).max(10000)),
     })
     .optional(),
   /** The store that supplies the rate book's construction materials; null for nobody. */

@@ -2,6 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { categories, products } from '@/lib/db/schema';
 import { categorySchema } from '@/lib/validations/category.schema';
+import { patchOf } from '@/lib/validations/patch';
 import { readJson } from '@/lib/api/body';
 import { API_ERRORS, fail, handle, ok, parseId, requireStaff } from '@/lib/api/route';
 import { invalidateDesignCatalog } from '@/lib/api/designCatalog';
@@ -32,7 +33,7 @@ export const PUT = handle('PUT /api/categories/[id]', 'Failed to update category
   const { id, response } = parseId(params.id);
   if (response) return response;
 
-  const parsed = categorySchema.partial().safeParse(await readJson(req));
+  const parsed = patchOf(categorySchema).safeParse(await readJson(req));
   if (!parsed.success) return fail(parsed.error.message, 400);
   const { shelfRoomIds, parentId, ...fields } = parsed.data;
 

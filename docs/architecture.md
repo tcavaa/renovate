@@ -296,6 +296,10 @@ All shared route vocabulary is in `lib/api/route.ts`:
   **No route takes a file**: the browser sends it to storage and the route claims the upload by
   its id (`claimUpload`), then validates the bytes (`lib/uploads/sniff.ts`, `glb.ts`) —
   [uploads.md](uploads.md).
+- An edit (`PATCH`) takes `patchOf(schema)` (`lib/validations/patch.ts`), never `schema.partial()`:
+  Zod 4 fills a missing field's `.default()` in under `.partial()`, so an edit of the name would
+  also reset the switches. A record keyed by an enum that need not have every key is
+  `z.partialRecord` (`z.record` wants them all).
 - Access: `requireSession`, `requireAdmin`, `requireStaff(section)`, `requirePartner`,
   `requireCatalogEditor`, `requireUploader` — which one a route uses is in
   [auth-and-roles.md](auth-and-roles.md#where-access-is-enforced). A project route also checks
