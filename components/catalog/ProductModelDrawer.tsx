@@ -17,16 +17,17 @@ import { formatGEL } from '@/lib/utils';
 export function ProductModelDrawer({ modelUrl, name, price }: { modelUrl: string; name: string; price: number }) {
   const t = useT();
   const [open, setOpen] = useState(false);
-  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   // A callback ref, not a ref object: the drawer's content is portalled and appears a render
   // after `open` flips, so an effect keyed on `open` alone would run before the host exists.
   const [host, setHost] = useState<HTMLDivElement | null>(null);
+  /** How the model fared, and where: each opening has a host of its own, and loads afresh. */
+  const [outcome, setOutcome] = useState<{ host: HTMLDivElement; modelUrl: string; ok: boolean } | null>(null);
+  const state = !outcome || outcome.host !== host || outcome.modelUrl !== modelUrl ? 'loading' : outcome.ok ? 'ready' : 'failed';
 
   useEffect(() => {
     if (!open || !host) return;
     let cancelled = false;
     let handle: ModelPreviewHandle | null = null;
-    setState('loading');
     mountModelPreview(host, modelUrl)
       .then((h) => {
         if (cancelled) {
@@ -34,10 +35,10 @@ export function ProductModelDrawer({ modelUrl, name, price }: { modelUrl: string
           return;
         }
         handle = h;
-        setState('ready');
+        setOutcome({ host, modelUrl, ok: true });
       })
       .catch(() => {
-        if (!cancelled) setState('failed');
+        if (!cancelled) setOutcome({ host, modelUrl, ok: false });
       });
     return () => {
       cancelled = true;

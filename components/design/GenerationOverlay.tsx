@@ -34,6 +34,13 @@ export function GenerationOverlay({ open, onDone, onUpgrade, ai = false, stage =
     ? [t.build.genWalls, t.build.genOpenings, t.decor.genAiStep1, t.decor.genAiStep2, t.decor.genAiStep3, t.decor.genAiStep4, t.decor.genAiStep5, t.build.genWiring]
     : [t.build.genWalls, t.build.genOpenings, t.build.genFurniture, t.build.genFinishes, t.build.genWiring];
   const [done, setDone] = useState(0);
+  // Every run starts from the first step: opened again, or the designer's run after the engine's.
+  const run = open ? (ai ? 'ai' : 'engine') : null;
+  const [shownRun, setShownRun] = useState(run);
+  if (shownRun !== run) {
+    setShownRun(run);
+    setDone(0);
+  }
   const stageRef = useRef(stage);
   const doneRef = useRef(onDone);
   const fallbackRef = useRef(fallback);
@@ -52,15 +59,16 @@ export function GenerationOverlay({ open, onDone, onUpgrade, ai = false, stage =
   const why = (fallback && reasons[fallback]) ?? t.decor.genAiFallbackFailed;
 
   useEffect(() => {
-    if (!open) {
-      setDone(0);
-      return;
-    }
+    if (!open) return;
     let cancelled = false;
     let timer = 0;
     const tick = (n: number, heldMs = 0) => {
       if (cancelled) return;
       setDone(n);
+      wait(n, heldMs);
+    };
+    /** With `n` steps done: when to look again, or that is all of them. */
+    const wait = (n: number, heldMs: number) => {
       if (n >= steps.length) {
         // Told why the designer did not design it: the studio opens on the person's press.
         if (!fallbackRef.current) timer = window.setTimeout(() => !cancelled && doneRef.current(), 450);
@@ -83,7 +91,7 @@ export function GenerationOverlay({ open, onDone, onUpgrade, ai = false, stage =
       }
       timer = window.setTimeout(() => tick(n + 1), ai ? 300 : 380);
     };
-    tick(0);
+    wait(0, 0);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);

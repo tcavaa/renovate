@@ -31,6 +31,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useT } from '@/lib/i18n/client';
+import { useLatest } from '@/hooks/useLatest';
 import { cn } from '@/lib/utils';
 import type { BoardMoves } from '@/lib/design/plan/drawing';
 import type { WallTarget } from '@/lib/design/plan/openings';
@@ -243,6 +244,9 @@ export interface PlanEditorApi {
   carryPose: () => { position: Vec2; rotation: number; roomId: string; elevationM?: number } | null;
 }
 
+/** What a plan has none of: one list for every render, so nothing that depends on it runs again. */
+const NONE: never[] = [];
+
 export function PlanEditor(props: PlanEditorProps) {
   const {
     plan,
@@ -275,18 +279,17 @@ export function PlanEditor(props: PlanEditorProps) {
   const redraw = useCallback(() => bump((n) => n + 1), []);
   const spaceHeld = useRef(false);
   const shiftHeld = useRef(false);
-  const fitted = useRef<unknown>(undefined);
+  const fittedRef = useRef<unknown>(undefined);
   /** Once the person has panned or zoomed, a resize no longer refits the view under them. */
-  const userAdjusted = useRef(false);
+  const userAdjustedRef = useRef(false);
   /** Once the person has drawn or moved something, a resize keeps the view's centre instead of refitting. */
-  const edited = useRef(false);
+  const editedRef = useRef(false);
 
-  const walls = plan.walls ?? [];
-  const columns = plan.columns ?? [];
-  const beams = plan.beams ?? [];
-  const technical = plan.technical?.points ?? [];
-  const callbacks = useRef(props);
-  callbacks.current = props;
+  const walls = plan.walls ?? NONE;
+  const columns = plan.columns ?? NONE;
+  const beams = plan.beams ?? NONE;
+  const technical = plan.technical?.points ?? NONE;
+  const callbacks = useLatest(props);
   // How far each wall's body runs past its ends to close its corners, and the chains of
   // dimensions outside the plan — both from the plan alone, worked out once per plan.
   const wallExtensions = useMemo(() => wallEndExtensions(plan.walls ?? []), [plan.walls]);
@@ -294,10 +297,10 @@ export function PlanEditor(props: PlanEditorProps) {
   const toBuildWalls = useMemo(() => (builtWalls ? wallsToBuild(plan) : null), [plan, builtWalls]);
   const dimensionChains = useMemo(() => (layers.dimensions ? outerDimensionChains(plan) : null), [plan, layers.dimensions]);
 
-  const refs: BoardRefs = { canvasRef, transformRef, callbacks, spaceHeld, shiftHeld, userAdjusted, edited };
+  const refs: BoardRefs = { canvasRef, transformRef, callbacks, spaceHeld, shiftHeld, userAdjustedRef, editedRef };
   const elements: BoardElements = { plan, walls, columns, beams, technical, electrical, items, finishes, layers, selection };
   const sketch = useSketch();
-  const { gestureRef, gestureVersion, grabbing, hover, pointerWorld, guides, draftWall, draftBeam, paintHover, ghostOpening, draftRailing } = sketch;
+  const { gestureRef, grabbing, hover, pointerWorld, guides, draftWall, draftBeam, paintHover, ghostOpening, draftRailing } = sketch;
 
   // The hooks below stand in the order their effects must run in.
   const { carried, carryPose, carryPoseRef, setCarryAt, dropCarriedAt } = useCarriedPiece(plan, items, carryingItemId, refs);
@@ -309,7 +312,7 @@ export function PlanEditor(props: PlanEditorProps) {
     return clientToWorld(canvas, transformRef.current, clientX, clientY);
   }, []);
 
-  const { fitView, focusView } = useBoardView({ elements, selectedRoomId, selectedItemId, fitKey, fitted, refs, redraw });
+  const { fitView, focusView } = useBoardView({ elements, selectedRoomId, selectedItemId, fitKey, fittedRef, refs, redraw });
   useBoardApi({ fitView, focusView, worldOfClient, dropCarriedAt, setCarryAt, carryPoseRef, refs, redraw });
   useWheelZoom(refs, redraw);
   useBoardKeys(sketch, refs, redraw);
@@ -324,19 +327,22 @@ export function PlanEditor(props: PlanEditorProps) {
       tool, wallThicknessM, technicalKind, carried, carryPose, t, locale,
       gesture: gestureRef.current, hover, pointerWorld, guides, draftWall, draftBeam, draftRailing, ghostOpening, paintHover,
     });
-  }, [plan, items, electrical, finishes, walls, columns, beams, technical, layers, selection, selectedRoomId, selectedItemId, selectedRoomPart, hover, ghostOpening, draftRailing, paintHover, draftWall, draftBeam, guides, pointerWorld, tool, wallThicknessM, technicalKind, locked, builtWalls, toBuildWalls, t, locale, gestureVersion, carried, carryPose, wallExtensions, dimensionChains]);
+  }, [plan, items, electrical, finishes, walls, columns, beams, technical, layers, selection, selectedRoomId, selectedItemId, selectedRoomPart, hover, ghostOpening, draftRailing, paintHover, draftWall, draftBeam, guides, pointerWorld, tool, wallThicknessM, technicalKind, locked, toBuildWalls, t, locale, gestureRef, carried, carryPose, wallExtensions, dimensionChains]);
 
   useEffect(() => {
     draw();
   });
 
-  useBoardResize(draw, fitView, fitKey, fitted, refs);
+  useBoardResize(draw, fitView, fitKey, fittedRef, refs);
 
   // What this board lets be moved: a press on anything else only picks it (`pressMoves`).
   const moves: BoardMoves = { locked, roomsOnly, rooms: !!props.onMoveRooms, items: !!props.onMoveItem };
   const board: Board = { elements, moves, hand: { tool, wallThicknessM, technicalKind, electricalKind, paintScope }, sketch, refs, redraw };
   const pointer = useBoardPointer(board, { carried, setCarryAt, dropCarriedAt }, readOnly);
-  const cursor = boardCursor(board, { tool, readOnly, grabbing, carrying: !!carried, hover, gesture: gestureRef.current });
+  // The cursor follows the gesture, which no render reads: set beside the drawing, after each one.
+  useEffect(() => {
+    if (canvasRef.current) canvasRef.current.style.cursor = boardCursor({ elements, moves }, { tool, readOnly, grabbing, carrying: !!carried, hover, gesture: gestureRef.current });
+  });
 
-  return <canvas ref={canvasRef} className={cn('block h-full w-full touch-none select-none', className)} style={{ cursor }} {...pointer} />;
+  return <canvas ref={canvasRef} className={cn('block h-full w-full touch-none select-none', className)} {...pointer} />;
 }

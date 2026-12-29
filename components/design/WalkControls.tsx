@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { useLatest } from '@/hooks/useLatest';
+import { setFieldOfView } from '@/lib/design3d/live';
 import { buildWalkable, findStandingSpot } from '@/lib/design/layout/manipulate';
 import type { FloorPlan, PlacedItem, Vec2 } from '@/lib/design/types';
 
@@ -51,8 +53,7 @@ export function WalkControls({
    * room — held in a ref rather than a dependency so that swapping a product, which changes
    * `items`, does not teleport the viewer back to the doorway mid-walk.
    */
-  const itemsRef = useRef(items);
-  itemsRef.current = items;
+  const itemsRef = useLatest(items);
 
   // Drop the camera into the focused room — or the largest one — when walk mode starts.
   useEffect(() => {
@@ -74,12 +75,9 @@ export function WalkControls({
     yaw.current = Math.atan2(target.x - spot.position.x, target.z - spot.position.z) + Math.PI;
     pitch.current = -0.04;
 
-    if (camera instanceof THREE.PerspectiveCamera) {
-      // A wider lens indoors, or a normal room reads like a corridor.
-      camera.fov = 70;
-      camera.updateProjectionMatrix();
-    }
-  }, [plan, focusRoomId, camera, walkable]);
+    // A wider lens indoors, or a normal room reads like a corridor.
+    setFieldOfView(camera, 70);
+  }, [plan, focusRoomId, camera, walkable, itemsRef]);
 
   useEffect(() => {
     const canvas = gl.domElement;
@@ -129,7 +127,7 @@ export function WalkControls({
     };
   }, [gl]);
 
-  useFrame((_, delta) => {
+  useFrame(({ camera: eye }, delta) => {
     const pressed = keys.current;
     const forward =
       (pressed.has('KeyW') || pressed.has('ArrowUp') ? 1 : 0) -
@@ -147,13 +145,13 @@ export function WalkControls({
       // No collision on purpose: the viewer walks straight through walls and furniture. A
       // design tool wants to be explored, not navigated, and getting stuck in a doorway or
       // behind a sofa reads as a bug every time. `walkable` still picks the starting spot.
-      camera.position.x += -sin * forward * speed + cos * strafe * speed;
-      camera.position.z += -cos * forward * speed - sin * strafe * speed;
+      eye.position.x += -sin * forward * speed + cos * strafe * speed;
+      eye.position.z += -cos * forward * speed - sin * strafe * speed;
     }
 
-    camera.position.y = EYE_HEIGHT_M;
+    eye.position.y = EYE_HEIGHT_M;
     walkEuler.set(pitch.current, yaw.current, 0);
-    camera.quaternion.setFromEuler(walkEuler);
+    eye.quaternion.setFromEuler(walkEuler);
   });
 
   return null;

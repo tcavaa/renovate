@@ -231,10 +231,9 @@ export function SwapPanel({
       */}
       {!madeToMeasure && (
       <section
-        aria-expanded={open}
         className={cn('-mx-1 flex min-h-[5.5rem] flex-1 flex-col border-line', open ? 'border-t-0' : 'border-t')}
       >
-        <button type="button" onClick={() => (swapLock ? onLockedSwap?.() : setOpen((v) => !v))} className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left">
+        <button type="button" aria-expanded={open} onClick={() => (swapLock ? onLockedSwap?.() : setOpen((v) => !v))} className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left">
           <span className="flex items-center gap-2 text-sm font-semibold text-ink">
             {t.design.swapTitle}
             {swapLock && <PlanBadge plan={swapLock} />}

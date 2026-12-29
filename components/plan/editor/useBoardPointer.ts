@@ -25,7 +25,7 @@ interface Carry {
 export function useBoardPointer(board: Board, { carried, setCarryAt, dropCarriedAt }: Carry, readOnly: boolean) {
   const { tool } = board.hand;
   const { gestureRef, setGestureVersion, setGrabbing, hover, setHover, setPointerWorld, setGuides, draftWall, setDraftWall, draftBeam, setDraftBeam, draftRailing, setDraftRailing, setGhostOpening, setPaintHover } = board.sketch;
-  const { canvasRef, transformRef, callbacks, spaceHeld, edited } = board.refs;
+  const { canvasRef, transformRef, callbacks, spaceHeld, editedRef } = board.refs;
 
   const worldOf = (e: { clientX: number; clientY: number }): Vec2 => clientToWorld(canvasRef.current!, transformRef.current, e.clientX, e.clientY);
 
@@ -113,7 +113,7 @@ export function useBoardPointer(board: Board, { carried, setCarryAt, dropCarried
     setGuides([]);
     setGrabbing(false);
     if (!gesture) return;
-    if (gesture.kind !== 'pan') edited.current = true;
+    if (gesture.kind !== 'pan') editedRef.current = true;
     dropGesture(board, gesture);
     setGestureVersion((v) => v + 1);
   };

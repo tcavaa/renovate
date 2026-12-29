@@ -9,7 +9,7 @@ import { carryPoseAt } from './geometry';
  * The piece on the pointer, and where it stands: under the pointer once it has come onto
  * the board, else where the store stood it (a free spot in its room, or the middle).
  */
-export function useCarriedPiece(plan: FloorPlan, items: PlacedItem[], carryingItemId: string | null, { callbacks, edited }: Pick<BoardRefs, 'callbacks' | 'edited'>) {
+export function useCarriedPiece(plan: FloorPlan, items: PlacedItem[], carryingItemId: string | null, { callbacks, editedRef }: Pick<BoardRefs, 'callbacks' | 'editedRef'>) {
   /**
    * Where the pointer last was while carrying a piece — kept with the piece's id, so a
    * different carry starts afresh from wherever the store stood the piece.
@@ -34,13 +34,13 @@ export function useCarriedPiece(plan: FloorPlan, items: PlacedItem[], carryingIt
         setCarryAt({ id, world });
         return false;
       }
-      edited.current = true;
+      editedRef.current = true;
       callbacks.current.onMoveItem?.(id, pose.position, pose.rotation, pose.roomId);
       callbacks.current.onCarryPlaced?.(id);
       setCarryAt(null);
       return true;
     },
-    []
+    [callbacks, editedRef]
   );
 
   return { carried, carryPose, carryPoseRef, setCarryAt, dropCarriedAt };

@@ -26,7 +26,6 @@ export function StylePicker({ value, onChange }: { value: StyleId; onChange: (st
             type="button"
             role="radio"
             aria-checked={active}
-            aria-pressed={active}
             onClick={() => onChange(id)}
             className={cn(
               'group relative flex flex-col overflow-hidden rounded-2xl border bg-bg-surface text-left transition-colors',

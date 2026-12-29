@@ -74,6 +74,9 @@ export function ProjectGate({ journey, project, userId, children }: { journey: J
     openProjectStores(journey, project);
     useActiveProject.getState().setId(project.id);
     pruneCaches(project.id);
+    // Opening is what this effect does, and the steps must not render before it: one more render
+    // is the point here, not a cascade.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setStatus(project.status);
     setReady(project.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps

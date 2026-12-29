@@ -12,7 +12,8 @@ export type Sketch = ReturnType<typeof useSketch>;
 
 export function useSketch() {
   const gestureRef = useRef<Gesture | null>(null);
-  const [gestureVersion, setGestureVersion] = useState(0);
+  /** The gesture lives in its ref: a change to it asks for a render, and with it a drawing, through this. */
+  const [, setGestureVersion] = useState(0);
   /** The view is being slid by hand — the cursor closes on the sheet. */
   const [grabbing, setGrabbing] = useState(false);
   const [hover, setHover] = useState<Hover>({ kind: null });
@@ -27,7 +28,6 @@ export function useSketch() {
   const [draftRailing, setDraftRailing] = useState<DraftRailing | null>(null);
   return {
     gestureRef,
-    gestureVersion,
     setGestureVersion,
     grabbing,
     setGrabbing,
@@ -61,5 +61,5 @@ export function useDropSketchOnToolChange(sketch: Sketch, tool: EditorTool, pain
     setPaintHover(null);
     setGuides([]);
     gestureRef.current = null;
-  }, [tool, paintScope]);
+  }, [tool, paintScope, gestureRef, setDraftWall, setDraftBeam, setDraftRailing, setGhostOpening, setPaintHover, setGuides]);
 }

@@ -54,6 +54,7 @@ import { samplePlan } from '@/lib/design/plan/samplePlan';
 
 import { PlacementGame } from '@/components/design/PlacementGame';
 import { PlanBadge } from '@/components/plans/PlanBadge';
+import { useLatest } from '@/hooks/useLatest';
 import { usePlanGate } from '@/hooks/usePlan';
 import type { FloorPlan } from '@/lib/design/types';
 
@@ -137,10 +138,8 @@ export function PlanUploadCard({ onPlan, onReset, showSample = false, showContin
 
   // The parent's callbacks are read through refs so the live-area effect below does not
   // re-run — and hand the plan over again — every time the parent re-renders.
-  const onPlanRef = useRef(onPlan);
-  onPlanRef.current = onPlan;
-  const onResetRef = useRef(onReset);
-  onResetRef.current = onReset;
+  const onPlanRef = useLatest(onPlan);
+  const onResetRef = useLatest(onReset);
 
   useEffect(() => {
     return () => {
@@ -244,7 +243,7 @@ export function PlanUploadCard({ onPlan, onReset, showSample = false, showContin
     }
     // `settleGame` and `askForLength` read only refs and state setters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t.design.pdfFailed, t.design.notAPlan]);
+  }, [t.design.pdfFailed, t.design.notAPlan, onPlanRef, onResetRef]);
 
   const lengthValue = Number(wallLength.replace(',', '.'));
   const [minValue, maxValue] = scaleBy === 'wall' ? [MIN_WALL_LENGTH_M, MAX_WALL_LENGTH_M] : [MIN_PLAN_AREA_M2, MAX_PLAN_AREA_M2];
@@ -275,7 +274,7 @@ export function PlanUploadCard({ onPlan, onReset, showSample = false, showContin
     onPlanRef.current(scaled(unsized), uploadedUrl);
     // `scaled` reads only what is listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showContinue, phase, unsized, scaleBy, scaleEdge, scaleRoom, scaleTarget, lengthValid, lengthValue, uploadedUrl]);
+  }, [showContinue, phase, unsized, scaleBy, scaleEdge, scaleRoom, scaleTarget, lengthValid, lengthValue, uploadedUrl, onPlanRef, onResetRef]);
 
   /**
    * The sample flat: a plan with every kind of room, doors, windows and balconies already in it

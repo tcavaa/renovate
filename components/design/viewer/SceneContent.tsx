@@ -9,8 +9,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type * as THREE from 'three';
+import { useLatest } from '@/hooks/useLatest';
 import { getStyle } from '@/lib/design/styles';
 import type { Daylight } from '@/lib/design3d/daylight';
+import { setExposure } from '@/lib/design3d/live';
 import { subscribeLoadProgress } from '@/lib/design3d/loadProgress';
 import { DEFAULT_WALL_MODE } from '@/lib/design3d/wallMode';
 import { WalkControls } from '../WalkControls';
@@ -98,7 +100,7 @@ export function SceneContent({
 
   // Exposure follows the hour: a touch over 1 by day, well under at night.
   useEffect(() => {
-    gl.toneMappingExposure = daylight.exposure;
+    setExposure(gl, daylight.exposure);
     invalidate();
   }, [gl, daylight.exposure, invalidate]);
 
@@ -120,8 +122,7 @@ export function SceneContent({
    * below are expensive to re-subscribe, and a parent that passes a fresh arrow function on
    * every render would otherwise re-subscribe them on every render.
    */
-  const callbacks = useRef<Callbacks>({});
-  callbacks.current = { onHoverItem, onSelectItem, onSelectSurface, onPlaceItem, onMoveOpening, onResizeDecor, onResizeShower, onMoveDecor, onCarryPlaced, onSelectElement, onOffsetWall, onMoveColumn, onMoveElectrical, onPaint, onLockedDrag, lockItems };
+  const callbacks = useLatest<Callbacks>({ onHoverItem, onSelectItem, onSelectSurface, onPlaceItem, onMoveOpening, onResizeDecor, onResizeShower, onMoveDecor, onCarryPlaced, onSelectElement, onOffsetWall, onMoveColumn, onMoveElectrical, onPaint, onLockedDrag, lockItems });
   // Doors and windows are grabbed in openings mode, and in build mode once unlocked.
   // Doors and windows are grabbed in build mode once the structure is unlocked.
   const editingOpenings = editMode === 'build' && !structureLocked;

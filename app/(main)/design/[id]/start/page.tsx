@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { AlertCircle, Check, Home, Info, PenLine, Plug, Receipt, Sofa, SquareDashed, Upload } from 'lucide-react';
 import { DesignSteps } from '@/components/design/DesignSteps';
 import { DesignFlowGuard } from '@/components/flow/FlowGuard';
@@ -63,9 +63,7 @@ export default function DesignStartPage() {
   const planReady = planMode === 'upload' ? !!uploaded : true;
   // The message goes once what it asked for is there: a plan, a choice, a renovation's home state.
   const homeStateReady = mode !== 'full' || emptyStart || !!homeState;
-  useEffect(() => {
-    if (error && planReady && modeChosen && homeStateReady) setError(null);
-  }, [error, planReady, modeChosen, homeStateReady]);
+  if (error && planReady && modeChosen && homeStateReady) setError(null);
 
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 

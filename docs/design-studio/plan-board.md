@@ -279,8 +279,8 @@ no line on the floor, and the kitchen half's default floor is the room's (as any
 effects must run** (carried piece, view, API, wheel, keys, tool change, drawing, resize) and
 hands the pointer a `Board`: the elements on the sheet, what may be moved, the tool in hand, the
 sketch in progress and the refs. A `Board` is one render's and is never kept; what outlives a
-render reads `callbacks.current`. The hooks' dependency arrays leave out the refs and state setters
-they are given (stable for the component's life), which ESLint cannot see and warns about.
+render reads `callbacks.current`. The refs and state setters the hooks are given are stable for the component's
+life, so naming them in the dependency arrays (ESLint asks for it) runs nothing again.
 
 (On the full-screen steps the board runs under everything, its toolbar floating over it —
 see "The board steps are the whole window" in [../ui-design-system.md](../ui-design-system.md).)

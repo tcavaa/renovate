@@ -18,7 +18,7 @@
 
 import Image from '@/components/ui/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { ArrowLeft, Box, Camera, CreditCard, Loader2, LogIn, Upload } from 'lucide-react';
@@ -75,10 +75,15 @@ export function OwnModelDialog({ open, onOpenChange, onCreated }: { open: boolea
   /** The file as picked; `file` is what is shown and sent — for a model, the optimized one. */
   const [picked, setPicked] = useState<File | null>(null);
   const [file, setFile] = useState<File | null>(null);
+  // The chosen file as a URL the turntable and the picture can show, let go of with the file.
+  const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(() => {
+    if (!previewUrl) return;
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
   const [optimizing, setOptimizing] = useState(false);
   /** Bumped by every pick, so a slow optimization of an earlier file cannot land after a later one. */
   const pickRef = useRef(0);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [kind, setKind] = useState(FURNITURE_KINDS[0]);
   const [dims, setDims] = useState<Dims>(() => kindDims(FURNITURE_KINDS[0]));
@@ -113,17 +118,6 @@ export function OwnModelDialog({ open, onOpenChange, onCreated }: { open: boolea
 
   /** An own item costs money and none is paid for: the card comes first. */
   const mustPay = !!price && !price.free && !price.credit;
-
-  // The chosen file as a URL the turntable and the picture can show.
-  useEffect(() => {
-    if (!file) {
-      setPreviewUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
 
   // A model on the turntable, measured: its real size fills the fields unless the file is
   // normalised (a longest side of exactly one unit says nothing about the piece).

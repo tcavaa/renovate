@@ -20,7 +20,7 @@ const PAN_KEYS: Record<string, [number, number]> = {
 /** Space pans, shift frees the angle, Escape ends a run or clears the selection, Delete deletes. */
 export function useBoardKeys(sketch: Sketch, refs: BoardRefs, redraw: () => void): void {
   const { draftWall, setDraftWall, draftBeam, setDraftBeam, draftRailing, setDraftRailing, setGuides } = sketch;
-  const { transformRef, callbacks, spaceHeld, shiftHeld, userAdjusted } = refs;
+  const { transformRef, callbacks, spaceHeld, shiftHeld, userAdjustedRef } = refs;
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target;
@@ -73,7 +73,7 @@ export function useBoardKeys(sketch: Sketch, refs: BoardRefs, redraw: () => void
         e.preventDefault();
         const tr = transformRef.current;
         transformRef.current = { ...tr, offsetX: tr.offsetX + pan[0] * step, offsetY: tr.offsetY + pan[1] * step };
-        userAdjusted.current = true;
+        userAdjustedRef.current = true;
         redraw();
       }
     };
@@ -87,5 +87,5 @@ export function useBoardKeys(sketch: Sketch, refs: BoardRefs, redraw: () => void
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [draftWall, draftBeam, draftRailing]);
+  }, [draftWall, draftBeam, draftRailing, setDraftWall, setDraftBeam, setDraftRailing, setGuides, transformRef, callbacks, spaceHeld, shiftHeld, userAdjustedRef, redraw]);
 }

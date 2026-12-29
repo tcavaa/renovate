@@ -192,13 +192,21 @@ export default function StudioPage() {
     setViewState(next);
   }, [gate]);
   const [category, setCategory] = useState<StudioCategory>(() => (searchParams.get('tool') === 'finishes' ? 'finishes' : 'furniture'));
+  // The finishes step is this page with `?tool=finishes`: a link to it opens their tray.
+  const query = searchParams.toString();
+  const [seenQuery, setSeenQuery] = useState(query);
+  if (seenQuery !== query) {
+    setSeenQuery(query);
+    if (searchParams.get('tool') === 'finishes') setCategory('finishes');
+  }
   const [trayOpen, setTrayOpen] = useState(true);
   const [buildTool, setBuildTool] = useState<EditorTool>('select');
   const [thicknessM, setThicknessM] = useState(plan?.wallThicknessM ?? 0.12);
   const [wallMode, setWallMode] = useState<WallMode>(DEFAULT_WALL_MODE);
   const [daylight, setDaylight] = useState<DaylightPreset>('noon');
   const [versionsOpen, setVersionsOpen] = useState(false);
-  const [tourOpen, setTourOpen] = useState(false);
+  // The tour, once, when the studio is first seen (the page renders in the browser only: `ProjectGate`).
+  const [tourOpen, setTourOpen] = useState(() => !!plan && !tutorialSeen());
   // The controls card starts folded: it is a reminder, not a panel, and open by default it
   // sat across the furniture list in the same corner.
   const [navOpen, setNavOpen] = useState(false);
@@ -231,20 +239,10 @@ export default function StudioPage() {
     // A studio with no plan is the "upload one first" card; claiming step 5 there would
     // make the journey's resume send people back to it for ever.
     const ready = (useDesignStore.getState().plan?.rooms.length ?? 0) > 0;
-    if (searchParams.get('tool') === 'finishes') {
-      setCategory('finishes');
-      if (ready) store.setStep(6);
-    } else if (ready) store.setStep(5);
+    if (ready) store.setStep(searchParams.get('tool') === 'finishes' ? 6 : 5);
     // Only the query parameter matters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
-
-  // The tour, once, when the studio is first seen.
-  useEffect(() => {
-    if (plan && !tutorialSeen()) setTourOpen(true);
-    // On mount only.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // The studio always opens on the whole flat. A room picked out on the board of another step
   // — the plan, the technical setup — is that board's selection, not the view to open on.

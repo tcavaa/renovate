@@ -17,7 +17,7 @@ export function moveGesture(board: Board, gesture: Gesture, world: Vec2, e: { cl
   const { plan, walls, items } = board.elements;
   const { tool, wallThicknessM } = board.hand;
   const { setGestureVersion, setGrabbing, setGuides, setGhostOpening, paintHover, setPaintHover } = board.sketch;
-  const { transformRef, callbacks, shiftHeld, userAdjusted } = board.refs;
+  const { transformRef, callbacks, shiftHeld, userAdjustedRef } = board.refs;
   const { redraw } = board;
   switch (gesture.kind) {
     case 'pan': {
@@ -31,7 +31,7 @@ export function moveGesture(board: Board, gesture: Gesture, world: Vec2, e: { cl
         setGrabbing(true);
       }
       transformRef.current = { ...transformRef.current, offsetX: gesture.offsetX + dx, offsetY: gesture.offsetY + dy };
-      userAdjusted.current = true;
+      userAdjustedRef.current = true;
       redraw();
       return;
     }

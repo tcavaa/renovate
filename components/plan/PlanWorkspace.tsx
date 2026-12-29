@@ -11,7 +11,7 @@
  */
 
 import { formatM2L } from '@/lib/i18n/labels';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
 import { fill } from '@/lib/admin/list';
 import { cn } from '@/lib/utils';
@@ -142,8 +142,15 @@ export function PlanWorkspace({ tools, tool: controlledTool, onTool, boardTool, 
   const technicalKind = controlledTechnical ?? innerTechnical;
   const [innerElectrical, setInnerElectrical] = useState<ElectricalKind>('socket');
   const electricalKind = controlledElectrical ?? innerElectrical;
-  const [layers, setLayers] = useState<EditorLayers>({ ...ALL_LAYERS, furniture, ...layerOverrides });
-  useEffect(() => setLayers((l) => ({ ...l, ...layerOverrides, furniture: layerOverrides?.furniture ?? furniture })), [layerOverrides, furniture]);
+  // The person switches layers on and off; what the page asks for is laid over that when it changes.
+  const asked = { layerOverrides, furniture };
+  const withAsked = (l: EditorLayers): EditorLayers => ({ ...l, ...layerOverrides, furniture: layerOverrides?.furniture ?? furniture });
+  const [layers, setLayers] = useState<EditorLayers>(() => withAsked(ALL_LAYERS));
+  const [shownAsked, setShownAsked] = useState(asked);
+  if (shownAsked.layerOverrides !== layerOverrides || shownAsked.furniture !== furniture) {
+    setShownAsked(asked);
+    setLayers(withAsked);
+  }
   const [api, setApi] = useState<PlanEditorApi | null>(null);
   const onApi = useCallback(
     (next: PlanEditorApi | null) => {

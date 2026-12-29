@@ -49,7 +49,7 @@ function railingStartOk(plan: FloorPlan, room: PlanRoom, edge: PlanEdge, s: numb
 function finishRailing(board: Board, draft: DraftRailing, to: number): void {
   const { plan } = board.elements;
   const { setDraftRailing } = board.sketch;
-  const { callbacks, edited } = board.refs;
+  const { callbacks, editedRef } = board.refs;
   setDraftRailing(null);
   const lo = Math.min(draft.from, to);
   const hi = Math.max(draft.from, to);
@@ -58,7 +58,7 @@ function finishRailing(board: Board, draft: DraftRailing, to: number): void {
   // A door in the way says so; anything else is the balcony's rule.
   if (id === null) callbacks.current.onRefused?.(railingFits(plan.rooms, draft.room.id, draft.edge.index, lo, hi, planWallThickness(plan), { doors: false }) ? 'onRailing' : 'railing');
   else {
-    edited.current = true;
+    editedRef.current = true;
     callbacks.current.onSelect({ kind: 'opening', id, roomId: draft.room.id });
   }
 }
@@ -115,7 +115,7 @@ export function releaseRailing(board: Board, draftRailing: DraftRailing, world: 
 
 export function pressOpening(board: Board, world: Vec2, tool: Exclude<OpeningTool, 'railing'>): void {
   const { plan } = board.elements;
-  const { callbacks, edited } = board.refs;
+  const { callbacks, editedRef } = board.refs;
   const target = wallTargetFor(board, world);
   if (!target) return;
   const widthM = Math.min(OPENING_DEFAULTS[tool].widthM, Math.max(0.5, target.edge.length - 0.3));
@@ -123,7 +123,7 @@ export function pressOpening(board: Board, world: Vec2, tool: Exclude<OpeningToo
   const id = callbacks.current.onAddOpening?.(tool, { roomId: target.room.id, wallIndex: target.edge.index, t: tt }) ?? null;
   if (id === null) callbacks.current.onRefused?.(railingClash(target.room, { kind: tool, wallIndex: target.edge.index, widthM }, tt, target.edge.length) ? 'onRailing' : 'opening');
   else {
-    edited.current = true;
+    editedRef.current = true;
     callbacks.current.onSelect({ kind: 'opening', id, roomId: target.room.id });
   }
 }

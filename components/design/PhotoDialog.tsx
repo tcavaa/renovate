@@ -2,7 +2,7 @@
 
 import Image from '@/components/ui/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { ArrowLeft, Camera, CheckCircle2, CreditCard, Loader2, Lock, LogIn, UserPlus } from 'lucide-react';
@@ -72,9 +72,12 @@ export function PhotoDialog({
   // Past the month's free renders a render is paid for first, unless admin made them free.
   const mustPay = !!state && freeLeft <= 0 && state.renderPrice > 0;
 
-  useEffect(() => {
+  // Opened again, or on another shot, it asks again.
+  const [asked, setAsked] = useState({ open, shot });
+  if (asked.open !== open || asked.shot !== shot) {
+    setAsked({ open, shot });
     if (open) setPhase('ask');
-  }, [open, shot]);
+  }
 
   const request = async () => {
     if (!shot) return;

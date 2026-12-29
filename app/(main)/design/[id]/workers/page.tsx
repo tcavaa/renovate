@@ -78,8 +78,8 @@ export default function TeamsStepPage() {
   const projectId = useProjectId();
   const { book } = useRateBook();
   const { status } = useSession();
-  const [teams, setTeams] = useState<TeamRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  /** The brigades found, and the trades they were asked for. */
+  const [found, setFound] = useState<{ covers: string; teams: TeamRow[] } | null>(null);
   const [sent, setSent] = useState<SentBooking[]>([]);
 
   const scene = useMemo(() => ({ styleId, mode, budgetGel, items, finishes, electrical, decor, styleProfile, excluded, quantities }), [styleId, mode, budgetGel, items, finishes, electrical, decor, styleProfile, excluded, quantities]);
@@ -87,19 +87,18 @@ export default function TeamsStepPage() {
   const trades = useMemo(() => (cost ? tradesNeeded(cost) : []), [cost]);
   const slugs: TradeSlug[] = trades.length > 0 ? trades.map((n) => n.slug) : TRADE_SLUGS;
   const covers = slugs.join(',');
+  const loading = found?.covers !== covers;
+  const teams = found?.teams ?? [];
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
     fetch(`/api/teams?covers=${encodeURIComponent(covers)}&limit=9`)
       .then((r) => r.json())
       .then((json: { data: TeamRow[] | null }) => {
-        if (cancelled) return;
-        setTeams(json.data ?? []);
-        setLoading(false);
+        if (!cancelled) setFound({ covers, teams: json.data ?? [] });
       })
       .catch(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setFound((last) => ({ covers, teams: last?.teams ?? [] }));
       });
     return () => {
       cancelled = true;

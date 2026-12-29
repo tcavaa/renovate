@@ -4,8 +4,10 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { useLatest } from '@/hooks/useLatest';
 import { disposeOwnedGeometry, frameFor } from '@/lib/design3d/buildScene';
 import { buildFitting } from '@/lib/design3d/buildStructure';
+import { setFieldOfView } from '@/lib/design3d/live';
 import type { StyleMaterials } from '@/lib/design3d/materials';
 import { placeElectrical } from '@/lib/design/technical/electrical';
 import { roomAtPoint } from '@/lib/design/layout/manipulate';
@@ -48,17 +50,13 @@ export function useCameraFraming({ view, plan, frameKey, focusRoomId, walking }:
   const { camera, orbitRef, invalidate } = view;
   // The plan, readable by the framing effect without being a dependency of it: editing the
   // flat must not move the camera (see `frameKey`).
-  const planRef = useRef(plan);
-  planRef.current = plan;
+  const planRef = useLatest(plan);
   // Before the frame is drawn (a layout effect), so a new framing is never seen arriving.
   useLayoutEffect(() => {
     if (walking) return;
     const { position, target } = frameFor(planRef.current, focusRoomId);
     camera.position.set(...position);
-    if (camera instanceof THREE.PerspectiveCamera) {
-      camera.fov = 48;
-      camera.updateProjectionMatrix();
-    }
+    setFieldOfView(camera, 48);
     const orbit = orbitRef.current;
     if (orbit) {
       orbit.target.set(...target);
@@ -68,7 +66,7 @@ export function useCameraFraming({ view, plan, frameKey, focusRoomId, walking }:
     }
     invalidate();
     // A new flat, a different room in focus, or stepping out of the walk-through.
-  }, [frameKey, focusRoomId, camera, walking, invalidate, orbitRef]);
+  }, [frameKey, focusRoomId, camera, walking, invalidate, orbitRef, planRef]);
 
   return planRef;
 }

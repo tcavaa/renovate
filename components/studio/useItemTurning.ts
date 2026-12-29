@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ROTATE_STEP_RAD, isPlacementValid, isWallHung, rotateItem as rotatePlacement } from '@/lib/design/layout/manipulate';
 import type { PlacedItem } from '@/lib/design/types';
 import type { StudioView } from '@/components/design/StudioControls';
@@ -44,7 +44,12 @@ export function useItemTurning({ plan, items, selectedItemId, carryingItemId, se
     [selected, plan, items, store, carryingItemId, viewerApi, planApi, view, gate]
   );
 
-  useEffect(() => setRotateBlocked(false), [selectedItemId]);
+  // The refusal was about the piece selected then.
+  const [turnedId, setTurnedId] = useState(selectedItemId);
+  if (turnedId !== selectedItemId) {
+    setTurnedId(selectedItemId);
+    setRotateBlocked(false);
+  }
 
   /**
    * An exact angle from the card's slider or number: the piece turns in place to it, any

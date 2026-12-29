@@ -18,7 +18,7 @@ Related: [data-model.md](data-model.md) (tables) · [auth-and-roles.md](auth-and
 | Domain logic | `lib/<area>/` | Pure, isomorphic TypeScript: no React, no `window` (the few browser-only files say so, e.g. `lib/design/reading/planImage.ts`, `lib/design/reading/planPdf.ts`). This is what the unit tests cover. |
 | 3D | `lib/design3d/` + `components/design/Viewer3D.tsx` (its parts in `viewer/`) | Three.js scene building is plain three.js in `lib/design3d/`; the React/R3F viewer is client-only and dynamically imported with `ssr: false`. |
 | Client state | `store/` (zustand + `persist`) | One set of stores per project — see [project-flow.md §8](project-flow.md#8-one-set-of-stores-per-project-storeprojectscopets). |
-| Data hooks | `hooks/` | Fetch-once hooks (`useDesignCatalog`, `useRateBook`, `usePickStores`, `useProducts`/`useCategories`) plus `useAutosave` and `useCalculatorPlan`. |
+| Data hooks | `hooks/` | Fetch-once hooks (`useDesignCatalog`, `useRateBook`, `usePickStores`, `useProducts`/`useCategories`) plus `useAutosave`, `useCalculatorPlan` and `useLatest`. |
 | Database | `lib/db/` (Drizzle, PostgreSQL on Supabase) | Schema in `lib/db/schema.ts`, migrations in `lib/db/migrations/` — see [data-model.md](data-model.md). |
 | Scripts | `scripts/` (run with `tsx`) | Seeds, migrations, the 3D asset pipelines, plan-reader test harnesses. |
 | Tests | `tests/unit`, `tests/integration` (Vitest), `e2e/` (Playwright) | See [testing.md](testing.md). |
@@ -351,7 +351,14 @@ was the first to break.
   `export const { auth: proxy }` is not detected.
 - `pnpm lint` runs `eslint .` with the flat config. The React Compiler rules that
   eslint-config-next 16 adds (`react-hooks/refs`, `set-state-in-effect`, `immutability`,
-  `purity`) are warnings until the viewer's ref patterns are reworked.
+  `purity`) are errors, and the project has no warnings: keep it so. What they ask for here:
+  state that follows a prop or the URL is reset **while rendering**, against the value it was
+  last set for (`if (shownPath !== pathname) { setShownPath(pathname); setOpen(false); }`), or
+  worked out from what was loaded and for what — not set in an effect; the latest value of a
+  prop for a handler that outlives the render comes from `useLatest` (`hooks/useLatest.ts`); a
+  ref is named `…Ref` when it is handed to a hook that writes it; three.js objects are changed
+  by functions outside the hook (`lib/design3d/live.ts`). `ProjectGate` is the one exception,
+  with its reason beside it.
 - `revalidateTag(tag, 'max')` — the second argument is required now.
 - React Three Fiber 9 configures the renderer asynchronously; anything that waits for the
   first model fetch (tests, screenshots) has to poll rather than assert immediately.

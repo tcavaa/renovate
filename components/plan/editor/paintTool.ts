@@ -35,11 +35,11 @@ export function paintKey(target: PaintTarget | null): string {
 /** The brush put down: paints what is under it, and the drag from here paints on. */
 export function pressPaint(board: Board, world: Vec2): void {
   const { gestureRef } = board.sketch;
-  const { callbacks, edited } = board.refs;
+  const { callbacks, editedRef } = board.refs;
   const target = paintTargetFor(board, world);
   gestureRef.current = { kind: 'paint', last: paintKey(target) };
   if (target) {
-    edited.current = true;
+    editedRef.current = true;
     callbacks.current.onPaint?.(target);
   }
 }

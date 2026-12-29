@@ -3,6 +3,8 @@
 /** An item riding on the pointer until it is clicked down where it fits. */
 
 import { useEffect } from 'react';
+import type * as THREE from 'three';
+import { hide } from '@/lib/design3d/live';
 import { applyOutline } from '@/lib/design3d/outline';
 import { hangOnWall, isWallHung, roomAtPoint, snapPlacement } from '@/lib/design/layout/manipulate';
 import { withJoinery } from '@/lib/design/decor/housing';
@@ -32,7 +34,6 @@ export function useCarry({ view, groups, drags, outlines, plan, scene, carryingI
   const { itemsById, joinery } = groups;
   const { carryRef } = drags;
   useEffect(() => {
-    const canvas = gl.domElement;
     if (!carryingItemId) {
       carryRef.current = null;
       return;
@@ -46,16 +47,20 @@ export function useCarry({ view, groups, drags, outlines, plan, scene, carryingI
     const initial = snapPlacement(room, item, { position: item.position, rotation: item.rotation }, withJoinery(scene.items, joinery, item.id), plan.rooms);
     carryRef.current = { itemId: carryingItemId, room, result: initial };
     applyOutline(outlines.active, { ...item, position: initial.position, rotation: initial.rotation }, initial.valid ? 0x22c55e : 0xef4444);
-    outlines.hover.visible = false;
+    hide(outlines.hover);
     invalidate();
     const orbit = orbitRef.current;
     if (orbit) orbit.enabled = false;
-    canvas.style.cursor = 'crosshair';
+    showCursor(gl, 'crosshair');
     return () => {
       if (orbit) orbit.enabled = true;
-      canvas.style.cursor = 'default';
+      showCursor(gl, 'default');
     };
   }, [carryingItemId, itemsById, plan.rooms, scene.items, joinery, outlines, gl, invalidate, orbitRef, carryRef]);
+}
+
+function showCursor(renderer: THREE.WebGLRenderer, cursor: 'crosshair' | 'default'): void {
+  renderer.domElement.style.cursor = cursor;
 }
 
 /** Moves the carried item under a screen position and says, by its outline, whether it fits there. */

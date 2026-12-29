@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { AlertCircle, PenLine, Upload } from 'lucide-react';
 import Image from '@/components/ui/image';
 import { CALCULATOR_STEPS, StepIndicator } from '@/components/calculator/StepIndicator';
@@ -63,9 +63,8 @@ export default function CalculatorStep1Page() {
   const [error, setError] = useState<string | null>(null);
 
   const planReady = mode === 'draw' || (planOnFile && !replacingPlan) || !!uploaded;
-  useEffect(() => {
-    if (error && planReady && homeState) setError(null);
-  }, [error, planReady, homeState]);
+  // The message goes once what it asked for is there.
+  if (error && planReady && homeState) setError(null);
 
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 

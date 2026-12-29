@@ -21,15 +21,15 @@ interface BoardViewOptions {
   selectedItemId: string | null;
   fitKey: unknown;
   /** The `fitKey` the view was last fitted for. */
-  fitted: RefObject<unknown>;
+  fittedRef: RefObject<unknown>;
   refs: BoardRefs;
   redraw: () => void;
 }
 
 /** Fits the view to the plan whenever `fitKey` changes, and hands back the two ways of framing it. */
-export function useBoardView({ elements, selectedRoomId, selectedItemId, fitKey, fitted, refs, redraw }: BoardViewOptions): { fitView: () => void; focusView: () => void } {
+export function useBoardView({ elements, selectedRoomId, selectedItemId, fitKey, fittedRef, refs, redraw }: BoardViewOptions): { fitView: () => void; focusView: () => void } {
   const { plan, walls, columns, beams, technical, electrical, items, layers, selection } = elements;
-  const { canvasRef, transformRef, callbacks, userAdjusted } = refs;
+  const { canvasRef, transformRef, callbacks, userAdjustedRef } = refs;
 
   /** Frames these points with the margin the chains need; the whole plan when none are given. */
   const frame = useCallback((only?: Vec2[]) => {
@@ -69,7 +69,7 @@ export function useBoardView({ elements, selectedRoomId, selectedItemId, fitKey,
       offsetY: cover.top + margin + (height - margin * 2 - (maxZ - minZ) * scale) / 2 - minZ * scale,
     };
     redraw();
-  }, [plan.rooms, walls, redraw, layers.dimensions]);
+  }, [plan.rooms, walls, redraw, layers.dimensions, canvasRef, transformRef, callbacks]);
 
   const fitView = useCallback(() => frame(), [frame]);
 
@@ -119,16 +119,16 @@ export function useBoardView({ elements, selectedRoomId, selectedItemId, fitKey,
 
   const focusView = useCallback(() => {
     const points = selectionPoints.current();
-    userAdjusted.current = true;
+    userAdjustedRef.current = true;
     frame(points ?? undefined);
-  }, [frame]);
+  }, [frame, userAdjustedRef]);
 
   useEffect(() => {
-    if (fitted.current === fitKey && fitted.current !== undefined) return;
-    fitted.current = fitKey ?? null;
-    userAdjusted.current = false;
+    if (fittedRef.current === fitKey && fittedRef.current !== undefined) return;
+    fittedRef.current = fitKey ?? null;
+    userAdjustedRef.current = false;
     fitView();
-  }, [fitKey, fitView]);
+  }, [fitKey, fitView, fittedRef, userAdjustedRef]);
 
   return { fitView, focusView };
 }
@@ -146,7 +146,7 @@ interface BoardApiOptions {
 
 /** Hands the page its `PlanEditorApi`: the view controls and the carried piece. */
 export function useBoardApi({ fitView, focusView, worldOfClient, dropCarriedAt, setCarryAt, carryPoseRef, refs, redraw }: BoardApiOptions): void {
-  const { canvasRef, transformRef, callbacks, userAdjusted } = refs;
+  const { canvasRef, transformRef, callbacks, userAdjustedRef } = refs;
   useEffect(() => {
     const onApi = callbacks.current.onApi;
     if (!onApi) return;
@@ -165,7 +165,7 @@ export function useBoardApi({ fitView, focusView, worldOfClient, dropCarriedAt, 
         const scale = Math.max(6, Math.min(240, tr.scale * factor));
         const k = scale / tr.scale;
         transformRef.current = { scale, offsetX: cx - (cx - tr.offsetX) * k, offsetY: cy - (cy - tr.offsetY) * k };
-        userAdjusted.current = true;
+        userAdjustedRef.current = true;
         redraw();
       },
       moveCarriedTo: (clientX, clientY) => {
@@ -183,11 +183,11 @@ export function useBoardApi({ fitView, focusView, worldOfClient, dropCarriedAt, 
       },
     });
     return () => onApi(null);
-  }, [fitView, focusView, redraw, worldOfClient, dropCarriedAt]);
+  }, [fitView, focusView, redraw, worldOfClient, dropCarriedAt, setCarryAt, carryPoseRef, canvasRef, transformRef, callbacks, userAdjustedRef]);
 }
 
 /** Wheel: zoom around the pointer. Registered natively so the page does not scroll too. */
-export function useWheelZoom({ canvasRef, transformRef, userAdjusted }: BoardRefs, redraw: () => void): void {
+export function useWheelZoom({ canvasRef, transformRef, userAdjustedRef }: BoardRefs, redraw: () => void): void {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -201,16 +201,16 @@ export function useWheelZoom({ canvasRef, transformRef, userAdjusted }: BoardRef
       const scale = Math.max(6, Math.min(240, tr.scale * factor));
       const k = scale / tr.scale;
       transformRef.current = { scale, offsetX: x - (x - tr.offsetX) * k, offsetY: y - (y - tr.offsetY) * k };
-      userAdjusted.current = true;
+      userAdjustedRef.current = true;
       redraw();
     };
     canvas.addEventListener('wheel', onWheel, { passive: false });
     return () => canvas.removeEventListener('wheel', onWheel);
-  }, [redraw]);
+  }, [redraw, canvasRef, transformRef, userAdjustedRef]);
 }
 
 /** What a resize of the canvas does to the view; called after the drawing's own effect. */
-export function useBoardResize(draw: () => void, fitView: () => void, fitKey: unknown, fitted: RefObject<unknown>, { canvasRef, transformRef, userAdjusted, edited }: BoardRefs): void {
+export function useBoardResize(draw: () => void, fitView: () => void, fitKey: unknown, fittedRef: RefObject<unknown>, { canvasRef, transformRef, userAdjustedRef, editedRef }: BoardRefs): void {
   const lastSize = useRef<{ width: number; height: number } | null>(null);
 
   // The canvas takes its final size a beat after mounting (the page's grid settles, a panel
@@ -232,7 +232,7 @@ export function useBoardResize(draw: () => void, fitView: () => void, fitKey: un
         draw();
         return;
       }
-      if (userAdjusted.current || edited.current) {
+      if (userAdjustedRef.current || editedRef.current) {
         if (previous) {
           const tr = transformRef.current;
           transformRef.current = { ...tr, offsetX: tr.offsetX + (size.width - previous.width) / 2, offsetY: tr.offsetY + (size.height - previous.height) / 2 };
@@ -242,11 +242,11 @@ export function useBoardResize(draw: () => void, fitView: () => void, fitKey: un
     });
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [draw, fitView]);
+  }, [draw, fitView, canvasRef, transformRef, userAdjustedRef, editedRef]);
 
   // Anything the person adds or moves pins the view: from then on the sheet never jumps.
   useEffect(() => {
-    if (fitted.current !== undefined && fitted.current === fitKey) return;
-    edited.current = false;
-  }, [fitKey]);
+    if (fittedRef.current !== undefined && fittedRef.current === fitKey) return;
+    editedRef.current = false;
+  }, [fitKey, fittedRef, editedRef]);
 }

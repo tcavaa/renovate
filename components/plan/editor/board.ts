@@ -121,9 +121,9 @@ export interface BoardRefs {
   spaceHeld: RefObject<boolean>;
   shiftHeld: RefObject<boolean>;
   /** Once the person has panned or zoomed, a resize no longer refits the view under them. */
-  userAdjusted: RefObject<boolean>;
+  userAdjustedRef: RefObject<boolean>;
   /** Once the person has drawn or moved something, a resize keeps the view's centre instead of refitting. */
-  edited: RefObject<boolean>;
+  editedRef: RefObject<boolean>;
 }
 
 /** The tool in hand and what it draws with. */

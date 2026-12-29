@@ -94,9 +94,7 @@ export default function CalculatorPlanPage() {
     const handle = window.setTimeout(() => setRefused(null), 2600);
     return () => window.clearTimeout(handle);
   }, [refused]);
-  useEffect(() => {
-    if (error && rooms.length > 0) setError(null);
-  }, [error, rooms.length]);
+  if (error && rooms.length > 0) setError(null);
 
   if (!homeState || !plan) {
     return (

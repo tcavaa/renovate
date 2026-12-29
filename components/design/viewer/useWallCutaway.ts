@@ -8,6 +8,11 @@ import { cameraFacesWall, wallPartVisible, type WallMode } from '@/lib/design3d/
 import type { SceneGroups } from './useSceneGroups';
 import type { EditModes, SceneView } from './types';
 
+interface WallPart {
+  object: THREE.Object3D;
+  cut: WallCut;
+}
+
 interface WallCutawayInput {
   view: Pick<SceneView, 'camera' | 'invalidate'>;
   groups: Pick<SceneGroups, 'shell' | 'decorGroup'>;
@@ -33,7 +38,7 @@ export function useWallCutaway({ view, groups, wallMode, modes }: WallCutawayInp
   // cornice, the doors and windows in it, a beam — found once per shell rather than by walking
   // the whole graph every frame.
   const wallParts = useMemo(() => {
-    const parts: Array<{ object: THREE.Object3D; cut: WallCut }> = [];
+    const parts: WallPart[] = [];
     for (const root of [shell, decorGroup]) {
       root.traverse((child) => {
         const cut = child.userData.wallCut as WallCut | undefined;
@@ -55,23 +60,28 @@ export function useWallCutaway({ view, groups, wallMode, modes }: WallCutawayInp
   const partShown = useRef(new WeakMap<THREE.Object3D, boolean>());
 
   useFrame(() => {
-    for (const part of wallParts) {
-      // Whether this wall is between the camera and its room. Measured from the wall — its mesh
-      // sits at the origin with the geometry in world coordinates, and measuring from *there*
-      // hid whichever half of a shared wall faced away from the plan's corner, so up close
-      // the camera saw the back of the other room's half, and a click painted that room.
-      const { cut } = part;
-      const facing = !!cut.outward && !!cut.mid && cameraFacesWall(cut.outward, cut.mid, camera.position);
-      const visible = wallPartVisible(shownWallMode, cut.kind, facing, cut.exterior);
-      part.object.visible = visible;
-      // A part taken away must not catch the pointer either: the raycaster ignores this layer,
-      // so the furniture behind it stays clickable. A door's or window's model arrives after
-      // the shell is built, so a hidden one is put on the layer again every frame.
-      if (partShown.current.get(part.object) !== visible || !visible) {
-        // The opening's slab answers only in openings mode (the effect above).
-        part.object.traverse((child) => child.layers.set(visible && (child.name !== OPENING_SLAB_NAME || editingOpeningsRef.current) ? 0 : HIDDEN_LAYER));
-        partShown.current.set(part.object, visible);
-      }
-    }
+    showWallParts(wallParts, camera.position, shownWallMode, editingOpeningsRef.current, partShown.current);
   });
+}
+
+/** Shows and hides every part for where the camera is; `shown` is what the last frame left. */
+function showWallParts(parts: WallPart[], eye: THREE.Vector3, mode: WallMode, editingOpenings: boolean, shown: WeakMap<THREE.Object3D, boolean>): void {
+  for (const part of parts) {
+    // Whether this wall is between the camera and its room. Measured from the wall — its mesh
+    // sits at the origin with the geometry in world coordinates, and measuring from *there*
+    // hid whichever half of a shared wall faced away from the plan's corner, so up close
+    // the camera saw the back of the other room's half, and a click painted that room.
+    const { cut } = part;
+    const facing = !!cut.outward && !!cut.mid && cameraFacesWall(cut.outward, cut.mid, eye);
+    const visible = wallPartVisible(mode, cut.kind, facing, cut.exterior);
+    part.object.visible = visible;
+    // A part taken away must not catch the pointer either: the raycaster ignores this layer,
+    // so the furniture behind it stays clickable. A door's or window's model arrives after
+    // the shell is built, so a hidden one is put on the layer again every frame.
+    if (shown.get(part.object) !== visible || !visible) {
+      // The opening's slab answers only in openings mode (`useSceneGroups`).
+      part.object.traverse((child) => child.layers.set(visible && (child.name !== OPENING_SLAB_NAME || editingOpenings) ? 0 : HIDDEN_LAYER));
+      shown.set(part.object, visible);
+    }
+  }
 }
