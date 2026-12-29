@@ -8,6 +8,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    // The tests that lay out whole flats take over Vitest's five seconds under coverage in CI.
+    testTimeout: 60_000,
     env: {
       NODE_ENV: 'test',
       LOG_FILE: 'false',

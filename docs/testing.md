@@ -55,6 +55,9 @@ project there). Check a workflow change with
 
 - Environment `node`; includes `tests/**/*.test.ts`; `@` resolves to the repo root.
 - Test env: `NODE_ENV=test`, `LOG_FILE=false`, `LOG_STDOUT=false`, a test `AUTH_SECRET`.
+- **Time limit**: 60 s a test (`testTimeout`), because the tests that lay out whole flats take over
+  Vitest's default five seconds with coverage on, on CI's machines. Run `pnpm test:coverage`, not
+  only `pnpm test`, to see what CI sees.
 - **Coverage gate** (v8; lines/functions/statements 80 %, branches 65 %) over the modules that
   produce money figures or guard the API: `lib/calculator/**`, `lib/design/budget/pricing.ts`,
   `lib/design/products/matcher.ts` and `matching/**`, `lib/finance/money.ts`, `lib/finance/orderFlow.ts`, `lib/payments/flitt.ts`, `lib/payments/service.ts`,
