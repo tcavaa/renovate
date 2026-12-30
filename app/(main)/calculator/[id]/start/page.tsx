@@ -60,23 +60,25 @@ export default function CalculatorStep1Page() {
   const [replacingPlan, setReplacingPlan] = useState(false);
   /** A plan read from an upload, waiting for "continue"; taken back when its area is cleared. */
   const [uploaded, setUploaded] = useState<{ plan: FloorPlan; imageUrl: string | null } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  /** What "continue" found missing; its message goes as soon as that one thing is there. */
+  const [asked, setAsked] = useState<'plan' | 'home' | null>(null);
 
   const planReady = mode === 'draw' || (planOnFile && !replacingPlan) || !!uploaded;
-  // The message goes once what it asked for is there.
-  if (error && planReady && homeState) setError(null);
+  const ready = { plan: planReady, home: !!homeState };
+  if (asked && ready[asked]) setAsked(null);
+  const error = asked && { plan: t.design.needPlanFirst, home: t.calculator.needHomeStateFirst }[asked];
 
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   /** On to the board: with the uploaded plan, with the plan already on file, or with a blank sheet. */
   const continueToPlan = () => {
     if (!planReady) {
-      setError(t.design.needPlanFirst);
+      setAsked('plan');
       scrollTo('plan-section');
       return;
     }
     if (!homeState) {
-      setError(t.calculator.needHomeStateFirst);
+      setAsked('home');
       scrollTo('home-state-section');
       return;
     }

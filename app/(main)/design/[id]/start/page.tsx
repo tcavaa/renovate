@@ -54,34 +54,36 @@ export default function DesignStartPage() {
   });
   /** A plan read from an upload, waiting for "continue". */
   const [uploaded, setUploaded] = useState<{ plan: FloorPlan; imageUrl: string | null } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  /** What "continue" found missing; its message goes as soon as that one thing is there. */
+  const [asked, setAsked] = useState<'plan' | 'mode' | 'home' | null>(null);
   // The drawing's defaults — 2.8 m walls, 12 cm thick — are not asked for here any more:
   // every wall and room carries its own on the board, where the thickness is in the toolbar.
   const heightM = plan?.wallHeightM ?? DEFAULT_WALL_HEIGHT_M;
   const thickness = plan?.wallThicknessM ?? DEFAULT_WALL_THICKNESS_M;
 
   const planReady = planMode === 'upload' ? !!uploaded : true;
-  // The message goes once what it asked for is there: a plan, a choice, a renovation's home state.
   const homeStateReady = mode !== 'full' || emptyStart || !!homeState;
-  if (error && planReady && modeChosen && homeStateReady) setError(null);
+  const ready = { plan: planReady, mode: modeChosen, home: homeStateReady };
+  if (asked && ready[asked]) setAsked(null);
+  const error = asked && { plan: t.design.needPlanFirst, mode: t.design.needModeFirst, home: t.calculator.needHomeStateFirst }[asked];
 
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   /** The one way forward: a plan of some kind (or a blank sheet), and a decision about what it is for. */
   const continueToRooms = () => {
     if (!planReady) {
-      setError(t.design.needPlanFirst);
+      setAsked('plan');
       scrollTo('plan-section');
       return;
     }
     if (!modeChosen) {
-      setError(t.design.needModeFirst);
+      setAsked('mode');
       scrollTo('mode-section');
       return;
     }
     // A renovation starts from the flat's state, and nothing is chosen for the person.
-    if (mode === 'full' && !emptyStart && !homeState) {
-      setError(t.calculator.needHomeStateFirst);
+    if (!homeStateReady) {
+      setAsked('home');
       scrollTo('mode-section');
       return;
     }
