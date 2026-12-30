@@ -2082,6 +2082,7 @@ export const en: Dictionary = {
     continueButton: 'Continue',
     needModeFirst: 'First choose what you need — design only, or renovation too',
     needPlanFirst: 'First upload a plan or add rooms',
+    needSizeFirst: { wall: 'Enter the wall\'s length first', room: 'Enter the room\'s area first', flat: 'Enter the flat\'s area first' },
     planReady: 'Plan ready — {n} rooms',
     pdfRendering: 'Reading the PDF…',
     pdfFailed: 'Could not read the PDF — try an image (PNG/JPG)',

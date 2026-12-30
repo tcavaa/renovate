@@ -63,8 +63,11 @@ type Phase = 'idle' | 'pdf' | 'reading' | 'parsing' | 'scale' | 'failed';
 interface PlanUploadCardProps {
   /** Called with the finished plan and the uploaded image's URL, if any. */
   onPlan: (plan: FloorPlan, imageUrl: string | null) => void;
-  /** A new file started loading, or the area went invalid: whatever plan was handed over is stale. */
-  onReset?: () => void;
+  /**
+   * A new file started loading, or the size went invalid: whatever plan was handed over is stale.
+   * `sizeBy` is what a plan already read still waits for; null while there is no plan.
+   */
+  onReset?: (sizeBy: ScaleBy | null) => void;
   /** Offer the bundled sample plan. */
   showSample?: boolean;
   /**
@@ -78,7 +81,16 @@ interface PlanUploadCardProps {
 const ASSUMED_AREA_M2 = 70;
 
 /** What the person gives a plan its size by: one wall's length, one room's area, the whole flat's area. */
-type ScaleBy = 'wall' | 'room' | 'flat';
+export type ScaleBy = 'wall' | 'room' | 'flat';
+
+const SIZE_FIELD_ID = 'plan-wall-length';
+
+/** Brings the size field into view, ready to type in. */
+export function focusPlanSize() {
+  const field = document.getElementById(SIZE_FIELD_ID);
+  field?.focus({ preventScroll: true });
+  field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 
 /** What the reader was not sure of: the rooms it names, or (none named) the plan's sizes as a whole. */
 interface Doubts {
@@ -164,7 +176,7 @@ export function PlanUploadCard({ onPlan, onReset, showSample = false, showContin
     setDoubts(null);
     setUnsized(null);
     setSample(null);
-    onResetRef.current?.();
+    onResetRef.current?.(null);
 
     let file = picked;
     if (isPdfFile(picked)) {
@@ -268,7 +280,7 @@ export function PlanUploadCard({ onPlan, onReset, showSample = false, showContin
   useEffect(() => {
     if (showContinue || phase !== 'scale' || !unsized) return;
     if (!lengthValid || !scaleTarget) {
-      onResetRef.current?.();
+      onResetRef.current?.(scaleBy);
       return;
     }
     onPlanRef.current(scaled(unsized), uploadedUrl);
@@ -468,9 +480,9 @@ export function PlanUploadCard({ onPlan, onReset, showSample = false, showContin
             />
             <div className="flex flex-wrap items-end gap-3">
               <div className="w-56">
-                <Label htmlFor="plan-wall-length">{scaleLabel}</Label>
+                <Label htmlFor={SIZE_FIELD_ID}>{scaleLabel}</Label>
                 <Input
-                  id="plan-wall-length"
+                  id={SIZE_FIELD_ID}
                   type="number"
                   min={minValue}
                   max={maxValue}

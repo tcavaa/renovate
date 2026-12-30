@@ -343,6 +343,9 @@ route's answer) the plan is at an assumed scale, and the upload card asks for on
 - **the flat's area** — all the rooms' floors together, balconies included, as the board adds
   them up.
 
+Until the number is given the card tells the page what it waits for (`onReset(sizeBy)`), and
+"continue" on either start page asks for that size (`needSizeFirst`), not for a plan.
+
 The two areas go through `scalePlanToArea`: the square root of the ratio first, then corrected
 against the plan as scaled, because the walls keep their thickness and the floor does not grow
 with the square of the factor exactly. The CV path, which never knows a size, ends the same way.

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { AlertCircle, Check, Home, Info, PenLine, Plug, Receipt, Sofa, SquareDashed, Upload } from 'lucide-react';
 import { DesignSteps } from '@/components/design/DesignSteps';
 import { DesignFlowGuard } from '@/components/flow/FlowGuard';
-import { PlanUploadCard } from '@/components/design/PlanUploadCard';
+import { PlanUploadCard, focusPlanSize, type ScaleBy } from '@/components/design/PlanUploadCard';
 import { HomeStateSelector } from '@/components/calculator/HomeStateSelector';
 import { StepHeader, SectionHead } from '@/components/flow/StepHeader';
 import { StepNav } from '@/components/flow/StepNav';
@@ -54,8 +54,10 @@ export default function DesignStartPage() {
   });
   /** A plan read from an upload, waiting for "continue". */
   const [uploaded, setUploaded] = useState<{ plan: FloorPlan; imageUrl: string | null } | null>(null);
+  /** A plan was read but has no size yet: what the card asks its size by. */
+  const [sizeBy, setSizeBy] = useState<ScaleBy | null>(null);
   /** What "continue" found missing; its message goes as soon as that one thing is there. */
-  const [asked, setAsked] = useState<'plan' | 'mode' | 'home' | null>(null);
+  const [asked, setAsked] = useState<'plan' | 'size' | 'mode' | 'home' | null>(null);
   // The drawing's defaults — 2.8 m walls, 12 cm thick — are not asked for here any more:
   // every wall and room carries its own on the board, where the thickness is in the toolbar.
   const heightM = plan?.wallHeightM ?? DEFAULT_WALL_HEIGHT_M;
@@ -63,14 +65,21 @@ export default function DesignStartPage() {
 
   const planReady = planMode === 'upload' ? !!uploaded : true;
   const homeStateReady = mode !== 'full' || emptyStart || !!homeState;
-  const ready = { plan: planReady, mode: modeChosen, home: homeStateReady };
+  // The card goes with its tab, and the plan it was asking about with it.
+  if (sizeBy && planMode !== 'upload') setSizeBy(null);
+  const ready = { plan: planReady || !!sizeBy, size: planReady || !sizeBy, mode: modeChosen, home: homeStateReady };
   if (asked && ready[asked]) setAsked(null);
-  const error = asked && { plan: t.design.needPlanFirst, mode: t.design.needModeFirst, home: t.calculator.needHomeStateFirst }[asked];
+  const error = asked && { plan: t.design.needPlanFirst, size: t.design.needSizeFirst[sizeBy ?? 'wall'], mode: t.design.needModeFirst, home: t.calculator.needHomeStateFirst }[asked];
 
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   /** The one way forward: a plan of some kind (or a blank sheet), and a decision about what it is for. */
   const continueToRooms = () => {
+    if (!planReady && sizeBy) {
+      setAsked('size');
+      focusPlanSize();
+      return;
+    }
     if (!planReady) {
       setAsked('plan');
       scrollTo('plan-section');
@@ -145,7 +154,7 @@ export default function DesignStartPage() {
 
           {planMode === 'upload' && (
             <div className="rounded-2xl border border-line bg-bg-surface p-5 md:p-6">
-              <PlanUploadCard showSample showContinue={false} onPlan={(p, imageUrl) => setUploaded({ plan: p, imageUrl })} onReset={() => setUploaded(null)} />
+              <PlanUploadCard showSample showContinue={false} onPlan={(p, imageUrl) => setUploaded({ plan: p, imageUrl })} onReset={(by) => { setUploaded(null); setSizeBy(by); }} />
               {uploaded && (
                 <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-ink">
                   <span className="grid h-5 w-5 place-items-center rounded-full bg-lime"><Check className="h-3 w-3" strokeWidth={3} /></span>

@@ -2086,6 +2086,7 @@ export const ka = {
     continueButton: 'გაგრძელება',
     needModeFirst: 'ჯერ აირჩიე რა გჭირდება — მხოლოდ დიზაინი თუ რემონტიც',
     needPlanFirst: 'ჯერ ატვირთე გეგმა ან დაამატე ოთახები',
+    needSizeFirst: { wall: 'ჯერ ჩაწერე კედლის სიგრძე', room: 'ჯერ ჩაწერე ოთახის ფართი', flat: 'ჯერ ჩაწერე ბინის ფართი' },
     planReady: 'გეგმა მზადაა — {n} ოთახი',
     pdfRendering: 'PDF-ს ვამუშავებთ…',
     pdfFailed: 'PDF-ის წაკითხვა ვერ მოხერხდა — სცადე სურათად (PNG/JPG)',

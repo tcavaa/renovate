@@ -7,7 +7,7 @@ import Image from '@/components/ui/image';
 import { CALCULATOR_STEPS, StepIndicator } from '@/components/calculator/StepIndicator';
 import { CalculatorFlowGuard } from '@/components/flow/FlowGuard';
 import { HomeStateSelector } from '@/components/calculator/HomeStateSelector';
-import { PlanUploadCard } from '@/components/design/PlanUploadCard';
+import { PlanUploadCard, focusPlanSize, type ScaleBy } from '@/components/design/PlanUploadCard';
 import { PlanSketch } from '@/components/projects/PlanSketch';
 import { Button } from '@/components/ui/button';
 import { StepHeader, SectionHead } from '@/components/flow/StepHeader';
@@ -60,18 +60,27 @@ export default function CalculatorStep1Page() {
   const [replacingPlan, setReplacingPlan] = useState(false);
   /** A plan read from an upload, waiting for "continue"; taken back when its area is cleared. */
   const [uploaded, setUploaded] = useState<{ plan: FloorPlan; imageUrl: string | null } | null>(null);
+  /** A plan was read but has no size yet: what the card asks its size by. */
+  const [sizeBy, setSizeBy] = useState<ScaleBy | null>(null);
   /** What "continue" found missing; its message goes as soon as that one thing is there. */
-  const [asked, setAsked] = useState<'plan' | 'home' | null>(null);
+  const [asked, setAsked] = useState<'plan' | 'size' | 'home' | null>(null);
 
   const planReady = mode === 'draw' || (planOnFile && !replacingPlan) || !!uploaded;
-  const ready = { plan: planReady, home: !!homeState };
+  // The card goes with its tab, and the plan it was asking about with it.
+  if (sizeBy && mode !== 'upload') setSizeBy(null);
+  const ready = { plan: planReady || !!sizeBy, size: planReady || !sizeBy, home: !!homeState };
   if (asked && ready[asked]) setAsked(null);
-  const error = asked && { plan: t.design.needPlanFirst, home: t.calculator.needHomeStateFirst }[asked];
+  const error = asked && { plan: t.design.needPlanFirst, size: t.design.needSizeFirst[sizeBy ?? 'wall'], home: t.calculator.needHomeStateFirst }[asked];
 
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   /** On to the board: with the uploaded plan, with the plan already on file, or with a blank sheet. */
   const continueToPlan = () => {
+    if (!planReady && sizeBy) {
+      setAsked('size');
+      focusPlanSize();
+      return;
+    }
     if (!planReady) {
       setAsked('plan');
       scrollTo('plan-section');
@@ -167,7 +176,7 @@ export default function CalculatorStep1Page() {
               <p className="text-sm text-ink-muted">{t.calculator.uploadPlanHint}</p>
               <div className="mt-4">
                 {/* No button of its own: the plan waits here, and the one continue below takes it. */}
-                <PlanUploadCard showSample showContinue={false} onPlan={(read, imageUrl) => setUploaded({ plan: read, imageUrl })} onReset={() => setUploaded(null)} />
+                <PlanUploadCard showSample showContinue={false} onPlan={(read, imageUrl) => setUploaded({ plan: read, imageUrl })} onReset={(by) => { setUploaded(null); setSizeBy(by); }} />
               </div>
               {uploaded && <p className="mt-3 inline-flex rounded-full bg-lime px-3 py-1 text-sm font-semibold text-ink">{t.calculator.planRoomsApplied.replace('{n}', String(uploaded.plan.rooms.length))}</p>}
             </div>
